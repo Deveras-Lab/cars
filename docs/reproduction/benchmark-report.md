@@ -127,3 +127,9 @@ the parser and exact validator agree with the paper on the small checked subset.
   confirmation before Euclidean results can be considered reproduced.
 - The paper conclusion states GLPK found exact solutions for 37 instances, but
   the extracted tables contain 36 rows with zero gap. This remains an audit item.
+
+## Follow-Up Pass
+
+A later same-day pass installed `glpsol` locally, added a Rust implementation,
+expanded exact validation, and ran a Rust reduced benchmark. See
+`docs/reproduction/rust-glpk-pass-report.md`.

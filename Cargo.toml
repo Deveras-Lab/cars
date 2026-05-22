@@ -1,0 +1,19 @@
+[package]
+name = "graph_optimization_rs"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+path = "rust/src/lib.rs"
+
+[[bin]]
+name = "cars_exact"
+path = "rust/src/bin/cars_exact.rs"
+
+[[bin]]
+name = "cars_benchmark"
+path = "rust/src/bin/cars_benchmark.rs"
+
+[[bin]]
+name = "cars_inspect"
+path = "rust/src/bin/cars_inspect.rs"

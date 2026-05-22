@@ -70,6 +70,13 @@ Benchmark outputs from the completed reduced run:
 - `experiments/runs/exact_dp_euclidean_upto10.csv`
 - `experiments/runs/memetic_p50_i10_r30.csv`
 - `experiments/runs/comparison_memetic_p50_i10_r30.csv`
+- `experiments/runs/rust_exact_noneuclidean_upto14.csv`
+- `experiments/runs/rust_exact_euclidean_upto14.csv`
+- `experiments/runs/rust_memetic_p50_i10_r30.csv`
+- `experiments/runs/comparison_rust_memetic_p50_i10_r30.csv`
+
+The Rust/GLPK follow-up pass is documented in
+`docs/reproduction/rust-glpk-pass-report.md`.
 
 ## Verification Criteria
 

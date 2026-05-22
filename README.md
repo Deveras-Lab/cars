@@ -61,3 +61,26 @@ The reduced benchmark completed on 2026-05-22 with 30 runs, population 50, and
 10 iterations per paper instance. See
 `experiments/runs/memetic_p50_i10_r30.csv` and
 `experiments/runs/comparison_memetic_p50_i10_r30.csv`.
+
+## Rust Implementation
+
+A Rust implementation is available through Cargo:
+
+```bash
+cargo test --release
+cargo run --release --bin cars_exact -- --max-cities 14 --class-filter noneuclidean --max-states 25000000
+cargo run --release --bin cars_benchmark -- --runs 30 --iterations 10 --population 50
+```
+
+The detailed Rust/GLPK pass report is in
+`docs/reproduction/rust-glpk-pass-report.md`.
+
+## GLPK
+
+`glpsol` was installed locally from GNU GLPK 5.0 under:
+
+```text
+/home/deveras/.local/opt/glpk-5.0
+```
+
+The executable is symlinked at `/home/deveras/.local/bin/glpsol`.

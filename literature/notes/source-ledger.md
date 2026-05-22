@@ -27,6 +27,11 @@
 - CaRSLIB format reference:
   - `https://livrozilla.com/doc/1530853/universidade-federal-do-rio-grande-do-norte-departamento-de`
   - Used for the `.car` file format and EUC_2D VECTOR cost formula.
+- GNU GLPK source:
+  - `https://www.gnu.org/software/glpk/`
+  - `https://ftp.gnu.org/gnu/glpk/glpk-5.0.tar.gz`
+  - Used for the local user-level `glpsol` installation in
+    `/home/deveras/.local/opt/glpk-5.0`.
 
 ## Local Saved Web Files
 

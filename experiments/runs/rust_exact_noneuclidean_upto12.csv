@@ -1,0 +1,10 @@
+name,class,cities,paper_glpk_min,cost,elapsed_s,states,status
+Mauritania10n,noneuclidean,10,612,612,0.016156,58398,ok
+Colombia11n,noneuclidean,11,639,639,0.055242,175928,ok
+Angola12n,noneuclidean,12,671,671,0.149261,407240,ok
+Bolivia10n,noneuclidean,10,825,825,0.027416,86135,ok
+AfricaSul11n,noneuclidean,11,781,781,0.107743,279454,ok
+Niger12n,noneuclidean,12,826,826,0.249547,593707,ok
+Etiopia10n,noneuclidean,10,719,719,0.043421,115971,ok
+Mali11n,noneuclidean,11,841,841,0.163042,349224,ok
+Chade12n,noneuclidean,12,891,891,0.404078,788942,ok
