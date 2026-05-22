@@ -18,17 +18,23 @@ Current date of workspace completion: 2026-05-22.
   evaluation.
 - Added result-table loading and summary helpers.
 - Added unit tests.
+- Downloaded and extracted the recovered CaRSLIB archive.
+- Added a parser, exact-DP validation helper, independent memetic heuristic, and
+  benchmark/comparison scripts.
+- Ran a reduced 30-run benchmark over all 58 paper instances.
+- Wrote the reproduction report in `docs/reproduction/benchmark-report.md`.
 
-## Blocker
+## Data Acquisition
 
-The original CaRS instance files are missing. The paper points to:
+The paper points to:
 
 ```text
 http://www.dimap.ufrn.br/lae/en/projects/CaRS.php
 ```
 
-The local saved copy of that page is a DIMAp 404 page. Without the benchmark
-instances, the exact GLPK and memetic-algorithm experiments cannot be rerun.
+The current page is unavailable, but an Internet Archive snapshot of the old
+LAE/DIMAp page exposes `Instancias-CaRS.zip`. It has been downloaded to
+`data/raw/Instancias-CaRS.zip` and extracted into `data/instances/`.
 
 ## Instance Acquisition Checklist
 
@@ -52,6 +58,18 @@ instances, the exact GLPK and memetic-algorithm experiments cannot be rerun.
    - repair for repeated cities and invalid return cities.
 5. Run a small smoke benchmark first.
 6. Compare new results against the extracted CSV tables.
+
+Items 1, 2, 4, 5, and 6 now have an implementation. Item 3 remains limited by
+the local environment: `glpsol` is not installed and sudo requires a password. A
+direct exact dynamic-programming solver was added for small-instance validation,
+but it is not the GLPK model from the paper.
+
+Benchmark outputs from the completed reduced run:
+
+- `experiments/runs/exact_dp_noneuclidean_upto12.csv`
+- `experiments/runs/exact_dp_euclidean_upto10.csv`
+- `experiments/runs/memetic_p50_i10_r30.csv`
+- `experiments/runs/comparison_memetic_p50_i10_r30.csv`
 
 ## Verification Criteria
 

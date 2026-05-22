@@ -18,6 +18,15 @@
   - `https://doi.org/10.59254/sbpo-2025-212586`
 - Paper-stated data URL:
   - `http://www.dimap.ufrn.br/lae/en/projects/CaRS.php`
+- Internet Archive capture of old LAE/DIMAp data page:
+  - `https://web.archive.org/web/20220305013803/https://dimap.ufrn.br/lae/en/projects/CaRS.php`
+- Recovered CaRSLIB archive:
+  - `https://web.archive.org/web/20250621005338/https://www.dimap.ufrn.br/lae/downloads/Instancias-CaRS.zip`
+  - Local path: `data/raw/Instancias-CaRS.zip`
+  - SHA256: `c8ca066e29f11f6f737a020d6521595b8f0009401d1414de10a3b2e8bd24169b`
+- CaRSLIB format reference:
+  - `https://livrozilla.com/doc/1530853/universidade-federal-do-rio-grande-do-norte-departamento-de`
+  - Used for the `.car` file format and EUC_2D VECTOR cost formula.
 
 ## Local Saved Web Files
 
@@ -31,8 +40,8 @@
 
 ## Missing Evidence
 
-- Original CaRS instance files.
 - Original C++ memetic-algorithm implementation.
 - Original GLPK model files.
 
-Until those are obtained, benchmark reruns remain blocked.
+Full exact GLPK benchmark reruns remain blocked until GLPK is available locally
+or an equivalent solver is installed.

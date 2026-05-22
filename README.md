@@ -12,13 +12,17 @@ and reusable code for validating/evaluating candidate solutions for the variant.
 
 - Paper PDF and extracted text are present.
 - Paper benchmark tables have been converted to CSV in `data/processed/`.
-- The original CaRS benchmark instances are not present under `data/instances/`.
-- `literature/sources/cars_page.html` is a saved 404 page for the old DIMAp data URL.
+- The original CaRS benchmark archive was recovered from the Internet Archive
+  copy of the old DIMAp/LAE page and extracted under `data/instances/`.
+- `literature/sources/cars_page.html` is a saved 404 page for the current DIMAp data URL.
 - `literature/sources/proceedings_212586.html` is a saved CAPTCHA page, not useful evidence.
 
-Because the actual instance files are missing, this workspace can audit the paper,
-load extracted result tables, and validate/evaluate solutions for provided instances,
-but it cannot yet rerun the 58-instance benchmark.
+The workspace can parse CaRSLIB instances, run the implemented memetic heuristic,
+run a small exact dynamic-programming solver for validation, and compare output
+against the paper's extracted benchmark tables.
+
+Completed reproduction notes are in
+`docs/reproduction/benchmark-report.md`.
 
 ## Layout
 
@@ -37,6 +41,8 @@ From this directory:
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests
 python scripts/summarize_results.py
+python scripts/build_instance_inventory.py
+PYTHONPATH=src python scripts/run_benchmark.py --runs 1 --iterations 10 --population 50
 ```
 
 Expected high-level result summary:
@@ -45,8 +51,13 @@ Expected high-level result summary:
 - 29 non-Euclidean rows.
 - 58 total benchmark rows.
 
-## Next Reproduction Step
+## Solver Note
 
-Acquire the original CaRS instance files and place them in `data/instances/`.
-Once those files are present, the next implementation step is a parser that converts
-them into `CarsInstance` objects from `src/graph_optimization/cars.py`.
+`glpsol` is not installed in this environment, so the GLPK side of the paper is
+not directly runnable yet. The local exact DP solver is useful for small-instance
+checks, but it is not the paper's GLPK model.
+
+The reduced benchmark completed on 2026-05-22 with 30 runs, population 50, and
+10 iterations per paper instance. See
+`experiments/runs/memetic_p50_i10_r30.csv` and
+`experiments/runs/comparison_memetic_p50_i10_r30.csv`.
