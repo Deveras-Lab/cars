@@ -12,6 +12,8 @@ Date: 2026-05-22
   `docs/reproducibility/technical-audit-report.md`
 - Limitations:
   `docs/reproducibility/limitations-and-threats-to-validity.md`
+- EUC_2D/VECTOR semantics sweep:
+  `docs/reproducibility/euc2d-vector-semantics-sweep-report.md`
 - Presentation outline:
   `docs/reproducibility/presentation-outline.md`
 - Earlier reproduction report:
@@ -110,6 +112,18 @@ Rust exact and benchmark outputs:
 - `experiments/runs/rust_memetic_p50_i10_r30.csv`
 - `experiments/runs/comparison_rust_memetic_p50_i10_r30.csv`
 
+EUC_2D/VECTOR sweep outputs:
+
+- `experiments/euc2d_vector_semantics_2026-05-22/RUN.md`
+- `experiments/euc2d_vector_semantics_2026-05-22/primary_focus_summary.csv`
+- `experiments/euc2d_vector_semantics_2026-05-22/primary_focus_details.csv`
+- `experiments/euc2d_vector_semantics_2026-05-22/orientation_focus_summary.csv`
+- `experiments/euc2d_vector_semantics_2026-05-22/orientation_focus_details.csv`
+- `experiments/euc2d_vector_semantics_2026-05-22/broad_focus_summary.csv`
+- `experiments/euc2d_vector_semantics_2026-05-22/broad_focus_details.csv`
+- `experiments/euc2d_vector_semantics_2026-05-22/structural_core_10_summary.csv`
+- `experiments/euc2d_vector_semantics_2026-05-22/structural_core_10_details.csv`
+
 ## Reproduction Status by Evidence Type
 
 | Evidence type | Status | Notes |
@@ -120,6 +134,7 @@ Rust exact and benchmark outputs:
 | Instance coverage | Complete for paper rows | 58/58 benchmark rows have matching files. |
 | Non-Euclidean exact checks | Strong | 17 rows up to 14 cities checked; zero-gap rows match. |
 | Euclidean exact checks | Unresolved | 17/17 checked rows below paper values. |
+| EUC_2D/VECTOR sweep | No matching semantics found | Best broad candidate matched 1/9 rows up to 12 cities. |
 | GLPK binary | Available | Built locally from GNU GLPK 5.0. |
 | Original GLPK model | Missing | Not public in recovered artifacts. |
 | Original memetic source | Missing | Local implementation is independent. |

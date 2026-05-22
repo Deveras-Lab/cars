@@ -17,6 +17,7 @@ scientific presentation preparation.
 | All 58 paper rows have matching local instance files. | `data/processed/instance_inventory.csv` and benchmark scripts | High | Filename match does not prove exact original generation settings. |
 | The local non-Euclidean model path is strongly validated. | Rust exact checks: 11/17 zero-gap matches, 6/17 nonzero-gap improvements | High for checked rows | Exact validation only covers rows up to 14 cities. |
 | The local Euclidean model path is not reproduced. | Rust exact Euclidean checks: 0/17 matches, 17/17 below paper GLPK | High for checked rows | Root cause is not proven; conversion mismatch is the best current explanation. |
+| A simple alternate `EUC_2D`/`VECTOR` interpretation explains the Euclidean mismatch. | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md`; best broad sweep matched 1/9 rows | Not supported | More complex hidden generator/model differences remain possible. |
 | The likely unresolved issue is `EUC_2D`/`VECTOR` conversion. | Non-Euclidean explicit matrices validate; Euclidean derived costs fail systematically | Medium-high | Requires original generator/source or author confirmation. |
 | The paper is wrong. | None sufficient | Not supported | Current evidence also fits local conversion/data-interpretation mismatch. |
 | The local implementation improves the Euclidean paper results. | Exact Euclidean values are lower | Not supported | Lower values are invalid until Euclidean conversion is resolved. |

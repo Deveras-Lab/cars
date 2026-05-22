@@ -27,6 +27,11 @@ instance up to 14 cities. That means the current `EUC_2D`/`VECTOR` conversion is
 not aligned with the conversion used for the paper tables, or the recovered data
 does not encode the Euclidean instances exactly as interpreted by the paper.
 
+A later `EUC_2D`/`VECTOR` sweep tested alternate rounding, vector direction,
+return-rate, returnability, fixed-start, and no-car-reuse interpretations. The
+best broad candidate matched only 1 of 9 Euclidean rows up to 12 cities, so no
+tested simple semantic variant should replace the production parser.
+
 Therefore, the defensible presentation claim is:
 
 > We recovered the benchmark archive, implemented independent Python and Rust
@@ -54,6 +59,8 @@ Therefore, the defensible presentation claim is:
 - Ran Rust exact checks up to 14 cities for both Euclidean and non-Euclidean
   classes.
 - Built this report package and a state-of-art literature review.
+- Ran an `EUC_2D`/`VECTOR` semantics sweep and rejected simple alternate
+  conversions as explanations for the Euclidean mismatch.
 
 ## Key Quantitative Evidence
 

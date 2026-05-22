@@ -17,3 +17,7 @@ path = "rust/src/bin/cars_benchmark.rs"
 [[bin]]
 name = "cars_inspect"
 path = "rust/src/bin/cars_inspect.rs"
+
+[[bin]]
+name = "euc_semantics_sweep"
+path = "rust/src/bin/euc_semantics_sweep.rs"

@@ -93,6 +93,7 @@ Presentation-ready reports are under `docs/reproducibility/`:
 - `reproducibility-executive-report.md`
 - `technical-audit-report.md`
 - `limitations-and-threats-to-validity.md`
+- `euc2d-vector-semantics-sweep-report.md`
 - `reproducibility-artifact-index.md`
 - `presentation-outline.md`
 

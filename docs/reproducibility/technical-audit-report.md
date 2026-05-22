@@ -193,6 +193,31 @@ Therefore, the high-level CaRS model and rental-segment interpretation are
 probably correct, while the Euclidean conversion formula remains the unresolved
 point.
 
+## EUC_2D/VECTOR Sweep
+
+A follow-up sweep tested whether a plausible alternate Euclidean conversion
+could reproduce the paper's Euclidean GLPK values.
+
+Report:
+
+- `docs/reproducibility/euc2d-vector-semantics-sweep-report.md`
+
+Result:
+
+- Primary documented-formula variants: best 1/9 matches up to 12 cities.
+- Direction-reversal variants: best 1/9 matches up to 12 cities.
+- Broad edge-vector variants: best 1/9 matches up to 12 cities.
+- Reduced structural controls on 10-city rows: best 0/3 matches.
+
+Interpretation:
+
+- Do not change the production parser.
+- The unresolved Euclidean issue is not explained by simple rounding,
+  source/target reversal, return-rate formula, odd-city convention, fixed-start
+  assumption, or no-car-reuse assumption.
+- The next evidence needs to be primary: generator, model input files, raw GLPK
+  logs, or author confirmation.
+
 ## Paper Discrepancy
 
 The paper conclusion states that GLPK found exact solutions for 37 instances.
