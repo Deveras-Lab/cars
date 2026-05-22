@@ -21,14 +21,21 @@ The workspace can parse CaRSLIB instances, run the implemented memetic heuristic
 run a small exact dynamic-programming solver for validation, and compare output
 against the paper's extracted benchmark tables.
 
-Completed reproduction notes are in
-`docs/reproduction/benchmark-report.md`.
+Completed reproduction notes are in:
+
+- `docs/reproduction/benchmark-report.md`
+- `docs/reproduction/rust-glpk-pass-report.md`
+- `docs/reproducibility/reproducibility-executive-report.md`
+- `docs/reproducibility/technical-audit-report.md`
+- `docs/literature/state-of-art-review.md`
 
 ## Layout
 
 - `data/processed/` - extracted CSV tables from the paper.
 - `docs/theory/` - problem definition and modeling notes.
-- `docs/reproduction/` - reproduction plan and known blockers.
+- `docs/reproduction/` - original reproduction plan and execution reports.
+- `docs/reproducibility/` - presentation-ready reproducibility reports.
+- `docs/literature/` - state-of-art review, claims table, and paper ledger.
 - `literature/notes/` - source ledger and citation notes.
 - `paper/` - original PDF and extracted text.
 - `src/graph_optimization/` - small Python support library.
@@ -53,9 +60,12 @@ Expected high-level result summary:
 
 ## Solver Note
 
-`glpsol` is not installed in this environment, so the GLPK side of the paper is
-not directly runnable yet. The local exact DP solver is useful for small-instance
-checks, but it is not the paper's GLPK model.
+`glpsol` is installed locally from GNU GLPK 5.0. The binary is available at
+`/home/deveras/.local/bin/glpsol`.
+
+The original GLPK model files from the paper are still unavailable, so the paper
+model itself is not directly runnable. The local exact DP solver is useful for
+small-instance checks, but it is not the paper's GLPK model.
 
 The reduced benchmark completed on 2026-05-22 with 30 runs, population 50, and
 10 iterations per paper instance. See
@@ -74,6 +84,21 @@ cargo run --release --bin cars_benchmark -- --runs 30 --iterations 10 --populati
 
 The detailed Rust/GLPK pass report is in
 `docs/reproduction/rust-glpk-pass-report.md`.
+
+## Presentation Reports
+
+Presentation-ready reports are under `docs/reproducibility/`:
+
+- `2026-05-22-presentation-package-plan.md`
+- `reproducibility-executive-report.md`
+- `technical-audit-report.md`
+- `limitations-and-threats-to-validity.md`
+- `reproducibility-artifact-index.md`
+- `presentation-outline.md`
+
+The state-of-art literature review is under `docs/literature/` and covers 38
+papers, with direct CaRS/TCRP papers separated from adjacent methodological
+foundations.
 
 ## GLPK
 

@@ -48,5 +48,19 @@
 - Original C++ memetic-algorithm implementation.
 - Original GLPK model files.
 
-Full exact GLPK benchmark reruns remain blocked until GLPK is available locally
-or an equivalent solver is installed.
+Full exact GLPK benchmark reruns remain blocked by missing model files, not by
+solver installation. GLPK 5.0 is now installed locally as `glpsol`; see
+`docs/reproduction/rust-glpk-pass-report.md`.
+
+## Literature Review Sources
+
+The presentation package adds a DOI-backed literature ledger and state-of-art
+review:
+
+- `docs/literature/literature-ledger.md`
+- `docs/literature/state-of-art-review.md`
+- `docs/literature/search-log.md`
+
+Crossref DOI metadata and the target paper bibliography were used to verify the
+majority of cited papers. Semantic Scholar title discovery was used sparingly
+and not as the sole basis for DOI-verified entries.

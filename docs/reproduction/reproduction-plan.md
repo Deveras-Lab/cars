@@ -60,9 +60,11 @@ LAE/DIMAp page exposes `Instancias-CaRS.zip`. It has been downloaded to
 6. Compare new results against the extracted CSV tables.
 
 Items 1, 2, 4, 5, and 6 now have an implementation. Item 3 remains limited by
-the local environment: `glpsol` is not installed and sudo requires a password. A
-direct exact dynamic-programming solver was added for small-instance validation,
-but it is not the GLPK model from the paper.
+source availability rather than solver availability: `glpsol` has since been
+installed locally from GNU GLPK 5.0, but the original GLPK model files from the
+paper are not public in the recovered artifacts. A direct exact
+dynamic-programming solver was added for small-instance validation, but it is
+not the GLPK model from the paper.
 
 Benchmark outputs from the completed reduced run:
 
@@ -77,6 +79,10 @@ Benchmark outputs from the completed reduced run:
 
 The Rust/GLPK follow-up pass is documented in
 `docs/reproduction/rust-glpk-pass-report.md`.
+
+A presentation-oriented report package is documented in
+`docs/reproducibility/`, and the state-of-art literature review is documented in
+`docs/literature/`.
 
 ## Verification Criteria
 
