@@ -109,7 +109,7 @@ is obtained:
 | Asymmetric travel-cost heuristic smoke | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-heuristic-smoke-report.md` |
 | Asymmetric travel-cost b600 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-b600-report.md` |
 | Asymmetric travel-cost r10 b600/b1200 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-r10-b600-b1200-report.md` |
-| Topology-dependent return-cost scaffold, exact smoke, heuristic smoke, b600 confirmation, ILS return-cost candidate smoke, and ILS return-cost b600 confirmation | `new_variant_model_scaffold`, `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/topology-dependent-return-costs-formalization-report.md`; `docs/reproducibility/topology-dependent-return-costs-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-heuristic-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-confirm-b600-report.md`; `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-confirm-b600-report.md` |
+| Topology-dependent return-cost scaffold, exact smoke, heuristic smoke, b600 confirmation, ILS return-cost candidate smoke, ILS return-cost b600 confirmation, and ILS return-cost budget sensitivity | `new_variant_model_scaffold`, `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/topology-dependent-return-costs-formalization-report.md`; `docs/reproducibility/topology-dependent-return-costs-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-heuristic-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-confirm-b600-report.md`; `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-confirm-b600-report.md`; `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-budget-sensitivity-report.md` |
 | Euclidean historical comparability limit | `diagnostic_evidence` | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md` |
 
 ## Current Decisions
@@ -126,10 +126,11 @@ is obtained:
 - Treat the topology-dependent return-cost b600 confirmation as support for
   `grasp_vnd` as the current generic comparator, not as a topology-specific
   heuristic contribution.
-- Treat `ils_return_cost` as the confirmed topology-return-cost-aware candidate
-  for the scoped six-instance b600 variation protocol. It improves mean exact
-  gap over generic ILS and GRASP+VND in all three tested scenarios, with
-  favorable paired direction; this is not a global CaRS baseline.
+- Treat `ils_return_cost` as the current topology-return-cost-aware candidate
+  for the scoped six-instance b600/b1200 variation protocol. It remains
+  strongly favorable against generic ILS at both budgets. Against GRASP+VND,
+  mean exact gap favors `ils_return_cost`, but b1200 exact-match frequency and
+  paired sign-test evidence are mixed; this is not a global CaRS baseline.
 - Keep `grasp_rcl2_lsp1` as the historical GRASP+VND control and include it in
   future comparison tables.
 - Keep non-Euclidean exact-known instances as the primary validation set.
@@ -282,8 +283,8 @@ is obtained:
   variation scaffold. The theory document
   `docs/theory/topology_dependent_return_costs_variant.md` and formalization
   report exist; parser/evaluator tests, exact anchors, generic heuristic
-  confirmation, `ils_return_cost` smoke, and `ils_return_cost` b600
-  confirmation are now in place.
+  confirmation, `ils_return_cost` smoke, `ils_return_cost` b600 confirmation,
+  and `ils_return_cost` b600/b1200 budget sensitivity are now in place.
 - Treat the executed `next_metaheuristic_experiment_smoke` as weak positive
   diagnostic evidence for `ils_candidate_route_block_regret`, not as a baseline
   promotion. The candidate tied the current ILS control on paired direction
@@ -560,6 +561,19 @@ Completed scaffold:
 61. Extended the reproducibility hygiene validator to require repeated-run
     protocols to record seed policy and repeated-run execution protocols to
     declare structured result outputs.
+62. Executed the topology-dependent return-cost `ils_return_cost` budget
+    sensitivity at budget 1200, writing
+    `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200.csv`,
+    `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_summary.csv`,
+    `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_pairwise.csv`,
+    `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_pairwise_by_instance.csv`,
+    and
+    `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_pairwise_summary.csv`.
+63. Documented the b600/b1200 topology-return-cost budget-sensitivity result
+    in
+    `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-budget-sensitivity-report.md`
+    with protocol metadata in
+    `experiments/protocols/topology_return_cost_ils_return_cost_budget_sensitivity_v1.json`.
 
 Next small target:
 

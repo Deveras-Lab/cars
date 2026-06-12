@@ -228,8 +228,9 @@ Observed status:
 
 ## Next Steps
 
-1. Run a budget-sensitivity confirmation for `ils_return_cost` at 600 and 1200
-   on the same six instances.
+1. Use
+   `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-budget-sensitivity-report.md`
+   as the budget-sensitivity follow-up for this b600 confirmation.
 2. Test a mixed policy combining `return_cost+regret` with the strongest
    route/block perturbations.
 3. If the candidate remains strong, expand to the 17-instance exact-known

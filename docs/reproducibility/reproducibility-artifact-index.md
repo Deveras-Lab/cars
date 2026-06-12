@@ -156,6 +156,8 @@ Date: 2026-06-12
   `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-smoke-report.md`
 - Topology-dependent return-cost ILS return-cost b600 confirmation report:
   `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-confirm-b600-report.md`
+- Topology-dependent return-cost ILS return-cost budget-sensitivity report:
+  `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-budget-sensitivity-report.md`
 - City-car availability smoke report:
   `docs/reproducibility/city-car-availability-smoke-report.md`
 - City-car availability local-search support report:
@@ -324,6 +326,8 @@ Date: 2026-06-12
   `experiments/protocols/topology_return_cost_ils_return_cost_smoke_v1.json`
 - Topology-dependent return-cost ILS return-cost b600 confirmation protocol:
   `experiments/protocols/topology_return_cost_ils_return_cost_confirm_b600_v1.json`
+- Topology-dependent return-cost ILS return-cost budget-sensitivity protocol:
+  `experiments/protocols/topology_return_cost_ils_return_cost_budget_sensitivity_v1.json`
 - Topology-dependent return-cost smoke scenario config:
   `experiments/configs/topology_return_cost_smoke_scenarios_v1.json`
 - Metaheuristic experiment gate protocol:
@@ -951,6 +955,11 @@ Return-set variation outputs:
 - `experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_pairwise.csv`
 - `experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_pairwise_by_instance.csv`
 - `experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_pairwise_summary.csv`
+- `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200.csv`
+- `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_summary.csv`
+- `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_pairwise.csv`
+- `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_pairwise_by_instance.csv`
+- `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_pairwise_summary.csv`
 
 ## Reproduction Status by Evidence Type
 

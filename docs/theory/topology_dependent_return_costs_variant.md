@@ -163,9 +163,11 @@ adaptation should remain out of scope until exact anchors exist.
   comparator for this variation.
 - The first topology-return-cost-aware candidate is `ils_return_cost`, which
   exposes the existing ILS `alns_return_cost_regret` perturbation as a separate
-  benchmark algorithm. Its six-instance b600 confirmation is positive against
-  generic ILS and GRASP+VND in this scoped variation protocol; it is not a
-  global CaRS baseline.
+  benchmark algorithm. Its six-instance b600/b1200 budget-sensitivity result is
+  positive against generic ILS in this scoped variation protocol. Against
+  GRASP+VND, mean exact gap favors `ils_return_cost`, but b1200 exact-match
+  frequency and paired sign-test evidence are mixed; it is not a global CaRS
+  baseline.
 - Phase-1 executable scenarios reject same-city return overrides because the
   current evaluator and exact-DP accounting need a separate diagonal-return
   semantics decision.
