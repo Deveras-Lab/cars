@@ -235,6 +235,44 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("--candidate-config", payload["commands"]["inspect_queue"]["command"])
         self.assertEqual(payload["status"], "ready_for_planning_not_execution")
 
+    def test_candidate_id_infers_cycle_cluster_and_record_command(self) -> None:
+        payload = preflight.build_payload(ROOT, candidate_id="mh_gvns_route_segment_order")
+
+        self.assertEqual(payload["selected_candidate"]["candidate_id"], "mh_gvns_route_segment_order")
+        self.assertEqual(payload["selected_candidate"]["axis"], "metaheuristics")
+        self.assertEqual(payload["selected_candidate"]["queued_cycle"], "next_metaheuristic_experiment")
+        self.assertEqual(payload["selected_candidate"]["literature_cluster"], "ILS and VNS")
+        selected = payload["queue_summary"]["selected_cycles"]
+        self.assertEqual(len(selected), 1)
+        self.assertEqual(selected[0]["cycle_label"], "next_metaheuristic_experiment")
+        self.assertIn("--candidate-id mh_gvns_route_segment_order", selected[0]["record_command"])
+        self.assertEqual(payload["literature_summary"]["selected_clusters"][0]["cluster"], "ILS and VNS")
+        self.assertEqual(payload["hypothesis_summary"]["selected_hypothesis_count"], 1)
+        self.assertEqual(
+            payload["hypothesis_summary"]["selected_hypotheses"][0]["candidate_id"],
+            "mh_gvns_route_segment_order",
+        )
+        self.assertIn(
+            "--candidate-id mh_gvns_route_segment_order",
+            payload["commands"]["create_record_dry_run"]["command"],
+        )
+        self.assertIn(
+            "--candidate-id mh_gvns_route_segment_order",
+            payload["commands"]["inspect_research_hypotheses"]["command"],
+        )
+        self.assertIn(
+            'inspect_literature_traceability.py --cluster "ILS and VNS"',
+            payload["commands"]["inspect_literature_cluster"]["command"],
+        )
+        self.assertIn(
+            "python scripts/inspect_research_hypotheses.py --candidate-id mh_gvns_route_segment_order",
+            payload["next_commands"],
+        )
+        self.assertTrue(
+            any("--candidate-id mh_gvns_route_segment_order" in command for command in payload["next_commands"])
+        )
+        self.assertEqual(payload["status"], "ready_for_planning_not_execution")
+
     def test_cli_human_output_includes_next_commands_and_anticlaims(self) -> None:
         completed = subprocess.run(
             [sys.executable, str(SCRIPT), "--literature-cluster", "Problem variations"],
@@ -283,6 +321,21 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("scripts/analyze_config_pairwise.py", completed.stdout)
         self.assertIn("Do not claim Euclidean reproduction is complete", completed.stdout)
 
+    def test_cli_human_output_includes_selected_candidate(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, str(SCRIPT), "--candidate-id", "mh_gvns_route_segment_order"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertIn("Selected candidate:", completed.stdout)
+        self.assertIn("mh_gvns_route_segment_order", completed.stdout)
+        self.assertIn("ILS and VNS", completed.stdout)
+        self.assertIn("--candidate-id mh_gvns_route_segment_order", completed.stdout)
+        self.assertIn("selected hypotheses: 1", completed.stdout)
+
     def test_cli_rejects_incomplete_candidate_arguments(self) -> None:
         completed = subprocess.run(
             [sys.executable, str(SCRIPT), "--candidate-algorithm", "ils"],
@@ -313,6 +366,25 @@ class NextSessionPreflightTests(unittest.TestCase):
 
         self.assertEqual(completed.returncode, 2)
         self.assertIn("candidate config label must be distinct from required control labels", completed.stderr)
+
+    def test_cli_rejects_candidate_id_that_conflicts_with_axis(self) -> None:
+        completed = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--axis",
+                "metaheuristics",
+                "--candidate-id",
+                "ls_segment_boundary_shift",
+            ],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertEqual(completed.returncode, 2)
+        self.assertIn("belongs to axis 'local_search'", completed.stderr)
 
     def test_cli_rejects_unknown_literature_cluster(self) -> None:
         completed = subprocess.run(

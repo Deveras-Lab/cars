@@ -41,6 +41,7 @@ def build_payload(
     axis: str | None = None,
     cycle_label: str | None = None,
     literature_cluster: str | None = None,
+    candidate_id: str | None = None,
     candidate_algorithm: str | None = None,
     candidate_config: str | None = None,
 ) -> dict[str, Any]:
@@ -49,9 +50,25 @@ def build_payload(
     root = root.resolve()
     readiness = load_readiness_manifest(root)
     queue = queue_inspector.load_queue(root)
+    hypothesis_protocol = research_hypotheses.load_protocol(root)
+    candidate_row = _candidate_row(
+        hypothesis_protocol,
+        candidate_id=candidate_id,
+        axis=axis,
+        cycle_label=cycle_label,
+        literature_cluster=literature_cluster,
+    )
+    if candidate_row:
+        axis = axis or str(candidate_row.get("axis", "")).strip() or None
+        cycle_label = cycle_label or str(candidate_row.get("queued_cycle", "")).strip() or None
+        literature_cluster = (
+            literature_cluster
+            or str(candidate_row.get("literature_cluster", "")).strip()
+            or None
+        )
     literature_protocol = literature_traceability.load_protocol(root)
     literature_clusters = literature_traceability.select_clusters(literature_protocol, literature_cluster)
-    if literature_cluster and not axis and not cycle_label and len(literature_clusters) == 1:
+    if literature_cluster and not candidate_row and not axis and not cycle_label and len(literature_clusters) == 1:
         cluster = literature_clusters[0]
         inferred_cycle = str(cluster.get("queued_cycle", "")).strip()
         if inferred_cycle:
@@ -88,11 +105,11 @@ def build_payload(
     hypothesis_queued_cycle = cycle_label
     if not hypothesis_queued_cycle and not axis and not literature_cluster and cycles:
         hypothesis_queued_cycle = str(cycles[0].get("cycle_label", "")).strip() or None
-    hypothesis_protocol = research_hypotheses.load_protocol(root)
     hypothesis_payload = research_hypotheses.build_payload(
         root,
         hypothesis_protocol,
         axis=axis,
+        candidate_id=candidate_id,
         queued_cycle=hypothesis_queued_cycle,
         cluster=literature_cluster,
     )
@@ -113,6 +130,7 @@ def build_payload(
         literature_cluster,
         axis=axis,
         cycle_label=cycle_label,
+        candidate_id=candidate_id,
         candidate_algorithm=candidate_algorithm,
         candidate_config=candidate_config,
     )
@@ -123,6 +141,7 @@ def build_payload(
         literature_cluster,
         axis=axis,
         cycle_label=cycle_label,
+        candidate_id=candidate_id,
         candidate_algorithm=candidate_algorithm,
         candidate_config=candidate_config,
     )
@@ -146,7 +165,8 @@ def build_payload(
         ),
         "scientific_boundary": _scientific_boundary(readiness),
         "readiness_summary": _readiness_summary(readiness),
-        "queue_summary": _queue_summary(queue_payload),
+        "selected_candidate": _selected_candidate(candidate_row),
+        "queue_summary": _queue_summary(queue_payload, candidate_id=candidate_id),
         "record_readiness": _record_readiness_block(cycle_readiness),
         "cycle_readiness": cycle_readiness,
         "literature_summary": _literature_summary(literature_payload),
@@ -159,6 +179,62 @@ def build_payload(
         "uncertainty": _uncertainty(status, cycle_readiness),
         "anti_claims": readiness.get("anti_claims", []),
     }
+
+
+def _candidate_row(
+    protocol: dict[str, Any],
+    *,
+    candidate_id: str | None,
+    axis: str | None,
+    cycle_label: str | None,
+    literature_cluster: str | None,
+) -> dict[str, Any] | None:
+    if not candidate_id:
+        return None
+    rows = research_hypotheses.select_hypotheses(protocol, candidate_id=candidate_id)
+    if len(rows) != 1:
+        raise ValueError(f"candidate_id must select exactly one hypothesis: {candidate_id}")
+    row = rows[0]
+    row_axis = str(row.get("axis", "")).strip()
+    row_cycle = str(row.get("queued_cycle", "")).strip()
+    row_cluster = str(row.get("literature_cluster", "")).strip()
+    if axis and row_axis and axis != row_axis:
+        raise ValueError(f"candidate_id {candidate_id!r} belongs to axis {row_axis!r}, not {axis!r}")
+    if cycle_label and row_cycle and cycle_label != row_cycle:
+        raise ValueError(
+            f"candidate_id {candidate_id!r} is queued for {row_cycle!r}, not {cycle_label!r}"
+        )
+    if literature_cluster and row_cluster and literature_cluster != row_cluster:
+        raise ValueError(
+            f"candidate_id {candidate_id!r} belongs to literature cluster {row_cluster!r}, "
+            f"not {literature_cluster!r}"
+        )
+    return row
+
+
+def _selected_candidate(row: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not row:
+        return None
+    return {
+        "candidate_id": row.get("candidate_id"),
+        "short_name": row.get("short_name"),
+        "axis": row.get("axis"),
+        "queued_cycle": row.get("queued_cycle"),
+        "literature_cluster": row.get("literature_cluster"),
+        "required_gate": row.get("required_gate"),
+        "planned_result_evidence_label": row.get("planned_result_evidence_label"),
+        "claim_status_before_execution": row.get("claim_status_before_execution"),
+        "next_command": row.get("next_command"),
+    }
+
+
+def _record_command_with_candidate(command: str, candidate_id: str | None) -> str:
+    command = str(command or "").strip()
+    if not command or not candidate_id:
+        return command
+    if " --candidate-id " in f" {command} ":
+        return command
+    return f"{command} --candidate-id {shlex.quote(candidate_id)}"
 
 
 def _cycle_readiness(root: Path, cycle: dict[str, Any]) -> dict[str, Any]:
@@ -273,12 +349,16 @@ def _record_readiness_block(cycle_readiness: list[dict[str, Any]]) -> dict[str, 
     }
 
 
-def _queue_summary(queue_payload: dict[str, Any]) -> dict[str, Any]:
+def _queue_summary(queue_payload: dict[str, Any], *, candidate_id: str | None = None) -> dict[str, Any]:
     cycles = queue_payload.get("selected_cycles", [])
     selected = []
     for cycle in cycles:
         if not isinstance(cycle, dict):
             continue
+        record_command = _record_command_with_candidate(
+            str(cycle.get("record_command", "")),
+            candidate_id,
+        )
         selected.append(
             {
                 "priority": cycle.get("priority"),
@@ -286,7 +366,7 @@ def _queue_summary(queue_payload: dict[str, Any]) -> dict[str, Any]:
                 "axis": cycle.get("axis"),
                 "required_gate": cycle.get("required_gate"),
                 "planned_evidence_label": cycle.get("planned_evidence_label"),
-                "record_command": cycle.get("record_command"),
+                "record_command": record_command,
                 "candidate_command_hint": cycle.get("candidate_command_hint"),
             }
         )
@@ -433,7 +513,10 @@ def _hypothesis_command(
     axis: str | None = None,
     cycle_label: str | None = None,
     literature_cluster: str | None = None,
+    candidate_id: str | None = None,
 ) -> str:
+    if candidate_id:
+        return f"python scripts/inspect_research_hypotheses.py --candidate-id {shlex.quote(candidate_id)}"
     if literature_cluster:
         return f"python scripts/inspect_research_hypotheses.py --cluster {json.dumps(literature_cluster)}"
     if cycle_label:
@@ -450,6 +533,7 @@ def _command_catalog(
     *,
     axis: str | None = None,
     cycle_label: str | None = None,
+    candidate_id: str | None = None,
     candidate_algorithm: str | None = None,
     candidate_config: str | None = None,
 ) -> dict[str, Any]:
@@ -502,11 +586,19 @@ def _command_catalog(
             "source": "scripts/inspect_direct_benchmark_extraction.py",
         },
         "inspect_research_hypotheses": {
-            "command": _hypothesis_command(axis=axis, cycle_label=cycle_label, literature_cluster=literature_cluster),
+            "command": _hypothesis_command(
+                axis=axis,
+                cycle_label=cycle_label,
+                literature_cluster=literature_cluster,
+                candidate_id=candidate_id,
+            ),
             "source": "scripts/inspect_research_hypotheses.py",
         },
         "create_record_dry_run": {
-            "command": str(selected_cycle.get("record_command", "")),
+            "command": _record_command_with_candidate(
+                str(selected_cycle.get("record_command", "")),
+                candidate_id,
+            ),
             "source": "research_cycle_queue_v1",
         },
         "check_record_readiness": {
@@ -582,6 +674,7 @@ def _next_commands(
     *,
     axis: str | None = None,
     cycle_label: str | None = None,
+    candidate_id: str | None = None,
     candidate_algorithm: str | None = None,
     candidate_config: str | None = None,
 ) -> list[str]:
@@ -594,6 +687,9 @@ def _next_commands(
     ]
     if literature_cluster:
         commands.append(f"python scripts/inspect_literature_traceability.py --cluster {json.dumps(literature_cluster)}")
+    if candidate_id:
+        commands.append(f"python scripts/inspect_research_hypotheses.py --candidate-id {shlex.quote(candidate_id)}")
+    elif literature_cluster:
         commands.append(f"python scripts/inspect_research_hypotheses.py --cluster {json.dumps(literature_cluster)}")
     elif cycle_label:
         commands.append(f"python scripts/inspect_research_hypotheses.py --queued-cycle {cycle_label}")
@@ -617,7 +713,10 @@ def _next_commands(
                 )
             commands.append(inspect_command)
             commands.append(f"python scripts/inspect_research_hypotheses.py --queued-cycle {label}")
-        record_command = str(cycle.get("record_command", "")).strip()
+        record_command = _record_command_with_candidate(
+            str(cycle.get("record_command", "")).strip(),
+            candidate_id,
+        )
         if record_command:
             commands.append(record_command)
         for focused_command in cycle.get("focused_test_commands", []):
@@ -687,8 +786,21 @@ def format_human(payload: dict[str, Any]) -> str:
         f"Primary validation: {primary.get('track')} ({primary.get('status')})",
         f"Euclidean boundary: {euclidean.get('track')} ({euclidean.get('status')})",
         "",
-        "Selected queue cycles:",
     ]
+    candidate = payload.get("selected_candidate")
+    if isinstance(candidate, dict):
+        lines.extend(
+            [
+                "Selected candidate:",
+                f"- {candidate.get('candidate_id')} ({candidate.get('short_name')})",
+                f"  axis: {candidate.get('axis')}",
+                f"  queued cycle: {candidate.get('queued_cycle') or 'not_in_immediate_queue'}",
+                f"  literature cluster: {candidate.get('literature_cluster')}",
+                f"  status: {candidate.get('claim_status_before_execution')}",
+                "",
+            ]
+        )
+    lines.append("Selected queue cycles:")
     for cycle in payload["queue_summary"].get("selected_cycles", []):
         lines.extend(
             [
@@ -828,6 +940,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--axis", help="Filter queued cycles by research axis.")
     parser.add_argument("--cycle-label", help="Select a specific queued cycle label.")
     parser.add_argument("--literature-cluster", help="Select a specific literature cluster.")
+    parser.add_argument("--candidate-id", help="Select one research-hypothesis registry candidate_id.")
     parser.add_argument(
         "--candidate-algorithm",
         choices=sorted(queue_inspector.RUNNER_CONFIG_FLAG_BY_ALGORITHM),
@@ -850,6 +963,7 @@ def main() -> int:
             axis=args.axis,
             cycle_label=args.cycle_label,
             literature_cluster=args.literature_cluster,
+            candidate_id=args.candidate_id,
             candidate_algorithm=args.candidate_algorithm,
             candidate_config=args.candidate_config,
         )
