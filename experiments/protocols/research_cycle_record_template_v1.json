@@ -1,0 +1,206 @@
+{
+  "protocol_label": "research_cycle_record_template_v1",
+  "date": "2026-06-12",
+  "status": "active",
+  "research_axis": "experiment_infrastructure",
+  "evidence_label": "diagnostic_evidence",
+  "purpose": "Machine-readable contract for the fillable research-cycle record used before new CaRS metaheuristic, local-search, or problem-variation cycles.",
+  "validation_track": {
+    "primary_track": "noneuclidean_explicit_matrix_first",
+    "instance_class": "noneuclidean",
+    "euclidean_status": "diagnostic-only unless EUC_2D/VECTOR semantics are resolved by primary evidence"
+  },
+  "work_units_kind": "solution_cost_calls",
+  "report": "docs/reproducibility/research-cycle-record-template.md",
+  "baseline_manifest": "experiments/baselines/baseline_manifest.json",
+  "metrics_contract": {
+    "report": "docs/reproducibility/experiment-metrics-contract.md",
+    "protocol": "experiments/protocols/experiment_metrics_contract_v1.json"
+  },
+  "related_gates": [
+    "docs/reproducibility/metaheuristic-experiment-gate.md",
+    "docs/reproducibility/local-search-move-ablation-gate.md",
+    "docs/reproducibility/problem-variation-formalization-gate.md",
+    "docs/reproducibility/city-car-availability-grasp-construction-gate.md"
+  ],
+  "required_sections": [
+    "cycle_header",
+    "scientific_boundary",
+    "hypothesis_and_failure_mode",
+    "baselines_and_controls",
+    "validation_set",
+    "metrics_contract",
+    "implementation_plan",
+    "required_tests",
+    "result_artifacts",
+    "interpretation_boundary",
+    "closeout_checklist"
+  ],
+  "required_phases": [
+    {
+      "name": "pre_implementation_record",
+      "required": true,
+      "minimum_evidence": [
+        "cycle header",
+        "scientific boundary",
+        "hypothesis and failure mode",
+        "baseline manifest controls",
+        "validation set",
+        "implementation plan"
+      ]
+    },
+    {
+      "name": "execution_record",
+      "required": true,
+      "minimum_evidence": [
+        "required tests",
+        "exact commands",
+        "seed policy",
+        "budget and stopping criterion",
+        "raw and processed output paths"
+      ]
+    },
+    {
+      "name": "closeout_record",
+      "required": true,
+      "minimum_evidence": [
+        "interpretation boundary",
+        "evidence labels",
+        "roadmap update",
+        "artifact-index update",
+        "dirty worktree scope"
+      ]
+    }
+  ],
+  "required_fields": {
+    "cycle_header": [
+      "cycle_label",
+      "date",
+      "research_axis",
+      "gate_followed",
+      "cycle_owned_files",
+      "out_of_scope_dirty_entries"
+    ],
+    "scientific_boundary": [
+      "sbpo_semantics_touched",
+      "variation_semantics_touched",
+      "rust_or_exact_semantics_touched",
+      "euclidean_use_policy",
+      "primary_validation_track",
+      "planned_evidence_label"
+    ],
+    "hypothesis_and_failure_mode": [
+      "hypothesis",
+      "expected_mechanism",
+      "failure_mode",
+      "falsification_signal",
+      "broader_followup_threshold"
+    ],
+    "baselines_and_controls": [
+      "baseline_manifest",
+      "global_control_registry",
+      "scoped_variant_comparators",
+      "scoped_comparator_use_policy",
+      "selected_controls",
+      "control_relevance",
+      "exact_reference_artifact",
+      "omitted_control_justification"
+    ],
+    "validation_set": [
+      "instance_class",
+      "instance_paths",
+      "max_city_count",
+      "exact_reference_policy",
+      "scenario_or_config_path",
+      "skip_exact_policy"
+    ],
+    "metrics_contract": [
+      "metrics_contract_report",
+      "metrics_contract_protocol",
+      "required_metric_families",
+      "time_to_best_policy",
+      "exact_gap_metric_policy",
+      "statistical_comparison_policy"
+    ],
+    "implementation_plan": [
+      "representation",
+      "operators",
+      "parser_evaluator_exact_changes",
+      "repair_or_infeasibility_handling",
+      "seed_policy",
+      "budget_and_stopping",
+      "expected_outputs"
+    ],
+    "required_tests": [
+      "unit_tests",
+      "regression_tests",
+      "readiness_preflight_command",
+      "focused_smoke_command",
+      "full_python_command",
+      "rust_command_or_not_required",
+      "hygiene_validator_command"
+    ],
+    "result_artifacts": [
+      "raw_csv",
+      "summary_csv",
+      "pairwise_csv_when_controlled",
+      "report_path",
+      "roadmap_update",
+      "artifact_index_update"
+    ],
+    "interpretation_boundary": [
+      "allowed_claims_if_successful",
+      "forbidden_claims",
+      "exact_gap_policy",
+      "euclidean_policy",
+      "remaining_hypotheses"
+    ],
+    "closeout_checklist": [
+      "commands_recorded",
+      "seeds_budget_scenarios_outputs_recorded",
+      "outputs_saved",
+      "evidence_labels_checked",
+      "pairwise_comparison_when_controlled",
+      "focused_tests_run",
+      "full_python_suite_run",
+      "rust_tests_run_or_not_required",
+      "hygiene_validator_run",
+      "roadmap_and_artifact_index_updated",
+      "dirty_worktree_scope_listed"
+    ]
+  },
+  "required_evidence_labels": [
+    "diagnostic_evidence",
+    "new_heuristic_result",
+    "new_variant_model_scaffold",
+    "new_variant_exact_result",
+    "new_variant_heuristic_result",
+    "hypothesis"
+  ],
+  "minimum_next_session_gates": [
+    "identify research axis",
+    "inspect git status and list cycle-owned changes",
+    "create or update research-cycle record",
+    "state hypothesis and failure mode",
+    "choose comparison controls from baseline manifest",
+    "use non-Euclidean explicit-matrix instances first",
+    "keep exact references enabled where feasible",
+    "record seeds, budget, scenario config, and output paths",
+    "apply minimum experiment metrics contract",
+    "run research-cycle execution-readiness preflight",
+    "write raw CSV plus summary and pairwise outputs when stochastic",
+    "update roadmap and artifact index",
+    "run focused tests and full Python suite",
+    "run Rust tests if Rust code or exact-baseline claims are touched",
+    "keep Euclidean claims diagnostic"
+  ],
+  "forbidden_claims": [
+    "Do not claim the broad project objective is complete from one cycle record.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not claim local Euclidean costs below paper values are improvements on the same paper instances.",
+    "Do not promote a heuristic baseline from a smoke-only cycle.",
+    "Do not report exact gaps from heuristic-only evidence.",
+    "Do not label new variant results as SBPO 2025 reproduction.",
+    "Do not claim the local memetic implementation is the unavailable original SBPO 2025 memetic implementation."
+  ]
+}

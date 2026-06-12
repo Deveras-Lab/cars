@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "date": "2026-06-12",
+  "protocol_label": "city_car_availability_grasp_pickup_lookahead_confirm_v1",
+  "status": "executed",
+  "description": "Six-instance exact-anchored confirmation for the GRASP+VND pickup-lookahead construction diagnostic on city-car pickup availability scenarios.",
+  "execution_reports": [
+    "docs/reproducibility/city-car-availability-grasp-pickup-lookahead-confirm-b600-report.md"
+  ],
+  "source_artifacts": [
+    "docs/reproducibility/city-car-availability-grasp-pickup-lookahead-smoke-report.md",
+    "experiments/protocols/city_car_availability_grasp_pickup_lookahead_smoke_v1.json",
+    "docs/reproducibility/next-session-roadmap.md"
+  ],
+  "evidence_label_after_execution": "new_variant_heuristic_result",
+  "exact_reference_policy": {
+    "skip_exact": false,
+    "rationale": "The three-instance smoke suggested mixed behavior for pickup lookahead. This confirmation restores the six-instance exact-known non-Euclidean subset before any full29 expansion.",
+    "required_exact_fields": [
+      "exact_cost",
+      "gap_to_exact_percent",
+      "all_available_exact_cost",
+      "delta_vs_all_available_exact",
+      "gap_vs_all_available_percent"
+    ],
+    "forbidden_claims": [
+      "Do not interpret this as an SBPO 2025 reproduction result.",
+      "Do not extrapolate exact gaps to all 29 non-Euclidean rows.",
+      "Do not interpret Euclidean behavior.",
+      "Do not promote pickup lookahead to a baseline from this confirmation."
+    ]
+  },
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 6,
+    "max_cities": 14,
+    "max_states": 25000000,
+    "scope": "exact-anchored six-instance subset used by the executed city-car availability paired protocol",
+    "euclidean_status": "excluded_until_euc2d_vector_semantics_are_resolved"
+  },
+  "scenario_config": "experiments/protocols/city_car_availability_dynamic_v1.json",
+  "scenarios": [
+    "all",
+    "even_primary_only",
+    "last_city_primary_only"
+  ],
+  "budget": 600,
+  "runs_per_instance_scenario_heuristic": 10,
+  "seed_base": 20260612,
+  "work_units_kind": "solution_cost_calls",
+  "heuristics": [
+    {
+      "algorithm": "grasp_vnd",
+      "role": "historical availability-aware GRASP+VND comparator",
+      "parameters": {
+        "grasp_iterations": 100,
+        "grasp_rcl_size": 2,
+        "grasp_construction_profile": "edge",
+        "grasp_local_search_passes": 1
+      }
+    },
+    {
+      "algorithm": "grasp_pickup_lookahead",
+      "role": "GRASP+VND comparator with candidate-city pickup lookahead construction",
+      "parameters": {
+        "grasp_iterations": 100,
+        "grasp_rcl_size": 2,
+        "grasp_construction_profile": "pickup_lookahead",
+        "grasp_local_search_passes": 1
+      }
+    }
+  ],
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car",
+    "data/instances/noneuclidean/Peru13n.car",
+    "data/instances/noneuclidean/Libia14n.car",
+    "data/instances/noneuclidean/BrasilRJ14n.car"
+  ],
+  "outputs_after_execution": [
+    {
+      "budget": 600,
+      "raw_runs": "experiments/runs/city_car_availability_grasp_pickup_lookahead_confirm_b600.csv",
+      "summary": "experiments/runs/city_car_availability_grasp_pickup_lookahead_confirm_b600_summary.csv",
+      "pairwise": "experiments/runs/city_car_availability_grasp_pickup_lookahead_confirm_b600_pairwise.csv",
+      "pairwise_by_instance": "experiments/runs/city_car_availability_grasp_pickup_lookahead_confirm_b600_pairwise_by_instance.csv",
+      "pairwise_summary": "experiments/runs/city_car_availability_grasp_pickup_lookahead_confirm_b600_pairwise_summary.csv"
+    }
+  ],
+  "recommended_command": "python scripts/run_city_car_availability_smoke.py --max-cities 14 --max-states 25000000 --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car --scenarios all --scenario-config experiments/protocols/city_car_availability_dynamic_v1.json --heuristic grasp_vnd --heuristic grasp_pickup_lookahead --heuristic-runs 10 --heuristic-budget 600 --grasp-iterations 100 --grasp-rcl-size 2 --grasp-local-search-passes 1 --analysis-scope city_car_availability_grasp_pickup_lookahead_confirm_b600 --output experiments/runs/city_car_availability_grasp_pickup_lookahead_confirm_b600.csv --summary-output experiments/runs/city_car_availability_grasp_pickup_lookahead_confirm_b600_summary.csv",
+  "recommended_pairwise_command": "python scripts/analyze_city_car_availability_pairwise.py --input experiments/runs/city_car_availability_grasp_pickup_lookahead_confirm_b600.csv --pair pickup_lookahead_vs_grasp:grasp_pickup_lookahead:grasp_vnd --protocol-label city_car_availability_grasp_pickup_lookahead_confirm_v1_pairwise --budget-label b600 --evidence-label new_variant_heuristic_result --analysis-scope city_car_availability_grasp_pickup_lookahead_confirm_pairwise_b600 --output experiments/runs/city_car_availability_grasp_pickup_lookahead_confirm_b600_pairwise.csv --instance-output experiments/runs/city_car_availability_grasp_pickup_lookahead_confirm_b600_pairwise_by_instance.csv --summary-output experiments/runs/city_car_availability_grasp_pickup_lookahead_confirm_b600_pairwise_summary.csv",
+  "analysis_plan": [
+    "Verify exact-reference fields remain populated for all rows.",
+    "Compare pickup-lookahead construction against historical grasp_vnd on the six-instance exact-known non-Euclidean subset.",
+    "Check whether the three-instance smoke signal survives six-instance confirmation.",
+    "Do not select a baseline from this confirmation alone."
+  ],
+  "executed_interpretation": [
+    "Exact-reference fields are populated and all rows have status ok.",
+    "On the six-instance exact-anchored subset, all three tested availability scenarios have the same exact optimum values as the all-available reference.",
+    "At budget 600, pickup lookahead has worse mean gap than historical grasp_vnd on all, even_primary_only, and last_city_primary_only.",
+    "The earlier three-instance positive signal on all and even_primary_only does not survive this six-instance confirmation.",
+    "The pickup-lookahead construction should remain a negative diagnostic and should not be expanded to full29 without redesign."
+  ]
+}

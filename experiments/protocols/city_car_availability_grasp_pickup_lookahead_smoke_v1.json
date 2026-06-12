@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "date": "2026-06-12",
+  "protocol_label": "city_car_availability_grasp_pickup_lookahead_smoke_v1",
+  "status": "executed",
+  "description": "Exact-anchored smoke protocol for a GRASP+VND construction diagnostic that scores each candidate city by the current pickup-feasible edge plus one pickup-feasible outgoing lookahead from the candidate city.",
+  "execution_reports": [
+    "docs/reproducibility/city-car-availability-grasp-pickup-lookahead-smoke-report.md"
+  ],
+  "source_artifacts": [
+    "docs/reproducibility/city-car-availability-exact-anchor-budget-sensitivity-b2400-report.md",
+    "docs/reproducibility/city-car-availability-ils-route-dp-smoke-report.md",
+    "docs/reproducibility/next-session-roadmap.md"
+  ],
+  "evidence_label_after_execution": "new_variant_heuristic_result",
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 3,
+    "max_cities": 12,
+    "max_states": 2000000,
+    "scope": "small exact-anchored availability-aware GRASP construction smoke",
+    "euclidean_status": "excluded_until_euc2d_vector_semantics_are_resolved"
+  },
+  "scenario_config": "experiments/protocols/city_car_availability_dynamic_v1.json",
+  "scenarios": [
+    "all",
+    "even_primary_only",
+    "last_city_primary_only"
+  ],
+  "budget": 600,
+  "runs_per_instance_scenario_heuristic": 3,
+  "seed_base": 20260612,
+  "work_units_kind": "solution_cost_calls",
+  "heuristics": [
+    {
+      "algorithm": "grasp_vnd",
+      "role": "historical availability-aware GRASP+VND comparator",
+      "parameters": {
+        "grasp_iterations": 40,
+        "grasp_rcl_size": 2,
+        "grasp_construction_profile": "edge",
+        "grasp_local_search_passes": 1
+      }
+    },
+    {
+      "algorithm": "grasp_pickup_lookahead",
+      "role": "GRASP+VND comparator with candidate-city pickup lookahead construction",
+      "parameters": {
+        "grasp_iterations": 40,
+        "grasp_rcl_size": 2,
+        "grasp_construction_profile": "pickup_lookahead",
+        "grasp_local_search_passes": 1
+      }
+    }
+  ],
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car"
+  ],
+  "outputs_after_execution": [
+    {
+      "budget": 600,
+      "raw_runs": "experiments/runs/city_car_availability_grasp_pickup_lookahead_smoke.csv",
+      "summary": "experiments/runs/city_car_availability_grasp_pickup_lookahead_smoke_summary.csv",
+      "pairwise": "experiments/runs/city_car_availability_grasp_pickup_lookahead_smoke_pairwise.csv",
+      "pairwise_by_instance": "experiments/runs/city_car_availability_grasp_pickup_lookahead_smoke_pairwise_by_instance.csv",
+      "pairwise_summary": "experiments/runs/city_car_availability_grasp_pickup_lookahead_smoke_pairwise_summary.csv"
+    }
+  ],
+  "recommended_command": "python scripts/run_city_car_availability_smoke.py --max-cities 12 --max-states 2000000 --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --scenarios all --scenario-config experiments/protocols/city_car_availability_dynamic_v1.json --heuristic grasp_vnd --heuristic grasp_pickup_lookahead --heuristic-runs 3 --heuristic-budget 600 --grasp-iterations 40 --grasp-rcl-size 2 --grasp-local-search-passes 1 --analysis-scope city_car_availability_grasp_pickup_lookahead_smoke --output experiments/runs/city_car_availability_grasp_pickup_lookahead_smoke.csv --summary-output experiments/runs/city_car_availability_grasp_pickup_lookahead_smoke_summary.csv",
+  "recommended_pairwise_command": "python scripts/analyze_city_car_availability_pairwise.py --input experiments/runs/city_car_availability_grasp_pickup_lookahead_smoke.csv --pair pickup_lookahead_vs_grasp:grasp_pickup_lookahead:grasp_vnd --protocol-label city_car_availability_grasp_pickup_lookahead_smoke_v1_pairwise --budget-label b600 --evidence-label new_variant_heuristic_result --analysis-scope city_car_availability_grasp_pickup_lookahead_pairwise_smoke --output experiments/runs/city_car_availability_grasp_pickup_lookahead_smoke_pairwise.csv --instance-output experiments/runs/city_car_availability_grasp_pickup_lookahead_smoke_pairwise_by_instance.csv --summary-output experiments/runs/city_car_availability_grasp_pickup_lookahead_smoke_pairwise_summary.csv",
+  "analysis_plan": [
+    "Verify that grasp_pickup_lookahead rows are emitted as a separate algorithm label.",
+    "Verify exact-reference fields remain populated.",
+    "Compare pickup-lookahead construction against the historical grasp_vnd construction only as a smoke diagnostic.",
+    "Do not select a baseline from this three-instance smoke."
+  ],
+  "executed_interpretation": [
+    "The runner emits grasp_pickup_lookahead as a separate algorithm label and preserves exact-reference fields.",
+    "At smoke budget 600 on three instances, pickup lookahead improves mean gap versus grasp_vnd on all and even_primary_only.",
+    "The same configuration is worse than grasp_vnd on last_city_primary_only, driven by the Colombia11n restricted-last-city case.",
+    "The profile should remain diagnostic until a larger exact-anchored protocol confirms or refutes the scenario-specific signal."
+  ]
+}

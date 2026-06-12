@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "date": "2026-06-12",
+  "protocol_label": "city_car_availability_ils_route_dp_smoke_v1",
+  "status": "executed",
+  "description": "Exact-anchored smoke protocol for comparing default availability-aware ILS against ILS with fixed-route DP reoptimization in the local-search neighborhood profile.",
+  "execution_reports": [
+    "docs/reproducibility/city-car-availability-ils-route-dp-smoke-report.md"
+  ],
+  "source_artifacts": [
+    "docs/reproducibility/city-car-availability-exact-anchor-budget-sensitivity-b2400-report.md",
+    "docs/reproducibility/city-car-availability-full29-heuristic-only-b2400-report.md"
+  ],
+  "evidence_label_after_execution": "new_variant_heuristic_result",
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 3,
+    "max_cities": 12,
+    "max_states": 25000000,
+    "scope": "small exact-anchored availability-aware ILS route-DP support smoke",
+    "euclidean_status": "excluded_until_euc2d_vector_semantics_are_resolved"
+  },
+  "scenario_config": "experiments/protocols/city_car_availability_dynamic_v1.json",
+  "scenarios": [
+    "all",
+    "even_primary_only",
+    "last_city_primary_only"
+  ],
+  "budget": 600,
+  "runs_per_instance_scenario_heuristic": 3,
+  "seed_base": 20260612,
+  "work_units_kind": "solution_cost_calls",
+  "heuristics": [
+    {
+      "algorithm": "ils",
+      "role": "default availability-aware ILS comparator",
+      "parameters": {
+        "ils_iterations": 100,
+        "ils_perturbation_strength": 2,
+        "ils_local_search_passes": 1,
+        "ils_initialization": "greedy",
+        "ils_rcl_size": 2,
+        "ils_neighborhood_profile": "default",
+        "ils_acceptance": "improvement",
+        "ils_perturbation_profile": "block_reinsert"
+      }
+    },
+    {
+      "algorithm": "ils_route_dp",
+      "role": "ILS comparator using fixed-route DP reoptimization as a local-search intensification neighborhood",
+      "parameters": {
+        "ils_iterations": 100,
+        "ils_perturbation_strength": 2,
+        "ils_local_search_passes": 1,
+        "ils_initialization": "greedy",
+        "ils_rcl_size": 2,
+        "ils_neighborhood_profile": "route_dp",
+        "ils_acceptance": "improvement",
+        "ils_perturbation_profile": "block_reinsert"
+      }
+    }
+  ],
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car"
+  ],
+  "outputs_after_execution": [
+    {
+      "budget": 600,
+      "raw_runs": "experiments/runs/city_car_availability_ils_route_dp_smoke.csv",
+      "summary": "experiments/runs/city_car_availability_ils_route_dp_smoke_summary.csv",
+      "pairwise": "experiments/runs/city_car_availability_ils_route_dp_smoke_pairwise.csv",
+      "pairwise_by_instance": "experiments/runs/city_car_availability_ils_route_dp_smoke_pairwise_by_instance.csv",
+      "pairwise_summary": "experiments/runs/city_car_availability_ils_route_dp_smoke_pairwise_summary.csv"
+    }
+  ],
+  "recommended_command": "python scripts/run_city_car_availability_smoke.py --max-cities 12 --max-states 25000000 --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --scenarios all --scenario-config experiments/protocols/city_car_availability_dynamic_v1.json --heuristic ils --heuristic ils_route_dp --heuristic-runs 3 --heuristic-budget 600 --ils-iterations 100 --ils-perturbation-strength 2 --ils-local-search-passes 1 --ils-initialization greedy --ils-rcl-size 2 --ils-neighborhood-profile default --ils-acceptance improvement --ils-perturbation-profile block_reinsert --analysis-scope city_car_availability_ils_route_dp_smoke --output experiments/runs/city_car_availability_ils_route_dp_smoke.csv --summary-output experiments/runs/city_car_availability_ils_route_dp_smoke_summary.csv",
+  "recommended_pairwise_command": "python scripts/analyze_city_car_availability_pairwise.py --input experiments/runs/city_car_availability_ils_route_dp_smoke.csv --pair route_dp_vs_default:ils_route_dp:ils --protocol-label city_car_availability_ils_route_dp_smoke_v1_pairwise --budget-label smoke_b600 --evidence-label new_variant_heuristic_result --analysis-scope city_car_availability_ils_route_dp_smoke_pairwise --output experiments/runs/city_car_availability_ils_route_dp_smoke_pairwise.csv --instance-output experiments/runs/city_car_availability_ils_route_dp_smoke_pairwise_by_instance.csv --summary-output experiments/runs/city_car_availability_ils_route_dp_smoke_pairwise_summary.csv",
+  "analysis_plan": [
+    "Verify that ils_route_dp rows are emitted as a separate algorithm label.",
+    "Verify exact-reference fields remain populated.",
+    "Compare route-DP intensification against default ILS only as a smoke diagnostic.",
+    "Do not select a baseline from this three-instance smoke."
+  ],
+  "executed_interpretation": [
+    "The runner emits ils_route_dp as a separate algorithm label and preserves exact-reference fields.",
+    "At smoke budget 600 on three instances, default ILS is better than ils_route_dp by mean gap in all three tested scenarios.",
+    "The route-DP intensification should not be promoted from this smoke; any future route-DP work should revise where and how the DP intensification is applied."
+  ]
+}

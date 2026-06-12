@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "description": "Dynamic city-car pickup availability scenarios for exact-DP smoke checks across different instance sizes.",
+  "scenarios": [
+    {
+      "name": "even_primary_only",
+      "description": "Only car 1 is available for pickups at even 1-based city ids.",
+      "availability_rule": "even_primary_only"
+    },
+    {
+      "name": "last_city_primary_only",
+      "description": "Only car 1 is available for pickups at the largest city id.",
+      "availability_rule": "last_city_primary_only"
+    }
+  ]
+}

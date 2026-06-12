@@ -1,0 +1,241 @@
+{
+  "audit_label": "research_platform_readiness_v1",
+  "date": "2026-06-12",
+  "status": "active",
+  "evidence_label": "diagnostic_evidence",
+  "overall_assessment": "ready_for_incremental_noneuclidean_research_not_goal_complete",
+  "report": "docs/reproducibility/research-platform-readiness-audit.md",
+  "core_protocols": [
+    "docs/reproducibility/research-platform-protocol.md",
+    "docs/reproducibility/next-session-roadmap.md",
+    "docs/reproducibility/reproducibility-artifact-index.md",
+    "experiments/protocols/research_cycle_queue_v1.json"
+  ],
+  "evidence_classes": [
+    "paper_claim",
+    "validated_reproduction",
+    "diagnostic_evidence",
+    "new_heuristic_result",
+    "new_variant_model_scaffold",
+    "new_variant_exact_result",
+    "new_variant_heuristic_support",
+    "new_variant_heuristic_result",
+    "new_variant_heuristic_result_without_exact_reference",
+    "hypothesis"
+  ],
+  "scientific_tracks": [
+    {
+      "track": "sbpo_noneuclidean_explicit_matrix",
+      "status": "primary_validation_ready",
+      "allowed_claim": "validated_reproduction on checked non-Euclidean exact-known subsets",
+      "evidence": [
+        "docs/reproducibility/reproducibility-executive-report.md",
+        "docs/reproduction/rust-glpk-pass-report.md",
+        "docs/theory/cars_variant.md"
+      ],
+      "limits": [
+        "exact validation is strongest on small/exact-known subsets",
+        "heuristic results remain local workspace contributions unless a protocol says otherwise"
+      ]
+    },
+    {
+      "track": "sbpo_euclidean_euc2d_vector",
+      "status": "diagnostic_blocked",
+      "allowed_claim": "unresolved EUC_2D/VECTOR conversion blocker",
+      "evidence": [
+        "docs/reproducibility/euc2d-vector-semantics-sweep-report.md",
+        "docs/reproducibility/technical-audit-report.md"
+      ],
+      "limits": [
+        "do not claim Euclidean reproduction",
+        "do not interpret local Euclidean costs below paper values as paper-instance improvements"
+      ]
+    }
+  ],
+  "research_axes": [
+    {
+      "axis": "metaheuristics",
+      "readiness": "ready_with_controls_and_gates",
+      "current_controls": [
+        "ils_p2_block_default",
+        "grasp_rcl2_lsp1",
+        "memetic_p50_lp1"
+      ],
+      "evidence": [
+        "docs/reproducibility/ils-block-reinsert-confirmation-report.md",
+        "docs/reproducibility/equal-budget-pairwise-analysis-report.md",
+        "docs/reproducibility/metaheuristic-experiment-gate.md",
+        "docs/reproducibility/city-car-availability-grasp-construction-gate.md"
+      ],
+      "next_actions": [
+        "use hard solution_cost_calls budgets",
+        "keep non-Euclidean exact-known instances as primary validation",
+        "follow the generic metaheuristic experiment gate before baseline promotion",
+        "run gate protocols before baseline changes"
+      ]
+    },
+    {
+      "axis": "local_search",
+      "readiness": "ready_for_incremental_moves_and_ablations",
+      "evidence": [
+        "docs/reproducibility/local-search-ablation-report.md",
+        "docs/reproducibility/fixed-route-reoptimization-report.md",
+        "docs/reproducibility/ils-segment-rebuild-dp-report.md"
+      ],
+      "next_actions": [
+        "add focused unit tests for every new move",
+        "measure move contribution in isolation",
+        "avoid broad claims from smoke-scale diagnostics"
+      ]
+    },
+    {
+      "axis": "problem_variations",
+      "readiness": "three_variants_active_with_scoped_evidence",
+      "implemented_variants": [
+        "arbitrary_return_city_set",
+        "city_car_pickup_availability",
+        "asymmetric_travel_costs"
+      ],
+      "evidence": [
+        "docs/theory/arbitrary_return_cities_variant.md",
+        "docs/theory/city_car_availability_variant.md",
+        "docs/theory/asymmetric_travel_costs_variant.md",
+        "docs/reproducibility/return-set-variation-full17-report.md",
+        "docs/reproducibility/city-car-availability-paired-b1200-report.md",
+        "docs/reproducibility/asymmetric-travel-confirm-r10-b600-b1200-report.md",
+        "experiments/protocols/asymmetric_travel_confirm_r10_b600_b1200_v1.json"
+      ],
+      "next_actions": [
+        "formalize any new variation in docs/theory before coding",
+        "keep exact checks on small non-Euclidean instances",
+        "label variation outputs separately from SBPO reproduction"
+      ]
+    },
+    {
+      "axis": "experiment_infrastructure",
+      "readiness": "usable_with_hygiene_risk",
+      "evidence": [
+        "docs/reproducibility/research-platform-protocol.md",
+        "docs/reproducibility/reproducibility-artifact-index.md",
+        "docs/reproducibility/next-session-roadmap.md",
+        "experiments/protocols/research_cycle_queue_v1.json"
+      ],
+      "next_actions": [
+        "keep artifact index current",
+        "add protocol/result validation as the report count grows",
+        "inspect git status before closing each cycle"
+      ]
+    }
+  ],
+  "recommended_next_sessions": [
+    {
+      "name": "next_metaheuristic_experiment",
+      "axis": "metaheuristics",
+      "evidence_base": "docs/reproducibility/equal-budget-pairwise-analysis-report.md",
+      "required_gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "candidate_families": [
+        "ALNS destroy/repair",
+        "VNS or GVNS route-segment neighborhoods",
+        "structural ILS perturbation"
+      ]
+    },
+    {
+      "name": "availability_grasp_segment_stability_candidate",
+      "axis": "metaheuristics",
+      "required_gate": "docs/reproducibility/city-car-availability-grasp-construction-gate.md"
+    },
+    {
+      "name": "protocol_result_hygiene_validator",
+      "axis": "experiment_infrastructure",
+      "status": "initial_validator_implemented",
+      "implemented_artifacts": [
+        "scripts/validate_reproducibility_hygiene.py",
+        "docs/reproducibility/reproducibility-hygiene-validator-report.md"
+      ],
+      "implemented_checks": [
+                "protocol JSON parsing",
+                "minimum execution/gate protocol metadata checks",
+                "repeated-run seed policy and structured-output checks",
+                "research-platform readiness manifest contract checks",
+                "research-cycle template and filled-record contract checks",
+                "research-cycle queue contract checks",
+                "recommended next-session research-axis coverage checks",
+                "research-platform readiness handoff synchronization checks",
+                "evidence label vocabulary",
+                "non-Euclidean validation-track Euclidean boundary",
+                "skip-exact forbidden claims",
+                "critical artifact path references",
+                "critical navigation document references",
+                "roadmap evidence-anchor label and path checks",
+                "artifact-index coverage for reproducibility Markdown, protocol JSON, Python source modules, Python script files, and Python test files",
+                "calibrated Markdown forbidden-claim phrase scan",
+                "recognized result CSV schemas with --include-csv",
+        "recognized result CSV evidence-label value domains",
+        "recognized result CSV analysis-scope nonblank checks",
+        "recognized result CSV status and work-unit vocabularies",
+        "recognized result CSV budget-flag boolean domains",
+        "recognized result CSV numeric parsability and finite-value checks",
+        "recognized result CSV nonnegative count-cost-time-gap checks",
+        "recognized result CSV pairwise count-sum consistency checks",
+        "recognized segment-diagnostic count-bound checks",
+        "recognized summary and pairwise CSV sibling-source lineage checks",
+        "recognized summary and pairwise CSV aggregate row-count recomputation checks",
+        "recognized summary and pairwise CSV distinct-instance recomputation checks",
+        "recognized hard-budget exact-match and budget-flag count recomputation checks",
+        "recognized pairwise relation and exact-match count recomputation checks",
+        "recognized hard-budget selected continuous metric recomputation checks",
+        "recognized pairwise selected continuous delta and gap recomputation checks",
+        "recognized segment-diagnostic run-count and structural-difference recomputation checks",
+        "recognized segment-diagnostic selected continuous metric recomputation checks"
+      ],
+      "required_inputs": [
+        "experiments/protocols",
+        "docs/reproducibility/reproducibility-artifact-index.md"
+      ]
+    },
+    {
+      "name": "local_search_move_ablation_next",
+      "axis": "local_search",
+      "evidence_base": "docs/reproducibility/local-search-ablation-report.md",
+      "required_gate": "docs/reproducibility/local-search-move-ablation-gate.md",
+      "required_first_artifact": "tests/test_local_search.py"
+    },
+    {
+      "name": "return_set_structural_diagnostics",
+      "axis": "problem_variations",
+      "evidence_base": "docs/reproducibility/return-set-variation-full17-report.md"
+    },
+    {
+      "name": "next_formal_variation",
+      "axis": "problem_variations",
+      "required_gate": "docs/reproducibility/problem-variation-formalization-gate.md",
+      "required_first_artifact": "docs/theory/"
+    }
+  ],
+  "minimum_next_session_gates": [
+    "identify research axis",
+    "inspect git status and list cycle-owned changes",
+    "create or update research-cycle record",
+    "state hypothesis and failure mode",
+    "choose comparison controls from baseline manifest",
+    "use non-Euclidean explicit-matrix instances first",
+    "keep exact references enabled where feasible",
+    "record seeds, budget, scenario config, and output paths",
+    "apply minimum experiment metrics contract",
+    "run research-cycle execution-readiness preflight",
+    "write raw CSV plus summary and pairwise outputs when stochastic",
+    "update roadmap and artifact index",
+    "run focused tests and full Python suite",
+    "run Rust tests if Rust code or exact-baseline claims are touched",
+    "keep Euclidean claims diagnostic"
+  ],
+  "anti_claims": [
+    "Do not claim the broad project objective is complete.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not claim local Euclidean costs below paper values are better solutions to the same paper instances.",
+    "Do not promote diagnostic GRASP construction profiles.",
+    "Do not report exact gaps from full29 heuristic-only evidence.",
+    "Do not label new variant results as SBPO 2025 reproduction.",
+    "Do not claim the local memetic implementation is the original unavailable SBPO 2025 implementation."
+  ]
+}

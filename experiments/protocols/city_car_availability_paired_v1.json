@@ -1,0 +1,146 @@
+{
+  "analysis_scopes_after_execution": [
+    "city_car_availability_paired_b600",
+    "city_car_availability_paired_b1200"
+  ],
+  "budgets": [
+    600,
+    1200
+  ],
+  "date": "2026-06-12",
+  "description": "Executed paired hard-budget protocol for the city-car pickup availability CaRS variation.",
+  "evidence_label_after_execution": "new_variant_heuristic_result",
+  "heuristics": [
+    {
+      "algorithm": "grasp_vnd",
+      "parameters": {
+        "grasp_iterations": 100,
+        "grasp_local_search_passes": 1,
+        "grasp_rcl_size": 2
+      },
+      "role": "GRASP+VND comparator"
+    },
+    {
+      "algorithm": "ils",
+      "parameters": {
+        "ils_acceptance": "improvement",
+        "ils_initialization": "greedy",
+        "ils_iterations": 100,
+        "ils_local_search_passes": 1,
+        "ils_neighborhood_profile": "default",
+        "ils_perturbation_profile": "block_reinsert",
+        "ils_perturbation_strength": 2,
+        "ils_rcl_size": 2
+      },
+      "role": "current strongest exploratory comparator from the smoke"
+    },
+    {
+      "algorithm": "local_search",
+      "parameters": {
+        "local_search_passes": 1
+      },
+      "role": "sanity baseline"
+    },
+    {
+      "algorithm": "memetic",
+      "parameters": {
+        "memetic_iterations": 100,
+        "memetic_local_passes": 1,
+        "memetic_population_size": 50
+      },
+      "role": "availability-aware Python memetic baseline"
+    }
+  ],
+  "hypotheses": [
+    "ILS remains the stronger comparator than GRASP+VND on most availability scenarios under larger paired sampling.",
+    "GRASP+VND may remain competitive on paper_odd_primary_only availability because the smoke gap difference was small.",
+    "Local-search-only remains a sanity baseline and should not be promoted unless it unexpectedly closes the exact gap."
+  ],
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car",
+    "data/instances/noneuclidean/Peru13n.car",
+    "data/instances/noneuclidean/Libia14n.car",
+    "data/instances/noneuclidean/BrasilRJ14n.car"
+  ],
+  "execution_reports": [
+    "docs/reproducibility/city-car-availability-paired-b600-report.md",
+    "docs/reproducibility/city-car-availability-paired-b1200-report.md"
+  ],
+  "limitations": [
+    "This protocol is an executed new-variant heuristic result, not a reproduction result from the SBPO 2025 paper.",
+    "The Python exact DP must solve each restricted-availability scenario; if max_states is exceeded, split exact-small and heuristic-only extensions explicitly.",
+    "Euclidean instances remain excluded until the original EUC_2D/VECTOR semantics are resolved."
+  ],
+  "max_cities": 14,
+  "max_states": 25000000,
+  "outputs_after_execution": [
+    {
+      "budget": 600,
+      "pairwise": "experiments/runs/city_car_availability_paired_b600_pairwise.csv",
+      "pairwise_by_instance": "experiments/runs/city_car_availability_paired_b600_pairwise_by_instance.csv",
+      "pairwise_summary": "experiments/runs/city_car_availability_paired_b600_pairwise_summary.csv",
+      "raw_runs": "experiments/runs/city_car_availability_paired_b600.csv",
+      "summary": "experiments/runs/city_car_availability_paired_b600_summary.csv"
+    },
+    {
+      "budget": 1200,
+      "pairwise": "experiments/runs/city_car_availability_paired_b1200_pairwise.csv",
+      "pairwise_by_instance": "experiments/runs/city_car_availability_paired_b1200_pairwise_by_instance.csv",
+      "pairwise_summary": "experiments/runs/city_car_availability_paired_b1200_pairwise_summary.csv",
+      "raw_runs": "experiments/runs/city_car_availability_paired_b1200.csv",
+      "summary": "experiments/runs/city_car_availability_paired_b1200_summary.csv"
+    }
+  ],
+  "planned_result_status": "new_variant_heuristic_result",
+  "protocol_label": "city_car_availability_paired_v1",
+  "recommended_pairwise_commands": [
+    {
+      "analysis_scope": "city_car_availability_pairwise_b600",
+      "budget_label": "b600",
+      "command": "python scripts/analyze_city_car_availability_pairwise.py --input experiments/runs/city_car_availability_paired_b600.csv --pair ils_vs_grasp:ils:grasp_vnd --pair ils_vs_memetic:ils:memetic --pair grasp_vs_memetic:grasp_vnd:memetic --pair ils_vs_local:ils:local_search --pair grasp_vs_local:grasp_vnd:local_search --pair memetic_vs_local:memetic:local_search --protocol-label city_car_availability_paired_v1_pairwise --budget-label b600 --evidence-label new_variant_heuristic_result --analysis-scope city_car_availability_pairwise_b600 --output experiments/runs/city_car_availability_paired_b600_pairwise.csv --instance-output experiments/runs/city_car_availability_paired_b600_pairwise_by_instance.csv --summary-output experiments/runs/city_car_availability_paired_b600_pairwise_summary.csv"
+    },
+    {
+      "analysis_scope": "city_car_availability_pairwise_b1200",
+      "budget_label": "b1200",
+      "command": "python scripts/analyze_city_car_availability_pairwise.py --input experiments/runs/city_car_availability_paired_b1200.csv --pair ils_vs_grasp:ils:grasp_vnd --pair ils_vs_memetic:ils:memetic --pair grasp_vs_memetic:grasp_vnd:memetic --pair ils_vs_local:ils:local_search --pair grasp_vs_local:grasp_vnd:local_search --pair memetic_vs_local:memetic:local_search --protocol-label city_car_availability_paired_v1_pairwise --budget-label b1200 --evidence-label new_variant_heuristic_result --analysis-scope city_car_availability_pairwise_b1200 --output experiments/runs/city_car_availability_paired_b1200_pairwise.csv --instance-output experiments/runs/city_car_availability_paired_b1200_pairwise_by_instance.csv --summary-output experiments/runs/city_car_availability_paired_b1200_pairwise_summary.csv"
+    }
+  ],
+  "recommended_commands": [
+    {
+      "analysis_scope": "city_car_availability_paired_b600",
+      "budget": 600,
+      "command": "python scripts/run_city_car_availability_smoke.py --max-cities 14 --max-states 25000000 --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car --scenario-config experiments/protocols/city_car_availability_dynamic_v1.json --heuristic grasp_vnd --heuristic ils --heuristic local_search --heuristic memetic --heuristic-runs 10 --heuristic-budget 600 --grasp-iterations 100 --grasp-rcl-size 2 --grasp-local-search-passes 1 --ils-iterations 100 --ils-perturbation-strength 2 --ils-local-search-passes 1 --ils-initialization greedy --ils-rcl-size 2 --ils-neighborhood-profile default --ils-acceptance improvement --ils-perturbation-profile block_reinsert --local-search-passes 1 --memetic-population-size 50 --memetic-iterations 100 --memetic-local-passes 1 --analysis-scope city_car_availability_paired_b600 --output experiments/runs/city_car_availability_paired_b600.csv --summary-output experiments/runs/city_car_availability_paired_b600_summary.csv"
+    },
+    {
+      "analysis_scope": "city_car_availability_paired_b1200",
+      "budget": 1200,
+      "command": "python scripts/run_city_car_availability_smoke.py --max-cities 14 --max-states 25000000 --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car --scenario-config experiments/protocols/city_car_availability_dynamic_v1.json --heuristic grasp_vnd --heuristic ils --heuristic local_search --heuristic memetic --heuristic-runs 10 --heuristic-budget 1200 --grasp-iterations 100 --grasp-rcl-size 2 --grasp-local-search-passes 1 --ils-iterations 100 --ils-perturbation-strength 2 --ils-local-search-passes 1 --ils-initialization greedy --ils-rcl-size 2 --ils-neighborhood-profile default --ils-acceptance improvement --ils-perturbation-profile block_reinsert --local-search-passes 1 --memetic-population-size 50 --memetic-iterations 100 --memetic-local-passes 1 --analysis-scope city_car_availability_paired_b1200 --output experiments/runs/city_car_availability_paired_b1200.csv --summary-output experiments/runs/city_car_availability_paired_b1200_summary.csv"
+    }
+  ],
+  "runs_per_instance_scenario_heuristic": 10,
+  "scenario_config": "experiments/protocols/city_car_availability_dynamic_v1.json",
+  "scenarios": [
+    "all",
+    "city_1_primary_only",
+    "paper_odd_primary_only",
+    "even_primary_only",
+    "last_city_primary_only"
+  ],
+  "schema_version": 1,
+  "seed_base": 20260612,
+  "source_artifacts": [
+    "docs/reproducibility/city-car-availability-hard-budget-smoke-report.md",
+    "experiments/runs/city_car_availability_hard_budget_smoke.csv",
+    "experiments/runs/city_car_availability_hard_budget_smoke_summary.csv"
+  ],
+  "status": "executed",
+  "validation_track": {
+    "euclidean_status": "excluded_until_euc2d_vector_semantics_are_resolved",
+    "instance_class": "noneuclidean",
+    "instances": 6,
+    "scope": "expanded exact-anchored non-Euclidean validation subset"
+  },
+  "work_units_kind": "solution_cost_calls"
+}

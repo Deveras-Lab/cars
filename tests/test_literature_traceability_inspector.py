@@ -1,0 +1,154 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "inspect_literature_traceability.py"
+
+spec = importlib.util.spec_from_file_location("inspect_literature_traceability", SCRIPT)
+assert spec is not None
+inspector = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
+sys.modules[spec.name] = inspector
+spec.loader.exec_module(inspector)
+
+
+class LiteratureTraceabilityInspectorTests(unittest.TestCase):
+    def test_select_specific_cluster_case_insensitive(self) -> None:
+        protocol = inspector.load_protocol(ROOT)
+
+        clusters = inspector.select_clusters(protocol, "aco")
+
+        self.assertEqual(len(clusters), 1)
+        self.assertEqual(clusters[0]["cluster"], "ACO")
+
+    def test_payload_exposes_handoff_fields_without_missing_paths(self) -> None:
+        protocol = inspector.load_protocol(ROOT)
+        clusters = inspector.select_clusters(protocol, "ILS and VNS")
+
+        payload = inspector.build_payload(ROOT, protocol, clusters)
+        cluster = payload["selected_clusters"][0]
+
+        self.assertEqual(payload["missing_paths"], [])
+        self.assertEqual(payload["evidence_label"], "diagnostic_evidence")
+        self.assertEqual(cluster["recommended_axis"], "metaheuristics")
+        self.assertEqual(cluster["queued_cycle"], "next_metaheuristic_experiment")
+        self.assertEqual(
+            cluster["queued_starter_record"],
+            "docs/reproducibility/research-cycle-next-metaheuristic-experiment.md",
+        )
+        self.assertEqual(cluster["claim_status_before_execution"], "hypothesis")
+        self.assertIn("ils_p2_block_default", cluster["required_controls"])
+        self.assertEqual(cluster["queue_binding"]["status"], "queued")
+        self.assertEqual(
+            cluster["literature_basis_details"][0]["support_type"],
+            "direct_cars_tcrp_or_variant",
+        )
+        self.assertEqual(
+            cluster["literature_basis_details"][1]["support_type"],
+            "adjacent_method_or_foundation",
+        )
+        self.assertEqual(
+            cluster["control_requirements"][0]["source_registry"],
+            "baseline_manifest.control_registry",
+        )
+        self.assertIn(
+            "new_heuristic_result",
+            cluster["promotion_requirements"]["allowed_result_labels"],
+        )
+        self.assertIn("three-instance exact-anchored smoke", cluster["minimum_evidence_before_interpretation"])
+        self.assertIn("scripts/create_research_cycle_record.py", cluster["record_command"])
+        self.assertIn("--axis metaheuristics", cluster["record_command"])
+        self.assertTrue(
+            any("inspect_research_cycle_queue.py --cycle-label next_metaheuristic_experiment" in command
+                for command in cluster["start_commands"])
+        )
+        self.assertTrue(
+            any("check_research_cycle_readiness.py" in command for command in cluster["start_commands"])
+        )
+
+    def test_payload_for_nonqueued_cluster_uses_literature_label(self) -> None:
+        protocol = inspector.load_protocol(ROOT)
+        clusters = inspector.select_clusters(protocol, "ACO")
+
+        payload = inspector.build_payload(ROOT, protocol, clusters)
+        cluster = payload["selected_clusters"][0]
+
+        self.assertEqual(payload["missing_paths"], [])
+        self.assertEqual(cluster["queued_cycle"], "")
+        self.assertEqual(cluster["queued_starter_record"], "")
+        self.assertEqual(cluster["queue_binding"]["status"], "not_in_immediate_queue")
+        self.assertIn("--cycle-label literature-aco", cluster["record_command"])
+        self.assertFalse(cluster["control_requirements"][-1]["required"])
+        self.assertEqual(cluster["control_requirements"][-1]["condition"], "where budget allows")
+        self.assertIn("ACO literature supports method diversity only", cluster["promotion_boundary"])
+
+    def test_cli_json_outputs_selected_cluster(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, str(SCRIPT), "--cluster", "Segment-aware local search", "--json"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        payload = json.loads(completed.stdout)
+        cluster = payload["selected_clusters"][0]
+
+        self.assertEqual(payload["selected_cluster_count"], 1)
+        self.assertEqual(cluster["recommended_axis"], "local_search")
+        self.assertEqual(cluster["queued_cycle"], "local_search_move_ablation_next")
+        self.assertIn("local_search_no_new_move_control", cluster["required_controls"])
+        self.assertEqual(
+            cluster["control_requirements"][0]["source_registry"],
+            "local_search_move_ablation_gate",
+        )
+
+    def test_cli_list_outputs_concise_cluster_inventory(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, str(SCRIPT), "--list"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertIn("Literature clusters:", completed.stdout)
+        self.assertIn("ILS and VNS | axis=metaheuristics | queue=queued", completed.stdout)
+        self.assertIn("ACO | axis=metaheuristics | queue=not_in_immediate_queue", completed.stdout)
+
+    def test_cli_human_output_preserves_hypothesis_boundary(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, str(SCRIPT), "--cluster", "Automatic configuration"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertIn("Cluster: Automatic configuration", completed.stdout)
+        self.assertIn("claim status before execution: hypothesis", completed.stdout)
+        self.assertIn("Configuration can overfit", completed.stdout)
+        self.assertIn("train/confirmation split", completed.stdout)
+
+    def test_cli_rejects_unknown_cluster(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, str(SCRIPT), "--cluster", "missing cluster"],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertEqual(completed.returncode, 2)
+        self.assertIn("unknown literature cluster", completed.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

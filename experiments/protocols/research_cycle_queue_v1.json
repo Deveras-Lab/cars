@@ -1,0 +1,226 @@
+{
+  "protocol_label": "research_cycle_queue_v1",
+  "date": "2026-06-12",
+  "status": "planned",
+  "evidence_label": "diagnostic_evidence",
+  "purpose": "Machine-readable queue for the next CaRS research cycles. It orders starter records without executing experiments or promoting baselines.",
+  "validation_track": {
+    "primary": "noneuclidean_explicit_matrix",
+    "euclidean_policy": "diagnostic_only_until_EUC_2D_VECTOR_semantics_are_resolved",
+    "exact_reference_policy": "enable exact references where feasible before heuristic-only expansion"
+  },
+  "work_units_kind": "solution_cost_calls",
+  "baseline_manifest": "experiments/baselines/baseline_manifest.json",
+  "queue_policy": {
+    "selection_rule": "Pick one queued cycle, refresh git status, update its research-cycle record, then follow the referenced gate before implementation.",
+    "do_not_skip": [
+      "research_cycle_record",
+      "axis_gate",
+      "non_euclidean_primary_validation",
+      "focused_tests",
+      "hygiene_validator"
+    ],
+    "forbidden_claims": [
+      "Do not claim Euclidean reproduction is complete.",
+      "Do not promote a heuristic baseline from a starter record or smoke-only cycle.",
+      "Do not report exact gaps from heuristic-only evidence.",
+      "Do not claim the local memetic implementation is the unavailable original SBPO 2025 memetic implementation."
+    ]
+  },
+  "required_phases": [
+    {
+      "phase": "cycle_selection",
+      "required_actions": [
+        "choose one queued cycle",
+        "inspect git status --short",
+        "list cycle-owned files and out-of-scope dirty entries"
+      ]
+    },
+    {
+      "phase": "gate_refresh",
+      "required_actions": [
+        "read the starter research-cycle record",
+        "read the required gate",
+        "refresh hypothesis, controls, validation set, seeds, budget, and output paths"
+      ]
+    },
+    {
+      "phase": "implementation_and_validation",
+      "required_actions": [
+        "add focused tests before or with implementation",
+        "run exact-anchored non-Euclidean smoke when feasible",
+        "save raw, summary, and pairwise outputs when stochastic",
+        "write a report before interpreting the result"
+      ]
+    },
+    {
+      "phase": "closeout",
+      "required_actions": [
+        "run focused tests and full Python suite",
+        "run Rust tests only if Rust, parser, or exact semantics are touched",
+        "run python scripts/validate_reproducibility_hygiene.py --include-csv --json",
+        "update roadmap and artifact index"
+      ]
+    }
+  ],
+  "queued_cycles": [
+    {
+      "priority": 1,
+      "cycle_label": "next_metaheuristic_experiment",
+      "axis": "metaheuristics",
+      "starter_record": "docs/reproducibility/research-cycle-next-metaheuristic-experiment.md",
+      "required_gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "planned_evidence_label": "diagnostic_evidence",
+      "primary_validation_track": "noneuclidean_explicit_matrix",
+      "instance_policy": "smoke on Mauritania10n, Colombia11n, and Angola12n; expand to exact-known non-Euclidean instances up to 14 cities only after smoke passes",
+      "required_controls": [
+        "ils_p2_block_default",
+        "grasp_rcl2_lsp1",
+        "memetic_p50_lp1"
+      ],
+      "execution_template": {
+        "runner": "scripts/run_hard_budget_sweep.py",
+        "pairwise_analyzer": "scripts/analyze_config_pairwise.py",
+        "smoke_instances": [
+          "data/instances/noneuclidean/Mauritania10n.car",
+          "data/instances/noneuclidean/Colombia11n.car",
+          "data/instances/noneuclidean/Angola12n.car"
+        ],
+        "runs": 3,
+        "budgets": [
+          600
+        ],
+        "seed_base": 20260612,
+        "exact_source": "experiments/runs/rust_exact_noneuclidean_upto14.csv",
+        "protocol_label": "next_metaheuristic_experiment_smoke",
+        "evidence_label": "diagnostic_evidence",
+        "analysis_scope": "next_metaheuristic_experiment_smoke",
+        "budget_note": "hard_solution_cost_call_next_metaheuristic_experiment_smoke",
+        "control_labels": [
+          "ils_p2_block_default",
+          "grasp_rcl2_lsp1",
+          "memetic_p50_lp1"
+        ],
+        "outputs": {
+          "raw": "experiments/runs/next_metaheuristic_experiment_smoke_runs.csv",
+          "by_instance": "experiments/runs/next_metaheuristic_experiment_smoke_by_instance.csv",
+          "summary": "experiments/runs/next_metaheuristic_experiment_smoke_summary.csv",
+          "pairwise_runs": "experiments/runs/next_metaheuristic_experiment_smoke_pairwise_runs.csv",
+          "pairwise_by_instance": "experiments/runs/next_metaheuristic_experiment_smoke_pairwise_by_instance.csv",
+          "pairwise_summary": "experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv"
+        },
+        "pairwise": {
+          "protocol_label": "next_metaheuristic_experiment_smoke_pairwise",
+          "evidence_label": "diagnostic_evidence",
+          "analysis_scope": "next_metaheuristic_experiment_smoke_pairwise"
+        }
+      },
+      "minimum_tests": [
+        "focused tests for new operator semantics",
+        "tests/test_baselines.py",
+        "tests/test_hard_budget_sweep.py",
+        "tests/test_ils.py",
+        "tests/test_grasp_vnd.py",
+        "tests/test_memetic.py",
+        "regression that existing control labels still run",
+        "PYTHONPATH=src python -m unittest discover -s tests"
+      ],
+      "go_no_go": "continue only if exact-anchored smoke rows are ok and paired evidence does not contradict the claimed direction"
+    },
+    {
+      "priority": 2,
+      "cycle_label": "local_search_move_ablation_next",
+      "axis": "local_search",
+      "starter_record": "docs/reproducibility/research-cycle-local-search-move-ablation-next.md",
+      "required_gate": "docs/reproducibility/local-search-move-ablation-gate.md",
+      "planned_evidence_label": "diagnostic_evidence",
+      "primary_validation_track": "noneuclidean_explicit_matrix",
+      "instance_policy": "smoke on exact-known non-Euclidean instances up to 12 cities before metaheuristic integration",
+      "required_controls": [
+        "local_search_no_new_move_control",
+        "ils_p2_block_default_for_later_integration"
+      ],
+      "orientation_contract": {
+        "contract_kind": "local_search_orientation",
+        "first_artifact": "one named move definition plus focused toy-instance tests before any integration",
+        "smoke_instances": [
+          "data/instances/noneuclidean/Mauritania10n.car",
+          "data/instances/noneuclidean/Colombia11n.car",
+          "data/instances/noneuclidean/Angola12n.car"
+        ],
+        "max_city_count": 12,
+        "control_policy": "compare the named move against local_search_no_new_move_control; use ils_p2_block_default only for later metaheuristic integration",
+        "seed_policy": "deterministic move tests first; if stochastic tie-breaking is introduced, use fixed seed base 20260612",
+        "budget_policy": "use hard solution_cost_calls and identical candidate/control budgets for any isolated comparison",
+        "exact_reference_policy": "use experiments/runs/rust_exact_noneuclidean_upto14.csv when exact gaps are reported; do not report exact gaps from heuristic-only evidence",
+        "focused_command_hint": "define one move label, run PYTHONPATH=src python -m unittest tests.test_local_search, then run an exact-anchored isolated ablation against the no-new-move control",
+        "expected_outputs": {
+          "raw": "experiments/runs/local_search_move_ablation_next_runs.csv",
+          "by_instance": "experiments/runs/local_search_move_ablation_next_by_instance.csv",
+          "summary": "experiments/runs/local_search_move_ablation_next_summary.csv",
+          "pairwise_runs": "experiments/runs/local_search_move_ablation_next_pairwise_runs.csv",
+          "pairwise_by_instance": "experiments/runs/local_search_move_ablation_next_pairwise_by_instance.csv",
+          "pairwise_summary": "experiments/runs/local_search_move_ablation_next_pairwise_summary.csv"
+        }
+      },
+      "minimum_tests": [
+        "focused toy-instance tests for improvement, no-op, and infeasible or repaired moves",
+        "tests/test_local_search.py",
+        "PYTHONPATH=src python -m unittest discover -s tests"
+      ],
+      "go_no_go": "integrate only after isolated evidence shows no degradation in both mean and median exact gap against the no-new-move control"
+    },
+    {
+      "priority": 3,
+      "cycle_label": "next_formal_variation",
+      "axis": "problem_variations",
+      "starter_record": "docs/reproducibility/research-cycle-next-formal-variation.md",
+      "required_gate": "docs/reproducibility/problem-variation-formalization-gate.md",
+      "planned_evidence_label": "diagnostic_evidence",
+      "primary_validation_track": "noneuclidean_explicit_matrix",
+      "instance_policy": "start with toy non-Euclidean cases, then exact-anchor small instances before heuristic adaptation",
+      "required_controls": [
+        "exact_anchor_before_heuristic_controls",
+        "ils_p2_block_default_or_grasp_rcl2_lsp1_after_formalization"
+      ],
+      "orientation_contract": {
+        "contract_kind": "problem_variation_orientation",
+        "first_artifact": "theory document under docs/theory/ before parser, evaluator, exact, or heuristic changes",
+        "smoke_instances": [
+          "data/instances/noneuclidean/Mauritania10n.car",
+          "data/instances/noneuclidean/Colombia11n.car",
+          "data/instances/noneuclidean/Angola12n.car"
+        ],
+        "max_city_count": 12,
+        "control_policy": "use exact/reference rows before heuristic controls; after formalization, adapt only controls whose semantics match the variation",
+        "seed_policy": "deterministic theory, parser, evaluator, and exact-anchor tests first; fixed seeds only become relevant for stochastic heuristic adaptation",
+        "budget_policy": "exact anchors before heuristic-only expansion; any later heuristic comparison must use solution_cost_calls with equal budgets",
+        "exact_reference_policy": "create variation-specific exact anchors before heuristic adaptation; use SBPO-compatible rust_exact_noneuclidean_upto14 only for default-regression comparison",
+        "focused_command_hint": "create docs/theory/<variation>.md, add parser/evaluator feasibility tests, then run a small non-Euclidean exact-anchor smoke before heuristic adaptation",
+        "evidence_label_policy": {
+          "starter_or_gate": "diagnostic_evidence",
+          "theory_or_scaffold": "new_variant_model_scaffold",
+          "exact_anchor": "new_variant_exact_result",
+          "heuristic_adaptation": "new_variant_heuristic_result"
+        },
+        "expected_outputs": {
+          "raw": "experiments/runs/next_formal_variation_exact_smoke.csv",
+          "summary": "experiments/runs/next_formal_variation_exact_smoke_summary.csv"
+        }
+      },
+      "minimum_tests": [
+        "theory document under docs/theory before parser or evaluator changes",
+        "parser/config tests if syntax changes",
+        "evaluator and feasibility tests for valid and invalid variation cases",
+        "PYTHONPATH=src python -m unittest discover -s tests"
+      ],
+      "go_no_go": "do not run heuristic adaptation until theory, input contract, evaluator tests, and small exact anchors exist or a limitation is documented"
+    }
+  ],
+  "anti_claims": [
+    "This queue is not a benchmark result.",
+    "This queue does not prove a new algorithmic contribution.",
+    "This queue does not resolve the Euclidean blocker.",
+    "This queue does not make the broad project objective complete."
+  ]
+}

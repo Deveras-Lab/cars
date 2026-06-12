@@ -1,0 +1,11 @@
+config,neighborhoods,instances,improved_instances,mean_improvement,mean_gap_to_exact_percent,best_gap_to_exact_percent,mean_evaluations,mean_time_s,evidence_label
+segment_reassign,segment_reassign,6,3,463.5,110.28189416666666,58.420268,1.5,5.05e-05,new_heuristic_result
+swap,swap,6,6,38.666666666666664,173.26023066666667,59.281437,9.0,0.00014516666666666665,new_heuristic_result
+two_opt,two_opt,6,6,32.666666666666664,175.11792366666666,67.065868,12.0,0.0001765,new_heuristic_result
+relocate,relocate,6,6,54.666666666666664,172.23340533333334,68.862275,20.666666666666668,0.00027266666666666666,new_heuristic_result
+edge_reassign,edge_reassign,6,6,487.3333333333333,107.76787833333333,4.901961,14.666666666666666,0.0002646666666666667,new_heuristic_result
+fixed_route_reopt,fixed_route_reopt,6,6,845.5,51.024881666666666,4.901961,2.0,0.0011655,new_heuristic_result
+route_moves,swap;two_opt;relocate,6,6,38.666666666666664,173.26023066666667,59.281437,9.0,0.00014083333333333333,new_heuristic_result
+car_moves,segment_reassign;edge_reassign,6,6,673.0,78.09168166666667,4.901961,14.666666666666666,0.0002565,new_heuristic_result
+car_moves_with_reopt,segment_reassign;edge_reassign;fixed_route_reopt,6,6,673.0,78.09168166666667,4.901961,14.666666666666666,0.00025133333333333333,new_heuristic_result
+default_combo,segment_reassign;swap;two_opt;relocate,6,6,471.5,107.4471675,58.271237,5.5,9.716666666666667e-05,new_heuristic_result

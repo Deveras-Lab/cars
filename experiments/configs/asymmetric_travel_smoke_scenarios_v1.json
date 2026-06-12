@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "description": "Directed travel-cost scenarios for exact-DP smoke checks on non-Euclidean CaRS instances.",
+  "scenarios": [
+    {
+      "name": "paper_matrix",
+      "description": "Use the parsed travel-cost matrices without directed arc overrides.",
+      "arc_overrides": []
+    },
+    {
+      "name": "penalize_car1_city2_to_city1",
+      "description": "Increase one directed arc for car 1 while leaving the reverse arc unchanged.",
+      "arc_overrides": [
+        {
+          "car": 1,
+          "source": 2,
+          "target": 1,
+          "travel_cost": 9999
+        }
+      ]
+    },
+    {
+      "name": "penalize_first_witness_arcs",
+      "description": "Diagnostic scenario: penalize one directed arc observed in the first exact witness for each smoke instance.",
+      "arc_overrides": [
+        {
+          "car": 1,
+          "source": 1,
+          "target": 4,
+          "travel_cost": 9999
+        },
+        {
+          "car": 1,
+          "source": 1,
+          "target": 3,
+          "travel_cost": 9999
+        },
+        {
+          "car": 2,
+          "source": 1,
+          "target": 6,
+          "travel_cost": 9999
+        }
+      ]
+    }
+  ]
+}

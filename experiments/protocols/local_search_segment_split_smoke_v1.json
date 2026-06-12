@@ -1,0 +1,71 @@
+{
+  "protocol_label": "local_search_segment_split_smoke_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "research_axis": "local_search_diagnostic",
+  "evidence_label_after_execution": "diagnostic_evidence",
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 3,
+    "max_cities": 12,
+    "euclidean_status": "excluded because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "exact_reference_policy": {
+    "skip_exact": false,
+    "gap_fields_allowed": true,
+    "forbidden_claims": [
+      "Do not claim Euclidean reproduction from this smoke.",
+      "Do not promote segment_split_reassign from this three-instance smoke.",
+      "Do not claim this isolated local-search move is an integrated metaheuristic improvement."
+    ]
+  },
+  "move": {
+    "name": "segment_split_reassign",
+    "family": "segment_car_move",
+    "deterministic": true,
+    "description": "Split one rental segment at an internal returnable city and reassign the suffix of that segment to another pickup-available car.",
+    "preconditions": [
+      "segment edge_count is at least 2",
+      "split city is returnable",
+      "replacement car differs from the current segment car",
+      "replacement car is available at the split city"
+    ],
+    "repair_policy": "Generated candidates are passed through existing repair_solution and validate_solution before objective comparison."
+  },
+  "controls": [
+    {
+      "algorithm": "local_search",
+      "config_label": "segment_reassign",
+      "role": "single existing segment-car reassignment control"
+    },
+    {
+      "algorithm": "local_search",
+      "config_label": "default_combo",
+      "role": "existing no-new-move local-search control"
+    }
+  ],
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car"
+  ],
+  "passes": 2,
+  "max_evaluations": 600,
+  "work_units_kind": "solution_cost_calls",
+  "recommended_command": "PYTHONPATH=src python scripts/run_local_search_ablation.py --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --passes 2 --max-evaluations 600 --protocol-label local_search_segment_split_smoke --evidence-label diagnostic_evidence --analysis-scope local_search_segment_split_smoke --budget-note hard_solution_cost_call_segment_split_smoke --output experiments/runs/local_search_segment_split_smoke_runs.csv --summary-output experiments/runs/local_search_segment_split_smoke_summary.csv",
+  "recommended_pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/local_search_segment_split_smoke_runs.csv --pair split_vs_segment:local_search:segment_split_reassign:local_search:segment_reassign --pair split_vs_default:local_search:segment_split_reassign:local_search:default_combo --protocol-label local_search_segment_split_smoke_pairwise --evidence-label diagnostic_evidence --analysis-scope local_search_segment_split_smoke_pairwise --output experiments/runs/local_search_segment_split_smoke_pairwise_runs.csv --instance-output experiments/runs/local_search_segment_split_smoke_pairwise_by_instance.csv --summary-output experiments/runs/local_search_segment_split_smoke_pairwise_summary.csv",
+  "outputs_after_execution": {
+    "raw_runs": "experiments/runs/local_search_segment_split_smoke_runs.csv",
+    "summary": "experiments/runs/local_search_segment_split_smoke_summary.csv",
+    "pairwise_runs": "experiments/runs/local_search_segment_split_smoke_pairwise_runs.csv",
+    "pairwise_by_instance": "experiments/runs/local_search_segment_split_smoke_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/local_search_segment_split_smoke_pairwise_summary.csv"
+  },
+  "execution_report": "docs/reproducibility/local-search-segment-split-smoke-report.md",
+  "executed_interpretation": [
+    "The move is feasible, deterministic, and budget-accounted.",
+    "The move improves the deterministic sequential initial solution on all three smoke instances.",
+    "The move is worse than segment_reassign and default_combo by mean exact gap and paired direction.",
+    "Keep the move diagnostic-only unless a later combination or move ordering experiment isolates a positive contribution."
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "protocol_label": "asymmetric_travel_smoke_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "research_axis": "problem_variation",
+  "evidence_label_after_execution": "new_variant_exact_result",
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 3,
+    "max_cities": 12,
+    "euclidean_status": "excluded because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "variation": {
+    "name": "asymmetric_travel_costs",
+    "theory_document": "docs/theory/asymmetric_travel_costs_variant.md",
+    "config_path": "experiments/configs/asymmetric_travel_smoke_scenarios_v1.json",
+    "unchanged_semantics": [
+      "Hamiltonian cycle",
+      "one car per tour edge",
+      "maximal same-car rental segments",
+      "return only at authorized cities",
+      "pickup availability",
+      "segment return-fee accounting"
+    ],
+    "changed_semantics": [
+      "travel cost is read as an ordered directed arc cost d_c(i,j)",
+      "scenario configs may override selected ordered travel arcs"
+    ]
+  },
+  "scenario_config": "experiments/configs/asymmetric_travel_smoke_scenarios_v1.json",
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car"
+  ],
+  "max_states": 2000000,
+  "work_units_kind": "dp_states",
+  "recommended_command": "PYTHONPATH=src python scripts/run_asymmetric_travel_smoke.py --scenario-config experiments/configs/asymmetric_travel_smoke_scenarios_v1.json --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --output experiments/runs/asymmetric_travel_smoke.csv --summary-output experiments/runs/asymmetric_travel_smoke_summary.csv",
+  "outputs_after_execution": {
+    "raw": "experiments/runs/asymmetric_travel_smoke.csv",
+    "summary": "experiments/runs/asymmetric_travel_smoke_summary.csv"
+  },
+  "execution_report": "docs/reproducibility/asymmetric-travel-smoke-report.md",
+  "executed_interpretation": [
+    "The scenario loader and exact-DP runner executed on three non-Euclidean instances up to 12 cities.",
+    "The paper_matrix control exactly matches the current parsed-matrix exact costs.",
+    "The single-arc penalty scenario changed the directed matrix but did not change the exact optimum on this smoke subset.",
+    "The witness-arc penalty scenario changed the exact optimum on Colombia11n and Angola12n while the new witnesses avoided all overridden arcs.",
+    "Keep this as a platform and exact-anchor smoke, not as heuristic evidence."
+  ],
+  "forbidden_claims": [
+    "Do not claim asymmetric-travel results reproduce the SBPO 2025 paper.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not claim this exact smoke selects a heuristic baseline.",
+    "Do not treat a changed directed-arc cost as the same paper instance."
+  ]
+}

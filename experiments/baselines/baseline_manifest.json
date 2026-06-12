@@ -1,0 +1,341 @@
+{
+  "artifacts": [
+    {
+      "above_paper_glpk": 0,
+      "below_paper_glpk": 6,
+      "below_paper_memetic": 0,
+      "class_counts": {
+        "euclidean": 0,
+        "noneuclidean": 17,
+        "unknown": 0
+      },
+      "interpretation": "Strong validation evidence for the explicit-matrix track when exact costs match paper zero-gap rows or paper memetic minima.",
+      "label": "rust_exact_noneuclidean_upto14",
+      "matches_paper_glpk": 11,
+      "matches_paper_memetic": 17,
+      "ok_count": 17,
+      "path": "experiments/runs/rust_exact_noneuclidean_upto14.csv",
+      "row_count": 17,
+      "type": "local_exact_dp"
+    },
+    {
+      "above_paper_glpk": 0,
+      "below_paper_glpk": 17,
+      "below_paper_memetic": 17,
+      "class_counts": {
+        "euclidean": 17,
+        "noneuclidean": 0,
+        "unknown": 0
+      },
+      "interpretation": "Diagnostic evidence only. Lower exact costs indicate unresolved EUC_2D/VECTOR semantics, not successful reproduction.",
+      "label": "rust_exact_euclidean_upto14",
+      "matches_paper_glpk": 0,
+      "matches_paper_memetic": 0,
+      "ok_count": 17,
+      "path": "experiments/runs/rust_exact_euclidean_upto14.csv",
+      "row_count": 17,
+      "type": "local_exact_dp"
+    },
+    {
+      "class_counts": {
+        "euclidean": 29,
+        "noneuclidean": 29,
+        "unknown": 0
+      },
+      "euclidean_below_paper_memetic": 29,
+      "interpretation": "Reduced memetic baseline for comparison. Euclidean rows remain semantics-sensitive and are not reproduction evidence.",
+      "label": "rust_memetic_p50_i10_r30",
+      "noneuclidean_below_paper_memetic": 0,
+      "observed_best_le_paper_glpk": 53,
+      "observed_best_le_paper_memetic": 47,
+      "path": "experiments/runs/comparison_rust_memetic_p50_i10_r30.csv",
+      "row_count": 58,
+      "settings": [
+        {
+          "iterations": "10",
+          "population": "50",
+          "runs": "30"
+        }
+      ],
+      "type": "heuristic_vs_paper_comparison"
+    },
+    {
+      "class_counts": {
+        "euclidean": 29,
+        "noneuclidean": 29,
+        "unknown": 0
+      },
+      "euclidean_below_paper_memetic": 29,
+      "interpretation": "Reduced memetic baseline for comparison. Euclidean rows remain semantics-sensitive and are not reproduction evidence.",
+      "label": "python_memetic_p50_i10_r30",
+      "noneuclidean_below_paper_memetic": 1,
+      "observed_best_le_paper_glpk": 53,
+      "observed_best_le_paper_memetic": 50,
+      "path": "experiments/runs/comparison_memetic_p50_i10_r30.csv",
+      "row_count": 58,
+      "settings": [
+        {
+          "iterations": "10",
+          "population": "50",
+          "runs": "30"
+        }
+      ],
+      "type": "heuristic_vs_paper_comparison"
+    }
+  ],
+  "control_registry": {
+    "euclidean_boundary": "diagnostic_only_until_EUC_2D_VECTOR_semantics_are_resolved",
+    "exact_reference_artifact": "rust_exact_noneuclidean_upto14",
+    "forbidden_claims": [
+      "Do not claim the local memetic implementation is the unavailable original SBPO 2025 memetic implementation.",
+      "Do not use Euclidean rows for baseline promotion while EUC_2D/VECTOR semantics remain unresolved.",
+      "Do not promote a candidate baseline without exact-anchored paired evidence against relevant controls.",
+      "Do not treat scoped variant comparators as global CaRS baselines."
+    ],
+    "heuristic_controls": [
+      {
+        "algorithm": "ils",
+        "config_label": "ils_p2_block_default",
+        "label": "ils_p2_block_default",
+        "primary_track": "noneuclidean_exact_known",
+        "role": "current_best_hard_budget_heuristic_control",
+        "runner": "scripts/run_hard_budget_sweep.py",
+        "runner_config": "ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert",
+        "runner_config_flag": "--ils-config",
+        "source_report": "docs/reproducibility/ils-block-reinsert-confirmation-report.md",
+        "source_summary_path": "experiments/runs/ils_block_reinsert_confirm_v1_summary.csv",
+        "status": "current_control",
+        "summary": {
+          "analysis_scope": "ils_block_reinsert_confirmation",
+          "budget_note": "hard_solution_cost_call_ils_block_reinsert_confirmation",
+          "evidence_label": "new_heuristic_result",
+          "exact_best_instances": "8",
+          "instances": "17",
+          "max_evaluations": "600",
+          "mean_evaluations": "599.3823529411765",
+          "mean_run_gap_to_exact_percent": "5.338781682352941",
+          "median_run_gap_to_exact_percent": "2.3986635",
+          "parameter_signature": "max_evaluations=600;iterations=100;perturbation_strength=2;local_search_passes=1;initialization=greedy;rcl_size=2;neighborhood_profile=default;acceptance=improvement;perturbation_profile=block_reinsert",
+          "protocol_label": "ils_block_reinsert_confirm_v1",
+          "run_level_exact_matches": "21",
+          "runs_per_instance": "10",
+          "total_runs": "170",
+          "work_units_kind": "solution_cost_calls",
+          "worst_run_gap_to_exact_percent": "43.297746"
+        },
+        "summary_status": "available"
+      },
+      {
+        "algorithm": "grasp_vnd",
+        "config_label": "grasp_rcl2_lsp1",
+        "label": "grasp_rcl2_lsp1",
+        "primary_track": "noneuclidean_exact_known",
+        "role": "historical_grasp_vnd_control",
+        "runner": "scripts/run_hard_budget_sweep.py",
+        "runner_config": "grasp_rcl2_lsp1:100:2:1",
+        "runner_config_flag": "--grasp-config",
+        "source_report": "docs/reproducibility/equal-budget-pairwise-analysis-report.md",
+        "source_summary_path": "experiments/runs/ils_block_reinsert_confirm_v1_summary.csv",
+        "status": "current_control",
+        "summary": {
+          "analysis_scope": "ils_block_reinsert_confirmation",
+          "budget_note": "hard_solution_cost_call_ils_block_reinsert_confirmation",
+          "evidence_label": "new_heuristic_result",
+          "exact_best_instances": "7",
+          "instances": "17",
+          "max_evaluations": "600",
+          "mean_evaluations": "600.0",
+          "mean_run_gap_to_exact_percent": "14.662649205882353",
+          "median_run_gap_to_exact_percent": "8.092567",
+          "parameter_signature": "max_evaluations=600;iterations=100;rcl_size=2;local_search_passes=1;randomize_vnd_order=False;adaptive_vnd_order=False;scored_vnd_order=False;vnd_score_decay=0.75",
+          "protocol_label": "ils_block_reinsert_confirm_v1",
+          "run_level_exact_matches": "20",
+          "runs_per_instance": "10",
+          "total_runs": "170",
+          "work_units_kind": "solution_cost_calls",
+          "worst_run_gap_to_exact_percent": "64.21612"
+        },
+        "summary_status": "available"
+      },
+      {
+        "algorithm": "memetic",
+        "config_label": "memetic_p50_lp1",
+        "label": "memetic_p50_lp1",
+        "primary_track": "noneuclidean_exact_known",
+        "role": "local_memetic_comparator_not_original_sbpo_implementation",
+        "runner": "scripts/run_hard_budget_sweep.py",
+        "runner_config": "memetic_p50_lp1:50:100:1",
+        "runner_config_flag": "--memetic-config",
+        "source_report": "docs/reproducibility/equal-budget-pairwise-analysis-report.md",
+        "source_summary_path": "experiments/runs/ils_block_reinsert_confirm_v1_summary.csv",
+        "status": "local_comparator",
+        "summary": {
+          "analysis_scope": "ils_block_reinsert_confirmation",
+          "budget_note": "hard_solution_cost_call_ils_block_reinsert_confirmation",
+          "evidence_label": "new_heuristic_result",
+          "exact_best_instances": "1",
+          "instances": "17",
+          "max_evaluations": "600",
+          "mean_evaluations": "600.0",
+          "mean_run_gap_to_exact_percent": "20.10864961764706",
+          "median_run_gap_to_exact_percent": "14.2788135",
+          "parameter_signature": "max_evaluations=600;population=50;iterations=100;local_passes=1",
+          "protocol_label": "ils_block_reinsert_confirm_v1",
+          "run_level_exact_matches": "1",
+          "runs_per_instance": "10",
+          "total_runs": "170",
+          "work_units_kind": "solution_cost_calls",
+          "worst_run_gap_to_exact_percent": "75.376439"
+        },
+        "summary_status": "available"
+      }
+    ],
+    "primary_validation_track": "noneuclidean_exact_known",
+    "purpose": "Machine-readable current control selection for future CaRS research cycles.",
+    "required_for_new_metaheuristic_cycle": [
+      "ils_p2_block_default",
+      "grasp_rcl2_lsp1",
+      "memetic_p50_lp1"
+    ],
+    "scoped_variant_comparators": [
+      {
+        "algorithm": "grasp_vnd",
+        "compared_against": [
+          {
+            "algorithm": "ils",
+            "config_label": "ils_p2_block_default"
+          }
+        ],
+        "config_label": "grasp_rcl2_lsp1",
+        "evidence_labels": [
+          "new_variant_exact_result",
+          "new_variant_heuristic_result"
+        ],
+        "interpretation": "GRASP+VND is the stronger comparator than the current ILS configuration within the six-instance exact-known non-Euclidean asymmetric-travel protocol at budgets 600 and 1200 by mean exact gap and paired direction.",
+        "label": "asymmetric_travel_grasp_vnd_r10_b600_b1200",
+        "limits": [
+          "not an SBPO 2025 reproduction result",
+          "not Euclidean reproduction",
+          "not a global CaRS baseline",
+          "equal evaluation cap, not equal consumed evaluations",
+          "witness-derived scenario is targeted diagnostic evidence"
+        ],
+        "primary_track": "noneuclidean_exact_known",
+        "recommended_comparator": {
+          "algorithm": "grasp_vnd",
+          "config_label": "grasp_rcl2_lsp1"
+        },
+        "role": "current_scoped_variant_comparator",
+        "scenario_config": "experiments/configs/asymmetric_travel_smoke_scenarios_v1.json",
+        "scope": {
+          "budgets": [
+            600,
+            1200
+          ],
+          "comparison": "GRASP+VND versus current ILS configuration",
+          "comparison_basis": "equal_cap_not_equal_consumed_evaluations",
+          "instance_class": "noneuclidean",
+          "instance_count": 6,
+          "max_cities": 14,
+          "runs_per_instance_scenario_heuristic": 10,
+          "scenarios": [
+            "paper_matrix",
+            "penalize_car1_city2_to_city1",
+            "penalize_first_witness_arcs"
+          ],
+          "work_units_kind": "solution_cost_calls"
+        },
+        "source_pairwise_summary_paths": [
+          "experiments/runs/asymmetric_travel_confirm_b600_r10_pairwise_summary.csv",
+          "experiments/runs/asymmetric_travel_confirm_b1200_r10_pairwise_summary.csv"
+        ],
+        "source_report": "docs/reproducibility/asymmetric-travel-confirm-r10-b600-b1200-report.md",
+        "source_summary_paths": [
+          "experiments/runs/asymmetric_travel_confirm_b600_r10_summary.csv",
+          "experiments/runs/asymmetric_travel_confirm_b1200_r10_summary.csv"
+        ],
+        "status": "scoped_comparator_not_global_baseline",
+        "summary_status": "available",
+        "variation": "asymmetric_travel_costs"
+      }
+    ],
+    "selection_policy": [
+      "Use at least one current control in the same run set for any new metaheuristic smoke.",
+      "Use exact-known non-Euclidean instances before heuristic-only larger-instance expansion.",
+      "Use hard solution_cost_calls budgets for budget-normalized heuristic comparisons.",
+      "Keep scoped variant comparators separate from global SBPO-compatible controls.",
+      "Keep local memetic rows labeled as a local comparator, not the unavailable SBPO implementation."
+    ]
+  },
+  "paper_tables": {
+    "combined": {
+      "summary": {
+        "avg_glpk_time_s": 4721.931034482759,
+        "avg_memetic_time_s": 5.254482758620689,
+        "count": 58,
+        "glpk_better": 3,
+        "glpk_gap_zero": 36,
+        "memetic_better": 17,
+        "ties": 38
+      }
+    },
+    "euclidean": {
+      "path": "data/processed/paper_results_euclidean.csv",
+      "summary": {
+        "avg_glpk_time_s": 2413.689655172414,
+        "avg_memetic_time_s": 5.285517241379311,
+        "count": 29,
+        "glpk_better": 3,
+        "glpk_gap_zero": 25,
+        "memetic_better": 1,
+        "ties": 25
+      }
+    },
+    "noneuclidean": {
+      "path": "data/processed/paper_results_noneuclidean.csv",
+      "summary": {
+        "avg_glpk_time_s": 7030.172413793103,
+        "avg_memetic_time_s": 5.223448275862069,
+        "count": 29,
+        "glpk_better": 0,
+        "glpk_gap_zero": 11,
+        "memetic_better": 16,
+        "ties": 13
+      }
+    }
+  },
+  "purpose": "Canonical baseline index for CaRS research extensions.",
+  "recommended_first_research_cycle": {
+    "axis": "local_search_then_ils_or_grasp_vnd",
+    "minimum_tests": [
+      "unit tests for move feasibility and objective preservation",
+      "regression tests against known exact non-Euclidean costs",
+      "smoke benchmark with fixed seeds and structured CSV output"
+    ],
+    "validation_instances": [
+      "data/instances/noneuclidean/Mauritania10n.car",
+      "data/instances/noneuclidean/Colombia11n.car",
+      "data/instances/noneuclidean/Angola12n.car",
+      "data/instances/noneuclidean/Peru13n.car",
+      "data/instances/noneuclidean/Libia14n.car",
+      "data/instances/noneuclidean/BrasilRJ14n.car"
+    ]
+  },
+  "schema_version": 1,
+  "scientific_status": {
+    "euclidean": {
+      "reason": "The original EUC_2D/VECTOR conversion is not yet established.",
+      "status": "unresolved_instance_semantics"
+    },
+    "noneuclidean": {
+      "reason": "Explicit FULL_MATRIX instances match the local objective on checked exact cases.",
+      "status": "primary_validation_track"
+    }
+  },
+  "validation_policy": [
+    "Use non-Euclidean explicit-matrix instances as the primary validation track.",
+    "Treat Euclidean improvements below paper values as evidence to investigate, not reproduction success.",
+    "Compare new heuristics against paper tables, local exact DP where available, and current memetic outputs.",
+    "Record seeds, run parameters, input files, raw outputs, and interpretation limits for every experiment."
+  ]
+}

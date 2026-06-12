@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "description": "Dynamic return-city-set scenarios for arbitrary-return CaRS variation experiments across different instance sizes.",
+  "scenarios": [
+    {
+      "name": "odd_plus_city_2",
+      "description": "SBPO odd return cities plus city 2 as one controlled relaxation.",
+      "returnable_rule": "paper_odd_plus_city_2"
+    },
+    {
+      "name": "odd_without_last",
+      "description": "SBPO odd return cities with the largest odd id removed as one controlled restriction.",
+      "returnable_rule": "paper_odd_without_last"
+    }
+  ]
+}

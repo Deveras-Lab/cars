@@ -1,0 +1,73 @@
+{
+  "protocol_label": "ils_return_cost_alns_smoke_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "seed_base": 20260612,
+  "research_axis": "metaheuristic_diagnostic",
+  "evidence_label_after_execution": "diagnostic_evidence",
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 3,
+    "max_cities": 12,
+    "euclidean_status": "excluded because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "exact_reference_policy": {
+    "skip_exact": false,
+    "gap_fields_allowed": true,
+    "forbidden_claims": [
+      "Do not claim Euclidean reproduction from this smoke.",
+      "Do not promote ils_return_cost_regret from this three-instance smoke.",
+      "Do not claim the local memetic implementation is the unavailable original SBPO 2025 memetic implementation."
+    ]
+  },
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car"
+  ],
+  "budget": 600,
+  "runs_per_instance_config": 3,
+  "work_units_kind": "solution_cost_calls",
+  "candidate": {
+    "algorithm": "ils",
+    "config_label": "ils_return_cost_regret",
+    "perturbation_profile": "alns_return_cost_regret",
+    "operator_label": "return_cost+regret",
+    "hypothesis": "A return-fee-focused rental-segment destruction policy can improve exact-anchored smoke performance by changing segment boundaries that route-block and travel-edge policies may leave intact."
+  },
+  "controls": [
+    {
+      "algorithm": "ils",
+      "config_label": "ils_p2_block_default",
+      "role": "current hard-budget heuristic control"
+    },
+    {
+      "algorithm": "grasp_vnd",
+      "config_label": "grasp_rcl2_lsp1",
+      "role": "historical GRASP+VND control"
+    },
+    {
+      "algorithm": "memetic",
+      "config_label": "memetic_p50_lp1",
+      "role": "local memetic comparator, not the unavailable original SBPO implementation"
+    }
+  ],
+  "recommended_command": "PYTHONPATH=src python scripts/run_hard_budget_sweep.py --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --runs 3 --budget 600 --budget-note hard_solution_cost_call_ils_return_cost_smoke --protocol-label ils_return_cost_alns_smoke --grasp-config grasp_rcl2_lsp1:100:2:1 --ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert --ils-config ils_return_cost_regret:100:2:1:greedy:2:default:improvement:alns_return_cost_regret --memetic-config memetic_p50_lp1:50:100:1 --output experiments/runs/ils_return_cost_alns_smoke_runs.csv --instance-output experiments/runs/ils_return_cost_alns_smoke_by_instance.csv --summary-output experiments/runs/ils_return_cost_alns_smoke_summary.csv",
+  "recommended_pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/ils_return_cost_alns_smoke_runs.csv --pair return_vs_block:ils:ils_return_cost_regret:ils:ils_p2_block_default --pair return_vs_grasp:ils:ils_return_cost_regret:grasp_vnd:grasp_rcl2_lsp1 --pair return_vs_memetic:ils:ils_return_cost_regret:memetic:memetic_p50_lp1 --protocol-label ils_return_cost_alns_smoke_pairwise --analysis-scope ils_return_cost_alns_smoke_pairwise --output experiments/runs/ils_return_cost_alns_smoke_pairwise_runs.csv --instance-output experiments/runs/ils_return_cost_alns_smoke_pairwise_by_instance.csv --summary-output experiments/runs/ils_return_cost_alns_smoke_pairwise_summary.csv",
+  "outputs_after_execution": {
+    "raw_runs": "experiments/runs/ils_return_cost_alns_smoke_runs.csv",
+    "by_instance": "experiments/runs/ils_return_cost_alns_smoke_by_instance.csv",
+    "summary": "experiments/runs/ils_return_cost_alns_smoke_summary.csv",
+    "pairwise_runs": "experiments/runs/ils_return_cost_alns_smoke_pairwise_runs.csv",
+    "pairwise_by_instance": "experiments/runs/ils_return_cost_alns_smoke_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/ils_return_cost_alns_smoke_pairwise_summary.csv"
+  },
+  "execution_report": "docs/reproducibility/ils-return-cost-alns-smoke-report.md",
+  "executed_interpretation": [
+    "All rows respected the hard solution_cost_calls budget.",
+    "The candidate is viable and produced operator counts under return_cost+regret.",
+    "The candidate improved over memetic_p50_lp1 and was mixed but favorable against grasp_rcl2_lsp1 in this smoke.",
+    "The candidate did not beat ils_p2_block_default on mean exact gap because Colombia11n degraded sharply.",
+    "Keep this operator as diagnostic evidence and do not promote it without a redesigned mixed policy or broader confirmation."
+  ]
+}

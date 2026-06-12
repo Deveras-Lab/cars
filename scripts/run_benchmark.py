@@ -40,12 +40,14 @@ def main() -> int:
         instance = parsed.instance
         run_costs = []
         run_times = []
+        run_evaluations = []
         best_cost = None
         for run in range(args.runs):
             seed = args.seed_base + instance_index * 1000 + run
             result = run_memetic(instance, seed=seed, config=config)
             run_costs.append(result.cost)
             run_times.append(result.elapsed_s)
+            run_evaluations.append(result.evaluations)
             best_cost = result.cost if best_cost is None else min(best_cost, result.cost)
         frequency = sum(1 for cost in run_costs if cost == best_cost)
         row = {
@@ -59,6 +61,8 @@ def main() -> int:
             "frequency": frequency,
             "total_time_s": sum(run_times),
             "mean_time_s": mean(run_times),
+            "total_evaluations": sum(run_evaluations),
+            "mean_evaluations": mean(run_evaluations),
         }
         rows.append(row)
         print(

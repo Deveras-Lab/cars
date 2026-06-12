@@ -1,0 +1,144 @@
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "inspect_next_session_preflight.py"
+
+spec = importlib.util.spec_from_file_location("inspect_next_session_preflight", SCRIPT)
+assert spec is not None
+preflight = importlib.util.module_from_spec(spec)
+assert spec.loader is not None
+sys.modules[spec.name] = preflight
+spec.loader.exec_module(preflight)
+
+
+class NextSessionPreflightTests(unittest.TestCase):
+    def test_default_payload_selects_next_cycle_and_preserves_boundaries(self) -> None:
+        payload = preflight.build_payload(ROOT)
+
+        self.assertEqual(payload["preflight_version"], "research_start_preflight_v1")
+        self.assertEqual(payload["protocol_label"], "next_session_preflight_v1")
+        self.assertEqual(payload["status"], "ready_for_planning_not_execution")
+        self.assertEqual(payload["evidence_label"], "diagnostic_evidence")
+        self.assertEqual(payload["missing_paths"], [])
+        self.assertIn("does not execute experiments", payload["purpose"])
+        self.assertIn("scripts/inspect_next_session_preflight.py", payload["evidence_scope"]["scripts_used"])
+        self.assertIn("scripts/check_research_cycle_readiness.py", payload["evidence_scope"]["scripts_used"])
+
+        boundary = payload["scientific_boundary"]
+        self.assertEqual(boundary["primary_validation"]["track"], "sbpo_noneuclidean_explicit_matrix")
+        self.assertEqual(boundary["euclidean_boundary"]["status"], "diagnostic_blocked")
+        self.assertIn("original EUC_2D/VECTOR", " ".join(boundary["euclidean_boundary"]["blocked_until"]))
+        readiness = payload["readiness_summary"]
+        self.assertEqual(readiness["noneuclidean_track_status"], "primary_validation_ready")
+        self.assertEqual(readiness["euclidean_track_status"], "diagnostic_blocked")
+        self.assertIn("do not claim Euclidean reproduction", " ".join(readiness["euclidean_limits"]))
+
+        selected = payload["queue_summary"]["selected_cycles"]
+        self.assertEqual(len(selected), 1)
+        self.assertEqual(selected[0]["cycle_label"], "next_metaheuristic_experiment")
+        self.assertEqual(selected[0]["axis"], "metaheuristics")
+        self.assertEqual(payload["cycle_readiness"][0]["status"], "not_ready")
+        self.assertGreater(payload["cycle_readiness"][0]["issue_count"], 0)
+        self.assertEqual(payload["record_readiness"]["status"], "not_ready")
+        self.assertTrue(payload["record_readiness"]["issues"])
+        self.assertIn("command", payload["commands"]["inspect_queue"])
+        self.assertIn("source", payload["commands"]["inspect_queue"])
+        focused_commands = [entry["command"] for entry in payload["commands"]["focused_tests"]]
+        self.assertIn("PYTHONPATH=src python -m unittest tests.test_baselines", focused_commands)
+        self.assertIn("PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep", focused_commands)
+        self.assertEqual(
+            payload["commands"]["candidate_smoke"],
+            None,
+        )
+        self.assertIn("focused tests", payload["uncertainty"]["not_run"])
+        self.assertTrue(
+            any("check_research_cycle_readiness.py" in command for command in payload["next_commands"])
+        )
+        self.assertIn("PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep", payload["next_commands"])
+        self.assertTrue(
+            any("validate_reproducibility_hygiene.py --include-csv --json" in command
+                for command in payload["next_commands"])
+        )
+
+    def test_literature_cluster_infers_matching_queued_cycle(self) -> None:
+        payload = preflight.build_payload(ROOT, literature_cluster="Segment-aware local search")
+
+        selected = payload["queue_summary"]["selected_cycles"]
+        self.assertEqual(selected[0]["cycle_label"], "local_search_move_ablation_next")
+        self.assertEqual(selected[0]["axis"], "local_search")
+        self.assertEqual(payload["cycle_readiness"][0]["starter_record"], "docs/reproducibility/research-cycle-local-search-move-ablation-next.md")
+        self.assertEqual(payload["literature_summary"]["selected_clusters"][0]["cluster"], "Segment-aware local search")
+        self.assertEqual(
+            payload["literature_summary"]["selected_clusters"][0]["queue_binding"]["status"],
+            "queued",
+        )
+        self.assertIn(
+            "Segment-aware local search",
+            payload["commands"]["inspect_literature_cluster"]["command"],
+        )
+
+    def test_axis_filter_selects_problem_variation_cycle(self) -> None:
+        payload = preflight.build_payload(ROOT, axis="problem_variations")
+
+        selected = payload["queue_summary"]["selected_cycles"]
+        self.assertEqual([cycle["cycle_label"] for cycle in selected], ["next_formal_variation"])
+        self.assertEqual(payload["cycle_readiness"][0]["axis"], "problem_variations")
+        self.assertTrue(
+            any("problem-variation-formalization-gate.md" in command for command in payload["next_commands"])
+            or selected[0]["required_gate"].endswith("problem-variation-formalization-gate.md")
+        )
+
+    def test_cli_json_outputs_machine_readable_preflight(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, str(SCRIPT), "--json"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        payload = json.loads(completed.stdout)
+
+        self.assertEqual(payload["protocol_label"], "next_session_preflight_v1")
+        self.assertEqual(payload["queue_summary"]["selected_cycle_count"], 1)
+        self.assertEqual(payload["cycle_readiness"][0]["status"], "not_ready")
+
+    def test_cli_human_output_includes_next_commands_and_anticlaims(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, str(SCRIPT), "--literature-cluster", "Problem variations"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertIn("CaRS next-session preflight", completed.stdout)
+        self.assertIn("next_formal_variation", completed.stdout)
+        self.assertIn("not_ready", completed.stdout)
+        self.assertIn("Next commands:", completed.stdout)
+        self.assertIn("Anti-claims:", completed.stdout)
+        self.assertIn("Do not claim Euclidean reproduction is complete", completed.stdout)
+
+    def test_cli_rejects_unknown_literature_cluster(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, str(SCRIPT), "--literature-cluster", "missing cluster"],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertEqual(completed.returncode, 2)
+        self.assertIn("unknown literature cluster", completed.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

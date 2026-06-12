@@ -1,0 +1,79 @@
+{
+  "protocol_label": "city_car_availability_grasp_pickup_lookahead_segment_diagnostics_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "seed_base": 20260612,
+  "research_axis": "metaheuristic_diagnostics",
+  "evidence_label_after_execution": "diagnostic_evidence",
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 6,
+    "max_cities": 14,
+    "euclidean_status": "excluded because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "exact_reference_policy": {
+    "skip_exact": false,
+    "gap_fields_allowed": true,
+    "forbidden_claims": [
+      "Do not claim Euclidean reproduction from this diagnostic.",
+      "Do not promote pickup lookahead from this diagnostic.",
+      "Do not treat structural correlation as causal evidence without a new separate algorithm gate."
+    ]
+  },
+  "scenario_config": "experiments/protocols/city_car_availability_dynamic_v1.json",
+  "scenarios": [
+    "all",
+    "even_primary_only",
+    "last_city_primary_only"
+  ],
+  "target_diagnostic_instances": [
+    "Colombia11n",
+    "Peru13n",
+    "BrasilRJ14n"
+  ],
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car",
+    "data/instances/noneuclidean/Peru13n.car",
+    "data/instances/noneuclidean/Libia14n.car",
+    "data/instances/noneuclidean/BrasilRJ14n.car"
+  ],
+  "heuristics": [
+    {
+      "algorithm": "grasp_vnd",
+      "role": "historical edge-only GRASP+VND control"
+    },
+    {
+      "algorithm": "grasp_pickup_lookahead",
+      "role": "diagnostic pickup-aware construction profile"
+    }
+  ],
+  "budget": 600,
+  "runs_per_instance_scenario_heuristic": 10,
+  "work_units_kind": "solution_cost_calls",
+  "diagnostic_fields": [
+    "restricted_city_positions",
+    "solution_segment_count",
+    "segment_start_positions",
+    "restricted_segment_start_count",
+    "restricted_segment_start_ratio",
+    "min_available_cars_at_segment_start",
+    "mean_available_cars_at_segment_start",
+    "segment_start_signature",
+    "segment_return_signature"
+  ],
+  "recommended_command": "python scripts/run_city_car_availability_smoke.py --max-cities 14 --max-states 25000000 --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car --scenarios all --scenario-config experiments/protocols/city_car_availability_dynamic_v1.json --heuristic grasp_vnd --heuristic grasp_pickup_lookahead --heuristic-runs 10 --heuristic-budget 600 --grasp-iterations 100 --grasp-rcl-size 2 --grasp-local-search-passes 1 --analysis-scope city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600 --output experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600.csv --summary-output experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600_summary.csv",
+  "recommended_pairwise_command": "python scripts/analyze_city_car_availability_pairwise.py --input experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600.csv --pair pickup_lookahead_vs_grasp:grasp_pickup_lookahead:grasp_vnd --protocol-label city_car_availability_grasp_pickup_lookahead_segment_diagnostics_v1_pairwise --budget-label b600 --evidence-label diagnostic_evidence --analysis-scope city_car_availability_grasp_pickup_lookahead_segment_diagnostics_pairwise_b600 --output experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600_pairwise.csv --instance-output experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600_pairwise_by_instance.csv --summary-output experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600_pairwise_summary.csv",
+  "recommended_segment_diagnostics_command": "python scripts/analyze_city_car_availability_segment_diagnostics.py --input experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600.csv --pair pickup_lookahead_vs_grasp:grasp_pickup_lookahead:grasp_vnd --instance Colombia11n --instance Peru13n --instance BrasilRJ14n --protocol-label city_car_availability_grasp_pickup_lookahead_segment_diagnostics_v1 --budget-label b600 --evidence-label diagnostic_evidence --analysis-scope city_car_availability_grasp_pickup_lookahead_segment_diagnostics_target_b600 --output experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600_target_pairwise.csv --summary-output experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600_target_summary.csv",
+  "outputs_after_execution": {
+    "raw_runs": "experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600.csv",
+    "summary": "experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600_summary.csv",
+    "pairwise": "experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600_pairwise.csv",
+    "pairwise_by_instance": "experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600_pairwise_summary.csv",
+    "target_segment_pairwise": "experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600_target_pairwise.csv",
+    "target_segment_summary": "experiments/runs/city_car_availability_grasp_pickup_lookahead_segment_diagnostics_b600_target_summary.csv"
+  },
+  "execution_report": "docs/reproducibility/city-car-availability-grasp-pickup-lookahead-segment-diagnostics-b600-report.md"
+}

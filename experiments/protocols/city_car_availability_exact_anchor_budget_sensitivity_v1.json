@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "date": "2026-06-12",
+  "protocol_label": "city_car_availability_exact_anchor_budget_sensitivity_v1",
+  "status": "executed",
+  "description": "Exact-anchored budget-sensitivity follow-up for city-car pickup availability scenarios that changed direction in the full29 heuristic-only b2400 run.",
+  "execution_reports": [
+    "docs/reproducibility/city-car-availability-exact-anchor-budget-sensitivity-b2400-report.md"
+  ],
+  "source_artifacts": [
+    "docs/reproducibility/city-car-availability-paired-b1200-report.md",
+    "docs/reproducibility/city-car-availability-full29-heuristic-only-b1200-report.md",
+    "docs/reproducibility/city-car-availability-full29-heuristic-only-b2400-report.md",
+    "experiments/runs/city_car_availability_paired_b1200_summary.csv",
+    "experiments/runs/city_car_availability_paired_b1200_pairwise_summary.csv",
+    "experiments/runs/city_car_availability_full29_heuristic_only_b2400_summary.csv",
+    "experiments/runs/city_car_availability_full29_heuristic_only_b2400_pairwise_summary.csv"
+  ],
+  "evidence_label_after_execution": "new_variant_heuristic_result",
+  "exact_reference_policy": {
+    "skip_exact": false,
+    "rationale": "The full29 heuristic-only b2400 run suggested budget-sensitive direction changes for even_primary_only and last_city_primary_only. This smaller follow-up restores exact DP references on the six-instance non-Euclidean subset.",
+    "required_exact_fields": [
+      "exact_cost",
+      "gap_to_exact_percent",
+      "all_available_exact_cost",
+      "delta_vs_all_available_exact",
+      "gap_vs_all_available_percent"
+    ],
+    "forbidden_claims": [
+      "Do not extrapolate exact gaps to all 29 non-Euclidean rows.",
+      "Do not interpret Euclidean behavior.",
+      "Do not select a universal availability baseline from this targeted protocol alone."
+    ]
+  },
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 6,
+    "max_cities": 14,
+    "max_states": 25000000,
+    "scope": "exact-anchored six-instance subset used by the executed city-car availability paired protocol",
+    "euclidean_status": "excluded_until_euc2d_vector_semantics_are_resolved"
+  },
+  "scenario_config": "experiments/protocols/city_car_availability_dynamic_v1.json",
+  "scenarios": [
+    "all",
+    "even_primary_only",
+    "last_city_primary_only"
+  ],
+  "budget": 2400,
+  "runs_per_instance_scenario_heuristic": 10,
+  "seed_base": 20260612,
+  "work_units_kind": "solution_cost_calls",
+  "heuristics": [
+    {
+      "algorithm": "grasp_vnd",
+      "role": "GRASP+VND comparator; full29 b2400 was stronger on even_primary_only and last_city_primary_only by mean cost",
+      "parameters": {
+        "grasp_iterations": 100,
+        "grasp_rcl_size": 2,
+        "grasp_local_search_passes": 1
+      }
+    },
+    {
+      "algorithm": "ils",
+      "role": "ILS comparator; exact-anchored b1200 was stronger on even_primary_only and last_city_primary_only by mean gap",
+      "parameters": {
+        "ils_iterations": 100,
+        "ils_perturbation_strength": 2,
+        "ils_local_search_passes": 1,
+        "ils_initialization": "greedy",
+        "ils_rcl_size": 2,
+        "ils_neighborhood_profile": "default",
+        "ils_acceptance": "improvement",
+        "ils_perturbation_profile": "block_reinsert"
+      }
+    }
+  ],
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car",
+    "data/instances/noneuclidean/Peru13n.car",
+    "data/instances/noneuclidean/Libia14n.car",
+    "data/instances/noneuclidean/BrasilRJ14n.car"
+  ],
+  "outputs_after_execution": [
+    {
+      "budget": 2400,
+      "raw_runs": "experiments/runs/city_car_availability_exact_anchor_budget_sensitivity_b2400.csv",
+      "summary": "experiments/runs/city_car_availability_exact_anchor_budget_sensitivity_b2400_summary.csv",
+      "pairwise": "experiments/runs/city_car_availability_exact_anchor_budget_sensitivity_b2400_pairwise.csv",
+      "pairwise_by_instance": "experiments/runs/city_car_availability_exact_anchor_budget_sensitivity_b2400_pairwise_by_instance.csv",
+      "pairwise_summary": "experiments/runs/city_car_availability_exact_anchor_budget_sensitivity_b2400_pairwise_summary.csv"
+    }
+  ],
+  "recommended_command": "python scripts/run_city_car_availability_smoke.py --max-cities 14 --max-states 25000000 --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car --scenarios all --scenario-config experiments/protocols/city_car_availability_dynamic_v1.json --heuristic grasp_vnd --heuristic ils --heuristic-runs 10 --heuristic-budget 2400 --grasp-iterations 100 --grasp-rcl-size 2 --grasp-local-search-passes 1 --ils-iterations 100 --ils-perturbation-strength 2 --ils-local-search-passes 1 --ils-initialization greedy --ils-rcl-size 2 --ils-neighborhood-profile default --ils-acceptance improvement --ils-perturbation-profile block_reinsert --analysis-scope city_car_availability_exact_anchor_budget_sensitivity_b2400 --output experiments/runs/city_car_availability_exact_anchor_budget_sensitivity_b2400.csv --summary-output experiments/runs/city_car_availability_exact_anchor_budget_sensitivity_b2400_summary.csv",
+  "recommended_pairwise_command": "python scripts/analyze_city_car_availability_pairwise.py --input experiments/runs/city_car_availability_exact_anchor_budget_sensitivity_b2400.csv --pair ils_vs_grasp:ils:grasp_vnd --protocol-label city_car_availability_exact_anchor_budget_sensitivity_v1_pairwise --budget-label b2400 --evidence-label new_variant_heuristic_result --analysis-scope city_car_availability_exact_anchor_budget_sensitivity_pairwise_b2400 --output experiments/runs/city_car_availability_exact_anchor_budget_sensitivity_b2400_pairwise.csv --instance-output experiments/runs/city_car_availability_exact_anchor_budget_sensitivity_b2400_pairwise_by_instance.csv --summary-output experiments/runs/city_car_availability_exact_anchor_budget_sensitivity_b2400_pairwise_summary.csv",
+  "analysis_plan": [
+    "Report exact gaps for b2400 on all, even_primary_only, and last_city_primary_only only within the six-instance subset.",
+    "Compare b2400 ILS versus GRASP+VND direction against the existing exact-anchored b1200 evidence.",
+    "Use full29 heuristic-only evidence only as a hypothesis generator.",
+    "Keep Euclidean rows excluded."
+  ],
+  "executed_interpretation": [
+    "On the six-instance exact-anchored subset, all three tested availability scenarios have the same exact optimum values as the all-available reference.",
+    "At b2400, ILS remains slightly better than GRASP+VND on all and even_primary_only by mean gap, but the even_primary_only mean-cost difference is only -0.033 in favor of ILS.",
+    "At b2400, GRASP+VND is better than ILS on last_city_primary_only by mean cost and mean gap.",
+    "The full29 heuristic-only b2400 reversal is therefore partly supported on last_city_primary_only, but not cleanly supported on even_primary_only in the exact-anchored subset."
+  ]
+}

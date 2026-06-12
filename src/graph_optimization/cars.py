@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Mapping, Sequence
+from typing import Iterable, Mapping, Sequence
 
 NumberMatrix = Sequence[Sequence[float]]
 
@@ -40,6 +40,7 @@ class CarsInstance:
     travel_cost: Mapping[int, NumberMatrix]
     return_fee: Mapping[int, NumberMatrix] | None = None
     returnable_cities: frozenset[int] | None = None
+    available_cars_by_city: Mapping[int, Iterable[int]] | None = None
 
     def __post_init__(self) -> None:
         if self.n_cities < 2:
@@ -49,12 +50,49 @@ class CarsInstance:
 
         if self.returnable_cities is None:
             object.__setattr__(self, "returnable_cities", frozenset(range(1, self.n_cities + 1, 2)))
+        else:
+            normalized_returnable = frozenset(int(city) for city in self.returnable_cities)
+            invalid_returnable = sorted(
+                city for city in normalized_returnable if city < 1 or city > self.n_cities
+            )
+            if invalid_returnable:
+                raise ValueError(
+                    f"returnable city ids outside 1..{self.n_cities}: {invalid_returnable}"
+                )
+            object.__setattr__(self, "returnable_cities", normalized_returnable)
 
         expected_cars = set(range(1, self.n_cars + 1))
+        expected_cities = set(range(1, self.n_cities + 1))
         if set(self.travel_cost) != expected_cars:
             raise ValueError("travel_cost must contain one matrix per 1-based car id")
         if self.return_fee is not None and set(self.return_fee) != expected_cars:
             raise ValueError("return_fee must contain one matrix per 1-based car id")
+        if self.available_cars_by_city is None:
+            object.__setattr__(
+                self,
+                "available_cars_by_city",
+                {
+                    city: frozenset(expected_cars)
+                    for city in range(1, self.n_cities + 1)
+                },
+            )
+        else:
+            available_keys = {int(city) for city in self.available_cars_by_city}
+            if available_keys != expected_cities:
+                raise ValueError("available_cars_by_city must contain one entry per 1-based city id")
+            normalized_available: dict[int, frozenset[int]] = {}
+            for city, cars in self.available_cars_by_city.items():
+                normalized_city = int(city)
+                normalized_cars = frozenset(int(car) for car in cars)
+                invalid_cars = sorted(car for car in normalized_cars if car not in expected_cars)
+                if invalid_cars:
+                    raise ValueError(
+                        "available_cars_by_city "
+                        f"for city {normalized_city} contains car ids outside "
+                        f"1..{self.n_cars}: {invalid_cars}"
+                    )
+                normalized_available[normalized_city] = normalized_cars
+            object.__setattr__(self, "available_cars_by_city", normalized_available)
 
         for matrices in (self.travel_cost, self.return_fee or {}):
             for car, matrix in matrices.items():
@@ -63,6 +101,15 @@ class CarsInstance:
     def can_return(self, city: int) -> bool:
         self._validate_city(city)
         return city in (self.returnable_cities or frozenset())
+
+    def available_cars(self, city: int) -> frozenset[int]:
+        self._validate_city(city)
+        return frozenset((self.available_cars_by_city or {})[city])
+
+    def can_pickup(self, car: int, city: int) -> bool:
+        self._validate_car(car)
+        self._validate_city(city)
+        return car in (self.available_cars_by_city or {})[city]
 
     def travel(self, car: int, source: int, target: int) -> float:
         self._validate_car(car)
@@ -157,6 +204,10 @@ def validate_solution(instance: CarsInstance, solution: Solution) -> list[str]:
         return errors
 
     for segment in rental_segments(solution):
+        if not instance.can_pickup(segment.car, segment.pickup_city):
+            errors.append(
+                f"car {segment.car} is not available at pickup city {segment.pickup_city}"
+            )
         if not instance.can_return(segment.dropoff_city):
             errors.append(
                 f"car {segment.car} is dropped at non-returnable city {segment.dropoff_city}"

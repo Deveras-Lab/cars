@@ -1,0 +1,141 @@
+{
+  "analysis_scope_after_execution": "equal_budget_replication",
+  "budget_note_after_execution": "hard_solution_cost_call_equal_budget_replication",
+  "current_artifact_evidence_label": "hypothesis",
+  "date": "2026-06-12",
+  "decision_rows": 6,
+  "included_configs": [
+    {
+      "algorithm": "grasp_vnd",
+      "base_parameter_signature": "iterations=100;rcl_size=2;local_search_passes=1",
+      "cli_argument": "grasp_rcl2_lsp1:100:2:1",
+      "config_label": "grasp_rcl2_lsp1"
+    },
+    {
+      "algorithm": "memetic",
+      "base_parameter_signature": "population=20;iterations=100;local_passes=1",
+      "cli_argument": "memetic_p20_lp1:20:100:1",
+      "config_label": "memetic_p20_lp1"
+    },
+    {
+      "algorithm": "memetic",
+      "base_parameter_signature": "population=50;iterations=100;local_passes=1",
+      "cli_argument": "memetic_p50_lp1:50:100:1",
+      "config_label": "memetic_p50_lp1"
+    }
+  ],
+  "limitations": [
+    "this file is a proposed protocol, not a completed experiment",
+    "source sweep has only 3 runs per instance/configuration/budget",
+    "budget counts complete solution_cost calls only",
+    "included configurations are selected from existing sweep evidence and are not fully tuned"
+  ],
+  "outputs_after_execution": {
+    "by_instance": "experiments/runs/equal_budget_replication_v1_by_instance.csv",
+    "raw_runs": "experiments/runs/equal_budget_replication_v1_runs.csv",
+    "summary": "experiments/runs/equal_budget_replication_v1_summary.csv"
+  },
+  "planned_result_evidence_label_after_execution": "new_heuristic_result",
+  "protocol_label": "equal_budget_replication_v1",
+  "seed_base": 20260612,
+  "recommended_command": "python scripts/run_hard_budget_sweep.py \\\n  --runs 10 \\\n  --protocol-label equal_budget_replication_v1 \\\n  --evidence-label new_heuristic_result \\\n  --analysis-scope equal_budget_replication \\\n  --budget-note hard_solution_cost_call_equal_budget_replication \\\n  --budget 600 \\\n  --budget 1200 \\\n  --grasp-config grasp_rcl2_lsp1:100:2:1 \\\n  --memetic-config memetic_p20_lp1:20:100:1 \\\n  --memetic-config memetic_p50_lp1:50:100:1 \\\n  --output experiments/runs/equal_budget_replication_v1_runs.csv \\\n  --instance-output experiments/runs/equal_budget_replication_v1_by_instance.csv \\\n  --summary-output experiments/runs/equal_budget_replication_v1_summary.csv",
+  "runs_per_instance": 10,
+  "selected_budget_config_cells": [
+    {
+      "algorithm": "grasp_vnd",
+      "config_label": "grasp_rcl2_lsp1",
+      "exact_best_instances": 2,
+      "instance_best_count": 13,
+      "max_evaluations": 600,
+      "mean_run_gap_to_exact_percent": 16.937661392156862,
+      "run_level_exact_matches": 4,
+      "selection_reasons": [
+        "lowest_mean_gap_at_budget",
+        "highest_exact_best_count_at_budget",
+        "highest_instance_best_count_at_budget",
+        "best_within_algorithm_by_mean_gap"
+      ]
+    },
+    {
+      "algorithm": "memetic",
+      "config_label": "memetic_p50_lp1",
+      "exact_best_instances": 0,
+      "instance_best_count": 2,
+      "max_evaluations": 600,
+      "mean_run_gap_to_exact_percent": 21.149727666666667,
+      "run_level_exact_matches": 0,
+      "selection_reasons": [
+        "best_within_algorithm_by_mean_gap"
+      ]
+    },
+    {
+      "algorithm": "grasp_vnd",
+      "config_label": "grasp_rcl2_lsp1",
+      "exact_best_instances": 7,
+      "instance_best_count": 14,
+      "max_evaluations": 1200,
+      "mean_run_gap_to_exact_percent": 7.546440078431373,
+      "run_level_exact_matches": 11,
+      "selection_reasons": [
+        "lowest_mean_gap_at_budget",
+        "highest_exact_best_count_at_budget",
+        "highest_instance_best_count_at_budget",
+        "best_within_algorithm_by_mean_gap"
+      ]
+    },
+    {
+      "algorithm": "memetic",
+      "config_label": "memetic_p20_lp1",
+      "exact_best_instances": 1,
+      "instance_best_count": 3,
+      "max_evaluations": 1200,
+      "mean_run_gap_to_exact_percent": 15.24354074509804,
+      "run_level_exact_matches": 1,
+      "selection_reasons": [
+        "best_within_algorithm_by_mean_gap"
+      ]
+    }
+  ],
+  "selected_budgets": [
+    600,
+    1200
+  ],
+  "selection_rules": [
+    "use budgets selected by --include-budget, or all budgets >= --min-budget",
+    "select configurations ranked first by mean gap, exact-best count, or instance-best count at each budget",
+    "also keep the best configuration within each algorithm family by mean gap at each budget",
+    "collapse selected cells into a single command that reruns all included configs at all selected budgets"
+  ],
+  "source_artifacts": {
+    "by_instance_csv": "experiments/runs/hard_budget_sweep_by_instance.csv",
+    "summary_csv": "experiments/runs/hard_budget_sweep_summary.csv"
+  },
+  "source_evidence_label": "diagnostic_evidence",
+  "status": "proposed_not_executed",
+  "validation_track": {
+    "euclidean_status": "excluded_until_euc2d_vector_semantics_are_resolved",
+    "instance_class": "noneuclidean",
+    "instance_paths": [
+      "data/instances/noneuclidean/AfricaSul11n.car",
+      "data/instances/noneuclidean/Angola12n.car",
+      "data/instances/noneuclidean/Arabia14n.car",
+      "data/instances/noneuclidean/Bolivia10n.car",
+      "data/instances/noneuclidean/BrasilRJ14n.car",
+      "data/instances/noneuclidean/Chade12n.car",
+      "data/instances/noneuclidean/Colombia11n.car",
+      "data/instances/noneuclidean/Etiopia10n.car",
+      "data/instances/noneuclidean/Indonesia14n.car",
+      "data/instances/noneuclidean/Ira13n.car",
+      "data/instances/noneuclidean/Libia14n.car",
+      "data/instances/noneuclidean/Mali11n.car",
+      "data/instances/noneuclidean/Mauritania10n.car",
+      "data/instances/noneuclidean/Mexico14n.car",
+      "data/instances/noneuclidean/Mongolia13n.car",
+      "data/instances/noneuclidean/Niger12n.car",
+      "data/instances/noneuclidean/Peru13n.car"
+    ],
+    "instances": 17,
+    "reference": "rust_exact_noneuclidean_upto14"
+  },
+  "work_units_kind": "solution_cost_calls"
+}

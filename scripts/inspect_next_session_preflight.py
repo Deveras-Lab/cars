@@ -1,0 +1,546 @@
+#!/usr/bin/env python3
+"""Aggregate the CaRS next-session planning state into one preflight report."""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import sys
+from typing import Any
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import check_research_cycle_readiness as record_readiness
+import inspect_literature_traceability as literature_traceability
+import inspect_research_cycle_queue as queue_inspector
+
+
+ROOT = Path(__file__).resolve().parents[1]
+READINESS_MANIFEST_PATH = "experiments/protocols/research_platform_readiness_v1.json"
+
+
+def load_readiness_manifest(root: Path = ROOT) -> dict[str, Any]:
+    path = root / READINESS_MANIFEST_PATH
+    with path.open(encoding="utf-8") as handle:
+        data = json.load(handle)
+    if not isinstance(data, dict):
+        raise ValueError(f"{READINESS_MANIFEST_PATH} must contain a JSON object")
+    return data
+
+
+def build_payload(
+    root: Path,
+    *,
+    axis: str | None = None,
+    cycle_label: str | None = None,
+    literature_cluster: str | None = None,
+) -> dict[str, Any]:
+    root = root.resolve()
+    readiness = load_readiness_manifest(root)
+    queue = queue_inspector.load_queue(root)
+    literature_protocol = literature_traceability.load_protocol(root)
+    literature_clusters = literature_traceability.select_clusters(literature_protocol, literature_cluster)
+    if literature_cluster and not axis and not cycle_label and len(literature_clusters) == 1:
+        cluster = literature_clusters[0]
+        inferred_cycle = str(cluster.get("queued_cycle", "")).strip()
+        if inferred_cycle:
+            cycle_label = inferred_cycle
+        else:
+            axis = str(cluster.get("recommended_axis", "")).strip() or None
+    cycles = queue_inspector.select_cycles(
+        queue,
+        axis=axis,
+        cycle_label=cycle_label,
+        next_only=not axis and not cycle_label,
+    )
+    queue_payload = queue_inspector.build_payload(root, queue, cycles)
+
+    literature_payload = literature_traceability.build_payload(
+        root,
+        literature_protocol,
+        literature_clusters,
+        queue=queue,
+    )
+
+    cycle_readiness = [_cycle_readiness(root, cycle) for cycle in cycles]
+    path_status = _merged_path_status(root, readiness, queue_payload, literature_payload, cycle_readiness)
+    next_commands = _next_commands(queue_payload, cycle_readiness, literature_cluster)
+    status = _overall_status(path_status, cycle_readiness)
+    command_catalog = _command_catalog(queue_payload, cycle_readiness, literature_cluster)
+    return {
+        "preflight_version": "research_start_preflight_v1",
+        "protocol_label": "next_session_preflight_v1",
+        "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        "status": status,
+        "evidence_label": "diagnostic_evidence",
+        "purpose": (
+            "Start-of-session orientation only; this report does not execute experiments "
+            "or promote any heuristic, variation, or reproduction claim."
+        ),
+        "evidence_scope": _evidence_scope(readiness, queue_payload, literature_payload, cycle_readiness),
+        "scientific_boundary": _scientific_boundary(readiness),
+        "readiness_summary": _readiness_summary(readiness),
+        "queue_summary": _queue_summary(queue_payload),
+        "record_readiness": _record_readiness_block(cycle_readiness),
+        "cycle_readiness": cycle_readiness,
+        "literature_summary": _literature_summary(literature_payload),
+        "commands": command_catalog,
+        "next_commands": next_commands,
+        "path_status": path_status,
+        "missing_paths": [path for path, exists in path_status.items() if not exists],
+        "uncertainty": _uncertainty(status, cycle_readiness),
+        "anti_claims": readiness.get("anti_claims", []),
+    }
+
+
+def _cycle_readiness(root: Path, cycle: dict[str, Any]) -> dict[str, Any]:
+    starter = str(cycle.get("starter_record", "")).strip()
+    if not starter:
+        return {
+            "cycle_label": cycle.get("cycle_label"),
+            "axis": cycle.get("axis"),
+            "starter_record": "",
+            "status": "missing_starter_record_field",
+            "issue_count": 1,
+            "top_issues": [{"field": "starter_record", "message": "queued cycle has no starter record"}],
+        }
+    record_path = root / starter
+    issues = record_readiness.check_record(record_path, root=root)
+    return {
+        "cycle_label": cycle.get("cycle_label"),
+        "axis": cycle.get("axis"),
+        "starter_record": starter,
+        "record": starter,
+        "status": "ready" if not issues else "not_ready",
+        "issue_count": len(issues),
+        "issues": [
+            {"field": issue.field, "message": issue.message, "value": issue.value}
+            for issue in issues
+        ],
+        "top_issues": [
+            {"field": issue.field, "message": issue.message}
+            for issue in issues[:5]
+        ],
+    }
+
+
+def _scientific_boundary(readiness: dict[str, Any]) -> dict[str, Any]:
+    tracks = {
+        str(track.get("track", "")): track
+        for track in readiness.get("scientific_tracks", [])
+        if isinstance(track, dict)
+    }
+    non_euclidean = tracks.get("sbpo_noneuclidean_explicit_matrix", {})
+    euclidean = tracks.get("sbpo_euclidean_euc2d_vector", {})
+    return {
+        "primary_validation": {
+            "track": non_euclidean.get("track"),
+            "status": non_euclidean.get("status"),
+            "allowed_claim": non_euclidean.get("allowed_claim"),
+            "limits": non_euclidean.get("limits", []),
+        },
+        "euclidean_boundary": {
+            "track": euclidean.get("track"),
+            "status": euclidean.get("status"),
+            "allowed_claim": euclidean.get("allowed_claim"),
+            "blocked_until": [
+                "original EUC_2D/VECTOR generator or conversion formula",
+                "original GLPK files",
+                "author confirmation or primary-source evidence",
+            ],
+            "anti_claims": [
+                "Do not claim Euclidean reproduction is complete.",
+                "Do not interpret local Euclidean costs below paper values as paper-instance improvements.",
+            ],
+            "limits": euclidean.get("limits", []),
+        },
+    }
+
+
+def _readiness_summary(readiness: dict[str, Any]) -> dict[str, Any]:
+    tracks = {
+        str(track.get("track", "")): track
+        for track in readiness.get("scientific_tracks", [])
+        if isinstance(track, dict)
+    }
+    axes = {
+        str(axis.get("axis", "")): axis.get("readiness")
+        for axis in readiness.get("research_axes", [])
+        if isinstance(axis, dict)
+    }
+    return {
+        "overall_assessment": readiness.get("overall_assessment"),
+        "evidence_label": readiness.get("evidence_label"),
+        "noneuclidean_track_status": tracks.get("sbpo_noneuclidean_explicit_matrix", {}).get("status"),
+        "euclidean_track_status": tracks.get("sbpo_euclidean_euc2d_vector", {}).get("status"),
+        "euclidean_limits": tracks.get("sbpo_euclidean_euc2d_vector", {}).get("limits", []),
+        "research_axes": axes,
+        "minimum_next_session_gates": readiness.get("minimum_next_session_gates", []),
+    }
+
+
+def _record_readiness_block(cycle_readiness: list[dict[str, Any]]) -> dict[str, Any]:
+    if len(cycle_readiness) == 1:
+        return cycle_readiness[0]
+    return {
+        "status": "multiple_records",
+        "record_count": len(cycle_readiness),
+        "records": cycle_readiness,
+    }
+
+
+def _queue_summary(queue_payload: dict[str, Any]) -> dict[str, Any]:
+    cycles = queue_payload.get("selected_cycles", [])
+    selected = []
+    for cycle in cycles:
+        if not isinstance(cycle, dict):
+            continue
+        selected.append(
+            {
+                "priority": cycle.get("priority"),
+                "cycle_label": cycle.get("cycle_label"),
+                "axis": cycle.get("axis"),
+                "required_gate": cycle.get("required_gate"),
+                "planned_evidence_label": cycle.get("planned_evidence_label"),
+                "record_command": cycle.get("record_command"),
+                "candidate_command_hint": cycle.get("candidate_command_hint"),
+            }
+        )
+    control_summary = queue_payload.get("baseline_control_summary", {})
+    return {
+        "queue_protocol": queue_payload.get("protocol_label"),
+        "selection_rule": queue_payload.get("selection_rule"),
+        "baseline_manifest": queue_payload.get("baseline_manifest"),
+        "baseline_controls_status": control_summary.get("status") if isinstance(control_summary, dict) else None,
+        "selected_cycle_count": queue_payload.get("selected_cycle_count"),
+        "selected_cycles": selected,
+        "do_not_skip": queue_payload.get("do_not_skip", []),
+        "forbidden_claims": queue_payload.get("queue_forbidden_claims", []),
+    }
+
+
+def _evidence_scope(
+    readiness: dict[str, Any],
+    queue_payload: dict[str, Any],
+    literature_payload: dict[str, Any],
+    cycle_readiness: list[dict[str, Any]],
+) -> dict[str, Any]:
+    files = [
+        READINESS_MANIFEST_PATH,
+        str(readiness.get("report", "")),
+        str(queue_payload.get("baseline_manifest", "")),
+    ]
+    files.extend(str(path) for path in queue_payload.get("path_status", {}))
+    files.extend(str(path) for path in literature_payload.get("path_status", {}))
+    files.extend(str(cycle.get("starter_record", "")) for cycle in cycle_readiness)
+    scripts = [
+        "scripts/inspect_next_session_preflight.py",
+        "scripts/inspect_research_cycle_queue.py",
+        "scripts/check_research_cycle_readiness.py",
+        "scripts/inspect_literature_traceability.py",
+    ]
+    return {
+        "files_read": [path for path in dict.fromkeys(files) if path],
+        "scripts_used": scripts,
+        "scripts_executed_by_preflight": ["scripts/inspect_next_session_preflight.py"],
+    }
+
+
+def _literature_summary(literature_payload: dict[str, Any]) -> dict[str, Any]:
+    clusters = []
+    for cluster in literature_payload.get("selected_clusters", []):
+        if not isinstance(cluster, dict):
+            continue
+        clusters.append(
+            {
+                "cluster": cluster.get("cluster"),
+                "recommended_axis": cluster.get("recommended_axis"),
+                "claim_status_before_execution": cluster.get("claim_status_before_execution"),
+                "gate": cluster.get("gate"),
+                "queue_binding": cluster.get("queue_binding", {}),
+                "promotion_boundary": cluster.get("promotion_boundary"),
+                "allowed_result_labels": cluster.get("promotion_requirements", {}).get("allowed_result_labels", []),
+            }
+        )
+    return {
+        "protocol_label": literature_payload.get("protocol_label"),
+        "evidence_label": literature_payload.get("evidence_label"),
+        "selected_cluster_count": literature_payload.get("selected_cluster_count"),
+        "selected_clusters": clusters,
+        "forbidden_claims": literature_payload.get("forbidden_claims", []),
+    }
+
+
+def _command_catalog(
+    queue_payload: dict[str, Any],
+    cycle_readiness: list[dict[str, Any]],
+    literature_cluster: str | None,
+) -> dict[str, Any]:
+    selected_cycles = [
+        cycle for cycle in queue_payload.get("selected_cycles", [])
+        if isinstance(cycle, dict)
+    ]
+    selected_cycle = selected_cycles[0] if selected_cycles else {}
+    cycle_label = str(selected_cycle.get("cycle_label", "")).strip()
+    starter = str(cycle_readiness[0].get("starter_record", "")).strip() if cycle_readiness else ""
+    focused_tests: list[str] = []
+    for cycle in selected_cycles:
+        focused_tests.extend(str(command) for command in cycle.get("focused_test_commands", []))
+    command_catalog: dict[str, Any] = {
+        "git_status": {
+            "command": "git status --short",
+            "source": "next-session preflight",
+        },
+        "inspect_queue": {
+            "command": (
+                f"python scripts/inspect_research_cycle_queue.py --cycle-label {cycle_label}"
+                if cycle_label else "python scripts/inspect_research_cycle_queue.py --next"
+            ),
+            "source": "scripts/inspect_research_cycle_queue.py",
+        },
+        "inspect_literature_cluster": {
+            "command": (
+                f"python scripts/inspect_literature_traceability.py --cluster {json.dumps(literature_cluster)}"
+                if literature_cluster else "python scripts/inspect_literature_traceability.py --list"
+            ),
+            "source": "scripts/inspect_literature_traceability.py",
+        },
+        "create_record_dry_run": {
+            "command": str(selected_cycle.get("record_command", "")),
+            "source": "research_cycle_queue_v1",
+        },
+        "check_record_readiness": {
+            "command": f"python scripts/check_research_cycle_readiness.py {starter}" if starter else "",
+            "source": "scripts/check_research_cycle_readiness.py",
+        },
+        "focused_tests": [
+            {"command": command, "source": "research_cycle_queue_v1"}
+            for command in dict.fromkeys(focused_tests)
+        ],
+        "hygiene_validator": {
+            "command": "python scripts/validate_reproducibility_hygiene.py --include-csv --json",
+            "source": "scripts/validate_reproducibility_hygiene.py",
+        },
+        "full_python_tests": {
+            "command": "PYTHONPATH=src python -m unittest discover -s tests",
+            "source": "next-session readiness gate",
+        },
+        "candidate_smoke": None,
+        "candidate_pairwise": None,
+    }
+    return command_catalog
+
+
+def _merged_path_status(
+    root: Path,
+    readiness: dict[str, Any],
+    queue_payload: dict[str, Any],
+    literature_payload: dict[str, Any],
+    cycle_readiness: list[dict[str, Any]],
+) -> dict[str, bool]:
+    paths: dict[str, bool] = {
+        READINESS_MANIFEST_PATH: True,
+        str(readiness.get("report", "")): True,
+    }
+    for path, exists in queue_payload.get("path_status", {}).items():
+        paths[str(path)] = bool(exists)
+    for path, exists in literature_payload.get("path_status", {}).items():
+        paths[str(path)] = bool(exists)
+    for cycle in cycle_readiness:
+        starter = str(cycle.get("starter_record", "")).strip()
+        if starter:
+            paths[starter] = bool((root / starter).exists())
+    return {path: exists for path, exists in paths.items() if path}
+
+
+def _next_commands(
+    queue_payload: dict[str, Any],
+    cycle_readiness: list[dict[str, Any]],
+    literature_cluster: str | None,
+) -> list[str]:
+    commands = [
+        "git status --short",
+        "python scripts/inspect_next_session_preflight.py",
+        "python scripts/inspect_literature_traceability.py --list",
+    ]
+    if literature_cluster:
+        commands.append(f"python scripts/inspect_literature_traceability.py --cluster {json.dumps(literature_cluster)}")
+    selected_cycles = queue_payload.get("selected_cycles", [])
+    if selected_cycles and isinstance(selected_cycles[0], dict):
+        cycle = selected_cycles[0]
+        label = str(cycle.get("cycle_label", "")).strip()
+        if label:
+            commands.append(f"python scripts/inspect_research_cycle_queue.py --cycle-label {label}")
+        record_command = str(cycle.get("record_command", "")).strip()
+        if record_command:
+            commands.append(record_command)
+        for focused_command in cycle.get("focused_test_commands", []):
+            command = str(focused_command).strip()
+            if command:
+                commands.append(command)
+    if cycle_readiness:
+        starter = str(cycle_readiness[0].get("starter_record", "")).strip()
+        if starter:
+            commands.append(f"python scripts/check_research_cycle_readiness.py {starter}")
+    commands.extend(
+        [
+            "python scripts/validate_reproducibility_hygiene.py --include-csv --json",
+            "PYTHONPATH=src python -m unittest discover -s tests",
+        ]
+    )
+    return list(dict.fromkeys(commands))
+
+
+def _uncertainty(status: str, cycle_readiness: list[dict[str, Any]]) -> dict[str, Any]:
+    not_run = [
+        "focused tests",
+        "full Python suite",
+        "Rust tests",
+        "candidate smoke experiments",
+        "pairwise analysis commands",
+    ]
+    missing_evidence: list[str] = []
+    for cycle in cycle_readiness:
+        if cycle.get("status") != "ready":
+            missing_evidence.append(
+                f"{cycle.get('cycle_label')} starter record is not execution-ready"
+            )
+    return {
+        "not_run": not_run,
+        "out_of_scope_files": [
+            "unrelated dirty worktree entries",
+            "existing historical experiment outputs",
+        ],
+        "missing_evidence": missing_evidence,
+        "status_interpretation": (
+            "planning preflight only" if status == "ready_for_planning_not_execution"
+            else "selected record is execution-ready"
+        ),
+    }
+
+
+def _overall_status(path_status: dict[str, bool], cycle_readiness: list[dict[str, Any]]) -> str:
+    if any(not exists for exists in path_status.values()):
+        return "blocked_missing_paths"
+    if cycle_readiness and all(cycle.get("status") == "ready" for cycle in cycle_readiness):
+        return "execution_ready_for_selected_cycles"
+    return "ready_for_planning_not_execution"
+
+
+def format_human(payload: dict[str, Any]) -> str:
+    readiness = payload["readiness_summary"]
+    boundary = payload["scientific_boundary"]
+    primary = boundary["primary_validation"]
+    euclidean = boundary["euclidean_boundary"]
+    lines = [
+        "CaRS next-session preflight",
+        f"Status: {payload['status']} | evidence: {payload['evidence_label']}",
+        f"Assessment: {readiness.get('overall_assessment')}",
+        f"Primary validation: {primary.get('track')} ({primary.get('status')})",
+        f"Euclidean boundary: {euclidean.get('track')} ({euclidean.get('status')})",
+        "",
+        "Selected queue cycles:",
+    ]
+    for cycle in payload["queue_summary"].get("selected_cycles", []):
+        lines.extend(
+            [
+                f"- {cycle.get('cycle_label')} ({cycle.get('axis')})",
+                f"  gate: {cycle.get('required_gate')}",
+                f"  evidence: {cycle.get('planned_evidence_label')}",
+                f"  record command: {cycle.get('record_command')}",
+            ]
+        )
+    lines.append("")
+    lines.append("Research-cycle record readiness:")
+    for cycle in payload["cycle_readiness"]:
+        lines.append(
+            f"- {cycle.get('cycle_label')}: {cycle.get('status')} "
+            f"({cycle.get('issue_count')} issue(s))"
+        )
+        for issue in cycle.get("top_issues", []):
+            lines.append(f"  - {issue.get('field')}: {issue.get('message')}")
+    lines.append("")
+    lines.append("Literature planning clusters:")
+    for cluster in payload["literature_summary"].get("selected_clusters", []):
+        binding = cluster.get("queue_binding", {})
+        lines.extend(
+            [
+                f"- {cluster.get('cluster')} -> {cluster.get('recommended_axis')} "
+                f"({cluster.get('claim_status_before_execution')})",
+                f"  queue binding: {binding.get('status')}",
+                f"  allowed labels: {', '.join(cluster.get('allowed_result_labels', []))}",
+            ]
+        )
+    lines.append("")
+    missing_paths = payload["missing_paths"]
+    if missing_paths:
+        lines.append("Missing paths:")
+        lines.extend(f"- {path}" for path in missing_paths)
+        lines.append("")
+    commands = payload["commands"]
+    lines.append("Command catalog:")
+    for key in (
+        "git_status",
+        "inspect_queue",
+        "inspect_literature_cluster",
+        "create_record_dry_run",
+        "check_record_readiness",
+        "hygiene_validator",
+        "full_python_tests",
+    ):
+        entry = commands.get(key, {})
+        lines.append(f"- {key}: {entry.get('command')}")
+    focused_tests = commands.get("focused_tests", [])
+    if focused_tests:
+        lines.append("- focused_tests:")
+        for entry in focused_tests:
+            lines.append(f"  - {entry.get('command')}")
+    lines.append("")
+    lines.append("Next commands:")
+    lines.extend(f"- {command}" for command in payload["next_commands"])
+    lines.append("")
+    lines.append("Anti-claims:")
+    lines.extend(f"- {claim}" for claim in payload["anti_claims"])
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Aggregate CaRS platform readiness, queue, literature handoff, and "
+            "research-cycle record readiness for a new session."
+        )
+    )
+    parser.add_argument("--axis", help="Filter queued cycles by research axis.")
+    parser.add_argument("--cycle-label", help="Select a specific queued cycle label.")
+    parser.add_argument("--literature-cluster", help="Select a specific literature cluster.")
+    parser.add_argument("--root", type=Path, default=ROOT, help="Workspace root.")
+    parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    try:
+        payload = build_payload(
+            args.root,
+            axis=args.axis,
+            cycle_label=args.cycle_label,
+            literature_cluster=args.literature_cluster,
+        )
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        sys.stderr.write(f"error: {exc}\n")
+        return 2
+    if args.json:
+        sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    else:
+        sys.stdout.write(format_human(payload))
+    return 1 if payload["missing_paths"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

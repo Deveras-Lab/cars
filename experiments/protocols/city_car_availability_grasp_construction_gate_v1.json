@@ -1,0 +1,181 @@
+{
+  "protocol_label": "city_car_availability_grasp_construction_gate_v1",
+  "date": "2026-06-12",
+  "status": "active",
+  "seed_base": 20260612,
+  "research_axis": "metaheuristic_construction_governance",
+  "evidence_label": "diagnostic_evidence",
+  "purpose": "Promotion gate for future GRASP construction profiles on the city-car availability CaRS variation.",
+  "validation_track": {
+    "primary_track": "noneuclidean_exact_anchored",
+    "instance_class": "noneuclidean",
+    "euclidean_status": "excluded because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "baseline_control": {
+    "algorithm": "grasp_vnd",
+    "role": "historical edge-only GRASP+VND control"
+  },
+  "scenario_config": "experiments/protocols/city_car_availability_dynamic_v1.json",
+  "gate_scenarios": [
+    "all",
+    "even_primary_only",
+    "last_city_primary_only"
+  ],
+  "work_units_kind": "solution_cost_calls",
+  "smoke_gate": {
+    "required_before_confirmation": true,
+    "instance_paths": [
+      "data/instances/noneuclidean/Mauritania10n.car",
+      "data/instances/noneuclidean/Colombia11n.car",
+      "data/instances/noneuclidean/Angola12n.car"
+    ],
+    "max_cities": 12,
+    "budget": 600,
+    "runs_per_instance_scenario_heuristic": 3,
+    "exact_reference_policy": {
+      "skip_exact": false,
+      "gap_fields_allowed": true
+    },
+    "required_outputs": [
+      "raw_runs",
+      "summary",
+      "pairwise",
+      "pairwise_by_instance",
+      "pairwise_summary",
+      "segment_pairwise",
+      "segment_summary",
+      "report"
+    ],
+    "promotion_criteria": [
+      "all rows have status ok",
+      "mean gap is not worse than grasp_vnd in all gate scenarios",
+      "neither restricted scenario has mean-gap degradation",
+      "paired direction does not contradict the mean-gap signal in restricted scenarios",
+      "segment diagnostics show no obvious regression in restricted segment starts, route/segment signatures, or segment-count compression",
+      "report keeps Euclidean claims excluded"
+    ]
+  },
+  "confirmation_gate": {
+    "required_before_full29": true,
+    "instance_paths": [
+      "data/instances/noneuclidean/Mauritania10n.car",
+      "data/instances/noneuclidean/Colombia11n.car",
+      "data/instances/noneuclidean/Angola12n.car",
+      "data/instances/noneuclidean/Peru13n.car",
+      "data/instances/noneuclidean/Libia14n.car",
+      "data/instances/noneuclidean/BrasilRJ14n.car"
+    ],
+    "max_cities": 14,
+    "budget": 600,
+    "runs_per_instance_scenario_heuristic": 10,
+    "exact_reference_policy": {
+      "skip_exact": false,
+      "gap_fields_allowed": true
+    },
+    "required_outputs": [
+      "raw_runs",
+      "summary",
+      "pairwise",
+      "pairwise_by_instance",
+      "pairwise_summary",
+      "segment_pairwise",
+      "segment_summary",
+      "report"
+    ]
+  },
+  "full29_policy": {
+    "allowed_only_after_confirmation_gate_passes": true,
+    "skip_exact_required": true,
+    "forbidden_without_confirmation": true,
+    "allowed_evidence": "new_variant_heuristic_result_without_exact_reference",
+    "forbidden_claims": [
+      "Do not report exact gaps from full29 heuristic-only runs.",
+      "Do not claim full29 promotion from a three-instance smoke.",
+      "Do not use full29 cost-only evidence to override six-instance exact-gap evidence."
+    ]
+  },
+  "required_phases": [
+    {
+      "name": "unit_semantics",
+      "required": true,
+      "minimum_evidence": [
+        "toy-instance construction score or decision-rule test",
+        "fixed-seed reproducibility test when stochastic",
+        "default edge-only grasp_vnd behavior preserved"
+      ]
+    },
+    {
+      "name": "runner_label",
+      "required": true,
+      "minimum_evidence": [
+        "separate city-car availability runner label",
+        "distinct algorithm column value",
+        "heuristic rows labeled new_variant_heuristic_result"
+      ]
+    },
+    {
+      "name": "three_instance_smoke",
+      "required": true,
+      "minimum_evidence": [
+        "grasp_vnd control",
+        "exact DP enabled",
+        "pairwise outputs",
+        "segment diagnostic outputs"
+      ]
+    },
+    {
+      "name": "six_instance_confirmation",
+      "required": true,
+      "minimum_evidence": [
+        "exact DP enabled",
+        "10 fixed seeds",
+        "pairwise outputs",
+        "segment diagnostic outputs"
+      ]
+    },
+    {
+      "name": "full29_heuristic_only",
+      "required": false,
+      "minimum_evidence": [
+        "six-instance confirmation passed first",
+        "skip_exact used",
+        "exact-gap claims omitted"
+      ]
+    }
+  ],
+  "current_candidate_status": [
+    {
+      "algorithm": "grasp_pickup_lookahead",
+      "status": "failed_six_instance_confirmation",
+      "evidence_reports": [
+        "docs/reproducibility/city-car-availability-grasp-pickup-lookahead-confirm-b600-report.md",
+        "docs/reproducibility/city-car-availability-grasp-pickup-lookahead-segment-diagnostics-b600-report.md"
+      ],
+      "decision": "do_not_promote_or_expand_to_full29_as_currently_defined"
+    },
+    {
+      "algorithm": "grasp_segment_boundary",
+      "status": "held_after_three_instance_smoke",
+      "evidence_reports": [
+        "docs/reproducibility/city-car-availability-grasp-segment-boundary-smoke-report.md"
+      ],
+      "decision": "do_not_promote; redesign_before_six_instance_confirmation"
+    }
+  ],
+  "next_allowed_design_direction": [
+    "address restricted-scenario degradation before confirmation",
+    "target route/segment stability under restricted pickup availability",
+    "avoid another scalar outgoing-edge penalty as the only mechanism",
+    "register every new construction under a separate algorithm label"
+  ],
+  "forbidden_claims": [
+    "Do not claim this gate is an SBPO 2025 reproduction result.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not promote grasp_pickup_lookahead.",
+    "Do not promote grasp_segment_boundary.",
+    "Do not expand a candidate to full29 from a three-instance smoke.",
+    "Do not report exact gaps from full29 heuristic-only evidence.",
+    "Do not claim the local memetic implementation is the unavailable original SBPO 2025 memetic implementation."
+  ],
+  "report": "docs/reproducibility/city-car-availability-grasp-construction-gate.md"
+}

@@ -1,0 +1,108 @@
+{
+  "protocol_label": "local_search_move_ablation_gate_v1",
+  "date": "2026-06-12",
+  "status": "active",
+  "seed_base": 20260612,
+  "research_axis": "local_search_governance",
+  "evidence_label": "diagnostic_evidence",
+  "purpose": "Gate for implementing and measuring one focused CaRS local-search move before metaheuristic integration.",
+  "validation_track": {
+    "primary_track": "noneuclidean_exact_anchored",
+    "instance_class": "noneuclidean",
+    "euclidean_status": "excluded because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "evidence_base": [
+    "docs/reproducibility/local-search-ablation-report.md",
+    "docs/reproducibility/fixed-route-reoptimization-report.md",
+    "docs/reproducibility/ils-segment-rebuild-dp-report.md",
+    "tests/test_local_search.py"
+  ],
+  "work_units_kind": "solution_cost_calls",
+  "baseline_control": {
+    "role": "existing local-search behavior without the new move",
+    "required": true
+  },
+  "smoke_gate": {
+    "required_before_integration": true,
+    "instance_paths": [
+      "data/instances/noneuclidean/Mauritania10n.car",
+      "data/instances/noneuclidean/Colombia11n.car",
+      "data/instances/noneuclidean/Angola12n.car"
+    ],
+    "max_cities": 12,
+    "budget": 600,
+    "runs_per_instance": 3,
+    "exact_reference_policy": {
+      "skip_exact": false,
+      "gap_fields_allowed": true
+    },
+    "required_outputs": [
+      "raw_runs",
+      "by_instance_when_stochastic",
+      "summary",
+      "pairwise_when_controlled",
+      "report"
+    ],
+    "promotion_criteria": [
+      "all rows have status ok",
+      "exact-gap fields only appear when exact references are enabled",
+      "mean and median exact gap do not both degrade against the control",
+      "paired direction does not contradict the claimed improvement",
+      "runtime or solution_cost_calls overhead is reported",
+      "Euclidean claims remain diagnostic-only"
+    ]
+  },
+  "required_phases": [
+    {
+      "name": "move_definition",
+      "required": true,
+      "minimum_evidence": [
+        "formal move name",
+        "move family: route, car, segment, or composite",
+        "feasibility preconditions",
+        "repair rule when applicable",
+        "affected cost components",
+        "deterministic or stochastic status"
+      ]
+    },
+    {
+      "name": "unit_semantics",
+      "required": true,
+      "minimum_evidence": [
+        "focused tests in tests/test_local_search.py",
+        "toy instance where the move changes the solution as intended",
+        "no-op or infeasible case where the move is rejected or repaired",
+        "SBPO-compatible all-cars-available default semantics preserved"
+      ]
+    },
+    {
+      "name": "isolated_smoke",
+      "required": true,
+      "minimum_evidence": [
+        "non-Euclidean exact-known instances",
+        "baseline local-search control",
+        "distinct move label",
+        "raw and summary outputs",
+        "pairwise output when compared against a control"
+      ]
+    },
+    {
+      "name": "integration_policy",
+      "required": true,
+      "minimum_evidence": [
+        "isolated smoke report completed before metaheuristic integration",
+        "no-new-move control retained in integrated experiments",
+        "move contribution separated from metaheuristic effect"
+      ]
+    }
+  ],
+  "forbidden_claims": [
+    "Do not claim this gate is an SBPO 2025 reproduction result.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not promote a local-search move from toy tests or a three-instance smoke.",
+    "Do not claim an integrated metaheuristic result proves the isolated value of the move.",
+    "Do not claim local Euclidean costs below paper values are improvements on the same paper instances.",
+    "Do not claim the local memetic implementation is the unavailable original SBPO 2025 memetic implementation."
+  ],
+  "report": "docs/reproducibility/local-search-move-ablation-gate.md"
+}

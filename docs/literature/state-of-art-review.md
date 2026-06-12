@@ -174,6 +174,10 @@ The literature also does not prove that the target paper's memetic algorithm was
 implemented correctly. It only shows that the method family is well established
 for CaRS/TCRP.
 
+For a planning-oriented synthesis of how this literature maps to the next
+metaheuristic, local-search, matheuristic, tuning, and variation cycles, see
+`docs/literature/algorithmic-research-agenda.md`.
+
 ## Scientific Conclusion
 
 The state of the art supports a careful conclusion:

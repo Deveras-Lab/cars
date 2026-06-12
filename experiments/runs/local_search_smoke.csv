@@ -1,0 +1,7 @@
+name,class,path,cities,cars,initial_cost,best_cost,improvement,exact_cost,gap_to_exact_percent,evaluations,improvements,elapsed_s,passes,neighborhoods,status
+Mauritania10n,noneuclidean,data/instances/noneuclidean/Mauritania10n.car,10,2,1236.0,1229.0,7.0,612.0,100.816993,4,2,0.000110,2,segment_reassign;swap;two_opt;relocate,ok
+Colombia11n,noneuclidean,data/instances/noneuclidean/Colombia11n.car,11,2,2471.0,1268.0,1203.0,639.0,98.435055,3,2,0.000069,2,segment_reassign;swap;two_opt;relocate,ok
+Angola12n,noneuclidean,data/instances/noneuclidean/Angola12n.car,12,2,2637.0,1062.0,1575.0,671.0,58.271237,4,2,0.000077,2,segment_reassign;swap;two_opt;relocate,ok
+Peru13n,noneuclidean,data/instances/noneuclidean/Peru13n.car,13,2,2335.0,2320.0,15.0,707.0,228.147100,3,2,0.000069,2,segment_reassign;swap;two_opt;relocate,ok
+Libia14n,noneuclidean,data/instances/noneuclidean/Libia14n.car,14,2,1493.0,1486.0,7.0,744.0,99.731183,10,2,0.000157,2,segment_reassign;swap;two_opt;relocate,ok
+BrasilRJ14n,noneuclidean,data/instances/noneuclidean/BrasilRJ14n.car,14,2,288.0,266.0,22.0,167.0,59.281437,9,2,0.000144,2,segment_reassign;swap;two_opt;relocate,ok

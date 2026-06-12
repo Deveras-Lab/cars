@@ -1,0 +1,68 @@
+{
+  "protocol_label": "city_car_availability_grasp_segment_boundary_smoke_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "seed_base": 20260612,
+  "research_axis": "metaheuristic_construction_diagnostic",
+  "evidence_label_after_execution": "new_variant_heuristic_result",
+  "structural_evidence_label": "diagnostic_evidence",
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 3,
+    "max_cities": 12,
+    "euclidean_status": "excluded because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "exact_reference_policy": {
+    "skip_exact": false,
+    "gap_fields_allowed": true,
+    "forbidden_claims": [
+      "Do not claim Euclidean reproduction from this smoke.",
+      "Do not promote grasp_segment_boundary from this three-instance smoke.",
+      "Do not expand to full29 without a six-instance exact-anchored confirmation."
+    ]
+  },
+  "scenario_config": "experiments/protocols/city_car_availability_dynamic_v1.json",
+  "scenarios": [
+    "all",
+    "even_primary_only",
+    "last_city_primary_only"
+  ],
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car"
+  ],
+  "heuristics": [
+    {
+      "algorithm": "grasp_vnd",
+      "role": "historical edge-only GRASP+VND control",
+      "parameters": {
+        "grasp_construction_profile": "edge"
+      }
+    },
+    {
+      "algorithm": "grasp_segment_boundary",
+      "role": "segment-boundary construction diagnostic",
+      "parameters": {
+        "grasp_construction_profile": "segment_boundary",
+        "construction_proxy": "two-edge same-car continuation versus returnable candidate segment switch"
+      }
+    }
+  ],
+  "budget": 600,
+  "runs_per_instance_scenario_heuristic": 3,
+  "work_units_kind": "solution_cost_calls",
+  "recommended_command": "python scripts/run_city_car_availability_smoke.py --max-cities 12 --max-states 2000000 --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --scenarios all --scenario-config experiments/protocols/city_car_availability_dynamic_v1.json --heuristic grasp_vnd --heuristic grasp_segment_boundary --heuristic-runs 3 --heuristic-budget 600 --grasp-iterations 40 --grasp-rcl-size 2 --grasp-local-search-passes 1 --analysis-scope city_car_availability_grasp_segment_boundary_smoke --output experiments/runs/city_car_availability_grasp_segment_boundary_smoke.csv --summary-output experiments/runs/city_car_availability_grasp_segment_boundary_smoke_summary.csv",
+  "recommended_pairwise_command": "python scripts/analyze_city_car_availability_pairwise.py --input experiments/runs/city_car_availability_grasp_segment_boundary_smoke.csv --pair segment_boundary_vs_grasp:grasp_segment_boundary:grasp_vnd --protocol-label city_car_availability_grasp_segment_boundary_smoke_v1_pairwise --budget-label b600 --evidence-label new_variant_heuristic_result --analysis-scope city_car_availability_grasp_segment_boundary_pairwise_smoke --output experiments/runs/city_car_availability_grasp_segment_boundary_smoke_pairwise.csv --instance-output experiments/runs/city_car_availability_grasp_segment_boundary_smoke_pairwise_by_instance.csv --summary-output experiments/runs/city_car_availability_grasp_segment_boundary_smoke_pairwise_summary.csv",
+  "recommended_segment_diagnostics_command": "python scripts/analyze_city_car_availability_segment_diagnostics.py --input experiments/runs/city_car_availability_grasp_segment_boundary_smoke.csv --pair segment_boundary_vs_grasp:grasp_segment_boundary:grasp_vnd --protocol-label city_car_availability_grasp_segment_boundary_smoke_v1_segment_diagnostics --budget-label b600 --evidence-label diagnostic_evidence --analysis-scope city_car_availability_grasp_segment_boundary_segment_diagnostics_smoke --output experiments/runs/city_car_availability_grasp_segment_boundary_smoke_segment_pairwise.csv --summary-output experiments/runs/city_car_availability_grasp_segment_boundary_smoke_segment_summary.csv",
+  "outputs_after_execution": {
+    "raw_runs": "experiments/runs/city_car_availability_grasp_segment_boundary_smoke.csv",
+    "summary": "experiments/runs/city_car_availability_grasp_segment_boundary_smoke_summary.csv",
+    "pairwise": "experiments/runs/city_car_availability_grasp_segment_boundary_smoke_pairwise.csv",
+    "pairwise_by_instance": "experiments/runs/city_car_availability_grasp_segment_boundary_smoke_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/city_car_availability_grasp_segment_boundary_smoke_pairwise_summary.csv",
+    "segment_pairwise": "experiments/runs/city_car_availability_grasp_segment_boundary_smoke_segment_pairwise.csv",
+    "segment_summary": "experiments/runs/city_car_availability_grasp_segment_boundary_smoke_segment_summary.csv"
+  },
+  "execution_report": "docs/reproducibility/city-car-availability-grasp-segment-boundary-smoke-report.md"
+}

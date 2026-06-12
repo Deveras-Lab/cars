@@ -59,6 +59,58 @@ class CarsVariantTests(unittest.TestCase):
         self.assertEqual(validate_solution(self.instance, solution), [])
         self.assertEqual(solution_cost(self.instance, solution), 1 + 1 + 2 + 2 + 13 + 301)
 
+    def test_default_availability_keeps_all_cars_available_everywhere(self) -> None:
+        self.assertEqual(self.instance.available_cars(1), frozenset({1, 2}))
+        self.assertTrue(self.instance.can_pickup(2, 1))
+
+    def test_unavailable_pickup_car_is_reported(self) -> None:
+        restricted = CarsInstance(
+            name="restricted",
+            n_cities=self.instance.n_cities,
+            n_cars=self.instance.n_cars,
+            travel_cost=self.instance.travel_cost,
+            return_fee=self.instance.return_fee,
+            returnable_cities=self.instance.returnable_cities,
+            available_cars_by_city={
+                1: {1},
+                2: {1, 2},
+                3: {1, 2},
+                4: {1, 2},
+            },
+        )
+        solution = Solution(tour=(1, 2, 3, 4), cars=(2, 2, 2, 2))
+
+        errors = validate_solution(restricted, solution)
+
+        self.assertIn("car 2 is not available at pickup city 1", errors)
+
+    def test_rejects_malformed_availability_map(self) -> None:
+        with self.assertRaisesRegex(ValueError, "one entry per 1-based city"):
+            CarsInstance(
+                name="bad",
+                n_cities=self.instance.n_cities,
+                n_cars=self.instance.n_cars,
+                travel_cost=self.instance.travel_cost,
+                return_fee=self.instance.return_fee,
+                returnable_cities=self.instance.returnable_cities,
+                available_cars_by_city={1: {1}},
+            )
+        with self.assertRaisesRegex(ValueError, "outside 1..2"):
+            CarsInstance(
+                name="bad",
+                n_cities=self.instance.n_cities,
+                n_cars=self.instance.n_cars,
+                travel_cost=self.instance.travel_cost,
+                return_fee=self.instance.return_fee,
+                returnable_cities=self.instance.returnable_cities,
+                available_cars_by_city={
+                    1: {1},
+                    2: {1, 3},
+                    3: {1, 2},
+                    4: {1, 2},
+                },
+            )
+
     def test_invalid_even_dropoff_city_is_reported(self) -> None:
         solution = Solution(tour=(1, 2, 4, 3), cars=(1, 1, 2, 2))
         errors = validate_solution(self.instance, solution)

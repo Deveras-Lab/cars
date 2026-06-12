@@ -1,0 +1,130 @@
+{
+  "protocol_label": "problem_variation_formalization_gate_v1",
+  "date": "2026-06-12",
+  "status": "active",
+  "research_axis": "problem_variation_governance",
+  "evidence_label": "diagnostic_evidence",
+  "purpose": "Gate for introducing a new CaRS problem variation only after formal semantics, input contract, tests, and small exact anchors are defined.",
+  "validation_track": {
+    "primary_track": "noneuclidean_exact_anchored",
+    "instance_class": "noneuclidean",
+    "euclidean_status": "excluded or diagnostic because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "evidence_base": [
+    "docs/theory/arbitrary_return_cities_variant.md",
+    "docs/theory/city_car_availability_variant.md",
+    "docs/reproducibility/return-set-variation-full17-report.md",
+    "docs/reproducibility/city-car-availability-paired-b1200-report.md"
+  ],
+  "work_units_kind": "solution_cost_calls",
+  "required_first_artifact": "docs/theory/",
+  "baseline_control": {
+    "role": "SBPO-compatible semantics or nearest documented variant control",
+    "required": true
+  },
+  "smoke_gate": {
+    "required_before_heuristic_claims": true,
+    "instance_class": "noneuclidean",
+    "max_cities": 12,
+    "exact_reference_policy": {
+      "skip_exact": false,
+      "gap_fields_allowed": true,
+      "exception_requires_reported_limitation": true
+    },
+    "required_outputs": [
+      "raw_runs_or_exact_rows",
+      "summary",
+      "pairwise_when_comparing_heuristics",
+      "report"
+    ],
+    "promotion_criteria": [
+      "theory document exists under docs/theory",
+      "parser or config validation tests pass when input syntax changes",
+      "evaluator and feasibility tests cover valid and invalid cases",
+      "SBPO-compatible default behavior remains covered",
+      "small non-Euclidean exact anchors exist or a limitation explains why not",
+      "variant evidence labels are not reproduction labels",
+      "Euclidean claims remain diagnostic-only"
+    ]
+  },
+  "required_phases": [
+    {
+      "name": "formal_scope",
+      "required": true,
+      "minimum_evidence": [
+        "variation name and motivation",
+        "unchanged SBPO-compatible assumptions",
+        "changed operational assumption",
+        "feasibility implications",
+        "objective implications",
+        "expected baseline relationship when applicable"
+      ]
+    },
+    {
+      "name": "theory_document",
+      "required": true,
+      "minimum_evidence": [
+        "docs/theory document",
+        "purpose and problem change",
+        "notation",
+        "input representation",
+        "validation plan",
+        "interpretation rules",
+        "limitations",
+        "evidence-label policy"
+      ]
+    },
+    {
+      "name": "minimal_input_contract",
+      "required": true,
+      "minimum_evidence": [
+        "schema or config format",
+        "malformed-input validation rules",
+        "SBPO-compatible default behavior",
+        "minimal valid example",
+        "invalid example or rejection rule"
+      ]
+    },
+    {
+      "name": "evaluator_feasibility_tests",
+      "required": true,
+      "minimum_evidence": [
+        "parser or config tests when input syntax changes",
+        "valid-solution evaluator test",
+        "invalid-solution feasibility test",
+        "unchanged SBPO-compatible default regression test"
+      ]
+    },
+    {
+      "name": "small_exact_anchor",
+      "required": true,
+      "minimum_evidence": [
+        "non-Euclidean explicit-matrix instances first",
+        "exact reference enabled for small cases when feasible",
+        "new_variant_exact_result labels for exact rows",
+        "documented limitation if no exact anchor is feasible"
+      ]
+    },
+    {
+      "name": "first_heuristic_adaptation",
+      "required": false,
+      "minimum_evidence": [
+        "baseline-compatible control",
+        "distinct variation labels",
+        "fixed seeds when stochastic",
+        "raw and summary outputs",
+        "pairwise outputs when comparing heuristics",
+        "new_variant_heuristic_result labels for heuristic rows"
+      ]
+    }
+  ],
+  "forbidden_claims": [
+    "Do not claim a new variation result reproduces the SBPO 2025 paper.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not claim changed feasibility semantics improve the same SBPO paper instance.",
+    "Do not report exact gaps from heuristic-only evidence.",
+    "Do not make broad benchmark claims before parser/evaluator tests and small exact anchors exist.",
+    "Do not claim the local memetic implementation is the unavailable original SBPO 2025 memetic implementation."
+  ],
+  "report": "docs/reproducibility/problem-variation-formalization-gate.md"
+}

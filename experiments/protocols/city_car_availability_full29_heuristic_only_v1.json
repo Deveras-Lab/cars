@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "date": "2026-06-12",
+  "protocol_label": "city_car_availability_full29_heuristic_only_v1",
+  "status": "executed",
+  "description": "Heuristic-only follow-up protocol for the city-car pickup availability CaRS variation on all 29 paper non-Euclidean benchmark rows.",
+  "executed_budgets": [
+    1200,
+    2400
+  ],
+  "pending_budgets": [],
+  "execution_reports": [
+    "docs/reproducibility/city-car-availability-full29-heuristic-only-b1200-report.md",
+    "docs/reproducibility/city-car-availability-full29-heuristic-only-b2400-report.md"
+  ],
+  "source_artifacts": [
+    "docs/reproducibility/city-car-availability-paired-b600-report.md",
+    "docs/reproducibility/city-car-availability-paired-b1200-report.md",
+    "experiments/runs/city_car_availability_paired_b600_summary.csv",
+    "experiments/runs/city_car_availability_paired_b1200_summary.csv",
+    "experiments/runs/city_car_availability_paired_b1200_pairwise_summary.csv"
+  ],
+  "evidence_label_after_execution": "new_variant_heuristic_result_without_exact_reference",
+  "exact_reference_policy": {
+    "skip_exact": true,
+    "rationale": "The completed six-instance b600/b1200 protocol provides exact-anchored availability evidence. This follow-up expands coverage to all 29 non-Euclidean paper rows and intentionally leaves exact_cost and gap fields blank.",
+    "forbidden_claims": [
+      "Do not report gap to exact for this protocol.",
+      "Do not select a universal availability baseline from heuristic-only evidence alone.",
+      "Do not interpret Euclidean behavior."
+    ]
+  },
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 29,
+    "max_cities": 17,
+    "scope": "all paper non-Euclidean benchmark rows",
+    "euclidean_status": "excluded_until_euc2d_vector_semantics_are_resolved"
+  },
+  "scenario_config": "experiments/protocols/city_car_availability_dynamic_v1.json",
+  "scenarios": [
+    "all",
+    "city_1_primary_only",
+    "paper_odd_primary_only",
+    "even_primary_only",
+    "last_city_primary_only"
+  ],
+  "budgets": [
+    1200,
+    2400
+  ],
+  "runs_per_instance_scenario_heuristic": 10,
+  "seed_base": 20260612,
+  "work_units_kind": "solution_cost_calls",
+  "heuristics": [
+    {
+      "algorithm": "grasp_vnd",
+      "role": "GRASP+VND comparator; strong on paper_odd_primary_only in the exact-anchored protocol",
+      "parameters": {
+        "grasp_iterations": 100,
+        "grasp_rcl_size": 2,
+        "grasp_local_search_passes": 1
+      }
+    },
+    {
+      "algorithm": "ils",
+      "role": "ILS comparator; strongest mean-gap performer in most exact-anchored availability scenarios",
+      "parameters": {
+        "ils_iterations": 100,
+        "ils_perturbation_strength": 2,
+        "ils_local_search_passes": 1,
+        "ils_initialization": "greedy",
+        "ils_rcl_size": 2,
+        "ils_neighborhood_profile": "default",
+        "ils_acceptance": "improvement",
+        "ils_perturbation_profile": "block_reinsert"
+      }
+    }
+  ],
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car",
+    "data/instances/noneuclidean/Peru13n.car",
+    "data/instances/noneuclidean/Libia14n.car",
+    "data/instances/noneuclidean/BrasilRJ14n.car",
+    "data/instances/noneuclidean/Congo15n.car",
+    "data/instances/noneuclidean/Argentina16n.car",
+    "data/instances/noneuclidean/EUA17n.car",
+    "data/instances/noneuclidean/Bolivia10n.car",
+    "data/instances/noneuclidean/AfricaSul11n.car",
+    "data/instances/noneuclidean/Niger12n.car",
+    "data/instances/noneuclidean/Mongolia13n.car",
+    "data/instances/noneuclidean/Indonesia14n.car",
+    "data/instances/noneuclidean/Argelia15n.car",
+    "data/instances/noneuclidean/India16n.car",
+    "data/instances/noneuclidean/China17n.car",
+    "data/instances/noneuclidean/Etiopia10n.car",
+    "data/instances/noneuclidean/Mali11n.car",
+    "data/instances/noneuclidean/Chade12n.car",
+    "data/instances/noneuclidean/Ira13n.car",
+    "data/instances/noneuclidean/Mexico14n.car",
+    "data/instances/noneuclidean/Sudao15n.car",
+    "data/instances/noneuclidean/Australia16n.car",
+    "data/instances/noneuclidean/Canada17n.car",
+    "data/instances/noneuclidean/Arabia14n.car",
+    "data/instances/noneuclidean/Cazaquistao15n.car",
+    "data/instances/noneuclidean/Brasil16n.car",
+    "data/instances/noneuclidean/Russia17n.car"
+  ],
+  "outputs_after_execution": [
+    {
+      "budget": 1200,
+      "raw_runs": "experiments/runs/city_car_availability_full29_heuristic_only_b1200.csv",
+      "summary": "experiments/runs/city_car_availability_full29_heuristic_only_b1200_summary.csv",
+      "pairwise": "experiments/runs/city_car_availability_full29_heuristic_only_b1200_pairwise.csv",
+      "pairwise_by_instance": "experiments/runs/city_car_availability_full29_heuristic_only_b1200_pairwise_by_instance.csv",
+      "pairwise_summary": "experiments/runs/city_car_availability_full29_heuristic_only_b1200_pairwise_summary.csv"
+    },
+    {
+      "budget": 2400,
+      "raw_runs": "experiments/runs/city_car_availability_full29_heuristic_only_b2400.csv",
+      "summary": "experiments/runs/city_car_availability_full29_heuristic_only_b2400_summary.csv",
+      "pairwise": "experiments/runs/city_car_availability_full29_heuristic_only_b2400_pairwise.csv",
+      "pairwise_by_instance": "experiments/runs/city_car_availability_full29_heuristic_only_b2400_pairwise_by_instance.csv",
+      "pairwise_summary": "experiments/runs/city_car_availability_full29_heuristic_only_b2400_pairwise_summary.csv"
+    }
+  ],
+  "recommended_commands": [
+    {
+      "budget": 1200,
+      "analysis_scope": "city_car_availability_full29_heuristic_only_b1200",
+      "command": "python scripts/run_city_car_availability_smoke.py --skip-exact --max-cities 17 --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car data/instances/noneuclidean/Congo15n.car data/instances/noneuclidean/Argentina16n.car data/instances/noneuclidean/EUA17n.car data/instances/noneuclidean/Bolivia10n.car data/instances/noneuclidean/AfricaSul11n.car data/instances/noneuclidean/Niger12n.car data/instances/noneuclidean/Mongolia13n.car data/instances/noneuclidean/Indonesia14n.car data/instances/noneuclidean/Argelia15n.car data/instances/noneuclidean/India16n.car data/instances/noneuclidean/China17n.car data/instances/noneuclidean/Etiopia10n.car data/instances/noneuclidean/Mali11n.car data/instances/noneuclidean/Chade12n.car data/instances/noneuclidean/Ira13n.car data/instances/noneuclidean/Mexico14n.car data/instances/noneuclidean/Sudao15n.car data/instances/noneuclidean/Australia16n.car data/instances/noneuclidean/Canada17n.car data/instances/noneuclidean/Arabia14n.car data/instances/noneuclidean/Cazaquistao15n.car data/instances/noneuclidean/Brasil16n.car data/instances/noneuclidean/Russia17n.car --scenario-config experiments/protocols/city_car_availability_dynamic_v1.json --heuristic grasp_vnd --heuristic ils --heuristic-runs 10 --heuristic-budget 1200 --grasp-iterations 100 --grasp-rcl-size 2 --grasp-local-search-passes 1 --ils-iterations 100 --ils-perturbation-strength 2 --ils-local-search-passes 1 --ils-initialization greedy --ils-rcl-size 2 --ils-neighborhood-profile default --ils-acceptance improvement --ils-perturbation-profile block_reinsert --analysis-scope city_car_availability_full29_heuristic_only_b1200 --output experiments/runs/city_car_availability_full29_heuristic_only_b1200.csv --summary-output experiments/runs/city_car_availability_full29_heuristic_only_b1200_summary.csv"
+    },
+    {
+      "budget": 2400,
+      "analysis_scope": "city_car_availability_full29_heuristic_only_b2400",
+      "command": "python scripts/run_city_car_availability_smoke.py --skip-exact --max-cities 17 --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car data/instances/noneuclidean/Congo15n.car data/instances/noneuclidean/Argentina16n.car data/instances/noneuclidean/EUA17n.car data/instances/noneuclidean/Bolivia10n.car data/instances/noneuclidean/AfricaSul11n.car data/instances/noneuclidean/Niger12n.car data/instances/noneuclidean/Mongolia13n.car data/instances/noneuclidean/Indonesia14n.car data/instances/noneuclidean/Argelia15n.car data/instances/noneuclidean/India16n.car data/instances/noneuclidean/China17n.car data/instances/noneuclidean/Etiopia10n.car data/instances/noneuclidean/Mali11n.car data/instances/noneuclidean/Chade12n.car data/instances/noneuclidean/Ira13n.car data/instances/noneuclidean/Mexico14n.car data/instances/noneuclidean/Sudao15n.car data/instances/noneuclidean/Australia16n.car data/instances/noneuclidean/Canada17n.car data/instances/noneuclidean/Arabia14n.car data/instances/noneuclidean/Cazaquistao15n.car data/instances/noneuclidean/Brasil16n.car data/instances/noneuclidean/Russia17n.car --scenario-config experiments/protocols/city_car_availability_dynamic_v1.json --heuristic grasp_vnd --heuristic ils --heuristic-runs 10 --heuristic-budget 2400 --grasp-iterations 100 --grasp-rcl-size 2 --grasp-local-search-passes 1 --ils-iterations 100 --ils-perturbation-strength 2 --ils-local-search-passes 1 --ils-initialization greedy --ils-rcl-size 2 --ils-neighborhood-profile default --ils-acceptance improvement --ils-perturbation-profile block_reinsert --analysis-scope city_car_availability_full29_heuristic_only_b2400 --output experiments/runs/city_car_availability_full29_heuristic_only_b2400.csv --summary-output experiments/runs/city_car_availability_full29_heuristic_only_b2400_summary.csv"
+    }
+  ],
+  "recommended_pairwise_commands": [
+    {
+      "budget_label": "b1200",
+      "analysis_scope": "city_car_availability_full29_heuristic_only_pairwise_b1200",
+      "command": "python scripts/analyze_city_car_availability_pairwise.py --input experiments/runs/city_car_availability_full29_heuristic_only_b1200.csv --pair ils_vs_grasp:ils:grasp_vnd --protocol-label city_car_availability_full29_heuristic_only_v1_pairwise --budget-label b1200 --evidence-label new_variant_heuristic_result_without_exact_reference --analysis-scope city_car_availability_full29_heuristic_only_pairwise_b1200 --output experiments/runs/city_car_availability_full29_heuristic_only_b1200_pairwise.csv --instance-output experiments/runs/city_car_availability_full29_heuristic_only_b1200_pairwise_by_instance.csv --summary-output experiments/runs/city_car_availability_full29_heuristic_only_b1200_pairwise_summary.csv"
+    },
+    {
+      "budget_label": "b2400",
+      "analysis_scope": "city_car_availability_full29_heuristic_only_pairwise_b2400",
+      "command": "python scripts/analyze_city_car_availability_pairwise.py --input experiments/runs/city_car_availability_full29_heuristic_only_b2400.csv --pair ils_vs_grasp:ils:grasp_vnd --protocol-label city_car_availability_full29_heuristic_only_v1_pairwise --budget-label b2400 --evidence-label new_variant_heuristic_result_without_exact_reference --analysis-scope city_car_availability_full29_heuristic_only_pairwise_b2400 --output experiments/runs/city_car_availability_full29_heuristic_only_b2400_pairwise.csv --instance-output experiments/runs/city_car_availability_full29_heuristic_only_b2400_pairwise_by_instance.csv --summary-output experiments/runs/city_car_availability_full29_heuristic_only_b2400_pairwise_summary.csv"
+    }
+  ],
+  "analysis_plan": [
+    "Report cost-only summaries by budget, scenario, algorithm, city count, and car count.",
+    "Use paired direction, median delta, and sign tests for ILS versus GRASP+VND.",
+    "Use the completed six-instance exact-anchored protocol for gap statements.",
+    "If a heuristic-only pattern contradicts exact-anchored evidence, treat it as a hypothesis for a smaller exact follow-up."
+  ]
+}

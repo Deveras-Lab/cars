@@ -1,0 +1,255 @@
+{
+  "protocol_label": "experiment_metrics_contract_v1",
+  "date": "2026-06-12",
+  "status": "active",
+  "seed_policy": "New stochastic algorithmic experiments must record explicit seeds; repeated runs inherit or declare seed_base before execution.",
+  "research_axis": "experiment_infrastructure",
+  "evidence_label": "diagnostic_evidence",
+  "purpose": "Canonical minimum metric contract for CaRS metaheuristic, local-search, and problem-variation experiments. This contract governs new result tables and reports; legacy tables may keep historical column names when the report maps them explicitly.",
+  "validation_track": {
+    "primary_track": "noneuclidean_exact_anchored",
+    "instance_class": "noneuclidean",
+    "euclidean_status": "excluded or diagnostic because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "evidence_base": [
+    "docs/reproducibility/equal-budget-pairwise-analysis-report.md",
+    "docs/reproducibility/research-platform-protocol.md",
+    "docs/reproducibility/reproducibility-hygiene-validator-report.md",
+    "docs/reproducibility/next-session-roadmap.md",
+    "docs/literature/literature-to-experiment-traceability.md"
+  ],
+  "work_units_kind": "solution_cost_calls",
+  "metric_policy": {
+    "primary_validation_basis": "Use exact-known non-Euclidean explicit-matrix instances for exact-gap claims when feasible.",
+    "budget_basis": "Compare heuristics under hard solution_cost_calls budgets unless a protocol explicitly declares dp_states for exact DP rows.",
+    "time_to_best_policy": "Record time_to_best_s or evaluations_to_best for new stochastic runners when the implementation can expose it; otherwise the report must state unavailable and explain why.",
+    "exact_gap_policy": "Compute gap_to_exact_percent only when an exact reference is enabled for the same semantics. Leave exact-gap fields blank when skip_exact is active, exact anchors are unavailable, or the run is heuristic-only.",
+    "euclidean_policy": "Euclidean rows remain diagnostic and cannot support paper-reproduction or improvement claims while EUC_2D/VECTOR semantics are unresolved.",
+    "legacy_policy": "Existing CSVs may use historical names such as best, mean, stdev, median, frequency, mean_time_s, and mean_evaluations; new reports must map those names to this contract when citing them."
+  },
+  "required_output_families": {
+    "raw_runs": {
+      "required_columns": [
+        "protocol_label",
+        "algorithm",
+        "config_label",
+        "name",
+        "class",
+        "path",
+        "cities",
+        "cars",
+        "run",
+        "seed",
+        "best_cost",
+        "status",
+        "elapsed_s",
+        "evaluations",
+        "max_evaluations",
+        "work_units_kind",
+        "evidence_label",
+        "analysis_scope"
+      ],
+      "conditional_columns": [
+        "scenario_label",
+        "exact_cost",
+        "exact_source",
+        "gap_to_exact_percent",
+        "time_to_best_s",
+        "evaluations_to_best",
+        "budget_exhausted",
+        "over_budget",
+        "failure_reason"
+      ]
+    },
+    "by_instance": {
+      "required_metrics": [
+        "runs",
+        "best_cost",
+        "mean_cost",
+        "stdev_cost",
+        "median_cost",
+        "best_solution_frequency",
+        "mean_elapsed_s",
+        "mean_time_to_best_s_or_unavailable_reason",
+        "mean_evaluations",
+        "median_evaluations",
+        "gap_to_exact_percent_or_blank",
+        "exact_match_runs",
+        "budget_exhausted_runs",
+        "status_counts"
+      ]
+    },
+    "summary": {
+      "required_metrics": [
+        "instances",
+        "runs",
+        "best_cost",
+        "mean_cost",
+        "stdev_cost",
+        "median_cost",
+        "mean_gap_to_exact_percent_or_blank",
+        "median_gap_to_exact_percent_or_blank",
+        "best_gap_to_exact_percent_or_blank",
+        "worst_gap_to_exact_percent_or_blank",
+        "mean_elapsed_s",
+        "mean_time_to_best_s_or_unavailable_reason",
+        "mean_evaluations",
+        "median_evaluations",
+        "best_solution_frequency",
+        "exact_match_frequency",
+        "budget_exhausted_runs",
+        "work_units_kind"
+      ]
+    },
+    "pairwise": {
+      "required_metrics": [
+        "paired_runs",
+        "first_better",
+        "second_better",
+        "ties",
+        "mean_delta_cost",
+        "median_delta_cost",
+        "mean_delta_gap_to_exact_percent_or_blank",
+        "median_delta_gap_to_exact_percent_or_blank",
+        "mean_delta_elapsed_s",
+        "mean_delta_evaluations",
+        "relation_by_best_cost",
+        "work_units_kind",
+        "evidence_label"
+      ],
+      "statistical_metrics_when_sample_size_allows": [
+        "sign_test_p",
+        "bootstrap_ci_delta_cost",
+        "bootstrap_ci_delta_gap_to_exact_percent",
+        "effect_size_or_direction_count"
+      ]
+    },
+    "instance_class_behavior": {
+      "required_breakdowns": [
+        "instance_class",
+        "city_count_band",
+        "car_count_band",
+        "scenario_label_when_variant",
+        "algorithm",
+        "config_label"
+      ],
+      "required_metrics": [
+        "instances",
+        "runs",
+        "mean_cost",
+        "median_cost",
+        "mean_gap_to_exact_percent_or_blank",
+        "mean_elapsed_s",
+        "mean_evaluations",
+        "exact_match_frequency",
+        "best_solution_frequency"
+      ]
+    },
+    "report": {
+      "required_sections": [
+        "hypothesis",
+        "representation_or_move_or_variant_scope",
+        "validation_set",
+        "exact_reference_policy",
+        "seed_and_budget_policy",
+        "output_paths",
+        "minimum_metric_table",
+        "paired_or_statistical_comparison_when_available",
+        "limitations",
+        "forbidden_claims_or_anti_claims",
+        "commands_to_reproduce",
+        "validation_commands"
+      ]
+    }
+  },
+  "required_phases": [
+    {
+      "name": "schema_selection",
+      "required": true,
+      "minimum_evidence": [
+        "selected output families",
+        "algorithm or variant label",
+        "config label",
+        "instance class",
+        "evidence label",
+        "work_units_kind",
+        "exact-reference policy"
+      ]
+    },
+    {
+      "name": "raw_run_capture",
+      "required": true,
+      "minimum_evidence": [
+        "run-level objective value",
+        "status",
+        "elapsed time",
+        "solution_cost_calls",
+        "seed",
+        "budget",
+        "time_to_best_s or unavailable reason for new stochastic runners"
+      ]
+    },
+    {
+      "name": "aggregation",
+      "required": true,
+      "minimum_evidence": [
+        "best value",
+        "mean",
+        "standard deviation",
+        "median",
+        "average time",
+        "average evaluations",
+        "best-solution frequency",
+        "gap percent when exact reference is enabled"
+      ]
+    },
+    {
+      "name": "paired_or_statistical_comparison",
+      "required": true,
+      "minimum_evidence": [
+        "paired direction counts against the relevant control when comparing algorithms",
+        "mean and median deltas",
+        "sign test or confidence interval when paired sample size is sufficient",
+        "explicit limitation when the sample is smoke-scale only"
+      ]
+    },
+    {
+      "name": "class_behavior_reporting",
+      "required": true,
+      "minimum_evidence": [
+        "non-Euclidean versus Euclidean boundary",
+        "small, medium, or larger instance class",
+        "number of cars or car-count band",
+        "scenario split for problem variations"
+      ]
+    },
+    {
+      "name": "claim_boundary_check",
+      "required": true,
+      "minimum_evidence": [
+        "no exact-gap claim from heuristic-only evidence",
+        "no Euclidean reproduction claim",
+        "no baseline promotion from smoke-only evidence",
+        "limitations recorded in the report"
+      ]
+    }
+  ],
+  "recommended_commands": [
+    "python -m json.tool experiments/protocols/experiment_metrics_contract_v1.json",
+    "PYTHONPATH=src python -m unittest tests.test_experiment_metrics_contract",
+    "python scripts/validate_reproducibility_hygiene.py --include-csv"
+  ],
+  "related_gates": [
+    "docs/reproducibility/metaheuristic-experiment-gate.md",
+    "docs/reproducibility/local-search-move-ablation-gate.md",
+    "docs/reproducibility/problem-variation-formalization-gate.md"
+  ],
+  "forbidden_claims": [
+    "Do not report exact gaps from heuristic-only or skip_exact outputs.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not promote a baseline from smoke-only metric tables.",
+    "Do not compare algorithms with different work_units_kind as equal-budget evidence.",
+    "Do not treat missing time_to_best_s as zero."
+  ],
+  "report": "docs/reproducibility/experiment-metrics-contract.md"
+}

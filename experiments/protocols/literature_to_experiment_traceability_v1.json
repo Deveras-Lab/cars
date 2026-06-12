@@ -1,0 +1,192 @@
+{
+  "protocol_label": "literature_to_experiment_traceability_v1",
+  "date": "2026-06-12",
+  "status": "active",
+  "research_axis": "literature_guided_experiment_planning",
+  "evidence_label": "diagnostic_evidence",
+  "purpose": "Machine-readable guardrail for using the local CaRS/TCRP literature review to choose reproducible algorithmic cycles without promoting unsupported performance claims.",
+  "validation_track": {
+    "primary_track": "noneuclidean_exact_anchored",
+    "instance_class": "noneuclidean",
+    "euclidean_status": "excluded or diagnostic because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "work_units_kind": "solution_cost_calls",
+  "evidence_base": [
+    "docs/literature/literature-ledger.md",
+    "docs/literature/state-of-art-review.md",
+    "docs/literature/algorithmic-research-agenda.md",
+    "docs/literature/claims-table.md",
+    "docs/literature/search-log.md",
+    "docs/reproducibility/next-session-roadmap.md",
+    "experiments/protocols/research_cycle_queue_v1.json"
+  ],
+  "report": "docs/literature/literature-to-experiment-traceability.md",
+  "recommended_commands": [
+    "sed -n '1,220p' docs/literature/literature-to-experiment-traceability.md",
+    "python scripts/inspect_literature_traceability.py --cluster \"ILS and VNS\"",
+    "python scripts/inspect_research_cycle_queue.py --next",
+    "python scripts/validate_reproducibility_hygiene.py --include-csv --json"
+  ],
+  "required_phases": [
+    {
+      "name": "literature_cluster_selection",
+      "required": true,
+      "minimum_evidence": [
+        "direct CaRS/TCRP sources separated from adjacent method sources",
+        "one literature cluster selected",
+        "one testable local hypothesis recorded",
+        "unsupported performance claims left as hypothesis"
+      ]
+    },
+    {
+      "name": "cycle_mapping",
+      "required": true,
+      "minimum_evidence": [
+        "matching research axis",
+        "matching gate or queued cycle",
+        "first local artifact",
+        "required controls",
+        "minimum local evidence before interpretation"
+      ]
+    },
+    {
+      "name": "local_validation",
+      "required": true,
+      "minimum_evidence": [
+        "non-Euclidean explicit-matrix validation first",
+        "exact references enabled where feasible",
+        "seed and budget policy recorded",
+        "raw and summary outputs planned",
+        "pairwise outputs planned when controls are used",
+        "Euclidean claims remain diagnostic"
+      ]
+    }
+  ],
+  "traceability_clusters": [
+    {
+      "cluster": "ILS and VNS",
+      "literature_basis": ["direct_source_14", "adjacent_source_35", "adjacent_source_37"],
+      "recommended_axis": "metaheuristics",
+      "gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "queued_cycle": "next_metaheuristic_experiment",
+      "local_hypothesis": "A new perturbation, acceptance rule, or neighborhood order can improve exact gaps under the same hard evaluation cap.",
+      "first_local_artifact": "Research-cycle record for one named ILS/VNS candidate.",
+      "required_controls": ["ils_p2_block_default", "grasp_rcl2_lsp1", "memetic_p50_lp1"],
+      "minimum_evidence_before_interpretation": [
+        "three-instance exact-anchored smoke",
+        "raw, by-instance, summary, and pairwise outputs",
+        "no promotion without broader non-Euclidean confirmation"
+      ],
+      "claim_status_before_execution": "hypothesis",
+      "promotion_boundary": "No performance claim is supported until the local protocol, raw outputs, analysis, and report exist."
+    },
+    {
+      "cluster": "GRASP plus VND/VNS construction",
+      "literature_basis": ["direct_source_8", "direct_source_9", "direct_source_10", "direct_source_16", "adjacent_source_30"],
+      "recommended_axis": "metaheuristics",
+      "gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "queued_cycle": "next_metaheuristic_experiment",
+      "local_hypothesis": "A car-aware construction or VND ordering can improve initial solution quality or reduce repair overhead under the same solution_cost_calls budget.",
+      "first_local_artifact": "Candidate config recorded through the queue inspector and a hard-budget smoke protocol.",
+      "required_controls": ["ils_p2_block_default", "grasp_rcl2_lsp1", "memetic_p50_lp1"],
+      "minimum_evidence_before_interpretation": [
+        "raw, by-instance, summary, and pairwise CSVs",
+        "equal solution_cost_calls budgets",
+        "non-Euclidean exact references enabled where feasible"
+      ],
+      "claim_status_before_execution": "hypothesis",
+      "promotion_boundary": "Construction changes remain diagnostic until compared against current controls with paired non-Euclidean evidence."
+    },
+    {
+      "cluster": "Segment-aware local search",
+      "literature_basis": ["direct_source_11", "direct_source_15", "direct_source_17"],
+      "recommended_axis": "local_search",
+      "gate": "docs/reproducibility/local-search-move-ablation-gate.md",
+      "queued_cycle": "local_search_move_ablation_next",
+      "local_hypothesis": "A route-car-segment move can improve a fixed or heuristic solution without changing SBPO-compatible semantics.",
+      "first_local_artifact": "One named move definition plus toy-instance tests.",
+      "required_controls": ["local_search_no_new_move_control"],
+      "minimum_evidence_before_interpretation": [
+        "unit tests for improvement, no-op, and infeasible or repaired cases",
+        "isolated non-Euclidean smoke before metaheuristic integration",
+        "pairwise outputs if compared against a control"
+      ],
+      "claim_status_before_execution": "hypothesis",
+      "promotion_boundary": "Move value inside ILS, GRASP, or memetic search remains unproven until a separate integration cycle exists."
+    },
+    {
+      "cluster": "Matheuristic repair",
+      "literature_basis": ["direct_source_18", "direct_source_11", "direct_source_17"],
+      "recommended_axis": "metaheuristics",
+      "gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "local_hypothesis": "Exact fixed-route, subroute, or segment reoptimization can improve solution quality if its cost is charged consistently.",
+      "first_local_artifact": "Narrowly scoped intensification component with an accounting rule.",
+      "required_controls": ["current heuristic control", "no-repair or no-DP ablation control"],
+      "minimum_evidence_before_interpretation": [
+        "exact-reference policy",
+        "budget accounting in solution_cost_calls",
+        "paired evidence isolating the repair component"
+      ],
+      "claim_status_before_execution": "hypothesis",
+      "promotion_boundary": "Exact repair cannot be promoted from wrapper-level improvement without an ablation that isolates the repair effect."
+    },
+    {
+      "cluster": "ACO",
+      "literature_basis": ["direct_source_19", "adjacent_source_33", "adjacent_source_34"],
+      "recommended_axis": "metaheuristics",
+      "gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "local_hypothesis": "Pheromone over city-car or city-segment transitions may diversify construction beyond GRASP.",
+      "first_local_artifact": "ACO representation and pheromone-state design note before code.",
+      "required_controls": ["grasp_rcl2_lsp1", "ils_p2_block_default", "memetic_p50_lp1 where budget allows"],
+      "minimum_evidence_before_interpretation": [
+        "fixed seed policy",
+        "construction traceability",
+        "exact-anchored smoke",
+        "pairwise comparison against current controls"
+      ],
+      "claim_status_before_execution": "hypothesis",
+      "promotion_boundary": "ACO literature supports method diversity only; performance remains unsupported until local outputs exist."
+    },
+    {
+      "cluster": "Automatic configuration",
+      "literature_basis": ["adjacent_source_36"],
+      "recommended_axis": "metaheuristics",
+      "gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "local_hypothesis": "Racing or tuning can identify better parameters after operators and budgets stabilize.",
+      "first_local_artifact": "Tuning protocol with train/confirmation split.",
+      "required_controls": ["frozen current controls", "frozen candidate family"],
+      "minimum_evidence_before_interpretation": [
+        "separate tuning and confirmation sets",
+        "non-Euclidean exact-known confirmation instances",
+        "no baseline promotion from tuning-only evidence"
+      ],
+      "claim_status_before_execution": "hypothesis",
+      "promotion_boundary": "Configuration can overfit the small exact-known set and requires confirmation evidence before interpretation."
+    },
+    {
+      "cluster": "Problem variations",
+      "literature_basis": ["direct_source_6", "direct_source_7", "direct_source_12", "direct_source_13", "direct_source_21"],
+      "recommended_axis": "problem_variations",
+      "gate": "docs/reproducibility/problem-variation-formalization-gate.md",
+      "queued_cycle": "next_formal_variation",
+      "local_hypothesis": "New operational restrictions can be studied if formal semantics and exact anchors precede heuristics.",
+      "first_local_artifact": "Theory document under docs/theory/.",
+      "required_controls": ["variation-specific exact anchors before heuristic controls"],
+      "minimum_evidence_before_interpretation": [
+        "new_variant_model_scaffold before parser or evaluator claims",
+        "new_variant_exact_result for exact anchors",
+        "new_variant_heuristic_result only after heuristic adaptation outputs"
+      ],
+      "claim_status_before_execution": "hypothesis",
+      "promotion_boundary": "Changed-semantics results must not be labeled SBPO 2025 reproduction."
+    }
+  ],
+  "forbidden_claims": [
+    "Do not claim this map is a new systematic literature review.",
+    "Do not claim adjacent method papers prove performance on the SBPO 2025 CaRS variant.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not promote a heuristic baseline from literature support alone.",
+    "Do not label changed-variation results as SBPO 2025 reproduction.",
+    "Do not report exact gaps from heuristic-only evidence."
+  ]
+}

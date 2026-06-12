@@ -1,0 +1,158 @@
+{
+  "protocol_label": "metaheuristic_experiment_gate_v1",
+  "date": "2026-06-12",
+  "status": "active",
+  "seed_base": 20260612,
+  "research_axis": "metaheuristic_governance",
+  "evidence_label": "diagnostic_evidence",
+  "purpose": "Generic gate for introducing, comparing, or promoting CaRS metaheuristics under exact-anchored non-Euclidean validation and hard evaluation budgets.",
+  "validation_track": {
+    "primary_track": "noneuclidean_exact_anchored",
+    "instance_class": "noneuclidean",
+    "euclidean_status": "excluded or diagnostic because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "evidence_base": [
+    "docs/reproducibility/equal-budget-pairwise-analysis-report.md",
+    "docs/reproducibility/hard-budget-sweep-report.md",
+    "docs/reproducibility/ils-block-reinsert-confirmation-report.md",
+    "docs/reproducibility/ils-adaptive-alns-penalty-report.md",
+    "docs/reproducibility/research-platform-protocol.md"
+  ],
+  "work_units_kind": "solution_cost_calls",
+  "baseline_controls": {
+    "required": true,
+    "recommended_labels": [
+      "grasp_rcl2_lsp1",
+      "ils_p2_block_default",
+      "memetic_p50_lp1"
+    ],
+    "selection_policy": "Choose controls relevant to the candidate family and keep at least one current control in the same run set."
+  },
+  "smoke_gate": {
+    "required_before_confirmation": true,
+    "instance_paths": [
+      "data/instances/noneuclidean/Mauritania10n.car",
+      "data/instances/noneuclidean/Colombia11n.car",
+      "data/instances/noneuclidean/Angola12n.car"
+    ],
+    "max_cities": 12,
+    "budget": 600,
+    "runs_per_instance": 3,
+    "exact_reference_policy": {
+      "skip_exact": false,
+      "gap_fields_allowed": true
+    },
+    "required_outputs": [
+      "raw_runs",
+      "by_instance_when_stochastic",
+      "summary",
+      "pairwise_when_controlled",
+      "report"
+    ],
+    "promotion_criteria": [
+      "all rows have status ok",
+      "exact-gap fields only appear when exact references are enabled",
+      "mean and median exact gap do not both degrade against every relevant control",
+      "paired direction does not contradict the claimed improvement",
+      "runtime or solution_cost_calls overhead is reported",
+      "Euclidean claims remain diagnostic-only"
+    ]
+  },
+  "confirmation_gate": {
+    "required_before_baseline_promotion": true,
+    "instance_class": "noneuclidean_exact_known",
+    "exact_reference_policy": {
+      "skip_exact": false,
+      "gap_fields_allowed": true
+    },
+    "required_outputs": [
+      "raw_runs",
+      "by_instance",
+      "summary",
+      "pairwise",
+      "report"
+    ],
+    "minimum_policy": [
+      "expand beyond the three-instance smoke before any baseline-promotion claim",
+      "retain relevant current controls in the same run set",
+      "report budget, seeds, status, and output paths",
+      "separate component ablation from whole-algorithm comparison"
+    ]
+  },
+  "required_phases": [
+    {
+      "name": "algorithm_hypothesis",
+      "required": true,
+      "minimum_evidence": [
+        "algorithm family and label",
+        "solution representation",
+        "operators",
+        "local search or intensification component when applicable",
+        "explicit hypothesis",
+        "explicit failure mode",
+        "control labels"
+      ]
+    },
+    {
+      "name": "budget_and_output_contract",
+      "required": true,
+      "minimum_evidence": [
+        "hard solution_cost_calls budget",
+        "seed base or seed policy",
+        "validation set",
+        "exact-reference policy",
+        "raw output path",
+        "summary output path",
+        "pairwise output path when controlled",
+        "report path"
+      ]
+    },
+    {
+      "name": "component_semantics",
+      "required": true,
+      "minimum_evidence": [
+        "focused tests for new operators",
+        "fixed-seed reproducibility test when stochastic",
+        "existing control labels remain unchanged",
+        "no semantic parser/evaluator/exact change without a separate gate"
+      ]
+    },
+    {
+      "name": "exact_anchored_smoke",
+      "required": true,
+      "minimum_evidence": [
+        "non-Euclidean exact-known instances",
+        "exact reference enabled where feasible",
+        "current control retained",
+        "distinct algorithm label",
+        "raw and summary outputs",
+        "pairwise output when compared against a control"
+      ]
+    },
+    {
+      "name": "confirmation_and_ablation",
+      "required": true,
+      "minimum_evidence": [
+        "broader exact-known non-Euclidean set before baseline promotion",
+        "paired comparison against relevant controls",
+        "component contribution separated from metaheuristic wrapper",
+        "runtime or evaluation overhead reported"
+      ]
+    }
+  ],
+  "related_gates": [
+    "docs/reproducibility/city-car-availability-grasp-construction-gate.md",
+    "docs/reproducibility/local-search-move-ablation-gate.md",
+    "docs/reproducibility/problem-variation-formalization-gate.md"
+  ],
+  "forbidden_claims": [
+    "Do not claim this gate is an SBPO 2025 reproduction result.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not promote a metaheuristic baseline from a smoke run.",
+    "Do not report exact gaps from heuristic-only larger-instance runs.",
+    "Do not claim an integrated algorithm result proves the isolated value of a new local-search move.",
+    "Do not claim local Euclidean costs below paper values are improvements on the same paper instances.",
+    "Do not claim the local memetic implementation is the unavailable original SBPO 2025 memetic implementation."
+  ],
+  "report": "docs/reproducibility/metaheuristic-experiment-gate.md"
+}

@@ -1,0 +1,73 @@
+{
+  "protocol_label": "asymmetric_travel_confirm_b600_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "research_axis": "problem_variation_heuristic_confirmation",
+  "evidence_label_after_execution": "new_variant_heuristic_result",
+  "evidence_components_after_execution": {
+    "exact_dp_rows": "new_variant_exact_result",
+    "heuristic_comparison_rows": "new_variant_heuristic_result"
+  },
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 6,
+    "max_cities": 14,
+    "euclidean_status": "excluded because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "variation": {
+    "name": "asymmetric_travel_costs",
+    "theory_document": "docs/theory/asymmetric_travel_costs_variant.md",
+    "scenario_config": "experiments/configs/asymmetric_travel_smoke_scenarios_v1.json",
+    "prior_smoke_protocol": "experiments/protocols/asymmetric_travel_heuristic_smoke_v1.json"
+  },
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car",
+    "data/instances/noneuclidean/Peru13n.car",
+    "data/instances/noneuclidean/Libia14n.car",
+    "data/instances/noneuclidean/BrasilRJ14n.car"
+  ],
+  "scenarios": [
+    "paper_matrix",
+    "penalize_car1_city2_to_city1",
+    "penalize_first_witness_arcs"
+  ],
+  "heuristics": [
+    {
+      "algorithm": "grasp_vnd",
+      "role": "existing GRASP+VND comparator using directed travel costs through the evaluator"
+    },
+    {
+      "algorithm": "ils",
+      "role": "existing ILS comparator using directed travel costs through the evaluator"
+    }
+  ],
+  "runs_per_instance_scenario_heuristic": 5,
+  "seed_base": 20260612,
+  "budget": 600,
+  "max_states": 25000000,
+  "work_units_kind": "solution_cost_calls",
+  "recommended_command": "PYTHONPATH=src python scripts/run_asymmetric_travel_smoke.py --max-cities 14 --max-states 25000000 --scenario-config experiments/configs/asymmetric_travel_smoke_scenarios_v1.json --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car --heuristic grasp_vnd --heuristic ils --heuristic-runs 5 --heuristic-budget 600 --grasp-iterations 100 --ils-iterations 100 --analysis-scope asymmetric_travel_confirm_b600 --protocol-label asymmetric_travel_confirm_b600_v1 --output experiments/runs/asymmetric_travel_confirm_b600.csv --summary-output experiments/runs/asymmetric_travel_confirm_b600_summary.csv",
+  "recommended_pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/asymmetric_travel_confirm_b600.csv --pair grasp_vs_ils_paper_matrix:grasp_vnd:paper_matrix:ils:paper_matrix --pair grasp_vs_ils_single_arc:grasp_vnd:penalize_car1_city2_to_city1:ils:penalize_car1_city2_to_city1 --pair grasp_vs_ils_witness_arcs:grasp_vnd:penalize_first_witness_arcs:ils:penalize_first_witness_arcs --protocol-label asymmetric_travel_confirm_b600_pairwise_v1 --evidence-label new_variant_heuristic_result --analysis-scope asymmetric_travel_confirm_b600_pairwise --output experiments/runs/asymmetric_travel_confirm_b600_pairwise.csv --instance-output experiments/runs/asymmetric_travel_confirm_b600_pairwise_by_instance.csv --summary-output experiments/runs/asymmetric_travel_confirm_b600_pairwise_summary.csv",
+  "outputs_after_execution": {
+    "raw_runs": "experiments/runs/asymmetric_travel_confirm_b600.csv",
+    "summary": "experiments/runs/asymmetric_travel_confirm_b600_summary.csv",
+    "pairwise": "experiments/runs/asymmetric_travel_confirm_b600_pairwise.csv",
+    "pairwise_by_instance": "experiments/runs/asymmetric_travel_confirm_b600_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/asymmetric_travel_confirm_b600_pairwise_summary.csv"
+  },
+  "execution_report": "docs/reproducibility/asymmetric-travel-confirm-b600-report.md",
+  "executed_interpretation": [
+    "The six-instance confirmation keeps GRASP+VND ahead of ILS by mean exact gap in all three scenarios.",
+    "Pairwise direction favors GRASP+VND in all three scenarios, but the single-arc scenario is less decisive than paper_matrix and witness_arcs.",
+    "This confirms a smoke-level GRASP+VND advantage for the current asymmetric scenarios but still does not select a final baseline.",
+    "The witness-derived scenario remains targeted diagnostic evidence."
+  ],
+  "forbidden_claims": [
+    "Do not claim asymmetric-travel confirmation reproduces the SBPO 2025 paper.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not select a final asymmetric-travel baseline from this six-instance b600 confirmation alone.",
+    "Do not treat the witness-derived scenario as an unbiased scenario sample."
+  ]
+}
