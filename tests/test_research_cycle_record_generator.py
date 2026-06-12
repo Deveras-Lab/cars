@@ -45,6 +45,8 @@ class ResearchCycleRecordGeneratorTests(unittest.TestCase):
         self.assertIn("`benchmark_framing_status` Benchmark framing status: original_benchmark_inspired_by_sbpo2025", record)
         self.assertIn("docs/reproducibility/original-benchmark-framing.md", record)
         self.assertIn("not original GLPK or Euclidean-environment equivalence", record)
+        self.assertIn("`candidate_id` Hypothesis registry candidate id:", record)
+        self.assertIn("inspect_research_hypotheses.py", record)
         self.assertIn("docs/reproducibility/experiment-metrics-contract.md", record)
         self.assertIn("experiments/protocols/experiment_metrics_contract_v1.json", record)
         self.assertIn("check_research_cycle_readiness.py", record)
@@ -105,6 +107,8 @@ class ResearchCycleRecordGeneratorTests(unittest.TestCase):
         self.assertIn("research_cycle_queue_v1.json", record)
         self.assertIn("execution_template", record)
         self.assertIn("next_metaheuristic_experiment", record)
+        self.assertIn("mh_gvns_route_segment_order", record)
+        self.assertIn("mh_grasp_car_aware_construction", record)
         for instance_path in [
             "data/instances/noneuclidean/Mauritania10n.car",
             "data/instances/noneuclidean/Colombia11n.car",
@@ -133,6 +137,74 @@ class ResearchCycleRecordGeneratorTests(unittest.TestCase):
             record,
         )
         self.assertIn("execution commands still must be recorded", record)
+
+    def test_build_record_binds_selected_hypothesis_candidate(self) -> None:
+        protocol = generator.load_protocol(ROOT)
+
+        record = generator.build_cycle_record(
+            protocol,
+            cycle_label="next-metaheuristic-experiment",
+            date="2026-06-12",
+            research_axis="metaheuristics",
+            candidate_id="mh_gvns_route_segment_order",
+        )
+
+        self.assertIn("`candidate_id` Hypothesis registry candidate id: mh_gvns_route_segment_order", record)
+        self.assertIn("GVNS-style ordering", record)
+        self.assertIn("route, segment, and car-reassignment neighborhoods", record)
+        self.assertIn("Mean and median exact gaps degrade", record)
+        self.assertIn("Do not claim GVNS is a new baseline from this registry row.", record)
+
+    def test_build_record_marks_infrastructure_candidate_not_applicable(self) -> None:
+        protocol = generator.load_protocol(ROOT)
+
+        record = generator.build_cycle_record(
+            protocol,
+            cycle_label="infrastructure-cycle",
+            date="2026-06-12",
+            research_axis="experiment_infrastructure",
+        )
+
+        self.assertIn(
+            "`candidate_id` Hypothesis registry candidate id: not_applicable_infrastructure_cycle",
+            record,
+        )
+
+    def test_build_record_rejects_unknown_candidate_id(self) -> None:
+        protocol = generator.load_protocol(ROOT)
+
+        with self.assertRaisesRegex(ValueError, "unknown candidate_id"):
+            generator.build_cycle_record(
+                protocol,
+                cycle_label="next-metaheuristic-experiment",
+                date="2026-06-12",
+                research_axis="metaheuristics",
+                candidate_id="mh_missing_candidate",
+            )
+
+    def test_build_record_rejects_candidate_from_wrong_axis(self) -> None:
+        protocol = generator.load_protocol(ROOT)
+
+        with self.assertRaisesRegex(ValueError, "belongs to axis 'local_search'"):
+            generator.build_cycle_record(
+                protocol,
+                cycle_label="next-metaheuristic-experiment",
+                date="2026-06-12",
+                research_axis="metaheuristics",
+                candidate_id="ls_segment_boundary_shift",
+            )
+
+    def test_build_record_rejects_candidate_from_wrong_queue(self) -> None:
+        protocol = generator.load_protocol(ROOT)
+
+        with self.assertRaisesRegex(ValueError, "is queued for 'next_metaheuristic_experiment'"):
+            generator.build_cycle_record(
+                protocol,
+                cycle_label="other-metaheuristic-cycle",
+                date="2026-06-12",
+                research_axis="metaheuristics",
+                candidate_id="mh_gvns_route_segment_order",
+            )
 
     def test_build_record_inherits_local_search_orientation_contract(self) -> None:
         protocol = generator.load_protocol(ROOT)
@@ -249,6 +321,7 @@ class ResearchCycleRecordGeneratorTests(unittest.TestCase):
         self.assertIn("`metrics_contract_protocol`", record)
         self.assertIn("`benchmark_framing_status`", record)
         self.assertIn("`benchmark_framing_report`", record)
+        self.assertIn("`candidate_id`", record)
         self.assertIn("experiment_metrics_contract_v1.json", record)
 
     def test_cli_refuses_to_overwrite_without_force(self) -> None:
@@ -276,6 +349,30 @@ class ResearchCycleRecordGeneratorTests(unittest.TestCase):
 
         self.assertNotEqual(completed.returncode, 0)
         self.assertIn("refusing to overwrite", completed.stderr)
+
+    def test_cli_reports_candidate_binding_errors_without_traceback(self) -> None:
+        completed = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--cycle-label",
+                "next-metaheuristic-experiment",
+                "--axis",
+                "metaheuristics",
+                "--candidate-id",
+                "ls_segment_boundary_shift",
+                "--date",
+                "2026-06-12",
+                "--dry-run",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertEqual(completed.returncode, 2)
+        self.assertIn("error: candidate_id 'ls_segment_boundary_shift' belongs to axis 'local_search'", completed.stderr)
+        self.assertNotIn("Traceback", completed.stderr)
 
 
 if __name__ == "__main__":

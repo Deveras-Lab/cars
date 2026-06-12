@@ -1378,6 +1378,42 @@ class ReproducibilityHygieneTests(unittest.TestCase):
                 in issue.message for issue in issues)
         )
 
+    def test_research_cycle_records_reject_unknown_candidate_id(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            record_path = _write_generated_research_cycle_record(root)
+            record_text = record_path.read_text(encoding="utf-8")
+            record_path.write_text(
+                record_text.replace(
+                    "TBD; inspect `python scripts/inspect_research_hypotheses.py --list` and choose one candidate_id before execution",
+                    "mh_missing_candidate",
+                ),
+                encoding="utf-8",
+            )
+
+            issues = hygiene.validate_research_cycle_records(root)
+
+        self.assertTrue(any("candidate_id must exist" in issue.message for issue in issues))
+
+    def test_research_cycle_records_reject_infrastructure_sentinel_outside_infrastructure_axis(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            record_path = _write_generated_research_cycle_record(root)
+            record_text = record_path.read_text(encoding="utf-8")
+            record_path.write_text(
+                record_text.replace(
+                    "TBD; inspect `python scripts/inspect_research_hypotheses.py --list` and choose one candidate_id before execution",
+                    "not_applicable_infrastructure_cycle",
+                ),
+                encoding="utf-8",
+            )
+
+            issues = hygiene.validate_research_cycle_records(root)
+
+        self.assertTrue(
+            any("not_applicable_infrastructure_cycle is valid only" in issue.message for issue in issues)
+        )
+
     def test_research_cycle_records_reject_missing_metrics_contract_reference(self) -> None:
         with TemporaryDirectory() as directory:
             root = Path(directory)

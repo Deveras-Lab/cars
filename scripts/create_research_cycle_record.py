@@ -8,6 +8,7 @@ from datetime import date as current_date
 import json
 from pathlib import Path
 import re
+import sys
 from typing import Any
 
 
@@ -19,6 +20,7 @@ METRICS_CONTRACT_PROTOCOL_PATH = "experiments/protocols/experiment_metrics_contr
 QUEUE_PATH = "experiments/protocols/research_cycle_queue_v1.json"
 DEFAULT_BENCHMARK_FRAMING_STATUS = "original_benchmark_inspired_by_sbpo2025"
 DEFAULT_BENCHMARK_FRAMING_REPORT = "docs/reproducibility/original-benchmark-framing.md"
+HYPOTHESIS_REGISTRY_PATH = "experiments/protocols/research_hypothesis_registry_v1.json"
 
 AXIS_GATES = {
     "metaheuristics": "docs/reproducibility/metaheuristic-experiment-gate.md",
@@ -48,6 +50,7 @@ FIELD_LABELS = {
     "benchmark_framing_status": "Benchmark framing status",
     "broader_followup_threshold": "Minimum result needed to justify a broader follow-up",
     "budget_and_stopping": "Budget and stopping criterion",
+    "candidate_id": "Hypothesis registry candidate id",
     "commands_recorded": "Commands recorded exactly",
     "control_relevance": "Reason each control is relevant",
     "cycle_label": "Cycle label",
@@ -142,6 +145,7 @@ def build_cycle_record(
     cycle_label: str,
     date: str,
     research_axis: str,
+    candidate_id: str | None = None,
     gate_followed: str | None = None,
     owner_session: str = "TBD",
     root: Path = ROOT,
@@ -158,6 +162,7 @@ def build_cycle_record(
 
     gate = gate_followed or AXIS_GATES[research_axis]
     values = _default_values(protocol, cycle_label, date, research_axis, gate, owner_session, root)
+    values.update(_candidate_defaults(root, candidate_id, cycle_label, research_axis, gate))
 
     lines = [
         f"# Research Cycle Record: {cycle_label}",
@@ -217,6 +222,10 @@ def _default_values(
         ),
         "benchmark_framing_status": framing_status,
         "budget_and_stopping": "TBD; record solution_cost_calls when comparing heuristics",
+        "candidate_id": (
+            "TBD; inspect `python scripts/inspect_research_hypotheses.py --list` and choose one candidate_id "
+            "before execution"
+        ),
         "commands_recorded": "no",
         "cycle_label": cycle_label,
         "cycle_owned_files": "TBD",
@@ -288,6 +297,163 @@ def _default_values(
     values.update(_baseline_manifest_defaults(protocol, root, research_axis))
     values.update(_queue_cycle_defaults(root, cycle_label, research_axis))
     return values
+
+
+def _candidate_defaults(
+    root: Path,
+    candidate_id: str | None,
+    cycle_label: str,
+    research_axis: str,
+    gate_followed: str,
+) -> dict[str, str | list[str]]:
+    if research_axis == "experiment_infrastructure" and not candidate_id:
+        return {"candidate_id": "not_applicable_infrastructure_cycle"}
+
+    registry = _load_hypothesis_registry(root)
+    if candidate_id:
+        if registry is None:
+            raise ValueError(f"candidate_id requires readable {HYPOTHESIS_REGISTRY_PATH}")
+        row = _candidate_by_id(registry, candidate_id)
+        if row is None:
+            available = ", ".join(_candidate_ids(registry))
+            raise ValueError(f"unknown candidate_id {candidate_id!r}; available: {available}")
+        _validate_candidate_binding(row, candidate_id, cycle_label, research_axis, gate_followed)
+        return _candidate_row_defaults(row)
+
+    if registry is None:
+        return {}
+    candidates = _matching_candidate_rows(registry, cycle_label, research_axis)
+    if not candidates:
+        return {}
+    ids = _backtick_join([str(row.get("candidate_id", "")) for row in candidates if row.get("candidate_id")])
+    if len(candidates) == 1:
+        command = str(candidates[0].get("next_command", "")).strip()
+        command_hint = f"; inspect `{command}`" if command else ""
+        return {"candidate_id": f"TBD; choose candidate_id {ids}{command_hint}"}
+    queue_label = _queue_label_from_cycle(cycle_label)
+    command = (
+        f"python scripts/inspect_research_hypotheses.py --queued-cycle {queue_label}"
+        if any(str(row.get("queued_cycle", "")).strip() for row in candidates)
+        else f"python scripts/inspect_research_hypotheses.py --axis {research_axis}"
+    )
+    return {"candidate_id": f"TBD; choose one candidate_id from {ids}; inspect `{command}`"}
+
+
+def _candidate_row_defaults(row: dict[str, Any]) -> dict[str, str | list[str]]:
+    candidate_id = str(row.get("candidate_id", "")).strip()
+    local_hypothesis = _string_value(row.get("local_hypothesis"))
+    representation = _string_value(row.get("representation_or_move"))
+    minimum_evidence = _string_values(row.get("minimum_local_evidence", []))
+    forbidden_claims = _string_values(row.get("forbidden_claims", []))
+    required_controls = _string_values(row.get("required_controls", []))
+    defaults: dict[str, str | list[str]] = {
+        "candidate_id": candidate_id,
+        "hypothesis": local_hypothesis or "TBD",
+        "expected_mechanism": (
+            f"Candidate mechanism from `{HYPOTHESIS_REGISTRY_PATH}`: {representation}"
+            if representation else "TBD"
+        ),
+        "failure_mode": _string_value(row.get("failure_mode")) or "TBD",
+        "falsification_signal": (
+            "TBD; define concrete paired, exact-gap, feasibility, or budget signal before execution"
+        ),
+        "broader_followup_threshold": (
+            "Broader follow-up requires: " + "; ".join(minimum_evidence)
+            if minimum_evidence else "TBD"
+        ),
+        "representation": representation or "TBD",
+        "control_relevance": (
+            f"Candidate `{candidate_id}` requires controls: {_backtick_join(required_controls)}"
+            if required_controls else "TBD"
+        ),
+    }
+    if required_controls:
+        defaults["selected_controls"] = (
+            f"{_backtick_join(required_controls)} from candidate `{candidate_id}` in `{HYPOTHESIS_REGISTRY_PATH}`"
+        )
+    if forbidden_claims:
+        defaults["forbidden_claims"] = [
+            "Do not claim the broad project objective is complete from one cycle record.",
+            "Do not claim the active workspace is a full reproduction of the original SBPO 2025 benchmark.",
+            "Do not claim Euclidean reproduction is complete.",
+            "Do not claim local Euclidean costs below paper values are improvements on the same paper instances.",
+            "Do not claim local GNU GLPK 5.0 is the original GLPK environment.",
+            "Do not report exact gaps from heuristic-only evidence.",
+            "Do not promote a heuristic baseline from a smoke-only cycle.",
+            "Do not label new variant results as SBPO 2025 reproduction.",
+            "Do not claim the local memetic implementation is the unavailable original SBPO 2025 memetic implementation.",
+            *forbidden_claims,
+        ]
+    return defaults
+
+
+def _load_hypothesis_registry(root: Path) -> dict[str, Any] | None:
+    path = root / HYPOTHESIS_REGISTRY_PATH
+    try:
+        with path.open(encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _candidate_rows(registry: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = registry.get("hypotheses", [])
+    if not isinstance(rows, list):
+        return []
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def _candidate_ids(registry: dict[str, Any]) -> list[str]:
+    return sorted(str(row.get("candidate_id", "")) for row in _candidate_rows(registry) if row.get("candidate_id"))
+
+
+def _candidate_by_id(registry: dict[str, Any], candidate_id: str) -> dict[str, Any] | None:
+    for row in _candidate_rows(registry):
+        if str(row.get("candidate_id", "")).strip() == candidate_id:
+            return row
+    return None
+
+
+def _matching_candidate_rows(
+    registry: dict[str, Any],
+    cycle_label: str,
+    research_axis: str,
+) -> list[dict[str, Any]]:
+    normalized_cycle = slugify(cycle_label)
+    queued_matches = [
+        row for row in _candidate_rows(registry)
+        if slugify(str(row.get("queued_cycle", ""))) == normalized_cycle
+    ]
+    if queued_matches:
+        return queued_matches
+    return [row for row in _candidate_rows(registry) if str(row.get("axis", "")) == research_axis]
+
+
+def _validate_candidate_binding(
+    row: dict[str, Any],
+    candidate_id: str,
+    cycle_label: str,
+    research_axis: str,
+    gate_followed: str,
+) -> None:
+    axis = str(row.get("axis", "")).strip()
+    if axis and axis != research_axis:
+        raise ValueError(f"candidate_id {candidate_id!r} belongs to axis {axis!r}, not {research_axis!r}")
+    queued_cycle = str(row.get("queued_cycle", "")).strip()
+    if queued_cycle and slugify(queued_cycle) != slugify(cycle_label):
+        raise ValueError(
+            f"candidate_id {candidate_id!r} is queued for {queued_cycle!r}, not cycle {cycle_label!r}"
+        )
+    required_gate = str(row.get("required_gate", "")).strip()
+    if required_gate and required_gate != gate_followed:
+        raise ValueError(
+            f"candidate_id {candidate_id!r} requires gate {required_gate!r}, not {gate_followed!r}"
+        )
+
+
+def _queue_label_from_cycle(cycle_label: str) -> str:
+    return slugify(cycle_label).replace("-", "_")
 
 
 def _baseline_manifest_defaults(
@@ -678,6 +844,7 @@ def main() -> int:
         help="Research axis for the cycle.",
     )
     parser.add_argument("--date", default=current_date.today().isoformat(), help="Record date in YYYY-MM-DD form.")
+    parser.add_argument("--candidate-id", help="Bind the record to one hypothesis registry candidate_id.")
     parser.add_argument("--owner-session", default="TBD", help="Owner/session note for the record.")
     parser.add_argument("--gate-followed", help="Override the default gate for the selected axis.")
     parser.add_argument("--output", help="Output Markdown path. Defaults to docs/reproducibility/research-cycle-<label>.md.")
@@ -687,15 +854,20 @@ def main() -> int:
 
     root = Path(args.root).resolve()
     protocol = load_protocol(root)
-    record = build_cycle_record(
-        protocol,
-        cycle_label=args.cycle_label,
-        date=args.date,
-        research_axis=args.axis,
-        gate_followed=args.gate_followed,
-        owner_session=args.owner_session,
-        root=root,
-    )
+    try:
+        record = build_cycle_record(
+            protocol,
+            cycle_label=args.cycle_label,
+            date=args.date,
+            research_axis=args.axis,
+            candidate_id=args.candidate_id,
+            gate_followed=args.gate_followed,
+            owner_session=args.owner_session,
+            root=root,
+        )
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     if args.dry_run:
         print(record, end="")
         return 0

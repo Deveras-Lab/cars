@@ -33,6 +33,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Hypothesis and Failure Mode
 
+- `candidate_id` Hypothesis registry candidate id: TBD; choose one candidate_id from `ls_segment_boundary_shift`, `ls_two_opt_segment_reopt`; inspect `python scripts/inspect_research_hypotheses.py --queued-cycle local_search_move_ablation_next`
 - `hypothesis` Hypothesis: one named local move, measured in isolation, can reduce exact gap or repair overhead without changing SBPO-compatible semantics when compared with the current local-search control.
 - `expected_mechanism` Expected mechanism: a route move followed by fixed-route segment reoptimization, or a restricted segment/return-point move, should expose improvement opportunities that edge-only car changes miss while keeping feasibility checks simple.
 - `failure_mode` Failure mode: the move may create costly repair churn, duplicate existing VND behavior, or improve only a toy case without improving exact-anchored smoke results.

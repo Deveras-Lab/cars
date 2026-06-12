@@ -33,6 +33,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Hypothesis and Failure Mode
 
+- `candidate_id` Hypothesis registry candidate id: not_applicable_infrastructure_cycle
 - `hypothesis` Hypothesis: A generated, machine-checkable research-cycle record, made mandatory in the minimum next-session gates, will reduce handoff drift by forcing every future metaheuristic, local-search, variation, or infrastructure cycle to declare its axis, gate, evidence boundary, commands, artifacts, and anti-claims before results are interpreted.
 - `expected_mechanism` Expected mechanism: The generator reads `experiments/protocols/research_cycle_record_template_v1.json`, emits all required field tokens, assigns the axis-specific gate, and preserves non-Euclidean primary validation plus Euclidean diagnostic boundaries; the hygiene validator then rejects filled records that drop required fields or drift from those boundaries.
 - `failure_mode` Failure mode: Future sessions may create records that are mechanically valid but scientifically weak, leave too many fields as `TBD`, or fail to update roadmap/artifact-index entries after execution.

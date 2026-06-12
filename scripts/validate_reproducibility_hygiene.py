@@ -282,6 +282,7 @@ RESEARCH_PLATFORM_READINESS_PATH = "experiments/protocols/research_platform_read
 BASELINE_MANIFEST_PATH = "experiments/baselines/baseline_manifest.json"
 METAHEURISTIC_EXPERIMENT_GATE_PATH = "experiments/protocols/metaheuristic_experiment_gate_v1.json"
 RESEARCH_CYCLE_TEMPLATE_PROTOCOL_PATH = "experiments/protocols/research_cycle_record_template_v1.json"
+RESEARCH_HYPOTHESIS_REGISTRY_PATH = "experiments/protocols/research_hypothesis_registry_v1.json"
 EXPERIMENT_METRICS_CONTRACT_PROTOCOL_PATH = "experiments/protocols/experiment_metrics_contract_v1.json"
 EXPERIMENT_METRICS_CONTRACT_DOC_PATH = "docs/reproducibility/experiment-metrics-contract.md"
 RESEARCH_CYCLE_QUEUE_PROTOCOL_PATH = "experiments/protocols/research_cycle_queue_v1.json"
@@ -968,6 +969,59 @@ def validate_research_cycle_record_file(
                 )
             )
 
+    candidate_id = field_values.get("candidate_id", "").strip()
+    if candidate_id and not candidate_id.lower().startswith("tbd"):
+        if candidate_id == "not_applicable_infrastructure_cycle":
+            if axis != "experiment_infrastructure":
+                issues.append(
+                    HygieneIssue(
+                        "error",
+                        rel_path,
+                        "research-cycle record candidate_id not_applicable_infrastructure_cycle is valid only for "
+                        "research_axis='experiment_infrastructure'",
+                    )
+                )
+        else:
+            candidate_row = _candidate_row_for_record(root, candidate_id)
+            if candidate_row is None:
+                issues.append(
+                    HygieneIssue(
+                        "error",
+                        rel_path,
+                        f"research-cycle record candidate_id must exist in {RESEARCH_HYPOTHESIS_REGISTRY_PATH}: "
+                        + candidate_id,
+                    )
+                )
+            else:
+                candidate_axis = str(candidate_row.get("axis", "")).strip()
+                if candidate_axis and candidate_axis != axis:
+                    issues.append(
+                        HygieneIssue(
+                            "error",
+                            rel_path,
+                            f"research-cycle record candidate_id {candidate_id} belongs to axis {candidate_axis!r}",
+                        )
+                    )
+                queued_cycle = str(candidate_row.get("queued_cycle", "")).strip()
+                cycle_label = field_values.get("cycle_label", "").strip()
+                if queued_cycle and cycle_label and _slug(queued_cycle) != _slug(cycle_label):
+                    issues.append(
+                        HygieneIssue(
+                            "error",
+                            rel_path,
+                            f"research-cycle record candidate_id {candidate_id} is queued for {queued_cycle!r}",
+                        )
+                    )
+                required_gate = str(candidate_row.get("required_gate", "")).strip()
+                if required_gate and required_gate not in field_values.get("gate_followed", ""):
+                    issues.append(
+                        HygieneIssue(
+                            "error",
+                            rel_path,
+                            f"research-cycle record candidate_id {candidate_id} requires gate {required_gate!r}",
+                        )
+                    )
+
     baseline_manifest = field_values.get("baseline_manifest", "")
     if BASELINE_MANIFEST_PATH not in baseline_manifest:
         issues.append(
@@ -1408,6 +1462,25 @@ def _queued_cycle_for_record(root: Path, cycle_label: str, axis: str) -> dict[st
             return cycle
         if _slug(str(cycle.get("cycle_label", ""))) == expected_slug:
             return cycle
+    return None
+
+
+def _candidate_row_for_record(root: Path, candidate_id: str) -> dict[str, Any] | None:
+    registry_path = root / RESEARCH_HYPOTHESIS_REGISTRY_PATH
+    try:
+        data = json.loads(registry_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    rows = data.get("hypotheses")
+    if not isinstance(rows, list):
+        return None
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if str(row.get("candidate_id", "")).strip() == candidate_id:
+            return row
     return None
 
 

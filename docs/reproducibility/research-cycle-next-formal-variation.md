@@ -33,6 +33,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Hypothesis and Failure Mode
 
+- `candidate_id` Hypothesis registry candidate id: TBD; choose one candidate_id from `var_topology_dependent_return_costs`, `var_limited_fleet_by_car_type`; inspect `python scripts/inspect_research_hypotheses.py --queued-cycle next_formal_variation`
 - `hypothesis` Hypothesis: a low-risk formal variation that is not already an active track, such as topology-dependent return costs, mandatory/multiple base-city variants, limited fleet by car type, or time-window restrictions, can be added without disturbing SBPO-compatible default semantics if the theory document, input contract, evaluator tests, and small exact anchors are created before heuristic work.
 - `expected_mechanism` Expected mechanism: isolating the semantic delta in a documented config or data field should let existing parsers, validators, fixed-route logic, and heuristics be reused with controlled changes.
 - `failure_mode` Failure mode: the variation may require deeper parser/evaluator changes than expected, may invalidate existing exact-DP assumptions, or may lack a clean default that reproduces the SBPO-compatible semantics.

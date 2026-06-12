@@ -22,6 +22,11 @@
     "report": "docs/reproducibility/experiment-metrics-contract.md",
     "protocol": "experiments/protocols/experiment_metrics_contract_v1.json"
   },
+  "hypothesis_registry": {
+    "report": "docs/reproducibility/research-hypothesis-registry.md",
+    "protocol": "experiments/protocols/research_hypothesis_registry_v1.json",
+    "meaning": "Each execution-oriented cycle record must bind to one selected candidate_id or explicitly mark infrastructure-only work as not applicable."
+  },
   "related_gates": [
     "docs/reproducibility/metaheuristic-experiment-gate.md",
     "docs/reproducibility/local-search-move-ablation-gate.md",
@@ -97,6 +102,7 @@
       "planned_evidence_label"
     ],
     "hypothesis_and_failure_mode": [
+      "candidate_id",
       "hypothesis",
       "expected_mechanism",
       "failure_mode",

@@ -95,6 +95,7 @@ def _set_field(markdown: str, field: str, value: str) -> str:
 def _ready_metaheuristic_record(record_path: Path) -> str:
     text = STARTER_RECORDS[0].read_text(encoding="utf-8")
     replacements = {
+        "candidate_id": "mh_gvns_route_segment_order",
         "cycle_owned_files": (
             "scripts/run_hard_budget_sweep.py, scripts/analyze_config_pairwise.py, "
             "experiments/runs/next_metaheuristic_experiment_smoke_runs.csv, "
@@ -180,6 +181,7 @@ class ResearchCycleReadinessTests(unittest.TestCase):
 
         self.assertNotIn("whether filled cycle records", combined_messages)
         self.assertNotIn("workflow hypothesis until future algorithmic cycles", combined_messages)
+        self.assertNotIn("candidate_id must exist", combined_messages)
 
     def test_concrete_execution_handoff_passes(self) -> None:
         with TemporaryDirectory() as directory:
@@ -259,6 +261,96 @@ class ResearchCycleReadinessTests(unittest.TestCase):
         messages = "\n".join(str(issue["message"]) for issue in payload["issues"])  # type: ignore[index]
         self.assertEqual(completed.returncode, 1)
         self.assertIn("benchmark_framing_status must be original_benchmark_inspired_by_sbpo2025", messages)
+
+    def test_semantic_checker_rejects_unknown_candidate_id(self) -> None:
+        with TemporaryDirectory() as directory:
+            record_path = Path(directory) / "research-cycle-unknown-candidate.md"
+            text = _set_field(
+                _ready_metaheuristic_record(record_path),
+                "candidate_id",
+                "mh_missing_candidate",
+            )
+            record_path.write_text(text, encoding="utf-8")
+
+            completed = _run_checker(record_path)
+            payload = _payload(completed)
+
+        messages = "\n".join(str(issue["message"]) for issue in payload["issues"])  # type: ignore[index]
+        self.assertEqual(completed.returncode, 1)
+        self.assertIn("candidate_id must exist", messages)
+
+    def test_semantic_checker_rejects_placeholder_candidate_id(self) -> None:
+        with TemporaryDirectory() as directory:
+            record_path = Path(directory) / "research-cycle-placeholder-candidate.md"
+            text = _set_field(
+                _ready_metaheuristic_record(record_path),
+                "candidate_id",
+                "TBD; choose candidate_id before execution",
+            )
+            record_path.write_text(text, encoding="utf-8")
+
+            completed = _run_checker(record_path)
+            payload = _payload(completed)
+
+        issues = payload["issues"]  # type: ignore[index]
+        self.assertEqual(completed.returncode, 1)
+        self.assertTrue(
+            any(
+                issue["field"] == "candidate_id" and "placeholder" in issue["message"]
+                for issue in issues
+            )
+        )
+
+    def test_semantic_checker_rejects_wrong_axis_candidate_id(self) -> None:
+        with TemporaryDirectory() as directory:
+            record_path = Path(directory) / "research-cycle-wrong-axis-candidate.md"
+            text = _set_field(
+                _ready_metaheuristic_record(record_path),
+                "candidate_id",
+                "ls_segment_boundary_shift",
+            )
+            record_path.write_text(text, encoding="utf-8")
+
+            completed = _run_checker(record_path)
+            payload = _payload(completed)
+
+        messages = "\n".join(str(issue["message"]) for issue in payload["issues"])  # type: ignore[index]
+        self.assertEqual(completed.returncode, 1)
+        self.assertIn("belongs to axis 'local_search'", messages)
+
+    def test_semantic_checker_rejects_wrong_queue_candidate_id(self) -> None:
+        with TemporaryDirectory() as directory:
+            record_path = Path(directory) / "research-cycle-wrong-queue-candidate.md"
+            text = _set_field(
+                _ready_metaheuristic_record(record_path),
+                "cycle_label",
+                "other-metaheuristic-cycle",
+            )
+            record_path.write_text(text, encoding="utf-8")
+
+            completed = _run_checker(record_path)
+            payload = _payload(completed)
+
+        messages = "\n".join(str(issue["message"]) for issue in payload["issues"])  # type: ignore[index]
+        self.assertEqual(completed.returncode, 1)
+        self.assertIn("candidate_id mh_gvns_route_segment_order is queued for 'next_metaheuristic_experiment'", messages)
+
+    def test_semantic_checker_rejects_infrastructure_sentinel_for_algorithm_cycle(self) -> None:
+        with TemporaryDirectory() as directory:
+            record_path = Path(directory) / "research-cycle-bad-sentinel.md"
+            text = _set_field(
+                _ready_metaheuristic_record(record_path),
+                "candidate_id",
+                "not_applicable_infrastructure_cycle",
+            )
+            record_path.write_text(text, encoding="utf-8")
+
+            completed = _run_checker(record_path)
+            payload = _payload(completed)
+
+        messages = "\n".join(str(issue["message"]) for issue in payload["issues"])  # type: ignore[index]
+        self.assertEqual(completed.returncode, 1)
+        self.assertIn("valid only for research_axis='experiment_infrastructure'", messages)
 
     def test_hygiene_validator_still_accepts_starter_record_structure(self) -> None:
         completed = subprocess.run(

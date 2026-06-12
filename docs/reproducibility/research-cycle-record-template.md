@@ -54,6 +54,10 @@ experiments/protocols/experiment_metrics_contract_v1.json
 
 ## Hypothesis and Failure Mode
 
+- `candidate_id` Hypothesis registry candidate id:
+  choose one row from `experiments/protocols/research_hypothesis_registry_v1.json`
+  before execution, or use `not_applicable_infrastructure_cycle` only for
+  infrastructure-only records.
 - `hypothesis` Hypothesis:
 - `expected_mechanism` Expected mechanism:
 - `failure_mode` Failure mode:

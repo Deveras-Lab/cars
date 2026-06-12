@@ -18,6 +18,7 @@ import validate_reproducibility_hygiene as hygiene
 ROOT = Path(__file__).resolve().parents[1]
 QUEUE_PATH = Path(hygiene.RESEARCH_CYCLE_QUEUE_PROTOCOL_PATH)
 BASELINE_MANIFEST_PATH = Path(hygiene.BASELINE_MANIFEST_PATH)
+HYPOTHESIS_REGISTRY_PATH = Path("experiments/protocols/research_hypothesis_registry_v1.json")
 
 READY_REQUIRED_FIELDS = (
     "cycle_label",
@@ -34,6 +35,7 @@ READY_REQUIRED_FIELDS = (
     "euclidean_use_policy",
     "primary_validation_track",
     "planned_evidence_label",
+    "candidate_id",
     "hypothesis",
     "expected_mechanism",
     "failure_mode",
@@ -152,6 +154,86 @@ def _load_json(path: Path) -> Any | None:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return None
+
+
+def _candidate_registry(root: Path) -> dict[str, Any] | None:
+    data = _load_json(root / HYPOTHESIS_REGISTRY_PATH)
+    return data if isinstance(data, dict) else None
+
+
+def _candidate_rows(registry: dict[str, Any] | None) -> list[dict[str, Any]]:
+    if not isinstance(registry, dict):
+        return []
+    rows = registry.get("hypotheses", [])
+    if not isinstance(rows, list):
+        return []
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def _candidate_by_id(root: Path, candidate_id: str) -> dict[str, Any] | None:
+    for row in _candidate_rows(_candidate_registry(root)):
+        if str(row.get("candidate_id", "")).strip() == candidate_id:
+            return row
+    return None
+
+
+def _candidate_binding_issues(
+    root: Path,
+    field_values: dict[str, str],
+) -> list[ReadinessIssue]:
+    candidate_id = field_values.get("candidate_id", "").strip()
+    axis = field_values.get("research_axis", "").strip()
+    cycle_label = field_values.get("cycle_label", "").strip()
+    if not candidate_id or _has_placeholder(candidate_id):
+        return []
+    if candidate_id == "not_applicable_infrastructure_cycle":
+        if axis == "experiment_infrastructure":
+            return []
+        return [
+            ReadinessIssue(
+                "candidate_id",
+                "not_applicable_infrastructure_cycle is valid only for research_axis='experiment_infrastructure'",
+                candidate_id,
+            )
+        ]
+    row = _candidate_by_id(root, candidate_id)
+    if row is None:
+        return [
+            ReadinessIssue(
+                "candidate_id",
+                f"candidate_id must exist in {HYPOTHESIS_REGISTRY_PATH}",
+                candidate_id,
+            )
+        ]
+    issues: list[ReadinessIssue] = []
+    candidate_axis = str(row.get("axis", "")).strip()
+    if candidate_axis and candidate_axis != axis:
+        issues.append(
+            ReadinessIssue(
+                "candidate_id",
+                f"candidate_id belongs to axis {candidate_axis!r}, not {axis!r}",
+                candidate_id,
+            )
+        )
+    queued_cycle = str(row.get("queued_cycle", "")).strip()
+    if queued_cycle and cycle_label and _slug(queued_cycle) != _slug(cycle_label):
+        issues.append(
+            ReadinessIssue(
+                "candidate_id",
+                f"candidate_id is queued for {queued_cycle!r}, not {cycle_label!r}",
+                candidate_id,
+            )
+        )
+    required_gate = str(row.get("required_gate", "")).strip()
+    if required_gate and required_gate not in field_values.get("gate_followed", ""):
+        issues.append(
+            ReadinessIssue(
+                "candidate_id",
+                f"candidate_id requires gate {required_gate!r}",
+                candidate_id,
+            )
+        )
+    return issues
 
 
 def _queued_cycles(root: Path) -> list[dict[str, Any]]:
@@ -647,6 +729,7 @@ def check_record(record_path: Path, *, root: Path = ROOT) -> list[ReadinessIssue
             )
         )
 
+    issues.extend(_candidate_binding_issues(root, field_values))
     issues.extend(_semantic_queue_issues(record_path, root, field_values))
     return issues
 

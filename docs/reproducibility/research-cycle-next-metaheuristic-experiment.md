@@ -33,6 +33,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Hypothesis and Failure Mode
 
+- `candidate_id` Hypothesis registry candidate id: TBD; choose one candidate_id from `mh_gvns_route_segment_order`, `mh_grasp_car_aware_construction`; inspect `python scripts/inspect_research_hypotheses.py --queued-cycle next_metaheuristic_experiment`
 - `hypothesis` Hypothesis: a bounded structural destroy/repair or GVNS-style metaheuristic that rebuilds route blocks and rental segments jointly can improve mean and median exact gap over at least one current control under equal `solution_cost_calls` budgets on the non-Euclidean exact-known track.
 - `expected_mechanism` Expected mechanism: route-block removal/reinsertion plus fixed-route car/segment reoptimization should escape segment-boundary patterns that simple scalar ILS acceptance changes and segment-cost removal variants did not improve reliably.
 - `failure_mode` Failure mode: the extra reconstruction overhead may spend evaluations without improving route quality, or may duplicate behavior already captured by `ils_p2_block_default`.
