@@ -89,6 +89,8 @@ class NextSessionRoadmapTests(unittest.TestCase):
 
         required_paths = {
             "docs/theory/cars_variant.md",
+            "docs/theory/topology_dependent_return_costs_variant.md",
+            "docs/reproducibility/topology-dependent-return-costs-formalization-report.md",
             "docs/reproducibility/reproducibility-artifact-index.md",
             "docs/reproducibility/original-benchmark-framing.md",
             "docs/reproducibility/research-platform-readiness-audit.md",

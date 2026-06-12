@@ -109,6 +109,7 @@ is obtained:
 | Asymmetric travel-cost heuristic smoke | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-heuristic-smoke-report.md` |
 | Asymmetric travel-cost b600 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-b600-report.md` |
 | Asymmetric travel-cost r10 b600/b1200 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-r10-b600-b1200-report.md` |
+| Topology-dependent return-cost formalization | `new_variant_model_scaffold` | `docs/reproducibility/topology-dependent-return-costs-formalization-report.md` |
 | Euclidean historical comparability limit | `diagnostic_evidence` | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md` |
 
 ## Current Decisions
@@ -267,6 +268,11 @@ is obtained:
   both hard evaluation caps. This is an equal-cap, not equal-consumed-
   evaluations, comparison and does not promote a global CaRS baseline or
   provide paper-equivalent Euclidean conversion evidence.
+- Treat `var_topology_dependent_return_costs` as the selected next formal
+  variation scaffold. The theory document
+  `docs/theory/topology_dependent_return_costs_variant.md` and formalization
+  report exist, but parser/evaluator changes, exact anchors, and heuristic
+  adaptation are still future work.
 - Treat the executed `next_metaheuristic_experiment_smoke` as weak positive
   diagnostic evidence for `ils_candidate_route_block_regret`, not as a baseline
   promotion. The candidate tied the current ILS control on paired direction

@@ -184,7 +184,9 @@ class NextSessionPreflightTests(unittest.TestCase):
         selected = payload["queue_summary"]["selected_cycles"]
         self.assertEqual([cycle["cycle_label"] for cycle in selected], ["next_formal_variation"])
         self.assertEqual(payload["cycle_readiness"][0]["axis"], "problem_variations")
-        self.assertEqual(payload["hypothesis_summary"]["selected_hypothesis_count"], 3)
+        self.assertEqual(payload["hypothesis_summary"]["selected_hypothesis_count"], 1)
+        self.assertEqual(payload["selected_candidate"]["candidate_id"], "var_topology_dependent_return_costs")
+        self.assertEqual(payload["record_readiness"]["status"], "ready")
         self.assertTrue(
             any("problem-variation-formalization-gate.md" in command for command in payload["next_commands"])
             or selected[0]["required_gate"].endswith("problem-variation-formalization-gate.md")
@@ -291,7 +293,8 @@ class NextSessionPreflightTests(unittest.TestCase):
 
         self.assertIn("CaRS next-session preflight", completed.stdout)
         self.assertIn("next_formal_variation", completed.stdout)
-        self.assertIn("not_ready", completed.stdout)
+        self.assertIn("ready", completed.stdout)
+        self.assertIn("var_topology_dependent_return_costs", completed.stdout)
         self.assertIn("portfolio by axis:", completed.stdout)
         self.assertIn("method matrix: 38 rows", completed.stdout)
         self.assertIn("method matrix boundary:", completed.stdout)

@@ -144,6 +144,8 @@ Date: 2026-06-12
   `docs/reproducibility/return-set-variation-full17-statistics-report.md`
 - Problem-variation formalization gate:
   `docs/reproducibility/problem-variation-formalization-gate.md`
+- Topology-dependent return-cost formalization report:
+  `docs/reproducibility/topology-dependent-return-costs-formalization-report.md`
 - City-car availability smoke report:
   `docs/reproducibility/city-car-availability-smoke-report.md`
 - City-car availability local-search support report:
@@ -219,6 +221,8 @@ Date: 2026-06-12
   `docs/theory/city_car_availability_variant.md`
 - Asymmetric travel-cost variant scaffold:
   `docs/theory/asymmetric_travel_costs_variant.md`
+- Topology-dependent return-cost variant scaffold:
+  `docs/theory/topology_dependent_return_costs_variant.md`
 
 ## Literature Reports
 

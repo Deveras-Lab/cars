@@ -17,7 +17,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `date` Date: 2026-06-12
 - `research_axis` Research axis: problem_variations
 - `gate_followed` Gate followed: docs/reproducibility/problem-variation-formalization-gate.md
-- `cycle_owned_files` Files expected to belong to this cycle: this starter record; future cycle must first own a theory document under `docs/theory/`, then focused parser/evaluator/feasibility tests, optional exact anchors, protocol/output files, and a report.
+- `cycle_owned_files` Files expected to belong to this cycle: this starter record; `docs/theory/topology_dependent_return_costs_variant.md`; future implementation cycle should next own focused parser/evaluator/feasibility tests, optional exact anchors, protocol/output files, and a report.
 - `out_of_scope_dirty_entries` Existing dirty worktree entries explicitly out of scope: pre-existing broad project changes and historical experiment outputs not required by this starter record; list exact dirty entries again at execution time.
 
 ## Scientific Boundary
@@ -33,12 +33,12 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Hypothesis and Failure Mode
 
-- `candidate_id` Hypothesis registry candidate id: TBD; choose one candidate_id from `var_topology_dependent_return_costs`, `var_limited_fleet_by_car_type`; inspect `python scripts/inspect_research_hypotheses.py --queued-cycle next_formal_variation`
-- `hypothesis` Hypothesis: a low-risk formal variation that is not already an active track, such as topology-dependent return costs, mandatory/multiple base-city variants, limited fleet by car type, or time-window restrictions, can be added without disturbing SBPO-compatible default semantics if the theory document, input contract, evaluator tests, and small exact anchors are created before heuristic work.
-- `expected_mechanism` Expected mechanism: isolating the semantic delta in a documented config or data field should let existing parsers, validators, fixed-route logic, and heuristics be reused with controlled changes.
-- `failure_mode` Failure mode: the variation may require deeper parser/evaluator changes than expected, may invalidate existing exact-DP assumptions, or may lack a clean default that reproduces the SBPO-compatible semantics.
-- `falsification_signal` Diagnostic signal that would falsify or weaken the hypothesis: the default SBPO-compatible tests regress, feasibility semantics are ambiguous in toy cases, or no small exact anchor can be produced and justified.
-- `broader_followup_threshold` Minimum result needed to justify a broader follow-up: theory document exists, default semantics regressions pass, at least one valid and one invalid toy case are tested, and exact anchors exist for the smallest non-Euclidean cases or a documented limitation explains why not.
+- `candidate_id` Hypothesis registry candidate id: var_topology_dependent_return_costs
+- `hypothesis` Hypothesis: topology-dependent return costs can be introduced as a changed-objective CaRS variation while preserving the local SBPO-compatible default through a `base_return_table` scenario and exact-anchor-first validation.
+- `expected_mechanism` Expected mechanism: adding an explicit return-cost override matrix or callback changes only the cost of closing rental segments, so the route, per-edge car assignment, return-city feasibility, pickup-availability feasibility, and rental-segment representation can remain unchanged.
+- `failure_mode` Failure mode: return-cost semantics cannot be separated cleanly from default SBPO-compatible costs, malformed scenario cases are ambiguous, or toy exact anchors become inconsistent with the documented `h_c(i,j; T)` return-cost function.
+- `falsification_signal` Diagnostic signal that would falsify or weaken the hypothesis: the `base_return_table` scenario changes any parsed default return cost, focused evaluator tests cannot isolate one `(car, pickup, dropoff)` override, default SBPO-compatible tests regress, or no justified small non-Euclidean exact anchor can be produced.
+- `broader_followup_threshold` Minimum result needed to justify a broader follow-up: `docs/theory/topology_dependent_return_costs_variant.md` exists, default semantics regressions pass, at least one valid and one invalid scenario config are tested, and exact anchors exist for the smallest non-Euclidean cases or a documented limitation explains why not.
 
 ## Baselines and Controls
 
@@ -57,7 +57,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `instance_paths` Instance paths: start with `data/instances/noneuclidean/Mauritania10n.car`, `data/instances/noneuclidean/Colombia11n.car`, and `data/instances/noneuclidean/Angola12n.car` as the orientation smoke set after parser/evaluator tests pass.
 - `max_city_count` Maximum city count: 12 for first exact-anchor smoke; 14 only after exact runtime is known.
 - `exact_reference_policy` Exact reference policy: create variation-specific exact anchors before heuristic adaptation; use SBPO-compatible `rust_exact_noneuclidean_upto14` only for default-regression comparison.
-- `scenario_or_config_path` Scenario/config path, if any: `experiments/protocols/research_cycle_queue_v1.json` queued cycle `next_formal_variation` orientation_contract; first artifact: theory document under docs/theory/ before parser, evaluator, exact, or heuristic changes.
+- `scenario_or_config_path` Scenario/config path, if any: `docs/theory/topology_dependent_return_costs_variant.md` defines the first scenario schema; `experiments/protocols/research_cycle_queue_v1.json` queued cycle `next_formal_variation` orientation_contract remains the planning source; first artifact: theory document under docs/theory/ before parser, evaluator, exact, or heuristic changes.
 - `skip_exact_policy` Skip-exact policy, if any: do not run the first variation smoke as heuristic-only; if exact anchors are infeasible, document the limitation and leave exact gap fields blank.
 
 ## Metrics Contract
@@ -71,20 +71,20 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Implementation Plan
 
-- `representation` Representation: preserve the route, per-edge car assignment, and rental-segment solution representation; add only the variation-specific data needed by the chosen formal scope.
-- `operators` New or changed operators: none before the theory and evaluator phases; first heuristic adaptation should reuse one existing heuristic with the smallest necessary feasibility repair.
+- `representation` Representation: preserve the route, per-edge car assignment, and rental-segment solution representation; add scenario-level topology-dependent return-cost data for `h_c(i,j; T)`.
+- `operators` New or changed operators: none in this scaffold; first heuristic adaptation should reuse one existing heuristic after evaluator tests and exact anchors exist.
 - `parser_evaluator_exact_changes` Parser/evaluator/exact changes: expected only after the theory document and minimal input contract exist; preserve the SBPO-compatible default path.
 - `repair_or_infeasibility_handling` Repair or infeasibility handling: define variation-specific infeasibility explicitly in the theory document, then enforce it in `validate_solution` or the variation helper before heuristic adaptation.
 - `seed_policy` Randomness and seed policy: deterministic theory, parser, evaluator, and exact-anchor tests first; fixed seeds only become relevant for stochastic heuristic adaptation.
 - `budget_and_stopping` Budget and stopping criterion: exact anchors before heuristic-only expansion; any later heuristic comparison must use `solution_cost_calls` with equal budgets against controls.
-- `expected_outputs` Expected output files: theory doc under `docs/theory/`; raw exact-smoke CSV: `experiments/runs/next_formal_variation_exact_smoke.csv`; summary exact-smoke CSV: `experiments/runs/next_formal_variation_exact_smoke_summary.csv`; heuristic raw/summary/pairwise CSVs only after exact anchors.
+- `expected_outputs` Expected output files: theory doc `docs/theory/topology_dependent_return_costs_variant.md`; raw exact-smoke CSV: `experiments/runs/next_formal_variation_exact_smoke.csv`; summary exact-smoke CSV: `experiments/runs/next_formal_variation_exact_smoke_summary.csv`; heuristic raw/summary/pairwise CSVs only after exact anchors.
 
 ## Required Tests
 
 - `unit_tests` Unit tests: add parser/config tests if input syntax changes, evaluator tests for valid and invalid variation solutions, and exact-anchor tests when feasible.
 - `regression_tests` Regression tests: prove the unchanged SBPO-compatible default still works for parser, evaluator, validation, and existing heuristic controls.
 - `readiness_preflight_command` Research-cycle readiness preflight command: python scripts/check_research_cycle_readiness.py docs/reproducibility/research-cycle-next-formal-variation.md
-- `focused_smoke_command` Focused smoke command: create `docs/theory/<variation>.md`, add parser/evaluator feasibility tests, then run small non-Euclidean exact anchors before heuristic adaptation.
+- `focused_smoke_command` Focused smoke command: use `docs/theory/topology_dependent_return_costs_variant.md` before parser/evaluator feasibility tests and small non-Euclidean exact anchors before heuristic adaptation; python scripts/inspect_research_hypotheses.py --candidate-id var_topology_dependent_return_costs; python scripts/check_research_cycle_readiness.py docs/reproducibility/research-cycle-next-formal-variation.md; python scripts/validate_reproducibility_hygiene.py --include-csv --json
 - `full_python_command` Full Python command: PYTHONPATH=src python -m unittest discover -s tests
 - `rust_command_or_not_required` Rust command if Rust/parser/exact semantics are touched: not required unless Rust/parser/exact semantics are touched
 - `hygiene_validator_command` Hygiene validator command: python scripts/validate_reproducibility_hygiene.py --include-csv --json
@@ -94,9 +94,9 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `raw_csv` Raw CSV: planned `experiments/runs/next_formal_variation_exact_smoke.csv` for exact anchors; heuristic raw path to be declared only after exact anchors.
 - `summary_csv` Summary CSV: planned `experiments/runs/next_formal_variation_exact_smoke_summary.csv`
 - `pairwise_csv_when_controlled` Pairwise CSV when controlled: planned only for the first heuristic adaptation after exact anchors.
-- `report_path` Report path: docs/reproducibility/research-cycle-next-formal-variation-report.md
-- `roadmap_update` Roadmap update: add a decision only after theory/evaluator/exact artifacts exist; this starter is listed as a next-session starting point.
-- `artifact_index_update` Artifact-index update: this starter record is listed in `docs/reproducibility/reproducibility-artifact-index.md`.
+- `report_path` Report path: docs/reproducibility/topology-dependent-return-costs-formalization-report.md
+- `roadmap_update` Roadmap update: record that `var_topology_dependent_return_costs` is the selected next formal variation scaffold; do not claim evaluator, exact, or heuristic results yet.
+- `artifact_index_update` Artifact-index update: this starter record and `docs/theory/topology_dependent_return_costs_variant.md` are listed in `docs/reproducibility/reproducibility-artifact-index.md`.
 
 ## Interpretation Boundary
 
@@ -111,18 +111,18 @@ experiments/protocols/research_cycle_record_template_v1.json
   - Do not claim the local memetic implementation is the unavailable original SBPO 2025 memetic implementation.
 - `exact_gap_policy` How exact gaps are computed or why they are absent: compute exact gaps only for variation rows with variation-specific exact anchors; use SBPO-compatible `rust_exact_noneuclidean_upto14` only for default-regression comparison; do not report exact gaps from heuristic-only evidence.
 - `euclidean_policy` How Euclidean evidence is handled: diagnostic only unless primary EUC_2D/VECTOR evidence is obtained
-- `remaining_hypotheses` Which claims remain hypotheses: transfer beyond the explicitly labeled variation scaffold, exact-anchor, or heuristic-adaptation rows remains a hypothesis; evidence_label_policy: starter_or_gate=`diagnostic_evidence`; theory_or_scaffold=`new_variant_model_scaffold`; exact_anchor=`new_variant_exact_result`; heuristic_adaptation=`new_variant_heuristic_result`.
+- `remaining_hypotheses` Which claims remain hypotheses: parser/evaluator correctness, exact-anchor feasibility, heuristic adaptation value, and transfer beyond the topology-dependent return-cost scaffold remain hypotheses; evidence_label_policy: starter_or_gate=`diagnostic_evidence`; theory_or_scaffold=`new_variant_model_scaffold`; exact_anchor=`new_variant_exact_result`; heuristic_adaptation=`new_variant_heuristic_result`.
 
 ## Closeout Checklist
 
-- `commands_recorded` Commands recorded exactly: starter only; execution commands must be recorded in the future report.
-- `seeds_budget_scenarios_outputs_recorded` Seeds, budget, scenarios, and output paths recorded: planned seeds, budget policy, smoke instances, and output paths are inherited from the queue orientation_contract; future execution must record exact command arguments.
-- `outputs_saved` Raw and processed outputs saved: no, this starter does not execute results.
+- `commands_recorded` Commands recorded exactly: yes; candidate inspection, readiness preflight, and hygiene commands are recorded in `focused_smoke_command`.
+- `seeds_budget_scenarios_outputs_recorded` Seeds, budget, scenarios, and output paths recorded: deterministic scaffold has no random seed; exact-anchor-first policy, non-Euclidean smoke instances, scenario schema, and planned exact output paths are recorded in this handoff.
+- `outputs_saved` Raw and processed outputs saved: no result CSVs are produced by this scaffold; the theory artifact and formalization report are saved, and exact-smoke CSV paths are reserved for the implementation cycle.
 - `evidence_labels_checked` Evidence labels checked: starter uses `diagnostic_evidence`; future rows should use `new_variant_model_scaffold`, `new_variant_exact_result`, or `new_variant_heuristic_result` only when artifacts justify them.
 - `pairwise_comparison_when_controlled` Pairwise comparison included when a control is used: no
-- `focused_tests_run` Focused tests run: no
-- `full_python_suite_run` Full Python suite run: no
+- `focused_tests_run` Focused tests run: yes; `PYTHONPATH=src python -m unittest tests.test_research_cycle_readiness tests.test_next_session_preflight tests.test_next_session_roadmap` passed.
+- `full_python_suite_run` Full Python suite run: yes; `PYTHONPATH=src python -m unittest discover -s tests` passed with 388 tests.
 - `rust_tests_run_or_not_required` Rust tests run or explicitly not required: not required
-- `hygiene_validator_run` Hygiene validator run: no
-- `roadmap_and_artifact_index_updated` Roadmap and artifact index updated: starter record is intended to be listed in both; verify with the hygiene validator.
-- `dirty_worktree_scope_listed` Dirty worktree scope listed: partial starter scope listed; execution cycle must refresh from `git status --short`.
+- `hygiene_validator_run` Hygiene validator run: yes; `python scripts/validate_reproducibility_hygiene.py --include-csv --json` passed with `error_count: 0`.
+- `roadmap_and_artifact_index_updated` Roadmap and artifact index updated: selected scaffold and theory artifact are recorded for this cycle.
+- `dirty_worktree_scope_listed` Dirty worktree scope listed: cycle scope is this record, `docs/theory/topology_dependent_return_costs_variant.md`, roadmap/index updates, and associated readiness tests.

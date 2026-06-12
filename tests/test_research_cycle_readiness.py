@@ -12,9 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "check_research_cycle_readiness.py"
 METAHEURISTIC_RECORD = ROOT / "docs" / "reproducibility" / "research-cycle-next-metaheuristic-experiment.md"
 LOCAL_SEARCH_RECORD = ROOT / "docs" / "reproducibility" / "research-cycle-local-search-move-ablation-next.md"
-STARTER_RECORDS = [
-    ROOT / "docs" / "reproducibility" / "research-cycle-next-formal-variation.md",
-]
+FORMAL_VARIATION_RECORD = ROOT / "docs" / "reproducibility" / "research-cycle-next-formal-variation.md"
 INFRA_RECORD = ROOT / "docs" / "reproducibility" / "research-cycle-infrastructure-cycle-record-tooling.md"
 INSPECT_COMMAND = (
     "PYTHONPATH=src python scripts/inspect_research_cycle_queue.py "
@@ -183,17 +181,13 @@ class ResearchCycleReadinessTests(unittest.TestCase):
         self.assertEqual(payload["status"], "ready")
         self.assertEqual(payload["issue_count"], 0)
 
-    def test_remaining_starter_records_are_not_execution_ready(self) -> None:
-        for record_path in STARTER_RECORDS:
-            with self.subTest(record=record_path.name):
-                completed = _run_checker(record_path)
-                payload = _payload(completed)
+    def test_formal_variation_record_is_execution_ready(self) -> None:
+        completed = _run_checker(FORMAL_VARIATION_RECORD)
+        payload = _payload(completed)
 
-                self.assertEqual(completed.returncode, 1)
-                self.assertEqual(payload["status"], "not_ready")
-                issues = payload["issues"]
-                self.assertIsInstance(issues, list)
-                self.assertGreater(len(issues), 0)
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        self.assertEqual(payload["status"], "ready")
+        self.assertEqual(payload["issue_count"], 0)
 
     def test_infrastructure_record_does_not_fail_on_prose_tbd_mentions(self) -> None:
         completed = _run_checker(INFRA_RECORD)
@@ -391,7 +385,7 @@ class ResearchCycleReadinessTests(unittest.TestCase):
 
         self.assertEqual(payload["status"], "ok")
         self.assertEqual(payload["error_count"], 0)
-        self.assertGreaterEqual(payload["checked_research_cycle_records"], len(STARTER_RECORDS))
+        self.assertGreaterEqual(payload["checked_research_cycle_records"], 3)
 
 
 if __name__ == "__main__":
