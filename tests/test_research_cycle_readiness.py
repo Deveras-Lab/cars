@@ -16,6 +16,50 @@ STARTER_RECORDS = [
     ROOT / "docs" / "reproducibility" / "research-cycle-next-formal-variation.md",
 ]
 INFRA_RECORD = ROOT / "docs" / "reproducibility" / "research-cycle-infrastructure-cycle-record-tooling.md"
+INSPECT_COMMAND = (
+    "PYTHONPATH=src python scripts/inspect_research_cycle_queue.py "
+    "--cycle-label next_metaheuristic_experiment "
+    "--candidate-algorithm ils "
+    "--candidate-config ils_candidate_block:100:2:1:greedy:2:default:improvement:block_reinsert"
+)
+SMOKE_COMMAND = (
+    "PYTHONPATH=src python scripts/run_hard_budget_sweep.py "
+    "--instances data/instances/noneuclidean/Mauritania10n.car "
+    "data/instances/noneuclidean/Colombia11n.car "
+    "data/instances/noneuclidean/Angola12n.car "
+    "--runs 3 "
+    "--budget 600 "
+    "--seed-base 20260612 "
+    "--exact-source experiments/runs/rust_exact_noneuclidean_upto14.csv "
+    "--protocol-label next_metaheuristic_experiment_smoke "
+    "--evidence-label diagnostic_evidence "
+    "--analysis-scope next_metaheuristic_experiment_smoke "
+    "--budget-note hard_solution_cost_call_next_metaheuristic_experiment_smoke "
+    "--ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert "
+    "--grasp-config grasp_rcl2_lsp1:100:2:1 "
+    "--memetic-config memetic_p50_lp1:50:100:1 "
+    "--ils-config ils_candidate_block:100:2:1:greedy:2:default:improvement:block_reinsert "
+    "--output experiments/runs/next_metaheuristic_experiment_smoke_runs.csv "
+    "--instance-output experiments/runs/next_metaheuristic_experiment_smoke_by_instance.csv "
+    "--summary-output experiments/runs/next_metaheuristic_experiment_smoke_summary.csv"
+)
+PAIRWISE_COMMAND = (
+    "PYTHONPATH=src python scripts/analyze_config_pairwise.py "
+    "--input experiments/runs/next_metaheuristic_experiment_smoke_runs.csv "
+    "--pair ils_candidate_block_vs_ils_p2_block_default:ils:ils_candidate_block:ils:ils_p2_block_default "
+    "--pair ils_candidate_block_vs_grasp_rcl2_lsp1:ils:ils_candidate_block:grasp_vnd:grasp_rcl2_lsp1 "
+    "--pair ils_candidate_block_vs_memetic_p50_lp1:ils:ils_candidate_block:memetic:memetic_p50_lp1 "
+    "--protocol-label next_metaheuristic_experiment_smoke_pairwise "
+    "--evidence-label diagnostic_evidence "
+    "--analysis-scope next_metaheuristic_experiment_smoke_pairwise "
+    "--output experiments/runs/next_metaheuristic_experiment_smoke_pairwise_runs.csv "
+    "--instance-output experiments/runs/next_metaheuristic_experiment_smoke_pairwise_by_instance.csv "
+    "--summary-output experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv"
+)
+FOCUSED_COMMAND = (
+    f"{INSPECT_COMMAND}; emitted smoke command: {SMOKE_COMMAND}; "
+    f"emitted pairwise command: {PAIRWISE_COMMAND}"
+)
 
 
 def _run_checker(record_path: Path) -> subprocess.CompletedProcess[str]:
@@ -48,6 +92,70 @@ def _set_field(markdown: str, field: str, value: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _ready_metaheuristic_record(record_path: Path) -> str:
+    text = STARTER_RECORDS[0].read_text(encoding="utf-8")
+    replacements = {
+        "cycle_owned_files": (
+            "scripts/run_hard_budget_sweep.py, scripts/analyze_config_pairwise.py, "
+            "experiments/runs/next_metaheuristic_experiment_smoke_runs.csv, "
+            "experiments/runs/next_metaheuristic_experiment_smoke_by_instance.csv, "
+            "experiments/runs/next_metaheuristic_experiment_smoke_summary.csv, "
+            "experiments/runs/next_metaheuristic_experiment_smoke_pairwise_runs.csv, "
+            "experiments/runs/next_metaheuristic_experiment_smoke_pairwise_by_instance.csv, "
+            "experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv, "
+            "docs/reproducibility/ready-report.md"
+        ),
+        "out_of_scope_dirty_entries": (
+            "existing unrelated literature and historical experiment artifacts are out of scope "
+            "for this execution handoff"
+        ),
+        "hypothesis": (
+            "ILS candidate `ils_candidate_block` will match or improve the selected controls on "
+            "three non-Euclidean smoke instances under the same solution_cost_calls budget."
+        ),
+        "expected_mechanism": (
+            "Block reinsertion plus local route improvement should reduce early poor city-car choices "
+            "while preserving feasible return points."
+        ),
+        "failure_mode": (
+            "The candidate loses paired runs or exceeds the configured solution_cost_calls budget "
+            "on the smoke set."
+        ),
+        "falsification_signal": (
+            "At least two of three instances favor the selected controls, or exact gaps worsen on every "
+            "paired instance."
+        ),
+        "broader_followup_threshold": (
+            "Proceed only if the candidate wins at least half of non-tie paired runs without missing "
+            "output metrics."
+        ),
+        "scenario_or_config_path": (
+            "`experiments/protocols/research_cycle_queue_v1.json` queued cycle "
+            "`next_metaheuristic_experiment` execution_template; candidate `ils_candidate_block`"
+        ),
+        "focused_smoke_command": FOCUSED_COMMAND,
+        "readiness_preflight_command": f"python scripts/check_research_cycle_readiness.py {record_path}",
+        "commands_recorded": (
+            "yes; queue inspector command plus emitted smoke and pairwise commands are recorded above."
+        ),
+        "seeds_budget_scenarios_outputs_recorded": (
+            "yes; seed base 20260612, budget 600 solution_cost_calls, three non-Euclidean smoke "
+            "instances, queue scenario, and output paths are recorded in this handoff."
+        ),
+        "outputs_saved": (
+            "planned output CSV paths are recorded before execution; files will be generated by the "
+            "focused smoke and pairwise commands."
+        ),
+        "evidence_labels_checked": "yes; smoke and pairwise commands use `diagnostic_evidence`.",
+        "pairwise_comparison_when_controlled": (
+            "yes; emitted `analyze_config_pairwise.py` command is recorded for all three selected controls."
+        ),
+    }
+    for field, value in replacements.items():
+        text = _set_field(text, field, value)
+    return text
+
+
 class ResearchCycleReadinessTests(unittest.TestCase):
     def test_starter_records_are_not_execution_ready(self) -> None:
         for record_path in STARTER_RECORDS:
@@ -76,22 +184,7 @@ class ResearchCycleReadinessTests(unittest.TestCase):
     def test_concrete_execution_handoff_passes(self) -> None:
         with TemporaryDirectory() as directory:
             record_path = Path(directory) / "research-cycle-ready.md"
-            text = STARTER_RECORDS[0].read_text(encoding="utf-8")
-            replacements = {
-                "cycle_owned_files": "scripts/run_hard_budget_sweep.py, scripts/analyze_config_pairwise.py, experiments/runs/ready_runs.csv, docs/reproducibility/ready-report.md",
-                "out_of_scope_dirty_entries": "existing unrelated literature and historical experiment artifacts are out of scope for this execution handoff",
-                "hypothesis": "GRASP+VND with config `grasp_rcl2_lsp1` will match or improve the selected ILS control on three non-Euclidean smoke instances under the same solution_cost_calls budget.",
-                "expected_mechanism": "Restricted candidate construction plus local route improvement should reduce early poor city-car choices while preserving feasible return points.",
-                "failure_mode": "The candidate loses paired runs or exceeds the configured solution_cost_calls budget on the smoke set.",
-                "falsification_signal": "At least two of three instances favor the selected control, or exact gaps worsen on every paired instance.",
-                "broader_followup_threshold": "Proceed only if the candidate wins at least half of non-tie paired runs without missing output metrics.",
-                "scenario_or_config_path": "`experiments/protocols/research_cycle_queue_v1.json` queued cycle `next_metaheuristic_experiment` execution_template; candidate `grasp_rcl2_lsp1`",
-                "focused_smoke_command": "PYTHONPATH=src python scripts/inspect_research_cycle_queue.py --cycle-label next_metaheuristic_experiment --candidate-algorithm grasp_vnd --candidate-config grasp_rcl2_lsp1; emitted smoke command: PYTHONPATH=src python scripts/run_hard_budget_sweep.py --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --algorithm grasp_vnd --grasp-config grasp_rcl2_lsp1 --max-evaluations 600 --runs 3 --seed-base 20260612 --exact-source experiments/runs/rust_exact_noneuclidean_upto14.csv --output experiments/runs/ready_runs.csv --by-instance-output experiments/runs/ready_by_instance.csv --summary-output experiments/runs/ready_summary.csv",
-                "readiness_preflight_command": f"python scripts/check_research_cycle_readiness.py {record_path}",
-                "seeds_budget_scenarios_outputs_recorded": "yes; seed base 20260612, budget 600 solution_cost_calls, three non-Euclidean smoke instances, queue scenario, and output paths are recorded in this handoff.",
-            }
-            for field, value in replacements.items():
-                text = _set_field(text, field, value)
+            text = _ready_metaheuristic_record(record_path)
             record_path.write_text(text, encoding="utf-8")
 
             completed = _run_checker(record_path)
@@ -100,6 +193,55 @@ class ResearchCycleReadinessTests(unittest.TestCase):
         self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
         self.assertEqual(payload["status"], "ready")
         self.assertEqual(payload["issue_count"], 0)
+
+    def test_semantic_checker_rejects_control_label_as_candidate(self) -> None:
+        with TemporaryDirectory() as directory:
+            record_path = Path(directory) / "research-cycle-control-candidate.md"
+            text = _ready_metaheuristic_record(record_path).replace(
+                "--candidate-config ils_candidate_block:100:2:1:greedy:2:default:improvement:block_reinsert",
+                "--candidate-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert",
+            )
+            record_path.write_text(text, encoding="utf-8")
+
+            completed = _run_checker(record_path)
+            payload = _payload(completed)
+
+        messages = "\n".join(str(issue["message"]) for issue in payload["issues"])  # type: ignore[index]
+        self.assertEqual(completed.returncode, 1)
+        self.assertIn("candidate config label must be distinct", messages)
+
+    def test_semantic_checker_rejects_output_path_drift(self) -> None:
+        with TemporaryDirectory() as directory:
+            record_path = Path(directory) / "research-cycle-output-drift.md"
+            text = _ready_metaheuristic_record(record_path).replace(
+                "experiments/runs/next_metaheuristic_experiment_smoke_summary.csv",
+                "experiments/runs/drifted_summary.csv",
+            )
+            record_path.write_text(text, encoding="utf-8")
+
+            completed = _run_checker(record_path)
+            payload = _payload(completed)
+
+        messages = "\n".join(str(issue["message"]) for issue in payload["issues"])  # type: ignore[index]
+        self.assertEqual(completed.returncode, 1)
+        self.assertIn("output fields must include queue output paths", messages)
+
+    def test_semantic_checker_rejects_missing_pairwise_comparison(self) -> None:
+        with TemporaryDirectory() as directory:
+            record_path = Path(directory) / "research-cycle-no-pairwise.md"
+            text = _set_field(
+                _ready_metaheuristic_record(record_path),
+                "pairwise_comparison_when_controlled",
+                "no",
+            )
+            record_path.write_text(text, encoding="utf-8")
+
+            completed = _run_checker(record_path)
+            payload = _payload(completed)
+
+        messages = "\n".join(str(issue["message"]) for issue in payload["issues"])  # type: ignore[index]
+        self.assertEqual(completed.returncode, 1)
+        self.assertIn("pairwise comparison command", messages)
 
     def test_hygiene_validator_still_accepts_starter_record_structure(self) -> None:
         completed = subprocess.run(
