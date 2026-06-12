@@ -42,6 +42,9 @@ class ResearchCycleRecordGeneratorTests(unittest.TestCase):
         self.assertIn("control_registry.heuristic_controls", record)
         self.assertIn("control_registry.scoped_variant_comparators", record)
         self.assertIn("## Metrics Contract", record)
+        self.assertIn("`benchmark_framing_status` Benchmark framing status: original_benchmark_inspired_by_sbpo2025", record)
+        self.assertIn("docs/reproducibility/original-benchmark-framing.md", record)
+        self.assertIn("not original GLPK or Euclidean-environment equivalence", record)
         self.assertIn("docs/reproducibility/experiment-metrics-contract.md", record)
         self.assertIn("experiments/protocols/experiment_metrics_contract_v1.json", record)
         self.assertIn("check_research_cycle_readiness.py", record)
@@ -57,6 +60,7 @@ class ResearchCycleRecordGeneratorTests(unittest.TestCase):
         self.assertIn("never treat as a global CaRS baseline", record)
         self.assertNotIn("`exact_reference_artifact` Exact reference artifact: TBD", record)
         self.assertIn("Do not claim Euclidean reproduction is complete.", record)
+        self.assertIn("Do not claim local GNU GLPK 5.0 is the original GLPK environment.", record)
 
     def test_build_record_uses_axis_aware_control_defaults(self) -> None:
         protocol = generator.load_protocol(ROOT)
@@ -243,6 +247,8 @@ class ResearchCycleRecordGeneratorTests(unittest.TestCase):
         self.assertIn("`hygiene_validator_command`", record)
         self.assertIn("`readiness_preflight_command`", record)
         self.assertIn("`metrics_contract_protocol`", record)
+        self.assertIn("`benchmark_framing_status`", record)
+        self.assertIn("`benchmark_framing_report`", record)
         self.assertIn("experiment_metrics_contract_v1.json", record)
 
     def test_cli_refuses_to_overwrite_without_force(self) -> None:

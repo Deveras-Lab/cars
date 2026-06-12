@@ -39,7 +39,12 @@ experiments/protocols/experiment_metrics_contract_v1.json
 
 ## Scientific Boundary
 
-- `sbpo_semantics_touched` SBPO-compatible semantics touched: yes/no
+- `benchmark_framing_status` Benchmark framing status: original_benchmark_inspired_by_sbpo2025
+- `benchmark_framing_report` Benchmark framing report:
+  `docs/reproducibility/original-benchmark-framing.md`; active cycle evidence
+  is local/original benchmark evidence, not original GLPK or Euclidean-environment
+  equivalence.
+- `sbpo_semantics_touched` Base SBPO-inspired semantics touched: yes/no
 - `variation_semantics_touched` New variation semantics touched: yes/no
 - `rust_or_exact_semantics_touched` Rust exact/parser semantics touched: yes/no
 - `euclidean_use_policy` Euclidean rows used: no / diagnostic-only / evidence-acquisition only
@@ -60,7 +65,7 @@ experiments/protocols/experiment_metrics_contract_v1.json
 - `baseline_manifest` Baseline manifest consulted:
   `experiments/baselines/baseline_manifest.json`
 - `global_control_registry` Global control registry:
-  `control_registry.heuristic_controls`; use for SBPO-compatible/global
+  `control_registry.heuristic_controls`; use for base local-benchmark/global
   metaheuristic controls.
 - `scoped_variant_comparators` Scoped variant comparators available:
   `control_registry.scoped_variant_comparators`; use only when the variation

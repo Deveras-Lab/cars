@@ -10,6 +10,11 @@
     "instance_class": "noneuclidean",
     "euclidean_status": "diagnostic-only unless EUC_2D/VECTOR semantics are resolved by primary evidence"
   },
+  "benchmark_framing": {
+    "status": "original_benchmark_inspired_by_sbpo2025",
+    "report": "docs/reproducibility/original-benchmark-framing.md",
+    "meaning": "Active research-cycle records must treat new work as local original benchmark evidence inspired by SBPO 2025, not as full original GLPK or Euclidean-environment reproduction."
+  },
   "work_units_kind": "solution_cost_calls",
   "report": "docs/reproducibility/research-cycle-record-template.md",
   "baseline_manifest": "experiments/baselines/baseline_manifest.json",
@@ -82,6 +87,8 @@
       "out_of_scope_dirty_entries"
     ],
     "scientific_boundary": [
+      "benchmark_framing_status",
+      "benchmark_framing_report",
       "sbpo_semantics_touched",
       "variation_semantics_touched",
       "rust_or_exact_semantics_touched",
@@ -196,7 +203,9 @@
   ],
   "forbidden_claims": [
     "Do not claim the broad project objective is complete from one cycle record.",
+    "Do not claim the active workspace is a full reproduction of the original SBPO 2025 benchmark.",
     "Do not claim Euclidean reproduction is complete.",
+    "Do not claim local GNU GLPK 5.0 is the original GLPK environment.",
     "Do not claim local Euclidean costs below paper values are improvements on the same paper instances.",
     "Do not promote a heuristic baseline from a smoke-only cycle.",
     "Do not report exact gaps from heuristic-only evidence.",

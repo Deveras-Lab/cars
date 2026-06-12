@@ -1341,6 +1341,43 @@ class ReproducibilityHygieneTests(unittest.TestCase):
         self.assertTrue(any("missing required field tokens" in issue.message for issue in issues))
         self.assertTrue(any("raw_csv" in issue.message for issue in issues))
 
+    def test_research_cycle_records_reject_benchmark_framing_status_drift(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            record_path = _write_generated_research_cycle_record(root)
+            record_text = record_path.read_text(encoding="utf-8")
+            record_path.write_text(
+                record_text.replace("original_benchmark_inspired_by_sbpo2025", "full_reproduction"),
+                encoding="utf-8",
+            )
+
+            issues = hygiene.validate_research_cycle_records(root)
+
+        self.assertTrue(
+            any("benchmark_framing_status must be original_benchmark_inspired_by_sbpo2025" in issue.message
+                for issue in issues)
+        )
+
+    def test_research_cycle_records_reject_benchmark_framing_report_drift(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            record_path = _write_generated_research_cycle_record(root)
+            record_text = record_path.read_text(encoding="utf-8")
+            record_path.write_text(
+                record_text.replace(
+                    "docs/reproducibility/original-benchmark-framing.md",
+                    "docs/reproducibility/full-reproduction-claim.md",
+                ),
+                encoding="utf-8",
+            )
+
+            issues = hygiene.validate_research_cycle_records(root)
+
+        self.assertTrue(
+            any("benchmark_framing_report must cite docs/reproducibility/original-benchmark-framing.md"
+                in issue.message for issue in issues)
+        )
+
     def test_research_cycle_records_reject_missing_metrics_contract_reference(self) -> None:
         with TemporaryDirectory() as directory:
             root = Path(directory)

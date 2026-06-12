@@ -26,6 +26,8 @@ READY_REQUIRED_FIELDS = (
     "gate_followed",
     "cycle_owned_files",
     "out_of_scope_dirty_entries",
+    "benchmark_framing_status",
+    "benchmark_framing_report",
     "sbpo_semantics_touched",
     "variation_semantics_touched",
     "rust_or_exact_semantics_touched",
@@ -626,6 +628,24 @@ def check_record(record_path: Path, *, root: Path = ROOT) -> list[ReadinessIssue
         value = field_values.get(field, "")
         if "python " not in value and "PYTHONPATH=" not in value and "cargo " not in value:
             issues.append(ReadinessIssue(field, "field must include an executable command", value))
+
+    if field_values.get("benchmark_framing_status", "").strip() != "original_benchmark_inspired_by_sbpo2025":
+        issues.append(
+            ReadinessIssue(
+                "benchmark_framing_status",
+                "field must preserve the active original-benchmark framing status",
+                field_values.get("benchmark_framing_status", ""),
+            )
+        )
+    framing_report = field_values.get("benchmark_framing_report", "")
+    if "docs/reproducibility/original-benchmark-framing.md" not in framing_report:
+        issues.append(
+            ReadinessIssue(
+                "benchmark_framing_report",
+                "field must cite docs/reproducibility/original-benchmark-framing.md",
+                framing_report,
+            )
+        )
 
     issues.extend(_semantic_queue_issues(record_path, root, field_values))
     return issues

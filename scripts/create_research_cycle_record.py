@@ -17,6 +17,8 @@ DEFAULT_BASELINE_MANIFEST_PATH = "experiments/baselines/baseline_manifest.json"
 METRICS_CONTRACT_REPORT_PATH = "docs/reproducibility/experiment-metrics-contract.md"
 METRICS_CONTRACT_PROTOCOL_PATH = "experiments/protocols/experiment_metrics_contract_v1.json"
 QUEUE_PATH = "experiments/protocols/research_cycle_queue_v1.json"
+DEFAULT_BENCHMARK_FRAMING_STATUS = "original_benchmark_inspired_by_sbpo2025"
+DEFAULT_BENCHMARK_FRAMING_REPORT = "docs/reproducibility/original-benchmark-framing.md"
 
 AXIS_GATES = {
     "metaheuristics": "docs/reproducibility/metaheuristic-experiment-gate.md",
@@ -42,6 +44,8 @@ SECTION_TITLES = {
 FIELD_LABELS = {
     "artifact_index_update": "Artifact-index update",
     "baseline_manifest": "Baseline manifest consulted",
+    "benchmark_framing_report": "Benchmark framing report",
+    "benchmark_framing_status": "Benchmark framing status",
     "broader_followup_threshold": "Minimum result needed to justify a broader follow-up",
     "budget_and_stopping": "Budget and stopping criterion",
     "commands_recorded": "Commands recorded exactly",
@@ -99,7 +103,7 @@ FIELD_LABELS = {
     "rust_command_or_not_required": "Rust command if Rust/parser/exact semantics are touched",
     "rust_or_exact_semantics_touched": "Rust exact/parser semantics touched",
     "rust_tests_run_or_not_required": "Rust tests run or explicitly not required",
-    "sbpo_semantics_touched": "SBPO-compatible semantics touched",
+    "sbpo_semantics_touched": "Base SBPO-inspired semantics touched",
     "scenario_or_config_path": "Scenario/config path, if any",
     "scoped_comparator_use_policy": "Scoped comparator use policy",
     "scoped_variant_comparators": "Scoped variant comparators available",
@@ -198,10 +202,20 @@ def _default_values(
     root: Path,
 ) -> dict[str, str | list[str]]:
     forbidden_claims = _string_values(protocol.get("forbidden_claims", []))
+    benchmark_framing = protocol.get("benchmark_framing", {})
+    if not isinstance(benchmark_framing, dict):
+        benchmark_framing = {}
+    framing_status = _string_value(benchmark_framing.get("status")) or DEFAULT_BENCHMARK_FRAMING_STATUS
+    framing_report = _string_value(benchmark_framing.get("report")) or DEFAULT_BENCHMARK_FRAMING_REPORT
     values: dict[str, str | list[str]] = {
         "allowed_claims_if_successful": "TBD; must match evidence labels and executed commands",
         "artifact_index_update": "TBD",
         "baseline_manifest": str(protocol.get("baseline_manifest", DEFAULT_BASELINE_MANIFEST_PATH)),
+        "benchmark_framing_report": (
+            f"`{framing_report}`; active cycle evidence is local/original benchmark evidence, "
+            "not original GLPK or Euclidean-environment equivalence"
+        ),
+        "benchmark_framing_status": framing_status,
         "budget_and_stopping": "TBD; record solution_cost_calls when comparing heuristics",
         "commands_recorded": "no",
         "cycle_label": cycle_label,

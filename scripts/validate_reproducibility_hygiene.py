@@ -1068,6 +1068,24 @@ def validate_research_cycle_record_file(
             )
         )
 
+    if field_values.get("benchmark_framing_status", "").strip() != "original_benchmark_inspired_by_sbpo2025":
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                "research-cycle record benchmark_framing_status must be original_benchmark_inspired_by_sbpo2025",
+            )
+        )
+    benchmark_framing_report = field_values.get("benchmark_framing_report", "")
+    if "docs/reproducibility/original-benchmark-framing.md" not in benchmark_framing_report:
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                "research-cycle record benchmark_framing_report must cite docs/reproducibility/original-benchmark-framing.md",
+            )
+        )
+
     if "validate_reproducibility_hygiene.py" not in field_values.get("hygiene_validator_command", ""):
         issues.append(
             HygieneIssue(

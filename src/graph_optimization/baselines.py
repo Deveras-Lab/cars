@@ -204,7 +204,7 @@ def _build_control_registry(root: Path) -> dict[str, Any]:
             "Use at least one current control in the same run set for any new metaheuristic smoke.",
             "Use exact-known non-Euclidean instances before heuristic-only larger-instance expansion.",
             "Use hard solution_cost_calls budgets for budget-normalized heuristic comparisons.",
-            "Keep scoped variant comparators separate from global SBPO-compatible controls.",
+            "Keep scoped variant comparators separate from global local-benchmark controls.",
             "Keep local memetic rows labeled as a local comparator, not the unavailable SBPO implementation.",
         ],
         "scoped_variant_comparators": _build_scoped_variant_comparators(root),

@@ -243,6 +243,23 @@ class ResearchCycleReadinessTests(unittest.TestCase):
         self.assertEqual(completed.returncode, 1)
         self.assertIn("pairwise comparison command", messages)
 
+    def test_semantic_checker_rejects_missing_original_benchmark_framing(self) -> None:
+        with TemporaryDirectory() as directory:
+            record_path = Path(directory) / "research-cycle-wrong-framing.md"
+            text = _set_field(
+                _ready_metaheuristic_record(record_path),
+                "benchmark_framing_status",
+                "full_reproduction",
+            )
+            record_path.write_text(text, encoding="utf-8")
+
+            completed = _run_checker(record_path)
+            payload = _payload(completed)
+
+        messages = "\n".join(str(issue["message"]) for issue in payload["issues"])  # type: ignore[index]
+        self.assertEqual(completed.returncode, 1)
+        self.assertIn("benchmark_framing_status must be original_benchmark_inspired_by_sbpo2025", messages)
+
     def test_hygiene_validator_still_accepts_starter_record_structure(self) -> None:
         completed = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "validate_reproducibility_hygiene.py"), "--json"],

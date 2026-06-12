@@ -22,7 +22,9 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Scientific Boundary
 
-- `sbpo_semantics_touched` SBPO-compatible semantics touched: no
+- `benchmark_framing_status` Benchmark framing status: original_benchmark_inspired_by_sbpo2025
+- `benchmark_framing_report` Benchmark framing report: `docs/reproducibility/original-benchmark-framing.md`; active cycle evidence is local/original benchmark evidence, not original GLPK or Euclidean-environment equivalence.
+- `sbpo_semantics_touched` Base SBPO-inspired semantics touched: no
 - `variation_semantics_touched` New variation semantics touched: no
 - `rust_or_exact_semantics_touched` Rust exact/parser semantics touched: no
 - `euclidean_use_policy` Euclidean rows used: no / diagnostic-only / evidence-acquisition only
