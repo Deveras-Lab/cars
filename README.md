@@ -1,12 +1,19 @@
 # GraphOptimization
 
-Research and reproduction workspace for the SBPO 2025 CaRS paper:
+Original CaRS benchmark and research workspace inspired by the SBPO 2025 paper:
 
 > Mathematical model and memetic algorithm for a variant of the Traveling Car Renter Problem
 
-The local source of truth is the extracted paper text in `paper/extracted/paper.txt`.
-This workspace now separates source capture, theory notes, benchmark-result extraction,
-and reusable code for validating/evaluating candidate solutions for the variant.
+The local source of truth for earlier-paper claims is the extracted paper text
+in `paper/extracted/paper.txt`. This workspace now separates source capture,
+theory notes, benchmark-result extraction, and reusable code for
+validating/evaluating candidate solutions for the variant.
+
+Active scientific framing: this is a local/original benchmark platform with
+references to and inspiration from SBPO 2025. The historical reproduction work
+remains audit evidence, but new experiments should not be interpreted as a full
+reproduction of the original GLPK environment or the original Euclidean
+`EUC_2D`/`VECTOR` semantics.
 
 ## Current Status
 
@@ -19,14 +26,15 @@ and reusable code for validating/evaluating candidate solutions for the variant.
 
 The workspace can parse CaRSLIB instances, run the implemented memetic heuristic,
 run a small exact dynamic-programming solver for validation, and compare output
-against the paper's extracted benchmark tables.
+against the paper's extracted benchmark tables as reference anchors.
 
 For research extensions, the Python core now also supports explicit
 city-car pickup availability as a new CaRS variation scaffold. This preserves
 the SBPO-compatible default where every car is available in every city.
 
-Completed reproduction notes are in:
+Completed reproduction, benchmark-framing, and reproducibility notes are in:
 
+- `docs/reproducibility/original-benchmark-framing.md`
 - `docs/reproduction/benchmark-report.md`
 - `docs/reproduction/rust-glpk-pass-report.md`
 - `docs/reproducibility/reproducibility-executive-report.md`
@@ -167,6 +175,9 @@ Expected high-level result summary:
 The original GLPK model files from the paper are still unavailable, so the paper
 model itself is not directly runnable. The local exact DP solver is useful for
 small-instance checks, but it is not the paper's GLPK model.
+Because the original solver environment is not verified, local GLPK output is
+an internal benchmark/reference check, not evidence that the original SBPO 2025
+GLPK experiment has been rerun.
 
 The reduced benchmark completed on 2026-05-22 with 30 runs, population 50, and
 10 iterations per paper instance. See
@@ -194,6 +205,7 @@ Presentation-ready reports are under `docs/reproducibility/`:
 - `reproducibility-executive-report.md`
 - `technical-audit-report.md`
 - `limitations-and-threats-to-validity.md`
+- `original-benchmark-framing.md`
 - `euc2d-vector-semantics-sweep-report.md`
 - `reproducibility-artifact-index.md`
 - `presentation-outline.md`
@@ -413,7 +425,7 @@ It writes raw runs to `experiments/runs/grasp_vnd_smoke_runs.csv` and aggregate
 metrics to `experiments/runs/grasp_vnd_smoke_summary.csv`.
 
 The first GRASP+VND candidate experiment over exact-known non-Euclidean
-instances up to 14 cities can be reproduced with:
+instances up to 14 cities can be regenerated with:
 
 ```bash
 python scripts/run_grasp_vnd_candidate.py
@@ -1038,7 +1050,7 @@ selection study.
 The paired GRASP+VND versus ILS comparison on the same return-set scenarios is
 documented in
 `docs/reproducibility/return-set-variation-heuristic-comparison-report.md` and
-can be reproduced with:
+can be regenerated with:
 
 ```bash
 python scripts/run_return_set_variation_smoke.py \

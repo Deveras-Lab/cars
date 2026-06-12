@@ -20,6 +20,7 @@ class NextSessionRoadmapTests(unittest.TestCase):
             "new_heuristic_result",
             "new_variant_exact_result",
             "validated_reproduction",
+            "original CaRS benchmark",
             "Anti-Claims",
         ]
         for term in required_terms:
@@ -88,6 +89,7 @@ class NextSessionRoadmapTests(unittest.TestCase):
         required_paths = {
             "docs/theory/cars_variant.md",
             "docs/reproducibility/reproducibility-artifact-index.md",
+            "docs/reproducibility/original-benchmark-framing.md",
             "docs/reproducibility/research-platform-readiness-audit.md",
             "docs/literature/literature-method-matrix.csv",
             "docs/literature/direct-benchmark-extraction-protocol.md",

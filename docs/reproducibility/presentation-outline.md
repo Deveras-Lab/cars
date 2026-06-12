@@ -66,7 +66,7 @@ Show:
 
 Interpretation:
 
-- Non-Euclidean path is strongly validated.
+- Non-Euclidean path is the strongest anchored validation track.
 
 ## Slide 6 - Euclidean Blocker
 
@@ -114,7 +114,7 @@ Use:
 Safe claims:
 
 - Benchmark archive recovered.
-- Non-Euclidean model path strongly validated.
+- Non-Euclidean model path is the strongest anchored validation track.
 - Euclidean conversion unresolved.
 - Original source code and exact model files are still missing.
 

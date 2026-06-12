@@ -193,6 +193,9 @@ def _cycle_readiness(root: Path, cycle: dict[str, Any]) -> dict[str, Any]:
 
 
 def _scientific_boundary(readiness: dict[str, Any]) -> dict[str, Any]:
+    benchmark_framing = readiness.get("benchmark_framing", {})
+    if not isinstance(benchmark_framing, dict):
+        benchmark_framing = {}
     tracks = {
         str(track.get("track", "")): track
         for track in readiness.get("scientific_tracks", [])
@@ -201,6 +204,14 @@ def _scientific_boundary(readiness: dict[str, Any]) -> dict[str, Any]:
     non_euclidean = tracks.get("sbpo_noneuclidean_explicit_matrix", {})
     euclidean = tracks.get("sbpo_euclidean_euc2d_vector", {})
     return {
+        "benchmark_framing": {
+            "status": benchmark_framing.get("status"),
+            "framing_report": benchmark_framing.get("framing_report"),
+            "decision": benchmark_framing.get("decision"),
+            "allowed_global_claim": benchmark_framing.get("allowed_global_claim"),
+            "forbidden_global_claims": benchmark_framing.get("forbidden_global_claims", []),
+            "non_equivalence_reasons": benchmark_framing.get("non_equivalence_reasons", []),
+        },
         "primary_validation": {
             "track": non_euclidean.get("track"),
             "status": non_euclidean.get("status"),
@@ -226,6 +237,9 @@ def _scientific_boundary(readiness: dict[str, Any]) -> dict[str, Any]:
 
 
 def _readiness_summary(readiness: dict[str, Any]) -> dict[str, Any]:
+    benchmark_framing = readiness.get("benchmark_framing", {})
+    if not isinstance(benchmark_framing, dict):
+        benchmark_framing = {}
     tracks = {
         str(track.get("track", "")): track
         for track in readiness.get("scientific_tracks", [])
@@ -239,6 +253,8 @@ def _readiness_summary(readiness: dict[str, Any]) -> dict[str, Any]:
     return {
         "overall_assessment": readiness.get("overall_assessment"),
         "evidence_label": readiness.get("evidence_label"),
+        "benchmark_framing_status": benchmark_framing.get("status"),
+        "benchmark_framing_report": benchmark_framing.get("framing_report"),
         "noneuclidean_track_status": tracks.get("sbpo_noneuclidean_explicit_matrix", {}).get("status"),
         "euclidean_track_status": tracks.get("sbpo_euclidean_euc2d_vector", {}).get("status"),
         "euclidean_limits": tracks.get("sbpo_euclidean_euc2d_vector", {}).get("limits", []),
@@ -300,6 +316,10 @@ def _evidence_scope(
         str(readiness.get("report", "")),
         str(queue_payload.get("baseline_manifest", "")),
     ]
+    benchmark_framing = readiness.get("benchmark_framing", {})
+    if isinstance(benchmark_framing, dict):
+        files.append(str(benchmark_framing.get("framing_report", "")))
+    files.extend(str(path) for path in readiness.get("core_protocols", []))
     files.extend(str(path) for path in queue_payload.get("path_status", {}))
     files.extend(str(path) for path in literature_payload.get("path_status", {}))
     files.extend(str(path) for path in direct_benchmark_payload.get("path_status", {}))
@@ -656,12 +676,14 @@ def _overall_status(path_status: dict[str, bool], cycle_readiness: list[dict[str
 def format_human(payload: dict[str, Any]) -> str:
     readiness = payload["readiness_summary"]
     boundary = payload["scientific_boundary"]
+    framing = boundary.get("benchmark_framing", {})
     primary = boundary["primary_validation"]
     euclidean = boundary["euclidean_boundary"]
     lines = [
         "CaRS next-session preflight",
         f"Status: {payload['status']} | evidence: {payload['evidence_label']}",
         f"Assessment: {readiness.get('overall_assessment')}",
+        f"Benchmark framing: {framing.get('status')} | report: {framing.get('framing_report')}",
         f"Primary validation: {primary.get('track')} ({primary.get('status')})",
         f"Euclidean boundary: {euclidean.get('track')} ({euclidean.get('status')})",
         "",

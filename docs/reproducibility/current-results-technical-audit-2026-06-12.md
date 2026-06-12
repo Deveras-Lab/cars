@@ -10,6 +10,12 @@ and reproducibility infrastructure. It is an analysis of existing artifacts. It
 does not add a new benchmark, run a new experiment, or change parser,
 evaluator, exact-solver, Rust, or heuristic semantics.
 
+Current framing: active experiments belong to an original CaRS benchmark and
+research platform inspired by SBPO 2025. Historical reproduction artifacts are
+audit evidence; they do not establish equivalence to the original GLPK
+environment or to the original Euclidean `EUC_2D`/`VECTOR` generation
+semantics.
+
 The pre-audit workspace state was large and intentionally dirty:
 
 - 9 modified tracked paths and 545 untracked paths in `git status --short`;
@@ -29,8 +35,8 @@ Evidence classes follow the local vocabulary enforced by the hygiene validator:
 ## Current Claim Boundary
 
 The primary scientific track remains non-Euclidean explicit-matrix CaRS. The
-Rust exact subset and local Python/Rust evaluator path support
-`validated_reproduction` claims only on checked non-Euclidean exact-known
+Rust exact subset and local Python/Rust evaluator path support anchored
+compatibility/validation claims only on checked non-Euclidean exact-known
 subsets.
 
 Euclidean `EUC_2D` and `VECTOR` rows remain diagnostic-only. Local Euclidean

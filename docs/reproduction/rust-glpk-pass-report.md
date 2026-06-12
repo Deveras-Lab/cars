@@ -2,6 +2,12 @@
 
 Date: 2026-05-22
 
+Current framing note, added 2026-06-12: this report is a historical
+reproduction-audit artifact. The active project is now treated as an original
+CaRS benchmark and research platform inspired by SBPO 2025. Local GLPK 5.0 is
+an internal reference check, not evidence that the unavailable original GLPK
+environment was rerun.
+
 ## Request
 
 Carlos asked to fix what was needed, install `glpsol`, add a Rust
@@ -281,5 +287,5 @@ is fast enough to expand the exact audit boundary and to iterate on heuristic
 changes quickly.
 
 Do not claim the Euclidean paper results are reproduced yet. The non-Euclidean
-side is now strongly validated; the Euclidean side is blocked on source evidence
-for the `EUC_2D`/`VECTOR` conversion.
+side is the strongest anchored validation track; the Euclidean side is blocked
+on source evidence for the `EUC_2D`/`VECTOR` conversion.

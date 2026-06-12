@@ -87,7 +87,7 @@ Total exact-DP states reported by the summary:
 - This validates scenario loading, directed evaluator use, exact-DP plumbing,
   `solution_*` witness output, and CSV output for the new variation.
 - It does not validate any asymmetric-travel heuristic and does not change the
-  SBPO-compatible reproduction boundary.
+  local base-benchmark compatibility boundary.
 
 ## Validation
 

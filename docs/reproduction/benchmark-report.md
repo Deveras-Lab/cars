@@ -2,6 +2,12 @@
 
 Date: 2026-05-22
 
+Current framing note, added 2026-06-12: this report is a historical
+reproduction-audit artifact. The active project is now treated as an original
+CaRS benchmark and research platform inspired by SBPO 2025, not as a full
+reproduction of the original solver environment or Euclidean generation
+semantics.
+
 ## Scope
 
 This report covers the local reproduction implementation for the SBPO 2025 paper

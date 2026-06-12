@@ -17,7 +17,7 @@ or rental-segment accounting.
 
 ## Problem Change
 
-Base SBPO-compatible assumption in current reproduction experiments:
+Base local benchmark assumption in current SBPO-inspired experiments:
 
 - travel-cost matrices are used as supplied by the instance parser and no
   additional directed arc overrides are applied.

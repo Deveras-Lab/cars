@@ -41,12 +41,25 @@ class NextSessionPreflightTests(unittest.TestCase):
             "docs/reproducibility/research-hypothesis-registry.md",
             payload["evidence_scope"]["files_read"],
         )
+        self.assertIn(
+            "docs/reproducibility/original-benchmark-framing.md",
+            payload["evidence_scope"]["files_read"],
+        )
 
         boundary = payload["scientific_boundary"]
+        self.assertEqual(
+            boundary["benchmark_framing"]["status"],
+            "original_benchmark_inspired_by_sbpo2025",
+        )
+        self.assertIn("original CaRS benchmark", boundary["benchmark_framing"]["allowed_global_claim"])
         self.assertEqual(boundary["primary_validation"]["track"], "sbpo_noneuclidean_explicit_matrix")
         self.assertEqual(boundary["euclidean_boundary"]["status"], "diagnostic_blocked")
         self.assertIn("original EUC_2D/VECTOR", " ".join(boundary["euclidean_boundary"]["blocked_until"]))
         readiness = payload["readiness_summary"]
+        self.assertEqual(
+            readiness["benchmark_framing_status"],
+            "original_benchmark_inspired_by_sbpo2025",
+        )
         self.assertEqual(readiness["noneuclidean_track_status"], "primary_validation_ready")
         self.assertEqual(readiness["euclidean_track_status"], "diagnostic_blocked")
         self.assertIn("do not claim Euclidean reproduction", " ".join(readiness["euclidean_limits"]))
@@ -239,6 +252,7 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("method matrix boundary:", completed.stdout)
         self.assertIn("Direct benchmark extraction:", completed.stdout)
         self.assertIn("Research hypothesis registry:", completed.stdout)
+        self.assertIn("Benchmark framing: original_benchmark_inspired_by_sbpo2025", completed.stdout)
         self.assertIn('"P1": 3', completed.stdout)
         self.assertIn('"problem_variations": 1', completed.stdout)
         self.assertIn("var_topology_dependent_return_costs", completed.stdout)

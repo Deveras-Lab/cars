@@ -5,7 +5,32 @@
   "evidence_label": "diagnostic_evidence",
   "overall_assessment": "ready_for_incremental_noneuclidean_research_not_goal_complete",
   "report": "docs/reproducibility/research-platform-readiness-audit.md",
+  "benchmark_framing": {
+    "status": "original_benchmark_inspired_by_sbpo2025",
+    "framing_report": "docs/reproducibility/original-benchmark-framing.md",
+    "decision": "Active experiments are local original benchmark contributions inspired by SBPO 2025, not a full reproduction of the original computational environment.",
+    "sbpo2025_role": [
+      "variant reference",
+      "benchmark-table comparison anchor",
+      "source of recovered-instance motivation",
+      "historical reproduction-audit reference"
+    ],
+    "non_equivalence_reasons": [
+      "original GLPK model files and preprocessing scripts are unavailable",
+      "local GNU GLPK 5.0 is not verified as the original solver environment",
+      "original Euclidean EUC_2D/VECTOR conversion or generation formula is unavailable",
+      "local Euclidean exact costs can fall below the paper values"
+    ],
+    "allowed_global_claim": "original CaRS benchmark and research platform inspired by SBPO 2025 with strongest compatibility evidence on non-Euclidean explicit-matrix cases",
+    "forbidden_global_claims": [
+      "full original benchmark reproduction",
+      "original GLPK environment equivalence",
+      "successful Euclidean table reproduction",
+      "same-instance Euclidean improvement claims without primary-source conversion evidence"
+    ]
+  },
   "core_protocols": [
+    "docs/reproducibility/original-benchmark-framing.md",
     "docs/reproducibility/research-platform-protocol.md",
     "docs/reproducibility/next-session-roadmap.md",
     "docs/reproducibility/reproducibility-artifact-index.md",
@@ -27,7 +52,7 @@
     {
       "track": "sbpo_noneuclidean_explicit_matrix",
       "status": "primary_validation_ready",
-      "allowed_claim": "validated_reproduction on checked non-Euclidean exact-known subsets",
+      "allowed_claim": "strong local benchmark compatibility evidence on checked non-Euclidean exact-known subsets",
       "evidence": [
         "docs/reproducibility/reproducibility-executive-report.md",
         "docs/reproduction/rust-glpk-pass-report.md",
@@ -41,7 +66,7 @@
     {
       "track": "sbpo_euclidean_euc2d_vector",
       "status": "diagnostic_blocked",
-      "allowed_claim": "unresolved EUC_2D/VECTOR conversion blocker",
+      "allowed_claim": "local Euclidean semantics are diagnostic or original-benchmark-only until primary-source conversion evidence exists",
       "evidence": [
         "docs/reproducibility/euc2d-vector-semantics-sweep-report.md",
         "docs/reproducibility/technical-audit-report.md"
@@ -220,8 +245,8 @@
     "choose comparison controls from baseline manifest",
     "use non-Euclidean explicit-matrix instances first",
     "keep exact references enabled where feasible",
-    "record seeds, budget, scenario config, and output paths",
-    "apply minimum experiment metrics contract",
+        "record seeds, budget, scenario config, and output paths",
+        "apply minimum experiment metrics contract",
     "run research-cycle execution-readiness preflight",
     "write raw CSV plus summary and pairwise outputs when stochastic",
     "update roadmap and artifact index",
@@ -231,7 +256,9 @@
   ],
   "anti_claims": [
     "Do not claim the broad project objective is complete.",
+    "Do not claim the active workspace is a full reproduction of the original SBPO 2025 benchmark.",
     "Do not claim Euclidean reproduction is complete.",
+    "Do not claim local GNU GLPK 5.0 is the original GLPK environment.",
     "Do not claim local Euclidean costs below paper values are better solutions to the same paper instances.",
     "Do not promote diagnostic GRASP construction profiles.",
     "Do not report exact gaps from full29 heuristic-only evidence.",

@@ -11,6 +11,8 @@ variations.
 It is not a new benchmark result and it does not close the broad project goal.
 It records what is ready, what is only diagnostic, and what remains open.
 
+Active framing: original CaRS benchmark and research platform inspired by SBPO 2025, not a full reproduction of the original computational environment.
+
 Machine-readable companion:
 
 ```text
@@ -22,10 +24,13 @@ experiments/protocols/research_platform_readiness_v1.json
 The workspace is ready for incremental, reproducible research on the
 non-Euclidean validation track. It is not a complete reproduction platform for
 the Euclidean track, and it should not be treated as a finished research
-platform for every CaRS variation.
+platform for every CaRS variation. The local GNU GLPK 5.0 is not verified as the original solver environment, and the original GLPK model files and
+Euclidean `EUC_2D`/`VECTOR` generator are not available in this workspace.
 
 Primary status:
 
+- active experiments are local/original benchmark contributions with SBPO 2025
+  as reference and inspiration;
 - non-Euclidean explicit-matrix instances are the primary validation base;
 - Euclidean `EUC_2D`/`VECTOR` rows remain diagnostic-only;
 - new heuristic results must continue to be separated from reproduction claims;
@@ -36,8 +41,9 @@ Primary status:
 
 | Track | Readiness | Evidence | Main limit |
 | --- | --- | --- | --- |
-| SBPO-compatible non-Euclidean reproduction | Ready as primary validation base | `docs/reproducibility/reproducibility-executive-report.md`, `docs/reproduction/rust-glpk-pass-report.md` | Exact checks cover small/exact-known subsets, not all larger instances. |
-| SBPO-compatible Euclidean reproduction | Not ready; diagnostic only | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md` | Original `EUC_2D`/`VECTOR` conversion remains unresolved. |
+| Original benchmark framing | Active | `docs/reproducibility/original-benchmark-framing.md` | The SBPO 2025 paper is a reference/inspiration and comparison anchor, not proof of full environment equivalence. |
+| Non-Euclidean explicit-matrix compatibility | Ready as primary validation base | `docs/reproducibility/reproducibility-executive-report.md`, `docs/reproduction/rust-glpk-pass-report.md` | Exact checks cover small/exact-known subsets, not all larger instances. |
+| Euclidean local-semantics track | Not ready for paper equivalence; diagnostic or original-benchmark-only | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md` | Original `EUC_2D`/`VECTOR` conversion remains unresolved. |
 | Heuristic research infrastructure | Ready for controlled incremental cycles | `docs/reproducibility/research-platform-protocol.md`, `docs/reproducibility/ils-block-reinsert-confirmation-report.md` | Baseline changes still need full evidence gates. |
 | Local-search library | Ready for new focused moves and ablations | `docs/reproducibility/local-search-ablation-report.md`, `docs/reproducibility/fixed-route-reoptimization-report.md` | Many diagnostics are smoke-scale; broader claims need 17-instance protocols. |
 | Return-set variation | Ready for follow-up variant research | `docs/theory/arbitrary_return_cities_variant.md`, `docs/reproducibility/return-set-variation-full17-report.md` | No universal heuristic baseline is selected across all return-set scenarios. |
@@ -50,7 +56,8 @@ Primary status:
 Future sessions should keep these labels strict:
 
 - `validated_reproduction`: non-Euclidean parser/evaluator/exact evidence under
-  the SBPO-compatible semantics.
+  the checked local semantics; use as compatibility evidence, not as a full
+  original-benchmark equivalence claim.
 - `diagnostic_evidence`: Euclidean mismatch, failed or mixed algorithmic
   mechanisms, smoke plumbing, and structural diagnostics.
 - `new_heuristic_result`: algorithms implemented in this workspace under
@@ -65,6 +72,10 @@ Future sessions should keep these labels strict:
   variation evidence where exact gaps must not be reported.
 - `hypothesis`: design rationale or causal explanation not yet supported by a
   completed protocol.
+
+New reports should say "original benchmark inspired by SBPO 2025" when
+describing active experiments. Historical reproduction reports remain audit
+evidence and should not be rewritten into a full-equivalence claim.
 
 ## Minimum Next-Session Gates
 
@@ -216,7 +227,10 @@ Required gate:
 Do not claim:
 
 - the broad project objective is complete;
+- the active workspace is a full reproduction of the original SBPO 2025
+  benchmark;
 - Euclidean reproduction is complete;
+- local GNU GLPK 5.0 is the original GLPK environment;
 - local Euclidean improvements are improvements on the same paper instances;
 - any diagnostic GRASP construction profile is promoted;
 - full29 heuristic-only evidence contains exact-gap information;

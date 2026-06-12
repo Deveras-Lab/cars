@@ -9,7 +9,20 @@ not a new benchmark result. It consolidates the current evidence into a small,
 testable sequence of next actions while preserving the distinction between
 reproduction, validation, new heuristic results, and unresolved hypotheses.
 
+Active framing: future experiments belong to an original CaRS benchmark and
+research platform inspired by SBPO 2025. The paper, extracted tables, and
+recovered instances are reference inputs and comparison anchors; they do not
+prove equivalence to the original GLPK environment or to the original Euclidean
+`EUC_2D`/`VECTOR` generation semantics.
+
 ## Current Scientific Boundary
+
+Benchmark framing:
+
+- original local benchmark inspired by the SBPO 2025 CaRS paper;
+- historical reproduction reports remain audit evidence;
+- local GLPK 5.0 and local DP outputs are internal baselines and consistency
+  checks, not the unavailable original computational environment.
 
 Primary validation track:
 
@@ -20,7 +33,8 @@ Primary validation track:
 Diagnostic-only track:
 
 - Euclidean `EUC_2D`/`VECTOR` instances;
-- any result depending on the current local Euclidean conversion;
+- any result depending on the current local Euclidean conversion, unless it is
+  explicitly reported as a local-semantics benchmark result;
 - any claim that local Euclidean costs improve the paper values.
 
 Do not claim full Euclidean reproduction until one of these is available:
@@ -34,6 +48,7 @@ Do not claim full Euclidean reproduction until one of these is available:
 
 | Topic | Evidence class | Anchor |
 | --- | --- | --- |
+| Original benchmark framing | `diagnostic_evidence` | `docs/reproducibility/original-benchmark-framing.md` |
 | Formal SBPO-compatible semantics | `validated_reproduction` for non-Euclidean path | `docs/theory/cars_variant.md` |
 | Literature-driven algorithmic agenda | `diagnostic_evidence` | `docs/literature/algorithmic-research-agenda.md` |
 | Literature method matrix | `diagnostic_evidence` | `docs/literature/literature-method-matrix.csv` |
@@ -98,6 +113,9 @@ Do not claim full Euclidean reproduction until one of these is available:
 
 - Use `ils_p2_block_default` as the current best hard-budget heuristic control
   on the exact-known non-Euclidean track.
+- Treat active algorithmic and variation work as original local benchmark
+  research inspired by SBPO 2025, not as a full rerun of the original paper
+  environment.
 - Keep `grasp_rcl2_lsp1` as the historical GRASP+VND control and include it in
   future comparison tables.
 - Keep non-Euclidean exact-known instances as the primary validation set.
@@ -1047,7 +1065,7 @@ Run this checklist before implementing a new CaRS algorithmic contribution:
    theory-first or move-definition-first.
 6. Choose comparison controls from the baseline manifest:
    `experiments/baselines/baseline_manifest.json`. Use
-   `control_registry.heuristic_controls` for global SBPO-compatible
+   `control_registry.heuristic_controls` for global local-benchmark
    metaheuristic controls, and use `control_registry.scoped_variant_comparators`
    only when the next cycle matches that variation scope. The current scoped
    entry is `asymmetric_travel_grasp_vnd_r10_b600_b1200`; it is not a global

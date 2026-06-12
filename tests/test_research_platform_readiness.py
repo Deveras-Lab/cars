@@ -38,6 +38,16 @@ class ResearchPlatformReadinessTests(unittest.TestCase):
             manifest["evidence_classes"],
         )
         self.assertIn("hypothesis", manifest["evidence_classes"])
+        framing = manifest["benchmark_framing"]
+        self.assertEqual(framing["status"], "original_benchmark_inspired_by_sbpo2025")
+        self.assertEqual(framing["framing_report"], "docs/reproducibility/original-benchmark-framing.md")
+        self.assertIn("local original benchmark", framing["decision"])
+        self.assertIn("original GLPK model files", " ".join(framing["non_equivalence_reasons"]))
+        self.assertIn("successful Euclidean table reproduction", " ".join(framing["forbidden_global_claims"]))
+        self.assertIn(
+            "docs/reproducibility/original-benchmark-framing.md",
+            manifest["core_protocols"],
+        )
 
         tracks = {track["track"]: track for track in manifest["scientific_tracks"]}
         self.assertEqual(
@@ -92,7 +102,9 @@ class ResearchPlatformReadinessTests(unittest.TestCase):
 
         anti_claims = " ".join(manifest["anti_claims"])
         self.assertIn("Do not claim the broad project objective is complete", anti_claims)
+        self.assertIn("full reproduction of the original SBPO 2025 benchmark", anti_claims)
         self.assertIn("Do not claim Euclidean reproduction is complete", anti_claims)
+        self.assertIn("local GNU GLPK 5.0 is the original GLPK environment", anti_claims)
         self.assertIn("Do not label new variant results as SBPO 2025 reproduction", anti_claims)
 
         gates = " ".join(manifest["minimum_next_session_gates"])
@@ -180,6 +192,8 @@ class ResearchPlatformReadinessTests(unittest.TestCase):
 
         self.assertIn("not a new benchmark result", text)
         self.assertIn("does not close the broad project goal", text)
+        self.assertIn("original CaRS benchmark and research platform inspired by SBPO 2025", text)
+        self.assertIn("local GNU GLPK 5.0 is not verified as the original solver environment", text)
         self.assertIn("non-Euclidean explicit-matrix instances", text)
         self.assertIn("Euclidean `EUC_2D`/`VECTOR` rows remain diagnostic-only", text)
         self.assertIn("Asymmetric travel-cost variation", text)

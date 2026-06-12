@@ -12,6 +12,8 @@ Date: 2026-06-12
   `docs/reproducibility/technical-audit-report.md`
 - Current results technical audit:
   `docs/reproducibility/current-results-technical-audit-2026-06-12.md`
+- Original benchmark framing:
+  `docs/reproducibility/original-benchmark-framing.md`
 - Limitations:
   `docs/reproducibility/limitations-and-threats-to-validity.md`
 - EUC_2D/VECTOR semantics sweep:

@@ -75,7 +75,8 @@ The current Python implementation stores availability as an optional
 Default behavior:
 
 - if no map is supplied, every city receives `A_i = C`;
-- this preserves the SBPO-compatible reproduction semantics.
+- this preserves the local base benchmark semantics used for SBPO-inspired
+  compatibility checks.
 
 Explicit availability behavior:
 

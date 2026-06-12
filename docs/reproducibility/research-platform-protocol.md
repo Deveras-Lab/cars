@@ -4,10 +4,11 @@ Date: 2026-06-12
 
 ## Purpose
 
-This document turns the reproduction workspace into a working protocol for new
-CaRS algorithm research. It does not claim new algorithmic results. It defines
-how future local-search moves, metaheuristics, and problem variants should be
-introduced without weakening the existing reproducibility audit.
+This document turns the reproduction audit workspace into a working protocol
+for an original CaRS benchmark and new CaRS algorithm research inspired by SBPO
+2025. It does not claim new algorithmic results. It defines how future
+local-search moves, metaheuristics, and problem variants should be introduced
+without weakening the existing audit trail.
 
 The operational handoff for choosing the next concrete session task is
 `docs/reproducibility/next-session-roadmap.md`. Update that roadmap whenever a
@@ -20,7 +21,8 @@ Use these labels in experiment reports and result tables:
 
 - `paper_claim`: value or statement extracted from the SBPO 2025 paper.
 - `validated_reproduction`: local result supported by parser, evaluator, tests,
-  and exact checks on the same semantics.
+  and exact checks on the same local semantics; use this as compatibility
+  evidence, not as a full original-environment equivalence claim.
 - `diagnostic_evidence`: result that exposes a mismatch or open issue.
 - `new_heuristic_result`: result from a new algorithm implemented in this
   workspace.
@@ -29,6 +31,8 @@ Use these labels in experiment reports and result tables:
 The non-Euclidean explicit-matrix track is the primary validation track. The
 Euclidean `EUC_2D`/`VECTOR` track remains diagnostic until the original
 conversion formula, generator, GLPK files, or author confirmation is available.
+Local GLPK 5.0 and DP outputs are internal benchmark references; they are not
+the unavailable original GLPK model or solver environment.
 
 ## Baseline Manifest
 

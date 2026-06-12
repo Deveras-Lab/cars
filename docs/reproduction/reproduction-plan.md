@@ -1,5 +1,10 @@
 # Reproduction Plan
 
+Current framing note, added 2026-06-12: this is a historical audit artifact.
+The active project is now treated as an original CaRS benchmark and research
+platform inspired by SBPO 2025, not as a full reproduction of the original
+solver environment or Euclidean generation semantics.
+
 ## Scope
 
 Reproduce, or at least independently audit, the computational experiment from the

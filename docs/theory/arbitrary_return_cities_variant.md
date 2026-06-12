@@ -38,7 +38,8 @@ named built-in rule or from an explicit JSON config file.
 
 Named scenarios currently used:
 
-- `paper_odd`: odd 1-based city ids; reproduction-compatible default.
+- `paper_odd`: odd 1-based city ids; local base benchmark default inspired by
+  the paper setting.
 - `all`: every city can receive returns; relaxed variant.
 - `start_only`: only city 1 can receive returns; constrained variant.
 - `paper_even`: even 1-based city ids; diagnostic variant.

@@ -119,7 +119,7 @@ A variation may become a routine experimental track only after:
 - exact anchors exist for at least the smallest non-Euclidean cases, or a
   documented limitation explains why not;
 - the first heuristic adaptation is compared against a relevant control;
-- reports keep SBPO-compatible reproduction claims separate from variation
+- reports keep local base-benchmark compatibility claims separate from variation
   claims.
 
 ## Forbidden Claims

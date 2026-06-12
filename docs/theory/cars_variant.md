@@ -6,6 +6,15 @@ The paper studies a variant of the Traveling Car Renter Problem (CaRS). CaRS is 
 TSP generalization where route edges can be traveled by different rented cars, and
 each car has its own travel costs and return fees.
 
+## Local Benchmark Framing
+
+These notes define the local semantics used by the current benchmark workspace.
+The active project is an original CaRS benchmark and research platform inspired
+by the SBPO 2025 paper. Non-Euclidean explicit-matrix instances provide the
+strongest compatibility checks against the earlier reported behavior, while
+Euclidean `EUC_2D`/`VECTOR` rows remain local-semantics or diagnostic evidence
+until the original conversion/generation rule is available.
+
 The studied variant changes three common assumptions from prior CaRS work:
 
 - No fixed base city is required for the tour.
