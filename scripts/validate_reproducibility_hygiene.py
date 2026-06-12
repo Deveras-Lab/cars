@@ -1660,7 +1660,9 @@ def validate_research_cycle_queue_file(
                 )
             )
         else:
-            priorities.append(priority)
+            cycle_status = str(cycle.get("cycle_status", "")).strip().lower()
+            if not cycle_status.startswith("executed"):
+                priorities.append(priority)
 
         axis = str(cycle.get("axis", "")).strip()
         if axis not in REQUIRED_RESEARCH_CYCLE_AXIS_GATES:

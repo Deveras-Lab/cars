@@ -21,7 +21,9 @@
     "experiments/protocols/research_cycle_queue_v1.json",
     "experiments/baselines/baseline_manifest.json",
     "experiments/protocols/topology_return_cost_ils_return_cost_budget_sensitivity_v1.json",
-    "docs/reproducibility/topology-dependent-return-costs-ils-return-cost-budget-sensitivity-report.md"
+    "docs/reproducibility/topology-dependent-return-costs-ils-return-cost-budget-sensitivity-report.md",
+    "experiments/protocols/topology_return_cost_route_return_mix_v1.json",
+    "docs/reproducibility/topology-return-cost-route-return-mix-report.md"
   ],
   "report": "docs/reproducibility/research-hypothesis-registry.md",
   "recommended_commands": [
@@ -142,6 +144,12 @@
         "budget 600 and 1200 solution_cost_calls accounting",
         "separate report before full exact-known expansion"
       ],
+      "executed_result": {
+        "status": "tested_mixed_result",
+        "protocol": "experiments/protocols/topology_return_cost_route_return_mix_v1.json",
+        "report": "docs/reproducibility/topology-return-cost-route-return-mix-report.md",
+        "interpretation": "The candidate preserved gains over generic ILS but did not improve b1200 paired direction against GRASP+VND and did not replace ils_return_cost as the scoped topology-return-cost comparator."
+      },
       "failure_mode": "Route/block perturbations dilute the return-cost improvement, increase consumed evaluations without paired gains, or remain mixed against GRASP+VND at b1200.",
       "next_command": "python scripts/inspect_research_hypotheses.py --candidate-id mh_topology_route_return_mix",
       "forbidden_claims": [

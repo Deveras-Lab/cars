@@ -72,10 +72,10 @@ class NextSessionPreflightTests(unittest.TestCase):
 
         selected = payload["queue_summary"]["selected_cycles"]
         self.assertEqual(len(selected), 1)
-        self.assertEqual(selected[0]["cycle_label"], "topology_return_cost_route_return_mix")
+        self.assertEqual(selected[0]["cycle_label"], "next_metaheuristic_experiment")
         self.assertEqual(selected[0]["axis"], "metaheuristics")
-        self.assertIn("--candidate-id mh_topology_route_return_mix", selected[0]["record_command"])
-        self.assertEqual(payload["selected_candidate"]["candidate_id"], "mh_topology_route_return_mix")
+        self.assertIn("--candidate-id mh_gvns_route_segment_order", selected[0]["record_command"])
+        self.assertEqual(payload["selected_candidate"]["candidate_id"], "mh_gvns_route_segment_order")
         self.assertEqual(payload["cycle_readiness"][0]["status"], "ready")
         self.assertEqual(payload["cycle_readiness"][0]["issue_count"], 0)
         self.assertEqual(payload["record_readiness"]["status"], "ready")
@@ -83,7 +83,8 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("command", payload["commands"]["inspect_queue"])
         self.assertIn("source", payload["commands"]["inspect_queue"])
         focused_commands = [entry["command"] for entry in payload["commands"]["focused_tests"]]
-        self.assertIn("PYTHONPATH=src python -m unittest tests.test_topology_return_cost_smoke", focused_commands)
+        self.assertIn("PYTHONPATH=src python -m unittest tests.test_baselines", focused_commands)
+        self.assertIn("PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep", focused_commands)
         self.assertIn("PYTHONPATH=src python -m unittest tests.test_ils", focused_commands)
         portfolio = payload["literature_summary"]["portfolio_summary"]
         self.assertEqual(portfolio["total_clusters"], 1)
@@ -110,7 +111,7 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertEqual(hypotheses["by_status"], {"hypothesis": 11})
         self.assertEqual(
             {row["candidate_id"] for row in hypotheses["selected_hypotheses"]},
-            {"mh_topology_route_return_mix"},
+            {"mh_gvns_route_segment_order"},
         )
         self.assertIn("hypotheses only", hypotheses["evidence_boundary"])
         self.assertEqual(
@@ -121,7 +122,7 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertTrue(
             any("check_research_cycle_readiness.py" in command for command in payload["next_commands"])
         )
-        self.assertIn("PYTHONPATH=src python -m unittest tests.test_topology_return_cost_smoke", payload["next_commands"])
+        self.assertIn("PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep", payload["next_commands"])
         self.assertTrue(
             any("validate_reproducibility_hygiene.py --include-csv --json" in command
                 for command in payload["next_commands"])
@@ -129,7 +130,7 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("python scripts/inspect_direct_benchmark_extraction.py --list", payload["next_commands"])
         self.assertIn("python scripts/inspect_research_hypotheses.py --list", payload["next_commands"])
         self.assertIn(
-            "python scripts/inspect_research_hypotheses.py --candidate-id mh_topology_route_return_mix",
+            "python scripts/inspect_research_hypotheses.py --candidate-id mh_gvns_route_segment_order",
             payload["next_commands"],
         )
         self.assertIn(

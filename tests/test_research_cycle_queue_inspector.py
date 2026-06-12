@@ -27,7 +27,7 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
         cycles = inspector.select_cycles(queue, next_only=True)
 
         self.assertEqual(len(cycles), 1)
-        self.assertEqual(cycles[0]["cycle_label"], "topology_return_cost_route_return_mix")
+        self.assertEqual(cycles[0]["cycle_label"], "next_metaheuristic_experiment")
         self.assertEqual(cycles[0]["axis"], "metaheuristics")
 
     def test_axis_filter_selects_local_search_cycle(self) -> None:
@@ -82,27 +82,28 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
         )
         template = payload["selected_cycles"][0]["execution_template"]
         self.assertEqual(template["seed_base"], 20260612)
-        self.assertEqual(template["template_kind"], "topology_return_cost_route_return_mix")
-        self.assertEqual(template["runner"], "scripts/run_topology_return_cost_smoke.py")
-        self.assertEqual(template["scenario_config"], "experiments/configs/topology_return_cost_smoke_scenarios_v1.json")
-        self.assertEqual(template["budgets"], [600, 1200])
-        self.assertEqual(template["control_labels"], ["ils_return_cost", "ils", "grasp_vnd"])
+        self.assertEqual(template["runner"], "scripts/run_hard_budget_sweep.py")
+        self.assertEqual(template["exact_source"], "experiments/runs/rust_exact_noneuclidean_upto14.csv")
+        self.assertEqual(template["budgets"], [600])
+        self.assertEqual(template["control_labels"], ["ils_p2_block_default", "grasp_rcl2_lsp1", "memetic_p50_lp1"])
         commands = payload["selected_cycles"][0]["start_commands"]
         self.assertIn("git status --short", commands)
         self.assertIn(
-            "python scripts/create_research_cycle_record.py --cycle-label topology_return_cost_route_return_mix "
+            "python scripts/create_research_cycle_record.py --cycle-label next_metaheuristic_experiment "
             "--axis metaheuristics --date 2026-06-12 --dry-run",
             commands,
         )
         self.assertEqual(
             payload["selected_cycles"][0]["focused_test_commands"],
             [
-                "PYTHONPATH=src python -m unittest tests.test_topology_return_cost_smoke",
+                "PYTHONPATH=src python -m unittest tests.test_baselines",
+                "PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep",
                 "PYTHONPATH=src python -m unittest tests.test_ils",
                 "PYTHONPATH=src python -m unittest tests.test_grasp_vnd",
+                "PYTHONPATH=src python -m unittest tests.test_memetic",
             ],
         )
-        self.assertIn("PYTHONPATH=src python -m unittest tests.test_topology_return_cost_smoke", commands)
+        self.assertIn("PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep", commands)
         self.assertTrue(any("validate_reproducibility_hygiene.py" in command for command in commands))
         self.assertTrue(any("unittest discover" in command for command in commands))
 
@@ -201,7 +202,7 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
         payload = json.loads(completed.stdout)
 
         self.assertEqual(payload["selected_cycle_count"], 1)
-        self.assertEqual(payload["selected_cycles"][0]["cycle_label"], "topology_return_cost_route_return_mix")
+        self.assertEqual(payload["selected_cycles"][0]["cycle_label"], "next_metaheuristic_experiment")
         self.assertEqual(payload["missing_paths"], [])
         self.assertEqual(payload["baseline_control_summary"]["status"], "available")
 
@@ -218,7 +219,7 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
         self.assertIn("ils_p2_block_default", completed.stdout)
         self.assertIn("--ils-config ils_p2_block_default", completed.stdout)
         self.assertIn("candidate command hint:", completed.stdout)
-        self.assertIn("topology-return-cost cycle", completed.stdout)
+        self.assertIn("Pass --candidate-algorithm", completed.stdout)
         self.assertIn("research-cycle record command:", completed.stdout)
         self.assertIn("Do-not-skip gates:", completed.stdout)
         self.assertIn("non_euclidean_primary_validation", completed.stdout)
@@ -375,7 +376,9 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
             protocol_dir = root / "experiments" / "protocols"
             protocol_dir.mkdir(parents=True)
             queue = inspector.load_queue(ROOT)
-            queue["queued_cycles"][0]["starter_record"] = "docs/reproducibility/missing-record.md"
+            for cycle in queue["queued_cycles"]:
+                if cycle["cycle_label"] == "next_metaheuristic_experiment":
+                    cycle["starter_record"] = "docs/reproducibility/missing-record.md"
             (protocol_dir / "research_cycle_queue_v1.json").write_text(
                 json.dumps(queue),
                 encoding="utf-8",
@@ -385,7 +388,8 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
                 *[cycle["required_gate"] for cycle in queue["queued_cycles"]],
                 *[
                     cycle["starter_record"]
-                    for cycle in queue["queued_cycles"][1:]
+                    for cycle in queue["queued_cycles"]
+                    if cycle["starter_record"] != "docs/reproducibility/missing-record.md"
                 ],
             ]:
                 path = root / path_text

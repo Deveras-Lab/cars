@@ -50,6 +50,11 @@ ALNS_PROFILE_BY_OPERATOR_LABEL = {
 }
 ALNS_SEGMENT_REBUILD_DP_PROFILE = "alns_segment_rebuild_dp"
 ALNS_SEGMENT_REBUILD_DP_OPERATOR = "segment_rebuild+fixed_route_dp"
+ALNS_ROUTE_RETURN_MIX_PROFILE = "alns_route_return_mix"
+ALNS_ROUTE_RETURN_MIX_SEQUENCE = (
+    "alns_return_cost_regret",
+    "alns_route_block_regret",
+)
 
 
 @dataclass(frozen=True)
@@ -258,6 +263,17 @@ def ils_perturbation_profile_for_mode(profile: str) -> str:
     }:
         return "alns_return_cost_regret"
     if normalized in {
+        "alns_route_return_mix",
+        "alns-route-return-mix",
+        "route_return_mix",
+        "route-return-mix",
+        "return_route_mix",
+        "return-route-mix",
+        "mixed_route_return",
+        "mixed-route-return",
+    }:
+        return ALNS_ROUTE_RETURN_MIX_PROFILE
+    if normalized in {
         "alns_segment_rebuild_dp",
         "alns-segment-rebuild-dp",
         "segment_rebuild_dp",
@@ -268,7 +284,8 @@ def ils_perturbation_profile_for_mode(profile: str) -> str:
         return ALNS_SEGMENT_REBUILD_DP_PROFILE
     raise ValueError(
         "ILS perturbation profile must be 'default', 'block_reinsert', 'alns_light', "
-        "'alns_adaptive', a fixed ALNS profile, or 'alns_segment_rebuild_dp'"
+        "'alns_adaptive', a fixed ALNS profile, 'alns_route_return_mix', "
+        "or 'alns_segment_rebuild_dp'"
     )
 
 
@@ -729,13 +746,14 @@ def _perturb_solution_result(
     cost: float | None = None
     evaluations = 0
     budget_exhausted = False
-    for _ in range(max(1, strength)):
+    for step in range(max(1, strength)):
         if perturbation_profile == "block_reinsert":
             move = "block_reinsert"
         elif (
             perturbation_profile == "alns_light"
             or perturbation_profile == ALNS_ADAPTIVE_PROFILE
             or perturbation_profile in ALNS_LIGHT_POLICIES
+            or perturbation_profile == ALNS_ROUTE_RETURN_MIX_PROFILE
         ):
             move = "alns_light"
         elif perturbation_profile == ALNS_SEGMENT_REBUILD_DP_PROFILE:
@@ -768,6 +786,10 @@ def _perturb_solution_result(
                     adaptive_weights or dict(ALNS_ADAPTIVE_INITIAL_WEIGHTS),
                     rng,
                 )
+            elif perturbation_profile == ALNS_ROUTE_RETURN_MIX_PROFILE:
+                selected_profile = ALNS_ROUTE_RETURN_MIX_SEQUENCE[
+                    step % len(ALNS_ROUTE_RETURN_MIX_SEQUENCE)
+                ]
             perturbed, operator_label = _perturb_alns_profile(
                 instance,
                 perturbed,

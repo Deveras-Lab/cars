@@ -34,7 +34,21 @@ def load_queue(root: Path = ROOT, queue_path: str = QUEUE_PATH) -> dict[str, Any
 
 def sorted_cycles(queue: dict[str, Any]) -> list[dict[str, Any]]:
     cycles = [cycle for cycle in queue.get("queued_cycles", []) if isinstance(cycle, dict)]
-    return sorted(cycles, key=lambda cycle: (int(cycle.get("priority", 10**9)), str(cycle.get("cycle_label", ""))))
+    return sorted(
+        cycles,
+        key=lambda cycle: (
+            _cycle_sort_status(cycle),
+            int(cycle.get("priority", 10**9)),
+            str(cycle.get("cycle_label", "")),
+        ),
+    )
+
+
+def _cycle_sort_status(cycle: dict[str, Any]) -> int:
+    status = str(cycle.get("cycle_status", "")).strip().lower()
+    if status.startswith("executed"):
+        return 1
+    return 0
 
 
 def select_cycles(

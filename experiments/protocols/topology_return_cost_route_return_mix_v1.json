@@ -1,0 +1,189 @@
+{
+  "protocol_label": "topology_return_cost_route_return_mix_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "research_axis": "problem_variation_topology_aware_heuristic",
+  "evidence_label_after_execution": "new_variant_heuristic_result",
+  "scientific_framing": {
+    "benchmark_status": "original_local_benchmark",
+    "relationship_to_sbpo2025": "reference_and_inspiration_only",
+    "claim_boundary": "This is a local heuristic result for a changed return-cost objective; it is not an SBPO 2025 GLPK, original memetic, or Euclidean reproduction claim."
+  },
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 6,
+    "max_cities": 14,
+    "max_states": 25000000,
+    "euclidean_status": "excluded from paper-equivalent claims because EUC_2D/VECTOR semantics and original GLPK artifacts are unavailable"
+  },
+  "variation": {
+    "theory_document": "docs/theory/topology_dependent_return_costs_variant.md",
+    "scenario_config": "experiments/configs/topology_return_cost_smoke_scenarios_v1.json",
+    "starter_record": "docs/reproducibility/research-cycle-topology-return-cost-route-return-mix.md",
+    "operator_note": "The candidate alternates return_cost+regret and route_block+regret ILS perturbations under the new alns_route_return_mix profile."
+  },
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car",
+    "data/instances/noneuclidean/Peru13n.car",
+    "data/instances/noneuclidean/Libia14n.car",
+    "data/instances/noneuclidean/BrasilRJ14n.car"
+  ],
+  "scenarios": [
+    "base_return_table",
+    "penalize_car1_city1_to_city2_return",
+    "penalize_smoke_witness_returns"
+  ],
+  "heuristics": [
+    {
+      "algorithm": "grasp_vnd",
+      "role": "generic topology-return-cost comparator"
+    },
+    {
+      "algorithm": "ils",
+      "role": "generic ILS comparator"
+    },
+    {
+      "algorithm": "ils_return_cost",
+      "role": "current scoped topology-return-cost-aware comparator",
+      "perturbation_profile": "alns_return_cost_regret",
+      "operator_label": "return_cost+regret"
+    },
+    {
+      "algorithm": "ils_route_return_mix",
+      "role": "mixed route-return candidate",
+      "perturbation_profile": "alns_route_return_mix",
+      "operator_labels": [
+        "return_cost+regret",
+        "route_block+regret"
+      ]
+    }
+  ],
+  "runs_per_instance_scenario_heuristic": 10,
+  "seed_base": 20260612,
+  "budgets": [
+    600,
+    1200
+  ],
+  "work_units_kind": "solution_cost_calls",
+  "equal_cap_note": "The budgets are equal hard caps, not equal consumed-evaluation guarantees.",
+  "recommended_commands": {
+    "b600": "See docs/reproducibility/topology-return-cost-route-return-mix-report.md for the exact b600 run command.",
+    "b1200": "Repeat the b600 command with --heuristic-budget 1200 and the b1200 protocol, scope, raw-output, and summary-output paths.",
+    "pairwise": "Run scripts/analyze_config_pairwise.py with the nine pairwise_pairs entries and the b600/b1200 output paths listed in this protocol."
+  },
+  "row_counts_after_execution": {
+    "b600": {
+      "raw_rows": 738,
+      "exact_rows": 18,
+      "heuristic_rows": 720,
+      "summary_rows": 15,
+      "pairwise_rows": 540,
+      "pairwise_by_instance_rows": 54,
+      "pairwise_summary_rows": 9
+    },
+    "b1200": {
+      "raw_rows": 738,
+      "exact_rows": 18,
+      "heuristic_rows": 720,
+      "summary_rows": 15,
+      "pairwise_rows": 540,
+      "pairwise_by_instance_rows": 54,
+      "pairwise_summary_rows": 9
+    }
+  },
+  "result_digest": {
+    "b600": {
+      "base_return_table": {
+        "grasp_vnd_mean_gap_percent": 6.4132,
+        "ils_mean_gap_percent": 9.7592,
+        "ils_return_cost_mean_gap_percent": 1.4807,
+        "ils_route_return_mix_mean_gap_percent": 1.4202,
+        "ils_route_return_mix_exact_matches": "9/60"
+      },
+      "penalize_car1_city1_to_city2_return": {
+        "grasp_vnd_mean_gap_percent": 6.4132,
+        "ils_mean_gap_percent": 9.7592,
+        "ils_return_cost_mean_gap_percent": 1.4807,
+        "ils_route_return_mix_mean_gap_percent": 1.4202,
+        "ils_route_return_mix_exact_matches": "9/60"
+      },
+      "penalize_smoke_witness_returns": {
+        "grasp_vnd_mean_gap_percent": 9.3520,
+        "ils_mean_gap_percent": 14.8546,
+        "ils_return_cost_mean_gap_percent": 4.0833,
+        "ils_route_return_mix_mean_gap_percent": 2.9357,
+        "ils_route_return_mix_exact_matches": "7/60"
+      }
+    },
+    "b1200": {
+      "base_return_table": {
+        "grasp_vnd_mean_gap_percent": 3.0734,
+        "ils_mean_gap_percent": 7.5078,
+        "ils_return_cost_mean_gap_percent": 0.8379,
+        "ils_route_return_mix_mean_gap_percent": 1.0539,
+        "ils_route_return_mix_exact_matches": "13/60"
+      },
+      "penalize_car1_city1_to_city2_return": {
+        "grasp_vnd_mean_gap_percent": 3.0734,
+        "ils_mean_gap_percent": 7.5078,
+        "ils_return_cost_mean_gap_percent": 0.8379,
+        "ils_route_return_mix_mean_gap_percent": 1.0539,
+        "ils_route_return_mix_exact_matches": "13/60"
+      },
+      "penalize_smoke_witness_returns": {
+        "grasp_vnd_mean_gap_percent": 4.5061,
+        "ils_mean_gap_percent": 11.3449,
+        "ils_return_cost_mean_gap_percent": 2.9564,
+        "ils_route_return_mix_mean_gap_percent": 2.6584,
+        "ils_route_return_mix_exact_matches": "11/60"
+      }
+    }
+  },
+  "pairwise_pairs": [
+    "route_return_mix_vs_ils_return_cost_base:ils_route_return_mix:base_return_table:ils_return_cost:base_return_table",
+    "route_return_mix_vs_ils_base:ils_route_return_mix:base_return_table:ils:base_return_table",
+    "route_return_mix_vs_grasp_base:ils_route_return_mix:base_return_table:grasp_vnd:base_return_table",
+    "route_return_mix_vs_ils_return_cost_single_return:ils_route_return_mix:penalize_car1_city1_to_city2_return:ils_return_cost:penalize_car1_city1_to_city2_return",
+    "route_return_mix_vs_ils_single_return:ils_route_return_mix:penalize_car1_city1_to_city2_return:ils:penalize_car1_city1_to_city2_return",
+    "route_return_mix_vs_grasp_single_return:ils_route_return_mix:penalize_car1_city1_to_city2_return:grasp_vnd:penalize_car1_city1_to_city2_return",
+    "route_return_mix_vs_ils_return_cost_witness_returns:ils_route_return_mix:penalize_smoke_witness_returns:ils_return_cost:penalize_smoke_witness_returns",
+    "route_return_mix_vs_ils_witness_returns:ils_route_return_mix:penalize_smoke_witness_returns:ils:penalize_smoke_witness_returns",
+    "route_return_mix_vs_grasp_witness_returns:ils_route_return_mix:penalize_smoke_witness_returns:grasp_vnd:penalize_smoke_witness_returns"
+  ],
+  "outputs_after_execution": {
+    "b600": {
+      "raw_runs": "experiments/runs/topology_return_cost_route_return_mix_b600.csv",
+      "summary": "experiments/runs/topology_return_cost_route_return_mix_b600_summary.csv",
+      "pairwise_runs": "experiments/runs/topology_return_cost_route_return_mix_b600_pairwise.csv",
+      "pairwise_by_instance": "experiments/runs/topology_return_cost_route_return_mix_b600_pairwise_by_instance.csv",
+      "pairwise_summary": "experiments/runs/topology_return_cost_route_return_mix_b600_pairwise_summary.csv"
+    },
+    "b1200": {
+      "raw_runs": "experiments/runs/topology_return_cost_route_return_mix_b1200.csv",
+      "summary": "experiments/runs/topology_return_cost_route_return_mix_b1200_summary.csv",
+      "pairwise_runs": "experiments/runs/topology_return_cost_route_return_mix_b1200_pairwise.csv",
+      "pairwise_by_instance": "experiments/runs/topology_return_cost_route_return_mix_b1200_pairwise_by_instance.csv",
+      "pairwise_summary": "experiments/runs/topology_return_cost_route_return_mix_b1200_pairwise_summary.csv"
+    }
+  },
+  "execution_report": "docs/reproducibility/topology-return-cost-route-return-mix-report.md",
+  "executed_interpretation": [
+    "The mixed candidate is clearly stronger than generic ILS at both budgets.",
+    "The mixed candidate is not a clean replacement for ils_return_cost because paired direction against ils_return_cost is mixed or negative.",
+    "The mixed candidate keeps lower mean exact gaps than GRASP+VND but does not improve b1200 paired direction against GRASP+VND.",
+    "Keep ils_return_cost as the scoped topology-return-cost-aware comparator and treat ils_route_return_mix as diagnostic mixed-policy evidence."
+  ],
+  "forbidden_claims": [
+    "Do not claim this is a reproduction of the SBPO 2025 GLPK results.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not claim local Euclidean costs below paper values are improvements on the same paper instances.",
+    "Do not claim the original solver environment is recovered.",
+    "Do not promote ils_route_return_mix as a global CaRS baseline.",
+    "Do not replace ils_return_cost as the scoped topology-return-cost comparator from this mixed evidence.",
+    "Do not treat the witness-return scenario as an unbiased scenario sample.",
+    "Do not claim equal hard caps imply equal consumed objective evaluations.",
+    "Do not claim statistical dominance against GRASP+VND at b1200 from these paired sign-test results."
+  ]
+}

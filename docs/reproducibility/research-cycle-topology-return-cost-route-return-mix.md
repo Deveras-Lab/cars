@@ -2,7 +2,7 @@
 
 Date: 2026-06-12
 
-Evidence class: `diagnostic_evidence` until result rows justify a more specific label.
+Evidence class: `new_variant_heuristic_result` after execution.
 
 Machine-readable template contract:
 
@@ -17,7 +17,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `date` Date: 2026-06-12
 - `research_axis` Research axis: metaheuristics
 - `gate_followed` Gate followed: docs/reproducibility/metaheuristic-experiment-gate.md
-- `cycle_owned_files` Files expected to belong to this cycle: `docs/reproducibility/research-cycle-topology-return-cost-route-return-mix.md`; implementation files that add the `ils_route_return_mix` runner label and mixed perturbation profile; smoke outputs `experiments/runs/topology_return_cost_route_return_mix_b600*.csv` and `experiments/runs/topology_return_cost_route_return_mix_b1200*.csv`; report `docs/reproducibility/topology-return-cost-route-return-mix-report.md`; roadmap and artifact-index updates.
+- `cycle_owned_files` Files expected to belong to this cycle: `docs/reproducibility/research-cycle-topology-return-cost-route-return-mix.md`; `src/graph_optimization/ils.py`; `scripts/run_topology_return_cost_smoke.py`; `tests/test_ils.py`; `tests/test_topology_return_cost_smoke.py`; protocol `experiments/protocols/topology_return_cost_route_return_mix_v1.json`; smoke outputs `experiments/runs/topology_return_cost_route_return_mix_b600*.csv` and `experiments/runs/topology_return_cost_route_return_mix_b1200*.csv`; report `docs/reproducibility/topology-return-cost-route-return-mix-report.md`; roadmap and artifact-index updates.
 - `out_of_scope_dirty_entries` Existing dirty worktree entries explicitly out of scope: none expected before implementation; post-execution dirty entries must be listed in the report and belong to this cycle.
 
 ## Scientific Boundary
@@ -37,7 +37,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `hypothesis` Hypothesis: Combining return_cost+regret perturbation with route/block perturbations can preserve the topology-return-cost gains against generic ILS while improving the mixed b1200 evidence against GRASP+VND.
 - `expected_mechanism` Expected mechanism: Candidate mechanism from `experiments/protocols/research_hypothesis_registry_v1.json`: Hamiltonian route plus rental-segment labels; perturbation schedule alternates return-cost regret repair with route-block reinsert or route-block regret moves, then reuses the topology-return-cost evaluator.
 - `failure_mode` Failure mode: Route/block perturbations dilute the return-cost improvement, increase consumed evaluations without paired gains, or remain mixed against GRASP+VND at b1200.
-- `falsification_signal` Diagnostic signal that would falsify or weaken the hypothesis: the mixed candidate loses paired runs against `ils_return_cost` in all three scenarios, fails to improve or explain the b1200 GRASP+VND mixed evidence, worsens mean exact gap against generic ILS, or creates any over-budget or infeasible rows.
+- `falsification_signal` Diagnostic signal that would falsify or weaken the hypothesis: the mixed candidate loses paired runs against `ils_return_cost` in all three scenarios, fails to improve or explain the b1200 GRASP+VND mixed evidence, worsens mean exact gap against generic ILS, or creates any over-budget or infeasible rows. Observed after execution: the candidate preserved gains against generic ILS, but did not improve b1200 paired direction against GRASP+VND and lost more paired runs than it won against `ils_return_cost`; the hypothesis is only partially supported.
 - `broader_followup_threshold` Minimum result needed to justify a broader follow-up: Broader follow-up requires: six-instance non-Euclidean exact-anchored topology-return-cost smoke; paired comparison against ils_return_cost, generic ILS, and GRASP+VND; budget 600 and 1200 solution_cost_calls accounting; separate report before full exact-known expansion
 
 ## Baselines and Controls
@@ -97,6 +97,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `report_path` Report path: docs/reproducibility/topology-return-cost-route-return-mix-report.md
 - `roadmap_update` Roadmap update: add executed decision and limitations to `docs/reproducibility/next-session-roadmap.md`.
 - `artifact_index_update` Artifact-index update: add protocol/report/output references to `docs/reproducibility/reproducibility-artifact-index.md`.
+- `executed_decision` Executed decision: keep `ils_return_cost` as the scoped topology-return-cost-aware comparator; treat `ils_route_return_mix` as diagnostic mixed-policy evidence, not as a baseline or expansion candidate.
 
 ## Interpretation Boundary
 
@@ -121,14 +122,14 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Closeout Checklist
 
-- `commands_recorded` Commands recorded exactly: no
+- `commands_recorded` Commands recorded exactly: yes; see `docs/reproducibility/topology-return-cost-route-return-mix-report.md`.
 - `seeds_budget_scenarios_outputs_recorded` Seeds, budget, scenarios, and output paths recorded: yes; seed base `20260612`, budgets `600` and `1200` `solution_cost_calls`, topology-return-cost scenario config, six non-Euclidean instances, and b600/b1200 output paths are recorded in this starter.
-- `outputs_saved` Raw and processed outputs saved: no
-- `evidence_labels_checked` Evidence labels checked: planned evidence label is `new_variant_heuristic_result`; raw and pairwise rows must preserve that label after execution.
-- `pairwise_comparison_when_controlled` Pairwise comparison included when a control is used: planned; compare `ils_route_return_mix` against `ils_return_cost`, generic `ils`, and `grasp_vnd` for each topology-return-cost scenario at b600 and b1200.
-- `focused_tests_run` Focused tests run: no
-- `full_python_suite_run` Full Python suite run: no
+- `outputs_saved` Raw and processed outputs saved: yes; b600 and b1200 raw, summary, pairwise, pairwise-by-instance, and pairwise-summary CSVs exist.
+- `evidence_labels_checked` Evidence labels checked: yes; exact rows use `new_variant_exact_result`, heuristic and pairwise rows use `new_variant_heuristic_result`.
+- `pairwise_comparison_when_controlled` Pairwise comparison included when a control is used: yes; `ils_route_return_mix` is compared against `ils_return_cost`, generic `ils`, and `grasp_vnd` for each topology-return-cost scenario at b600 and b1200.
+- `focused_tests_run` Focused tests run: yes; `PYTHONPATH=src python -m unittest tests.test_ils tests.test_topology_return_cost_smoke` passed with 49 tests.
+- `full_python_suite_run` Full Python suite run: yes; `PYTHONPATH=src python -m unittest discover -s tests` passed with 403 tests.
 - `rust_tests_run_or_not_required` Rust tests run or explicitly not required: not required
-- `hygiene_validator_run` Hygiene validator run: no
-- `roadmap_and_artifact_index_updated` Roadmap and artifact index updated: no
-- `dirty_worktree_scope_listed` Dirty worktree scope listed: no
+- `hygiene_validator_run` Hygiene validator run: yes; `python scripts/validate_reproducibility_hygiene.py --include-csv --json` returned `status: ok`.
+- `roadmap_and_artifact_index_updated` Roadmap and artifact index updated: yes.
+- `dirty_worktree_scope_listed` Dirty worktree scope listed: yes; dirty entries belong to this cycle until committed.

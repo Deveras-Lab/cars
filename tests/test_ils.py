@@ -271,8 +271,38 @@ class ILSTests(unittest.TestCase):
             "alns_return_cost_regret",
         )
         self.assertEqual(
+            ils_perturbation_profile_for_mode("route-return-mix"),
+            "alns_route_return_mix",
+        )
+        self.assertEqual(
             ils_perturbation_profile_for_mode("segment-rebuild-dp"),
             "alns_segment_rebuild_dp",
+        )
+
+    def test_route_return_mix_perturbation_alternates_return_and_route_regret(self) -> None:
+        instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
+        solution = sequential_solution(instance)
+        trace: list[str] = []
+
+        perturbed = perturb_solution(
+            instance,
+            solution,
+            random.Random(123),
+            strength=4,
+            profile="alns_route_return_mix",
+            trace=trace,
+        )
+
+        self.assertEqual(validate_solution(instance, perturbed), [])
+        self.assertEqual(set(perturbed.tour), set(solution.tour))
+        self.assertEqual(
+            trace,
+            [
+                "return_cost+regret",
+                "route_block+regret",
+                "return_cost+regret",
+                "route_block+regret",
+            ],
         )
 
     def test_threshold_acceptance_uses_percent_margin(self) -> None:

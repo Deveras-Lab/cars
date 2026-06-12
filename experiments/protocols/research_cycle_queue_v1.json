@@ -65,8 +65,9 @@
   ],
   "queued_cycles": [
     {
-      "priority": 1,
+      "priority": 99,
       "cycle_label": "topology_return_cost_route_return_mix",
+      "cycle_status": "executed_mixed_result_not_next",
       "axis": "metaheuristics",
       "starter_record": "docs/reproducibility/research-cycle-topology-return-cost-route-return-mix.md",
       "required_gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
@@ -145,10 +146,10 @@
         "regression that existing topology-return-cost controls still run",
         "PYTHONPATH=src python -m unittest discover -s tests"
       ],
-      "go_no_go": "continue only if the candidate preserves the return-cost gains against generic ILS and improves or clearly explains the mixed b1200 evidence against GRASP+VND without promoting a global baseline"
+      "go_no_go": "executed; do not repeat as the next default cycle because the candidate preserved gains over generic ILS but did not improve the b1200 paired direction against GRASP+VND"
     },
     {
-      "priority": 2,
+      "priority": 1,
       "cycle_label": "next_metaheuristic_experiment",
       "axis": "metaheuristics",
       "starter_record": "docs/reproducibility/research-cycle-next-metaheuristic-experiment.md",
@@ -211,7 +212,7 @@
       "go_no_go": "continue only if exact-anchored smoke rows are ok and paired evidence does not contradict the claimed direction"
     },
     {
-      "priority": 3,
+      "priority": 2,
       "cycle_label": "local_search_move_ablation_next",
       "axis": "local_search",
       "starter_record": "docs/reproducibility/research-cycle-local-search-move-ablation-next.md",
@@ -254,7 +255,7 @@
       "go_no_go": "integrate only after isolated evidence shows no degradation in both mean and median exact gap against the no-new-move control"
     },
     {
-      "priority": 4,
+      "priority": 3,
       "cycle_label": "next_formal_variation",
       "axis": "problem_variations",
       "starter_record": "docs/reproducibility/research-cycle-next-formal-variation.md",

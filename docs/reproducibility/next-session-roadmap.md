@@ -110,6 +110,7 @@ is obtained:
 | Asymmetric travel-cost b600 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-b600-report.md` |
 | Asymmetric travel-cost r10 b600/b1200 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-r10-b600-b1200-report.md` |
 | Topology-dependent return-cost scaffold, exact smoke, heuristic smoke, b600 confirmation, ILS return-cost candidate smoke, ILS return-cost b600 confirmation, and ILS return-cost budget sensitivity | `new_variant_model_scaffold`, `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/topology-dependent-return-costs-formalization-report.md`; `docs/reproducibility/topology-dependent-return-costs-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-heuristic-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-confirm-b600-report.md`; `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-confirm-b600-report.md`; `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-budget-sensitivity-report.md` |
+| Topology return-cost route-return-mix diagnostic | `new_variant_heuristic_result` | `docs/reproducibility/topology-return-cost-route-return-mix-report.md` |
 | Euclidean historical comparability limit | `diagnostic_evidence` | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md` |
 
 ## Current Decisions
@@ -131,11 +132,11 @@ is obtained:
   strongly favorable against generic ILS at both budgets. Against GRASP+VND,
   mean exact gap favors `ils_return_cost`, but b1200 exact-match frequency and
   paired sign-test evidence are mixed; this is not a global CaRS baseline.
-- Treat `mh_topology_route_return_mix` as the explicit next hypothesis for a
-  topology-return-cost metaheuristic follow-up. It is a planning row only; it
-  must reuse the topology-return-cost evaluator, compare against
-  `ils_return_cost`, generic ILS, and GRASP+VND, and preserve b600/b1200 hard
-  `solution_cost_calls` accounting before any full exact-known expansion.
+- Treat `mh_topology_route_return_mix` as executed mixed evidence, not as the
+  next default session target. The candidate preserved large gains over
+  generic ILS and kept lower mean exact gaps than GRASP+VND, but did not
+  improve b1200 paired direction against GRASP+VND and did not replace
+  `ils_return_cost` as the scoped topology-return-cost comparator.
 - Keep `grasp_rcl2_lsp1` as the historical GRASP+VND control and include it in
   future comparison tables.
 - Keep non-Euclidean exact-known instances as the primary validation set.
@@ -586,14 +587,23 @@ Completed scaffold:
 65. Added the `mh_topology_route_return_mix` hypothesis to the research
     hypothesis registry as the next topology-return-cost metaheuristic
     follow-up candidate.
+66. Executed the topology return-cost route-return-mix cycle, writing
+    `experiments/runs/topology_return_cost_route_return_mix_b600*.csv` and
+    `experiments/runs/topology_return_cost_route_return_mix_b1200*.csv`, with
+    protocol metadata in
+    `experiments/protocols/topology_return_cost_route_return_mix_v1.json`.
+67. Documented the route-return-mix result in
+    `docs/reproducibility/topology-return-cost-route-return-mix-report.md` and
+    demoted that cycle from the next-session priority because the result is
+    mixed against `ils_return_cost` and b1200 GRASP+VND paired direction.
 
 Next small target:
 
-1. For topology-dependent return costs, inspect
-   `python scripts/inspect_research_hypotheses.py --candidate-id mh_topology_route_return_mix`
-   before implementation. The next implementation should test a mixed
-   route/block plus `return_cost+regret` policy against `ils_return_cost`,
-   generic ILS, and GRASP+VND under the same six-instance b600/b1200 protocol.
+1. Resume the generic metaheuristic queue with
+   `python scripts/inspect_research_hypotheses.py --candidate-id mh_gvns_route_segment_order`
+   and `python scripts/inspect_research_cycle_queue.py --cycle-label next_metaheuristic_experiment`.
+   Keep `ils_p2_block_default`, `grasp_rcl2_lsp1`, and `memetic_p50_lp1` as
+   controls unless a new gate justifies a scoped exception.
 2. Do not tune plain `ils_route_dp` further before changing the mechanism; the
    smoke suggests the fixed-route DP neighborhood spends budget poorly as a
    normal ILS local-search step.

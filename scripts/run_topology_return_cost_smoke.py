@@ -121,11 +121,19 @@ def main() -> int:
     parser.add_argument(
         "--heuristic",
         action="append",
-        choices=("none", "grasp_vnd", "ils", "ils_return_cost", "local_search", "all"),
+        choices=(
+            "none",
+            "grasp_vnd",
+            "ils",
+            "ils_return_cost",
+            "ils_route_return_mix",
+            "local_search",
+            "all",
+        ),
         default=[],
         help=(
             "Optional heuristic to run against exact references. "
-            "Use 'all' for GRASP+VND, generic ILS, and local search."
+            "Use 'all' for the historical GRASP+VND, generic ILS, and local-search set."
         ),
     )
     parser.add_argument("--heuristic-runs", type=int, default=3)
@@ -365,6 +373,15 @@ def _heuristic_rows(
         rcl_size=ils_rcl_size,
         perturbation_profile="alns_return_cost_regret",
     )
+    ils_route_return_mix_config = ILSConfig(
+        iterations=ils_iterations,
+        perturbation_strength=ils_perturbation_strength,
+        local_search_passes=ils_local_search_passes,
+        max_evaluations=budget,
+        initialization=ils_initialization,
+        rcl_size=ils_rcl_size,
+        perturbation_profile="alns_route_return_mix",
+    )
     local_config = LocalSearchConfig(passes=local_search_passes, max_evaluations=budget)
 
     for run in range(runs):
@@ -413,6 +430,22 @@ def _heuristic_rows(
                         f"local_search_passes={ils_local_search_passes};"
                         f"initialization={ils_initialization};rcl_size={ils_rcl_size};"
                         "perturbation_profile=alns_return_cost_regret"
+                    )
+                    perturbation_operator_counts = _format_counts(result.perturbation_operator_counts)
+                elif heuristic == "ils_route_return_mix":
+                    result = run_ils(variant, seed=seed, config=ils_route_return_mix_config)
+                    solution = result.solution
+                    initial_cost = result.initial_cost
+                    cost = result.cost
+                    evaluations = result.evaluations
+                    elapsed_s = result.elapsed_s
+                    budget_exhausted = result.budget_exhausted
+                    parameter_signature = (
+                        f"max_evaluations={budget};iterations={ils_iterations};"
+                        f"perturbation_strength={ils_perturbation_strength};"
+                        f"local_search_passes={ils_local_search_passes};"
+                        f"initialization={ils_initialization};rcl_size={ils_rcl_size};"
+                        "perturbation_profile=alns_route_return_mix"
                     )
                     perturbation_operator_counts = _format_counts(result.perturbation_operator_counts)
                 elif heuristic == "local_search":
