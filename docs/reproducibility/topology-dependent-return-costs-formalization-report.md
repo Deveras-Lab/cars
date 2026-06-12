@@ -6,9 +6,10 @@ Evidence class: `new_variant_model_scaffold`
 
 ## Scope
 
-This report records the formalization-only cycle for the selected
-`var_topology_dependent_return_costs` hypothesis. It is not a parser,
-evaluator, exact-solver, heuristic, or benchmark-result report.
+This report records the formalization cycle for the selected
+`var_topology_dependent_return_costs` hypothesis. The later executable smoke is
+documented separately in
+`docs/reproducibility/topology-dependent-return-costs-smoke-report.md`.
 
 The active framing is the original local CaRS benchmark inspired by SBPO 2025.
 This changed-objective variation must not be interpreted as a reproduction of
@@ -62,8 +63,8 @@ docs/reproducibility/research-cycle-next-formal-variation.md
 ```
 
 It binds the next formal variation starter to
-`var_topology_dependent_return_costs` and records the planned non-Euclidean
-smoke instances:
+`var_topology_dependent_return_costs` and records the non-Euclidean smoke
+instances used by the first exact implementation cycle:
 
 ```text
 data/instances/noneuclidean/Mauritania10n.car
@@ -99,18 +100,30 @@ Observed status:
 
 ## Next Implementation Steps
 
-1. Add a scenario/config loader for `return_cost_overrides`.
-2. Add evaluator tests showing the default scenario preserves parsed return
+Completed in the first implementation cycle:
+
+1. Added a scenario/config loader for `return_cost_overrides`.
+2. Added evaluator tests showing the default scenario preserves parsed return
    costs.
-3. Add valid and invalid scenario tests.
-4. Add a tiny exact case where one return-cost override changes an optimal
+3. Added valid and invalid scenario tests.
+4. Added a tiny exact case where one return-cost override changes an optimal
    segment choice.
-5. Generate small non-Euclidean exact anchors before adapting any heuristic.
+5. Generated small non-Euclidean exact anchors before adapting any heuristic.
+
+Remaining next steps:
+
+1. Add a small runner test for `scripts/run_topology_return_cost_smoke.py`.
+2. Adapt one existing heuristic using the same scenario semantics.
+3. Run paired exact-anchored heuristic smoke before expanding beyond the three
+   non-Euclidean orientation instances.
 
 ## Limitations
 
-- No result CSVs were generated in this cycle.
-- No parser, evaluator, exact, Rust, or heuristic code was changed.
-- Exact gaps are not available yet for this variation.
+- Result CSVs are now available in
+  `experiments/runs/topology_return_cost_smoke.csv` and
+  `experiments/runs/topology_return_cost_smoke_summary.csv`.
+- Parser code remains unchanged; the first implementation added Python variant
+  helpers, tests, and an exact-smoke runner.
+- Exact gaps are available only for the small variation-specific smoke rows.
 - Euclidean rows remain diagnostic or local-semantics-only unless primary
   evidence establishes paper-equivalent `EUC_2D`/`VECTOR` semantics.

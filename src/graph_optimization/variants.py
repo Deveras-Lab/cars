@@ -42,6 +42,18 @@ class AsymmetricTravelScenario:
     overridden_arcs: frozenset[tuple[int, int, int]] = frozenset()
 
 
+@dataclass(frozen=True)
+class TopologyReturnCostScenario:
+    """Named scenario for topology-dependent return-cost experiments."""
+
+    name: str
+    return_fee: Mapping[int, tuple[tuple[float, ...], ...]]
+    description: str
+    source: str = "config"
+    override_count: int = 0
+    overridden_returns: frozenset[tuple[int, int, int]] = frozenset()
+
+
 def with_returnable_cities(
     instance: CarsInstance,
     returnable_cities: Iterable[int],
@@ -78,6 +90,26 @@ def with_travel_costs(
         n_cars=instance.n_cars,
         travel_cost=normalized,
         return_fee=instance.return_fee,
+        returnable_cities=instance.returnable_cities,
+        available_cars_by_city=instance.available_cars_by_city,
+    )
+
+
+def with_return_costs(
+    instance: CarsInstance,
+    return_fee: Mapping[int, Iterable[Iterable[float]]],
+    *,
+    name_suffix: str | None = None,
+) -> CarsInstance:
+    """Clone an instance with explicit per-car return-fee matrices."""
+
+    normalized = _normalize_return_fees(instance, return_fee)
+    return CarsInstance(
+        name=instance.name if name_suffix is None else f"{instance.name}_{name_suffix}",
+        n_cities=instance.n_cities,
+        n_cars=instance.n_cars,
+        travel_cost=instance.travel_cost,
+        return_fee=normalized,
         returnable_cities=instance.returnable_cities,
         available_cars_by_city=instance.available_cars_by_city,
     )
@@ -198,6 +230,106 @@ def apply_asymmetric_travel_definition(
     """Clone an instance using an already built directed travel-cost scenario."""
 
     return with_travel_costs(instance, scenario.travel_cost, name_suffix=scenario.name)
+
+
+def topology_return_cost_scenario_from_mapping(
+    instance: CarsInstance,
+    data: dict[str, Any],
+    *,
+    source: str = "config",
+) -> TopologyReturnCostScenario:
+    """Build a return-fee scenario from JSON-like return-cost overrides."""
+
+    name = str(data.get("name", "")).strip()
+    if not name:
+        raise ValueError("topology return-cost scenario requires a nonempty name")
+    raw_overrides = data.get("return_cost_overrides")
+    if raw_overrides is None:
+        raise ValueError(f"topology return-cost scenario {name!r} requires return_cost_overrides")
+    if isinstance(raw_overrides, (str, bytes)) or not isinstance(raw_overrides, list):
+        raise ValueError(
+            f"topology return-cost scenario {name!r} return_cost_overrides must be a list"
+        )
+
+    return_fees = _mutable_return_fees(instance)
+    seen_returns: set[tuple[int, int, int]] = set()
+    for index, raw_override in enumerate(raw_overrides):
+        if not isinstance(raw_override, dict):
+            raise ValueError(
+                f"topology return-cost scenario {name!r} return override at index {index} must be an object"
+            )
+        car = int(raw_override.get("car", 0))
+        pickup = int(raw_override.get("pickup", 0))
+        dropoff = int(raw_override.get("dropoff", 0))
+        return_key = (car, pickup, dropoff)
+        if return_key in seen_returns:
+            raise ValueError(
+                f"topology return-cost scenario {name!r} contains duplicate return {return_key}"
+            )
+        seen_returns.add(return_key)
+        _validate_return_cost_key(instance, car, pickup, dropoff, scenario_name=name)
+        if "return_cost" not in raw_override:
+            raise ValueError(
+                f"topology return-cost scenario {name!r} return override {return_key} missing return_cost"
+            )
+        cost = float(raw_override["return_cost"])
+        if cost < 0:
+            raise ValueError(
+                f"topology return-cost scenario {name!r} return {return_key} has negative return_cost"
+            )
+        return_fees[car][pickup - 1][dropoff - 1] = cost
+
+    normalized = _freeze_return_fees(return_fees)
+    description = str(data.get("description", "Topology-dependent return-cost override scenario."))
+    return TopologyReturnCostScenario(
+        name=name,
+        return_fee=normalized,
+        description=description,
+        source=source,
+        override_count=len(raw_overrides),
+        overridden_returns=frozenset(seen_returns),
+    )
+
+
+def load_topology_return_cost_scenarios(
+    instance: CarsInstance,
+    path: str | Path,
+) -> tuple[TopologyReturnCostScenario, ...]:
+    """Load topology-dependent return-cost scenarios from a JSON config file."""
+
+    config_path = Path(path)
+    with config_path.open(encoding="utf-8") as handle:
+        data = json.load(handle)
+    if not isinstance(data, dict):
+        raise ValueError("topology return-cost config must be a JSON object")
+    scenarios = data.get("scenarios")
+    if not isinstance(scenarios, list) or not scenarios:
+        raise ValueError("topology return-cost config requires a nonempty scenarios list")
+
+    loaded: list[TopologyReturnCostScenario] = []
+    seen: set[str] = set()
+    for index, scenario_data in enumerate(scenarios):
+        if not isinstance(scenario_data, dict):
+            raise ValueError(f"topology return-cost config scenario at index {index} must be an object")
+        scenario = topology_return_cost_scenario_from_mapping(
+            instance,
+            scenario_data,
+            source=str(config_path),
+        )
+        if scenario.name in seen:
+            raise ValueError(f"duplicate topology return-cost scenario name: {scenario.name}")
+        seen.add(scenario.name)
+        loaded.append(scenario)
+    return tuple(loaded)
+
+
+def apply_topology_return_cost_definition(
+    instance: CarsInstance,
+    scenario: TopologyReturnCostScenario,
+) -> CarsInstance:
+    """Clone an instance using an already built topology return-cost scenario."""
+
+    return with_return_costs(instance, scenario.return_fee, name_suffix=scenario.name)
 
 
 def city_car_availability_scenario(
@@ -488,6 +620,30 @@ def _normalize_travel_costs(
     return normalized
 
 
+def _normalize_return_fees(
+    instance: CarsInstance,
+    return_fee: Mapping[int, Iterable[Iterable[float]]],
+) -> dict[int, tuple[tuple[float, ...], ...]]:
+    expected_cars = set(range(1, instance.n_cars + 1))
+    actual_cars = {int(car) for car in return_fee}
+    if actual_cars != expected_cars:
+        raise ValueError("return_fee must contain one matrix per 1-based car id")
+    normalized: dict[int, tuple[tuple[float, ...], ...]] = {}
+    for car, matrix in return_fee.items():
+        normalized_rows = tuple(tuple(float(value) for value in row) for row in matrix)
+        if len(normalized_rows) != instance.n_cities:
+            raise ValueError(f"car {car} return-fee matrix must have {instance.n_cities} rows")
+        for row in normalized_rows:
+            if len(row) != instance.n_cities:
+                raise ValueError(
+                    f"car {car} return-fee matrix must be {instance.n_cities}x{instance.n_cities}"
+                )
+            if any(value < 0 for value in row):
+                raise ValueError(f"car {car} return-fee matrix must not contain negative costs")
+        normalized[int(car)] = normalized_rows
+    return normalized
+
+
 def _mutable_travel_costs(instance: CarsInstance) -> dict[int, list[list[float]]]:
     return {
         car: [
@@ -498,12 +654,39 @@ def _mutable_travel_costs(instance: CarsInstance) -> dict[int, list[list[float]]
     }
 
 
+def _mutable_return_fees(instance: CarsInstance) -> dict[int, list[list[float]]]:
+    if instance.return_fee is None:
+        return {
+            car: [
+                [0.0 for _target in range(instance.n_cities)]
+                for _source in range(instance.n_cities)
+            ]
+            for car in range(1, instance.n_cars + 1)
+        }
+    return {
+        car: [
+            [float(value) for value in row]
+            for row in matrix
+        ]
+        for car, matrix in instance.return_fee.items()
+    }
+
+
 def _freeze_travel_costs(
     travel_cost: Mapping[int, list[list[float]]],
 ) -> dict[int, tuple[tuple[float, ...], ...]]:
     return {
         int(car): tuple(tuple(float(value) for value in row) for row in matrix)
         for car, matrix in travel_cost.items()
+    }
+
+
+def _freeze_return_fees(
+    return_fee: Mapping[int, list[list[float]]],
+) -> dict[int, tuple[tuple[float, ...], ...]]:
+    return {
+        int(car): tuple(tuple(float(value) for value in row) for row in matrix)
+        for car, matrix in return_fee.items()
     }
 
 
@@ -530,6 +713,32 @@ def _validate_arc(
     if source_city == target_city:
         raise ValueError(
             f"asymmetric travel scenario {scenario_name!r} arc source and target must differ"
+        )
+
+
+def _validate_return_cost_key(
+    instance: CarsInstance,
+    car: int,
+    pickup: int,
+    dropoff: int,
+    *,
+    scenario_name: str,
+) -> None:
+    if car < 1 or car > instance.n_cars:
+        raise ValueError(
+            f"topology return-cost scenario {scenario_name!r} car id {car} outside 1..{instance.n_cars}"
+        )
+    if pickup < 1 or pickup > instance.n_cities:
+        raise ValueError(
+            f"topology return-cost scenario {scenario_name!r} pickup city {pickup} outside 1..{instance.n_cities}"
+        )
+    if dropoff < 1 or dropoff > instance.n_cities:
+        raise ValueError(
+            f"topology return-cost scenario {scenario_name!r} dropoff city {dropoff} outside 1..{instance.n_cities}"
+        )
+    if pickup == dropoff:
+        raise ValueError(
+            f"topology return-cost scenario {scenario_name!r} pickup and dropoff must differ"
         )
 
 

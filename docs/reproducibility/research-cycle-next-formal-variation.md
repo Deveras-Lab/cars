@@ -17,7 +17,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `date` Date: 2026-06-12
 - `research_axis` Research axis: problem_variations
 - `gate_followed` Gate followed: docs/reproducibility/problem-variation-formalization-gate.md
-- `cycle_owned_files` Files expected to belong to this cycle: this starter record; `docs/theory/topology_dependent_return_costs_variant.md`; future implementation cycle should next own focused parser/evaluator/feasibility tests, optional exact anchors, protocol/output files, and a report.
+- `cycle_owned_files` Files expected to belong to this cycle: this starter record; `docs/theory/topology_dependent_return_costs_variant.md`; focused variant tests; `scripts/run_topology_return_cost_smoke.py`; `experiments/configs/topology_return_cost_smoke_scenarios_v1.json`; `experiments/protocols/topology_return_cost_smoke_v1.json`; `experiments/runs/topology_return_cost_smoke.csv`; `experiments/runs/topology_return_cost_smoke_summary.csv`; `docs/reproducibility/topology-dependent-return-costs-smoke-report.md`; roadmap/index updates.
 - `out_of_scope_dirty_entries` Existing dirty worktree entries explicitly out of scope: pre-existing broad project changes and historical experiment outputs not required by this starter record; list exact dirty entries again at execution time.
 
 ## Scientific Boundary
@@ -94,9 +94,9 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `raw_csv` Raw CSV: planned `experiments/runs/next_formal_variation_exact_smoke.csv` for exact anchors; heuristic raw path to be declared only after exact anchors.
 - `summary_csv` Summary CSV: planned `experiments/runs/next_formal_variation_exact_smoke_summary.csv`
 - `pairwise_csv_when_controlled` Pairwise CSV when controlled: planned only for the first heuristic adaptation after exact anchors.
-- `report_path` Report path: docs/reproducibility/topology-dependent-return-costs-formalization-report.md
-- `roadmap_update` Roadmap update: record that `var_topology_dependent_return_costs` is the selected next formal variation scaffold; do not claim evaluator, exact, or heuristic results yet.
-- `artifact_index_update` Artifact-index update: this starter record and `docs/theory/topology_dependent_return_costs_variant.md` are listed in `docs/reproducibility/reproducibility-artifact-index.md`.
+- `report_path` Report path: docs/reproducibility/topology-dependent-return-costs-smoke-report.md
+- `roadmap_update` Roadmap update: record that `var_topology_dependent_return_costs` now has a model scaffold plus three-instance exact smoke; do not claim heuristic results yet.
+- `artifact_index_update` Artifact-index update: this starter record, theory artifact, smoke protocol, config, outputs, runner, and reports are listed in `docs/reproducibility/reproducibility-artifact-index.md`.
 
 ## Interpretation Boundary
 
@@ -116,9 +116,9 @@ experiments/protocols/research_cycle_record_template_v1.json
 ## Closeout Checklist
 
 - `commands_recorded` Commands recorded exactly: yes; candidate inspection, readiness preflight, and hygiene commands are recorded in `focused_smoke_command`.
-- `seeds_budget_scenarios_outputs_recorded` Seeds, budget, scenarios, and output paths recorded: deterministic scaffold has no random seed; exact-anchor-first policy, non-Euclidean smoke instances, scenario schema, and planned exact output paths are recorded in this handoff.
-- `outputs_saved` Raw and processed outputs saved: no result CSVs are produced by this scaffold; the theory artifact and formalization report are saved, and exact-smoke CSV paths are reserved for the implementation cycle.
-- `evidence_labels_checked` Evidence labels checked: starter uses `diagnostic_evidence`; future rows should use `new_variant_model_scaffold`, `new_variant_exact_result`, or `new_variant_heuristic_result` only when artifacts justify them.
+- `seeds_budget_scenarios_outputs_recorded` Seeds, budget, scenarios, and output paths recorded: deterministic exact scaffold has no random seed; non-Euclidean smoke instances, scenario config, `max_states=2000000`, raw output, and summary output are recorded.
+- `outputs_saved` Raw and processed outputs saved: yes; `experiments/runs/topology_return_cost_smoke.csv` and `experiments/runs/topology_return_cost_smoke_summary.csv`.
+- `evidence_labels_checked` Evidence labels checked: starter uses `diagnostic_evidence`; theory scaffold uses `new_variant_model_scaffold`; exact rows use `new_variant_exact_result`; heuristic rows remain future work.
 - `pairwise_comparison_when_controlled` Pairwise comparison included when a control is used: no
 - `focused_tests_run` Focused tests run: yes; `PYTHONPATH=src python -m unittest tests.test_research_cycle_readiness tests.test_next_session_preflight tests.test_next_session_roadmap` passed.
 - `full_python_suite_run` Full Python suite run: yes; `PYTHONPATH=src python -m unittest discover -s tests` passed with 388 tests.

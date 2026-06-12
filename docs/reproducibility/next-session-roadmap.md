@@ -109,7 +109,7 @@ is obtained:
 | Asymmetric travel-cost heuristic smoke | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-heuristic-smoke-report.md` |
 | Asymmetric travel-cost b600 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-b600-report.md` |
 | Asymmetric travel-cost r10 b600/b1200 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-r10-b600-b1200-report.md` |
-| Topology-dependent return-cost formalization | `new_variant_model_scaffold` | `docs/reproducibility/topology-dependent-return-costs-formalization-report.md` |
+| Topology-dependent return-cost scaffold and exact smoke | `new_variant_model_scaffold`, `new_variant_exact_result` | `docs/reproducibility/topology-dependent-return-costs-formalization-report.md`; `docs/reproducibility/topology-dependent-return-costs-smoke-report.md` |
 | Euclidean historical comparability limit | `diagnostic_evidence` | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md` |
 
 ## Current Decisions
@@ -119,6 +119,8 @@ is obtained:
 - Treat active algorithmic and variation work as original local benchmark
   research inspired by SBPO 2025, not as a full rerun of the original paper
   environment.
+- Treat the topology-dependent return-cost variation as executable exact-anchor
+  evidence on the local non-Euclidean benchmark, not as paper reproduction.
 - Keep `grasp_rcl2_lsp1` as the historical GRASP+VND control and include it in
   future comparison tables.
 - Keep non-Euclidean exact-known instances as the primary validation set.

@@ -1,0 +1,68 @@
+{
+  "protocol_label": "topology_return_cost_smoke_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "research_axis": "problem_variation",
+  "evidence_label_after_execution": "new_variant_exact_result",
+  "scientific_framing": {
+    "benchmark_status": "original_local_benchmark",
+    "relationship_to_sbpo2025": "reference_and_inspiration_only",
+    "historical_reproduction_artifacts": "audit_context_not_equivalence_claims"
+  },
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 3,
+    "max_cities": 12,
+    "euclidean_status": "excluded from paper-equivalent claims because EUC_2D/VECTOR semantics and original GLPK artifacts are unavailable"
+  },
+  "variation": {
+    "name": "topology_dependent_return_costs",
+    "theory_document": "docs/theory/topology_dependent_return_costs_variant.md",
+    "config_path": "experiments/configs/topology_return_cost_smoke_scenarios_v1.json",
+    "unchanged_semantics": [
+      "Hamiltonian cycle",
+      "one car per tour edge",
+      "maximal same-car rental segments",
+      "return only at authorized cities",
+      "pickup availability",
+      "travel-cost accounting"
+    ],
+    "changed_semantics": [
+      "segment return cost is read from an explicit scenario return-fee matrix",
+      "scenario configs may override selected off-diagonal return triples (car,pickup,dropoff)"
+    ],
+    "current_safety_restriction": "same-city return overrides are rejected until evaluator and exact-DP accounting are explicitly aligned"
+  },
+  "scenario_config": "experiments/configs/topology_return_cost_smoke_scenarios_v1.json",
+  "scenarios": [
+    "base_return_table",
+    "penalize_car1_city1_to_city2_return",
+    "penalize_smoke_witness_returns"
+  ],
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car"
+  ],
+  "max_states": 2000000,
+  "work_units_kind": "dp_states",
+  "recommended_command": "PYTHONPATH=src python scripts/run_topology_return_cost_smoke.py --max-cities 12 --max-states 2000000 --scenario-config experiments/configs/topology_return_cost_smoke_scenarios_v1.json --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --output experiments/runs/topology_return_cost_smoke.csv --summary-output experiments/runs/topology_return_cost_smoke_summary.csv",
+  "outputs_after_execution": {
+    "raw": "experiments/runs/topology_return_cost_smoke.csv",
+    "summary": "experiments/runs/topology_return_cost_smoke_summary.csv"
+  },
+  "execution_report": "docs/reproducibility/topology-dependent-return-costs-smoke-report.md",
+  "executed_interpretation": [
+    "The scenario loader and exact-DP runner executed on three non-Euclidean instances up to 12 cities.",
+    "The base_return_table control exactly matches the current parsed-matrix exact costs.",
+    "The single r_1(1,2) penalty was integrated but did not affect the exact optimum on this smoke subset.",
+    "The witness-return penalty changed the exact optimum on Colombia11n and Angola12n while the new exact solutions avoided the overridden return triples.",
+    "Treat this as exact-anchor evidence for an original local CaRS variation, not as SBPO 2025 reproduction evidence."
+  ],
+  "forbidden_claims": [
+    "Do not claim topology-return-cost results reproduce the SBPO 2025 paper.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not compare changed return-cost scenarios as if they were the same paper instances.",
+    "Do not claim heuristic performance from this exact-only smoke."
+  ]
+}

@@ -16,16 +16,20 @@ from graph_optimization.variants import (
     apply_asymmetric_travel_definition,
     apply_return_set_definition,
     apply_return_set_scenario,
+    apply_topology_return_cost_definition,
     asymmetric_travel_scenario_from_mapping,
     city_car_availability_scenario,
     city_car_availability_scenario_from_mapping,
     load_asymmetric_travel_scenarios,
     load_city_car_availability_scenarios,
     load_return_set_scenarios,
+    load_topology_return_cost_scenarios,
     return_set_scenario,
     return_set_scenario_from_mapping,
+    topology_return_cost_scenario_from_mapping,
     with_city_car_availability,
     with_returnable_cities,
+    with_return_costs,
     with_travel_costs,
 )
 
@@ -200,6 +204,238 @@ class VariantTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ValueError, "duplicate asymmetric travel scenario name"):
                 load_asymmetric_travel_scenarios(base, config)
+
+    def test_topology_return_costs_are_exact_dp_aware(self) -> None:
+        zero_fee = [[0, 0, 0] for _ in range(3)]
+        base = CarsInstance(
+            name="return_cost_toy",
+            n_cities=3,
+            n_cars=2,
+            travel_cost={
+                1: [
+                    [0, 1, 50],
+                    [50, 0, 50],
+                    [50, 50, 0],
+                ],
+                2: [
+                    [0, 50, 50],
+                    [50, 0, 1],
+                    [1, 50, 0],
+                ],
+            },
+            return_fee={1: zero_fee, 2: zero_fee},
+            returnable_cities=frozenset({1, 2, 3}),
+        )
+        scenario = topology_return_cost_scenario_from_mapping(
+            base,
+            {
+                "name": "penalize_car1_city1_to_city2_return",
+                "description": "Penalize the cheap car-1 switch used by the base optimum.",
+                "return_cost_overrides": [
+                    {
+                        "car": 1,
+                        "pickup": 1,
+                        "dropoff": 2,
+                        "return_cost": 100,
+                    }
+                ],
+            },
+            source="unit",
+        )
+
+        variant = apply_topology_return_cost_definition(base, scenario)
+        cheap_switch = Solution(tour=(1, 2, 3), cars=(1, 2, 2))
+
+        self.assertEqual(scenario.override_count, 1)
+        self.assertEqual(scenario.overridden_returns, frozenset({(1, 1, 2)}))
+        self.assertEqual(base.return_cost(1, 1, 2), 0)
+        self.assertEqual(variant.return_cost(1, 1, 2), 100)
+        self.assertEqual(solution_cost(base, cheap_switch), 3)
+        self.assertEqual(solution_cost(variant, cheap_switch), 103)
+        self.assertEqual(solve_exact_dp(base, max_states=1_000).cost, 3)
+        self.assertEqual(solve_exact_dp(variant, max_states=1_000).cost, 52)
+
+    def test_loads_topology_return_cost_scenarios_from_json_config(self) -> None:
+        zero_fee = [[0, 0, 0] for _ in range(3)]
+        base = CarsInstance(
+            name="return_cost_config_toy",
+            n_cities=3,
+            n_cars=1,
+            travel_cost={
+                1: [
+                    [0, 5, 5],
+                    [5, 0, 5],
+                    [5, 5, 0],
+                ]
+            },
+            return_fee={1: zero_fee},
+            returnable_cities=frozenset({1, 2, 3}),
+        )
+        with TemporaryDirectory() as directory:
+            config = Path(directory) / "return_costs.json"
+            config.write_text(
+                json.dumps(
+                    {
+                        "scenarios": [
+                            {
+                                "name": "base_return_table",
+                                "description": "Unchanged return-fee table.",
+                                "return_cost_overrides": [],
+                            },
+                            {
+                                "name": "one_return_penalty",
+                                "description": "Penalize one return arc.",
+                                "return_cost_overrides": [
+                                    {
+                                        "car": 1,
+                                        "pickup": 2,
+                                        "dropoff": 1,
+                                        "return_cost": 77,
+                                    }
+                                ],
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            scenarios = load_topology_return_cost_scenarios(base, config)
+
+        self.assertEqual(len(scenarios), 2)
+        self.assertEqual(scenarios[0].name, "base_return_table")
+        self.assertEqual(scenarios[0].override_count, 0)
+        self.assertEqual(scenarios[0].overridden_returns, frozenset())
+        self.assertEqual(scenarios[1].name, "one_return_penalty")
+        self.assertEqual(scenarios[1].override_count, 1)
+        self.assertEqual(scenarios[1].overridden_returns, frozenset({(1, 2, 1)}))
+
+        unchanged = apply_topology_return_cost_definition(base, scenarios[0])
+        penalized = apply_topology_return_cost_definition(base, scenarios[1])
+
+        self.assertEqual(unchanged.return_cost(1, 2, 1), 0)
+        self.assertEqual(penalized.return_cost(1, 2, 1), 77)
+        self.assertEqual(penalized.return_cost(1, 1, 2), 0)
+        self.assertEqual(penalized.travel(1, 1, 2), base.travel(1, 1, 2))
+
+    def test_rejects_malformed_topology_return_cost_config_entries(self) -> None:
+        zero_fee = [[0, 0, 0] for _ in range(3)]
+        base = CarsInstance(
+            name="return_cost_bad_config_toy",
+            n_cities=3,
+            n_cars=1,
+            travel_cost={
+                1: [
+                    [0, 5, 5],
+                    [5, 0, 5],
+                    [5, 5, 0],
+                ]
+            },
+            return_fee={1: zero_fee},
+            returnable_cities=frozenset({1, 2, 3}),
+        )
+
+        with self.assertRaisesRegex(ValueError, "nonempty name"):
+            topology_return_cost_scenario_from_mapping(base, {"return_cost_overrides": []})
+        with self.assertRaisesRegex(ValueError, "requires return_cost_overrides"):
+            topology_return_cost_scenario_from_mapping(base, {"name": "bad"})
+        with self.assertRaisesRegex(ValueError, "must be a list"):
+            topology_return_cost_scenario_from_mapping(
+                base,
+                {"name": "bad", "return_cost_overrides": "1->2"},
+            )
+        with self.assertRaisesRegex(ValueError, "must be an object"):
+            topology_return_cost_scenario_from_mapping(
+                base,
+                {"name": "bad", "return_cost_overrides": [1]},
+            )
+        with self.assertRaisesRegex(ValueError, "duplicate return"):
+            topology_return_cost_scenario_from_mapping(
+                base,
+                {
+                    "name": "bad",
+                    "return_cost_overrides": [
+                        {"car": 1, "pickup": 2, "dropoff": 1, "return_cost": 7},
+                        {"car": 1, "pickup": 2, "dropoff": 1, "return_cost": 8},
+                    ],
+                },
+            )
+        with self.assertRaisesRegex(ValueError, "car id 2 outside"):
+            topology_return_cost_scenario_from_mapping(
+                base,
+                {
+                    "name": "bad",
+                    "return_cost_overrides": [
+                        {"car": 2, "pickup": 2, "dropoff": 1, "return_cost": 7}
+                    ],
+                },
+            )
+        with self.assertRaisesRegex(ValueError, "pickup city 4 outside"):
+            topology_return_cost_scenario_from_mapping(
+                base,
+                {
+                    "name": "bad",
+                    "return_cost_overrides": [
+                        {"car": 1, "pickup": 4, "dropoff": 1, "return_cost": 7}
+                    ],
+                },
+            )
+        with self.assertRaisesRegex(ValueError, "dropoff city 4 outside"):
+            topology_return_cost_scenario_from_mapping(
+                base,
+                {
+                    "name": "bad",
+                    "return_cost_overrides": [
+                        {"car": 1, "pickup": 2, "dropoff": 4, "return_cost": 7}
+                    ],
+                },
+            )
+        with self.assertRaisesRegex(ValueError, "pickup and dropoff must differ"):
+            topology_return_cost_scenario_from_mapping(
+                base,
+                {
+                    "name": "bad",
+                    "return_cost_overrides": [
+                        {"car": 1, "pickup": 2, "dropoff": 2, "return_cost": 7}
+                    ],
+                },
+            )
+        with self.assertRaisesRegex(ValueError, "missing return_cost"):
+            topology_return_cost_scenario_from_mapping(
+                base,
+                {
+                    "name": "bad",
+                    "return_cost_overrides": [{"car": 1, "pickup": 2, "dropoff": 1}],
+                },
+            )
+        with self.assertRaisesRegex(ValueError, "negative return_cost"):
+            topology_return_cost_scenario_from_mapping(
+                base,
+                {
+                    "name": "bad",
+                    "return_cost_overrides": [
+                        {"car": 1, "pickup": 2, "dropoff": 1, "return_cost": -1}
+                    ],
+                },
+            )
+        with self.assertRaisesRegex(ValueError, "return_fee must contain one matrix"):
+            with_return_costs(base, {})
+
+        with TemporaryDirectory() as directory:
+            config = Path(directory) / "duplicate.json"
+            config.write_text(
+                json.dumps(
+                    {
+                        "scenarios": [
+                            {"name": "same", "return_cost_overrides": []},
+                            {"name": "same", "return_cost_overrides": []},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "duplicate topology return-cost scenario name"):
+                load_topology_return_cost_scenarios(base, config)
 
     def test_clones_instance_with_explicit_returnable_cities(self) -> None:
         base = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance

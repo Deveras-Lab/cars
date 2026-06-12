@@ -110,6 +110,7 @@ Validation rules:
 - each scenario must have a nonempty unique `name`;
 - `return_cost_overrides` must be a list and may be empty;
 - each override must define valid 1-based `car`, `pickup`, and `dropoff` ids;
+- phase-1 executable scenarios require `pickup != dropoff`;
 - `return_cost` must exist and be nonnegative;
 - duplicate `(car, pickup, dropoff)` overrides are rejected;
 - the default scenario with an empty override list must preserve the parsed
@@ -120,7 +121,7 @@ callbacks, but only after the matrix-override scaffold is tested.
 
 ## Validation Plan
 
-Phase 1 should add focused tests before heuristic work:
+Phase 1 added focused tests before heuristic work:
 
 - default scenario preserves every parsed `return_cost(c,i,j)`;
 - one override changes only the selected `(car, pickup, dropoff)` return fee;
@@ -130,8 +131,7 @@ Phase 1 should add focused tests before heuristic work:
 - unchanged SBPO-compatible parser, evaluator, and existing variant tests still
   pass.
 
-The first exact-anchor smoke should use non-Euclidean explicit-matrix
-instances:
+The first exact-anchor smoke uses non-Euclidean explicit-matrix instances:
 
 ```text
 data/instances/noneuclidean/Mauritania10n.car
@@ -156,14 +156,19 @@ adaptation should remain out of scope until exact anchors exist.
 
 ## Limitations
 
-- This document formalizes the variant but does not implement parser,
-  evaluator, exact-DP, or heuristic changes.
+- The CaRSLIB parser remains unchanged; topology-return scenarios are layered
+  over already parsed instances.
+- Python variant helpers and exact-smoke output exist, but no heuristic has
+  been adapted yet.
+- Phase-1 executable scenarios reject same-city return overrides because the
+  current evaluator and exact-DP accounting need a separate diagonal-return
+  semantics decision.
 - Explicit return-cost overrides are the first scaffold; shortest-path or
   distance-derived topology callbacks require a later input-contract extension.
 - The variation changes objective semantics, so results must not be compared as
   same-instance improvements over SBPO 2025 tables.
-- A heuristic comparison is not ready until focused evaluator tests and small
-  non-Euclidean exact anchors exist.
+- A heuristic comparison is not ready until a scoped heuristic protocol is
+  written over the exact-smoke anchors.
 
 ## Evidence Labels
 

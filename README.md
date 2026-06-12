@@ -29,8 +29,10 @@ run a small exact dynamic-programming solver for validation, and compare output
 against the paper's extracted benchmark tables as reference anchors.
 
 For research extensions, the Python core now also supports explicit
-city-car pickup availability as a new CaRS variation scaffold. This preserves
-the SBPO-compatible default where every car is available in every city.
+city-car pickup availability and topology-dependent return-cost scenarios as
+new CaRS variation scaffolds. Both preserve SBPO-inspired default controls and
+label changed-objective rows as original local benchmark evidence, not paper
+reproduction evidence.
 
 Completed reproduction, benchmark-framing, and reproducibility notes are in:
 

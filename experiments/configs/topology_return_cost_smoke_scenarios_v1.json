@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "scenarios": [
+    {
+      "name": "base_return_table",
+      "description": "Control scenario: use the parsed instance return-fee table without overrides.",
+      "return_cost_overrides": []
+    },
+    {
+      "name": "penalize_car1_city1_to_city2_return",
+      "description": "Changed-objective smoke scenario: set return cost r_1(1,2) to a large finite penalty.",
+      "return_cost_overrides": [
+        {
+          "car": 1,
+          "pickup": 1,
+          "dropoff": 2,
+          "return_cost": 9999
+        }
+      ]
+    },
+    {
+      "name": "penalize_smoke_witness_returns",
+      "description": "Changed-objective witness scenario: penalize return triples observed in the exact control solutions for the smoke subset.",
+      "return_cost_overrides": [
+        {
+          "car": 1,
+          "pickup": 1,
+          "dropoff": 7,
+          "return_cost": 9999
+        },
+        {
+          "car": 2,
+          "pickup": 7,
+          "dropoff": 1,
+          "return_cost": 9999
+        },
+        {
+          "car": 2,
+          "pickup": 1,
+          "dropoff": 9,
+          "return_cost": 9999
+        },
+        {
+          "car": 1,
+          "pickup": 9,
+          "dropoff": 1,
+          "return_cost": 9999
+        }
+      ]
+    }
+  ]
+}

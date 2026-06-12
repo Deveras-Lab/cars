@@ -146,6 +146,8 @@ Date: 2026-06-12
   `docs/reproducibility/problem-variation-formalization-gate.md`
 - Topology-dependent return-cost formalization report:
   `docs/reproducibility/topology-dependent-return-costs-formalization-report.md`
+- Topology-dependent return-cost smoke report:
+  `docs/reproducibility/topology-dependent-return-costs-smoke-report.md`
 - City-car availability smoke report:
   `docs/reproducibility/city-car-availability-smoke-report.md`
 - City-car availability local-search support report:
@@ -304,6 +306,10 @@ Date: 2026-06-12
   `experiments/protocols/asymmetric_travel_confirm_r10_b600_b1200_v1.json`
 - Asymmetric travel-cost smoke scenario config:
   `experiments/configs/asymmetric_travel_smoke_scenarios_v1.json`
+- Topology-dependent return-cost smoke protocol:
+  `experiments/protocols/topology_return_cost_smoke_v1.json`
+- Topology-dependent return-cost smoke scenario config:
+  `experiments/configs/topology_return_cost_smoke_scenarios_v1.json`
 - Metaheuristic experiment gate protocol:
   `experiments/protocols/metaheuristic_experiment_gate_v1.json`
 - ILS return-cost ALNS smoke protocol:
@@ -425,6 +431,8 @@ Date: 2026-06-12
   `scripts/analyze_city_car_availability_segment_diagnostics.py`
 - Asymmetric travel-cost smoke runner:
   `scripts/run_asymmetric_travel_smoke.py`
+- Topology-dependent return-cost smoke runner:
+  `scripts/run_topology_return_cost_smoke.py`
 - Next-session preflight inspector:
   `scripts/inspect_next_session_preflight.py`
 - Research-cycle record generator:
@@ -526,6 +534,8 @@ Date: 2026-06-12
   `tests/test_return_set_variation_smoke.py`
 - Asymmetric travel-cost smoke-runner tests:
   `tests/test_asymmetric_travel_smoke.py`
+- Topology-dependent return-cost smoke-runner tests:
+  `tests/test_topology_return_cost_smoke.py`
 - Variant helper tests:
   `tests/test_variants.py`
 
@@ -903,6 +913,8 @@ Return-set variation outputs:
 - `experiments/runs/asymmetric_travel_confirm_b1200_r10_pairwise.csv`
 - `experiments/runs/asymmetric_travel_confirm_b1200_r10_pairwise_by_instance.csv`
 - `experiments/runs/asymmetric_travel_confirm_b1200_r10_pairwise_summary.csv`
+- `experiments/runs/topology_return_cost_smoke.csv`
+- `experiments/runs/topology_return_cost_smoke_summary.csv`
 
 ## Reproduction Status by Evidence Type
 
