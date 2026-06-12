@@ -109,7 +109,7 @@ is obtained:
 | Asymmetric travel-cost heuristic smoke | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-heuristic-smoke-report.md` |
 | Asymmetric travel-cost b600 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-b600-report.md` |
 | Asymmetric travel-cost r10 b600/b1200 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-r10-b600-b1200-report.md` |
-| Topology-dependent return-cost scaffold, exact smoke, heuristic smoke, and b600 confirmation | `new_variant_model_scaffold`, `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/topology-dependent-return-costs-formalization-report.md`; `docs/reproducibility/topology-dependent-return-costs-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-heuristic-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-confirm-b600-report.md` |
+| Topology-dependent return-cost scaffold, exact smoke, heuristic smoke, b600 confirmation, and ILS return-cost candidate smoke | `new_variant_model_scaffold`, `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/topology-dependent-return-costs-formalization-report.md`; `docs/reproducibility/topology-dependent-return-costs-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-heuristic-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-confirm-b600-report.md`; `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-smoke-report.md` |
 | Euclidean historical comparability limit | `diagnostic_evidence` | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md` |
 
 ## Current Decisions
@@ -126,6 +126,10 @@ is obtained:
 - Treat the topology-dependent return-cost b600 confirmation as support for
   `grasp_vnd` as the current generic comparator, not as a topology-specific
   heuristic contribution.
+- Treat `ils_return_cost` as the first topology-return-cost-aware candidate.
+  The three-instance smoke improves over generic ILS in mean exact gap but is
+  mixed against `grasp_vnd`; the next required step is a six-instance
+  confirmation before any promotion.
 - Keep `grasp_rcl2_lsp1` as the historical GRASP+VND control and include it in
   future comparison tables.
 - Keep non-Euclidean exact-known instances as the primary validation set.
@@ -278,8 +282,8 @@ is obtained:
 - Treat `var_topology_dependent_return_costs` as the selected next formal
   variation scaffold. The theory document
   `docs/theory/topology_dependent_return_costs_variant.md` and formalization
-  report exist, but parser/evaluator changes, exact anchors, and heuristic
-  adaptation are still future work.
+  report exist; parser/evaluator tests, exact anchors, generic heuristic
+  confirmation, and a first `ils_return_cost` candidate smoke are now in place.
 - Treat the executed `next_metaheuristic_experiment_smoke` as weak positive
   diagnostic evidence for `ils_candidate_route_block_regret`, not as a baseline
   promotion. The candidate tied the current ILS control on paired direction

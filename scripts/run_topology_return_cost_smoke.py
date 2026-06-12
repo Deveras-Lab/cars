@@ -69,6 +69,7 @@ _FIELDNAMES = [
     "budget_exhausted",
     "work_units_kind",
     "parameter_signature",
+    "perturbation_operator_counts",
     "evidence_label",
     "analysis_scope",
     "status",
@@ -99,6 +100,7 @@ _SUMMARY_FIELDNAMES = [
     "total_states",
     "mean_time_s",
     "work_units_kind",
+    "perturbation_operator_counts",
     "evidence_label",
     "status",
 ]
@@ -119,9 +121,12 @@ def main() -> int:
     parser.add_argument(
         "--heuristic",
         action="append",
-        choices=("none", "grasp_vnd", "ils", "local_search", "all"),
+        choices=("none", "grasp_vnd", "ils", "ils_return_cost", "local_search", "all"),
         default=[],
-        help="Optional heuristic to run against exact references. Use 'all' for GRASP+VND, ILS, and local search.",
+        help=(
+            "Optional heuristic to run against exact references. "
+            "Use 'all' for GRASP+VND, generic ILS, and local search."
+        ),
     )
     parser.add_argument("--heuristic-runs", type=int, default=3)
     parser.add_argument("--heuristic-budget", type=int, default=300)
@@ -351,12 +356,22 @@ def _heuristic_rows(
         initialization=ils_initialization,
         rcl_size=ils_rcl_size,
     )
+    ils_return_cost_config = ILSConfig(
+        iterations=ils_iterations,
+        perturbation_strength=ils_perturbation_strength,
+        local_search_passes=ils_local_search_passes,
+        max_evaluations=budget,
+        initialization=ils_initialization,
+        rcl_size=ils_rcl_size,
+        perturbation_profile="alns_return_cost_regret",
+    )
     local_config = LocalSearchConfig(passes=local_search_passes, max_evaluations=budget)
 
     for run in range(runs):
         seed = seed_base + instance_index * 10_000 + run
         for heuristic in heuristics:
             for variant, scenario in variants:
+                perturbation_operator_counts = ""
                 if heuristic == "grasp_vnd":
                     result = run_grasp_vnd(variant, seed=seed, config=grasp_config)
                     solution = result.solution
@@ -383,6 +398,23 @@ def _heuristic_rows(
                         f"local_search_passes={ils_local_search_passes};"
                         f"initialization={ils_initialization};rcl_size={ils_rcl_size}"
                     )
+                    perturbation_operator_counts = _format_counts(result.perturbation_operator_counts)
+                elif heuristic == "ils_return_cost":
+                    result = run_ils(variant, seed=seed, config=ils_return_cost_config)
+                    solution = result.solution
+                    initial_cost = result.initial_cost
+                    cost = result.cost
+                    evaluations = result.evaluations
+                    elapsed_s = result.elapsed_s
+                    budget_exhausted = result.budget_exhausted
+                    parameter_signature = (
+                        f"max_evaluations={budget};iterations={ils_iterations};"
+                        f"perturbation_strength={ils_perturbation_strength};"
+                        f"local_search_passes={ils_local_search_passes};"
+                        f"initialization={ils_initialization};rcl_size={ils_rcl_size};"
+                        "perturbation_profile=alns_return_cost_regret"
+                    )
+                    perturbation_operator_counts = _format_counts(result.perturbation_operator_counts)
                 elif heuristic == "local_search":
                     initial = sequential_solution(variant)
                     result = run_local_search(variant, initial, local_config)
@@ -416,6 +448,7 @@ def _heuristic_rows(
                         elapsed_s=elapsed_s,
                         budget_exhausted=budget_exhausted,
                         parameter_signature=parameter_signature,
+                        perturbation_operator_counts=perturbation_operator_counts,
                         evidence_label="new_variant_heuristic_result",
                         protocol_label=protocol_label,
                         analysis_scope=analysis_scope,
@@ -447,6 +480,7 @@ def _row(
     evidence_label: str,
     protocol_label: str,
     analysis_scope: str,
+    perturbation_operator_counts: str = "",
 ) -> dict[str, object]:
     solution = result.solution if result is not None else solution
     states = result.states if result is not None else ""
@@ -484,6 +518,7 @@ def _row(
         "budget_exhausted": budget_exhausted,
         "work_units_kind": "dp_states" if algorithm == "exact_dp" else "solution_cost_calls",
         "parameter_signature": parameter_signature,
+        "perturbation_operator_counts": perturbation_operator_counts,
         "evidence_label": evidence_label,
         "analysis_scope": analysis_scope,
         "status": "ok",
@@ -537,6 +572,10 @@ def _summary_rows(rows: list[dict[str, object]]) -> list[dict[str, object]]:
                 "total_states": "" if not states else sum(states),
                 "mean_time_s": "" if not times else mean(times),
                 "work_units_kind": group[0]["work_units_kind"],
+                "perturbation_operator_counts": _aggregate_count_field(
+                    group,
+                    "perturbation_operator_counts",
+                ),
                 "evidence_label": group[0]["evidence_label"],
                 "status": "ok",
             }
@@ -585,6 +624,24 @@ def _gap_percent(value: float, reference: float) -> float:
     if reference == 0:
         return 0.0 if value == 0 else float("inf")
     return 100.0 * (value - reference) / reference
+
+
+def _format_counts(counts: tuple[tuple[str, int], ...]) -> str:
+    return ">".join(f"{name}:{count}" for name, count in counts)
+
+
+def _aggregate_count_field(group: list[dict[str, object]], field: str) -> str:
+    totals: dict[str, int] = {}
+    for row in group:
+        value = str(row.get(field, ""))
+        if not value:
+            continue
+        for item in value.split(">"):
+            if not item:
+                continue
+            name, count_text = item.rsplit(":", 1)
+            totals[name] = totals.get(name, 0) + int(count_text)
+    return _format_counts(tuple(sorted(totals.items())))
 
 
 def _resolve_path(path: str | Path) -> Path:

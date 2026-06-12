@@ -120,6 +120,42 @@ class TopologyReturnCostSmokeScriptTests(unittest.TestCase):
             any("Do not claim topology-specific heuristic adaptation" in claim for claim in protocol["forbidden_claims"])
         )
 
+    def test_ils_return_cost_protocol_preserves_candidate_boundaries(self) -> None:
+        protocol_path = (
+            ROOT
+            / "experiments"
+            / "protocols"
+            / "topology_return_cost_ils_return_cost_smoke_v1.json"
+        )
+        with protocol_path.open(encoding="utf-8") as handle:
+            protocol = json.load(handle)
+
+        self.assertEqual(protocol["status"], "executed")
+        self.assertEqual(protocol["evidence_label_after_execution"], "new_variant_heuristic_result")
+        self.assertEqual(protocol["scientific_framing"]["benchmark_status"], "original_local_benchmark")
+        self.assertEqual(protocol["validation_track"]["instance_class"], "noneuclidean")
+        self.assertEqual(protocol["validation_track"]["instances"], 3)
+        self.assertEqual(protocol["validation_track"]["max_cities"], 12)
+        self.assertEqual(protocol["runs_per_instance_scenario_heuristic"], 3)
+        self.assertEqual(protocol["budget"], 600)
+        self.assertEqual(protocol["work_units_kind"], "solution_cost_calls")
+        self.assertEqual(
+            {heuristic["algorithm"] for heuristic in protocol["heuristics"]},
+            {"grasp_vnd", "ils", "ils_return_cost"},
+        )
+        candidate = [
+            heuristic for heuristic in protocol["heuristics"]
+            if heuristic["algorithm"] == "ils_return_cost"
+        ][0]
+        self.assertEqual(candidate["perturbation_profile"], "alns_return_cost_regret")
+        self.assertEqual(candidate["operator_label"], "return_cost+regret")
+        self.assertTrue(all((ROOT / path).exists() for path in protocol["instance_paths"]))
+        self.assertTrue(all((ROOT / path).exists() for path in protocol["outputs_after_execution"].values()))
+        self.assertTrue((ROOT / protocol["execution_report"]).exists())
+        self.assertTrue(
+            any("Do not promote ils_return_cost" in claim for claim in protocol["forbidden_claims"])
+        )
+
     def test_runner_writes_exact_and_heuristic_rows(self) -> None:
         with TemporaryDirectory() as directory:
             output = Path(directory) / "topology_return_cost.csv"
@@ -176,6 +212,61 @@ class TopologyReturnCostSmokeScriptTests(unittest.TestCase):
         )
         self.assertEqual(len(summary_rows), 6)
         self.assertEqual({row["algorithm"] for row in summary_rows}, {"exact_dp", "local_search"})
+
+    def test_runner_accepts_return_cost_ils_as_topology_aware_candidate(self) -> None:
+        with TemporaryDirectory() as directory:
+            output = Path(directory) / "topology_return_cost_ils_return_cost.csv"
+            summary = Path(directory) / "topology_return_cost_ils_return_cost_summary.csv"
+            subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/run_topology_return_cost_smoke.py",
+                    "--instances",
+                    "data/instances/noneuclidean/Mauritania10n.car",
+                    "--max-cities",
+                    "12",
+                    "--max-states",
+                    "2000000",
+                    "--heuristic",
+                    "ils_return_cost",
+                    "--heuristic-runs",
+                    "1",
+                    "--heuristic-budget",
+                    "300",
+                    "--ils-iterations",
+                    "3",
+                    "--ils-initialization",
+                    "random",
+                    "--output",
+                    str(output),
+                    "--summary-output",
+                    str(summary),
+                ],
+                cwd=ROOT,
+                check=True,
+            )
+
+            with output.open(newline="", encoding="utf-8") as handle:
+                rows = list(csv.DictReader(handle))
+            with summary.open(newline="", encoding="utf-8") as handle:
+                summary_rows = list(csv.DictReader(handle))
+
+        self.assertEqual(len(rows), 6)
+        self.assertEqual({row["algorithm"] for row in rows}, {"exact_dp", "ils_return_cost"})
+        candidate_rows = [row for row in rows if row["algorithm"] == "ils_return_cost"]
+        self.assertEqual(len(candidate_rows), 3)
+        self.assertTrue(
+            all("perturbation_profile=alns_return_cost_regret" in row["parameter_signature"] for row in candidate_rows)
+        )
+        self.assertTrue(
+            all("return_cost+regret" in row["perturbation_operator_counts"] for row in candidate_rows)
+        )
+        self.assertTrue(all(int(row["evaluations"]) <= 300 for row in candidate_rows))
+        candidate_summary = [row for row in summary_rows if row["algorithm"] == "ils_return_cost"]
+        self.assertEqual(len(candidate_summary), 3)
+        self.assertTrue(
+            all("return_cost+regret" in row["perturbation_operator_counts"] for row in candidate_summary)
+        )
 
 
 if __name__ == "__main__":

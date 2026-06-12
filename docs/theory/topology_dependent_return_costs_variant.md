@@ -158,10 +158,14 @@ adaptation should remain out of scope until exact anchors exist.
 
 - The CaRSLIB parser remains unchanged; topology-return scenarios are layered
   over already parsed instances.
-- Python variant helpers, exact-smoke output, and generic heuristic smoke output
-  exist. A six-instance b600 confirmation supports GRASP+VND as the current
-  generic comparator for this variation.
-- A topology-return-cost-specific heuristic operator remains future work.
+- Python variant helpers, exact-smoke output, generic heuristic smoke output,
+  and a six-instance b600 confirmation exist. GRASP+VND is the current generic
+  comparator for this variation.
+- The first topology-return-cost-aware candidate is `ils_return_cost`, which
+  exposes the existing ILS `alns_return_cost_regret` perturbation as a separate
+  benchmark algorithm. Its three-instance smoke is positive against generic ILS
+  but mixed against GRASP+VND, so it requires a larger confirmation before any
+  baseline promotion.
 - Phase-1 executable scenarios reject same-city return overrides because the
   current evaluator and exact-DP accounting need a separate diagonal-return
   semantics decision.

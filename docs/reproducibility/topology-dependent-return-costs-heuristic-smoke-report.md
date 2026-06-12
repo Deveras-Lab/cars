@@ -99,7 +99,8 @@ commit.
 
 ## Next Steps
 
-1. Add a topology-return-cost-specific construction or perturbation operator
-   before any full 17-instance comparison.
-2. Keep exact anchors enabled for all instances where the exact DP remains
+1. Use `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-smoke-report.md`
+   as the first topology-return-cost-aware candidate smoke.
+2. Confirm `ils_return_cost` before any full 17-instance comparison.
+3. Keep exact anchors enabled for all instances where the exact DP remains
    feasible.

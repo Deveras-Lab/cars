@@ -113,7 +113,7 @@ OK
 
 ## Next Steps
 
-1. Run a 6-instance confirmation with GRASP+VND versus ILS under the same
-   scenario semantics.
-2. Add a topology-return-cost-specific construction or perturbation operator
-   before expanding beyond generic heuristic reuse.
+1. Use the executed b600 confirmation as the generic GRASP+VND versus ILS
+   comparator evidence.
+2. Use `ils_return_cost` as the first topology-return-cost-aware candidate and
+   confirm it before expanding beyond generic heuristic reuse.

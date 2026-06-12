@@ -112,8 +112,8 @@ Completed in the first implementation cycle:
 
 Remaining next steps:
 
-1. Add a topology-return-cost-specific move, construction rule, or
-   perturbation operator before broader claims.
+1. Confirm the first topology-return-cost-aware perturbation candidate,
+   `ils_return_cost`, before broader claims.
 
 ## Limitations
 

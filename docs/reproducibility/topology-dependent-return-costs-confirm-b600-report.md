@@ -129,7 +129,9 @@ Observed status:
 
 ## Next Steps
 
-1. Implement one topology-return-cost-aware neighborhood or perturbation.
-2. Compare it against `grasp_vnd` at budget 600 on the same six-instance
-   protocol.
-3. If it survives, expand to the 17-instance exact-known non-Euclidean set.
+1. Confirm `ils_return_cost` against `grasp_vnd` at budget 600 on the same
+   six-instance protocol.
+2. If it survives, test a mixed policy combining `return_cost+regret` with the
+   strongest route/block perturbations.
+3. If the mixed policy survives, expand to the 17-instance exact-known
+   non-Euclidean set.
