@@ -5,7 +5,7 @@ Date: 2026-05-22
 ## Purpose
 
 This report lists what can bias, weaken, or invalidate conclusions from the
-local reproduction workspace. It is intentionally conservative: the goal is to
+local CaRS benchmark workspace. It is intentionally conservative: the goal is to
 support a scientifically defensible presentation, not to overstate success.
 
 ## Main Limitation
@@ -22,8 +22,9 @@ Missing artifacts:
 - Raw solver logs.
 - Raw per-run heuristic logs.
 
-Because of this, the local work is an independent reproduction audit, not a
-source-level replication.
+Because of this, the historical reproduction trail is an independent audit, not
+a source-level replication. Active algorithmic work should be framed as an
+original local benchmark inspired by SBPO 2025.
 
 ## Data Threats
 
@@ -47,19 +48,23 @@ Mitigation:
 
 ### Euclidean Conversion
 
-The unresolved scientific blocker is the Euclidean `EUC_2D`/`VECTOR`
+The main historical comparability limit is the Euclidean `EUC_2D`/`VECTOR`
 interpretation.
 
 Impact:
 
 - Euclidean local objective values are systematically below the paper values on
   checked small instances.
-- Euclidean benchmark comparisons cannot be used as evidence of reproduction.
+- Euclidean benchmark comparisons cannot be used as evidence of paper-equivalent
+  reproduction.
+- This does not block local-semantics Euclidean experiments when they are
+  explicitly labeled as original-benchmark diagnostics.
 
 Mitigation:
 
-- Exclude Euclidean rows from strong reproduction claims.
-- Present Euclidean rows as a precisely isolated reproducibility problem.
+- Exclude Euclidean rows from paper-equivalence claims.
+- Present Euclidean rows as a precisely isolated historical-comparability
+  limitation.
 - Seek author/source-code confirmation.
 
 ### Paper Table Extraction

@@ -60,7 +60,7 @@ class ResearchPlatformReadinessTests(unittest.TestCase):
         )
         self.assertEqual(
             tracks["sbpo_euclidean_euc2d_vector"]["status"],
-            "diagnostic_blocked",
+            "historical_comparability_limited",
         )
         self.assertIn(
             "do not claim Euclidean reproduction",
@@ -130,7 +130,7 @@ class ResearchPlatformReadinessTests(unittest.TestCase):
             "roadmap and artifact index",
             "full Python suite",
             "Rust tests if Rust code or exact-baseline claims are touched",
-            "Euclidean claims diagnostic",
+            "Euclidean claims diagnostic or local-semantics-only",
         ]
         for term in required_gate_terms:
             with self.subTest(gate_term=term):
@@ -193,13 +193,20 @@ class ResearchPlatformReadinessTests(unittest.TestCase):
 
     def test_readiness_report_states_not_complete_and_non_euclidean_boundary(self) -> None:
         text = READINESS_REPORT.read_text(encoding="utf-8")
+        normalized_text = _normalized_text(READINESS_REPORT)
 
         self.assertIn("not a new benchmark result", text)
         self.assertIn("does not close the broad project goal", text)
         self.assertIn("original CaRS benchmark and research platform inspired by SBPO 2025", text)
-        self.assertIn("local GNU GLPK 5.0 is not verified as the original solver environment", text)
+        self.assertIn(
+            "local gnu glpk 5.0 is not verified as the original solver environment",
+            normalized_text,
+        )
         self.assertIn("non-Euclidean explicit-matrix instances", text)
-        self.assertIn("Euclidean `EUC_2D`/`VECTOR` rows remain diagnostic-only", text)
+        self.assertIn(
+            "euclidean track is a historical comparability limit",
+            normalized_text,
+        )
         self.assertIn("Asymmetric travel-cost variation", text)
         self.assertIn("no longer a next-formalization candidate", text)
         self.assertIn("inspect `git status --short`", text)
@@ -269,9 +276,9 @@ class ResearchPlatformReadinessTests(unittest.TestCase):
                 ["rust tests", "parser semantics", "exact-baseline claims"],
                 ["rust tests", "parser semantics", "exact-baseline claims"],
             ),
-            "keep Euclidean claims diagnostic": (
-                ["euclidean claims diagnostic"],
-                ["euclidean results diagnostic"],
+            "keep Euclidean claims diagnostic or local-semantics-only": (
+                ["euclidean claims diagnostic or local-semantics-only"],
+                ["euclidean results diagnostic or local-semantics-only"],
             ),
         }
 

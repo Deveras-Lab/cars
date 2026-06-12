@@ -27,7 +27,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `sbpo_semantics_touched` Base SBPO-inspired semantics touched: no
 - `variation_semantics_touched` New variation semantics touched: no
 - `rust_or_exact_semantics_touched` Rust exact/parser semantics touched: no
-- `euclidean_use_policy` Euclidean rows used: no Euclidean rows for the starter; diagnostic-only or evidence-acquisition only in future work until the EUC_2D/VECTOR blocker is resolved.
+- `euclidean_use_policy` Euclidean rows used: no Euclidean rows for the starter; diagnostic-only, local-semantics-only, or evidence-acquisition only in future work unless primary-source evidence establishes paper-equivalent `EUC_2D`/`VECTOR` semantics.
 - `primary_validation_track` Primary validation track: non-Euclidean explicit-matrix instances
 - `planned_evidence_label` Evidence label planned for raw rows: diagnostic_evidence
 

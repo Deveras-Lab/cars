@@ -20,7 +20,7 @@ Evidence labels:
 - `new_variant_heuristic_result` for heuristic rows.
 
 This remains a variant-platform result. It is not a Euclidean reproduction claim
-and does not resolve the `EUC_2D`/`VECTOR` blocker.
+and does not establish paper-equivalent `EUC_2D`/`VECTOR` semantics.
 
 ## Dynamic Scenario Config
 

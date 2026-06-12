@@ -22,10 +22,12 @@ experiments/protocols/research_platform_readiness_v1.json
 ## Overall Assessment
 
 The workspace is ready for incremental, reproducible research on the
-non-Euclidean validation track. It is not a complete reproduction platform for
-the Euclidean track, and it should not be treated as a finished research
-platform for every CaRS variation. The local GNU GLPK 5.0 is not verified as the original solver environment, and the original GLPK model files and
-Euclidean `EUC_2D`/`VECTOR` generator are not available in this workspace.
+non-Euclidean validation track. The Euclidean track is a historical
+comparability limit and local-semantics diagnostic track, not a blocker for
+active benchmark research. The platform should still not be treated as finished
+for every CaRS variation. The local GNU GLPK 5.0 is not verified as the
+original solver environment, and the original GLPK model files and Euclidean
+`EUC_2D`/`VECTOR` generator are not available in this workspace.
 
 Primary status:
 
@@ -43,7 +45,7 @@ Primary status:
 | --- | --- | --- | --- |
 | Original benchmark framing | Active | `docs/reproducibility/original-benchmark-framing.md` | The SBPO 2025 paper is a reference/inspiration and comparison anchor, not proof of full environment equivalence. |
 | Non-Euclidean explicit-matrix compatibility | Ready as primary validation base | `docs/reproducibility/reproducibility-executive-report.md`, `docs/reproduction/rust-glpk-pass-report.md` | Exact checks cover small/exact-known subsets, not all larger instances. |
-| Euclidean local-semantics track | Not ready for paper equivalence; diagnostic or original-benchmark-only | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md` | Original `EUC_2D`/`VECTOR` conversion remains unresolved. |
+| Euclidean local-semantics track | Historical comparability limited; diagnostic or original-benchmark-only | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md` | Original `EUC_2D`/`VECTOR` conversion remains unavailable. |
 | Heuristic research infrastructure | Ready for controlled incremental cycles | `docs/reproducibility/research-platform-protocol.md`, `docs/reproducibility/ils-block-reinsert-confirmation-report.md` | Baseline changes still need full evidence gates. |
 | Local-search library | Ready for new focused moves and ablations | `docs/reproducibility/local-search-ablation-report.md`, `docs/reproducibility/fixed-route-reoptimization-report.md` | Many diagnostics are smoke-scale; broader claims need 17-instance protocols. |
 | Return-set variation | Ready for follow-up variant research | `docs/theory/arbitrary_return_cities_variant.md`, `docs/reproducibility/return-set-variation-full17-report.md` | No universal heuristic baseline is selected across all return-set scenarios. |
@@ -102,8 +104,8 @@ Before any new algorithmic contribution is reported as more than a smoke:
 13. run focused tests and the full Python suite;
 14. run Rust tests if Rust code, parser semantics, or exact-baseline claims are
    touched;
-15. keep Euclidean claims diagnostic until primary-source evidence resolves the
-    conversion blocker.
+15. keep Euclidean claims diagnostic or local-semantics-only unless
+    primary-source evidence establishes paper-equivalent conversion semantics.
 
 The machine-readable queue for the immediate starter cycles is:
 

@@ -74,8 +74,8 @@
     },
     {
       "track": "sbpo_euclidean_euc2d_vector",
-      "status": "diagnostic_blocked",
-      "allowed_claim": "local Euclidean semantics are diagnostic or original-benchmark-only until primary-source conversion evidence exists",
+      "status": "historical_comparability_limited",
+      "allowed_claim": "local Euclidean semantics can be used as diagnostic or local-benchmark results, but not as paper-equivalent rows without primary-source conversion evidence",
       "evidence": [
         "docs/reproducibility/euc2d-vector-semantics-sweep-report.md",
         "docs/reproducibility/technical-audit-report.md"
@@ -261,7 +261,7 @@
     "update roadmap and artifact index",
     "run focused tests and full Python suite",
     "run Rust tests if Rust code or exact-baseline claims are touched",
-    "keep Euclidean claims diagnostic"
+    "keep Euclidean claims diagnostic or local-semantics-only"
   ],
   "anti_claims": [
     "Do not claim the broad project objective is complete.",

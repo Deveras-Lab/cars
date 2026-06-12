@@ -162,8 +162,8 @@ GRASP+VND.
 - The supported claim is about mean exact gaps and paired direction. It is not
   a claim that GRASP+VND has the best observed cost in every scenario.
 - This does not promote GRASP+VND as a global CaRS baseline, does not replace
-  the current SBPO-compatible hard-budget control, and does not resolve the
-  Euclidean `EUC_2D`/`VECTOR` blocker.
+  the current SBPO-compatible hard-budget control, and does not establish
+  paper-equivalent Euclidean `EUC_2D`/`VECTOR` semantics.
 - The witness-derived scenario is useful stress evidence, but it should remain
   separate from unbiased scenario sampling.
 

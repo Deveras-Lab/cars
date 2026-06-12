@@ -205,7 +205,7 @@
     "update roadmap and artifact index",
     "run focused tests and full Python suite",
     "run Rust tests if Rust code or exact-baseline claims are touched",
-    "keep Euclidean claims diagnostic"
+    "keep Euclidean claims diagnostic or local-semantics-only"
   ],
   "forbidden_claims": [
     "Do not claim the broad project objective is complete from one cycle record.",

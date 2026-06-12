@@ -53,15 +53,21 @@ class NextSessionPreflightTests(unittest.TestCase):
         )
         self.assertIn("original CaRS benchmark", boundary["benchmark_framing"]["allowed_global_claim"])
         self.assertEqual(boundary["primary_validation"]["track"], "sbpo_noneuclidean_explicit_matrix")
-        self.assertEqual(boundary["euclidean_boundary"]["status"], "diagnostic_blocked")
-        self.assertIn("original EUC_2D/VECTOR", " ".join(boundary["euclidean_boundary"]["blocked_until"]))
+        self.assertEqual(
+            boundary["euclidean_boundary"]["status"],
+            "historical_comparability_limited",
+        )
+        self.assertIn(
+            "original EUC_2D/VECTOR",
+            " ".join(boundary["euclidean_boundary"]["paper_equivalence_requires"]),
+        )
         readiness = payload["readiness_summary"]
         self.assertEqual(
             readiness["benchmark_framing_status"],
             "original_benchmark_inspired_by_sbpo2025",
         )
         self.assertEqual(readiness["noneuclidean_track_status"], "primary_validation_ready")
-        self.assertEqual(readiness["euclidean_track_status"], "diagnostic_blocked")
+        self.assertEqual(readiness["euclidean_track_status"], "historical_comparability_limited")
         self.assertIn("do not claim Euclidean reproduction", " ".join(readiness["euclidean_limits"]))
 
         selected = payload["queue_summary"]["selected_cycles"]

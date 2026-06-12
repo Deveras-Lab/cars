@@ -25,8 +25,8 @@ The validator currently checks:
 - repeated-run protocols declare a seed policy, and repeated-run execution
   protocols declare structured result outputs;
 - `research_platform_readiness_v1.json` preserves the non-complete platform
-  assessment, non-Euclidean primary validation track, Euclidean diagnostic
-  blocker, minimum next-session gates, and anti-claims;
+  assessment, non-Euclidean primary validation track, Euclidean historical
+  comparability limit, minimum next-session gates, and anti-claims;
 - `experiments/baselines/baseline_manifest.json` preserves the primary
   non-Euclidean baseline track, Euclidean diagnostic boundary, exact reference,
   required current heuristic controls, executable hard-budget runner
@@ -305,7 +305,7 @@ Observed results:
   p-values, confidence intervals, bootstrap intervals, or statistical
   interpretation.
 - It does not replace the Python or Rust test suites.
-- It does not resolve the Euclidean `EUC_2D`/`VECTOR` blocker.
+- It does not establish paper-equivalent Euclidean `EUC_2D`/`VECTOR` semantics.
 
 ## Next Improvement
 

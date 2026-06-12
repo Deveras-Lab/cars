@@ -173,7 +173,7 @@ def _readiness_manifest(overrides: dict[str, object] | None = None) -> dict[str,
             },
             {
                 "track": "sbpo_euclidean_euc2d_vector",
-                "status": "diagnostic_blocked",
+                "status": "historical_comparability_limited",
                 "limits": ["do not claim Euclidean reproduction"],
             },
         ],
@@ -1184,7 +1184,7 @@ class ReproducibilityHygieneTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             gates = list(hygiene.REQUIRED_READINESS_GATES)
-            gates.remove("keep Euclidean claims diagnostic")
+            gates.remove("keep Euclidean claims diagnostic or local-semantics-only")
             manifest_path = root / "readiness.json"
             manifest_path.write_text(
                 json.dumps(_readiness_manifest({"minimum_next_session_gates": gates})),
@@ -1222,7 +1222,9 @@ class ReproducibilityHygieneTests(unittest.TestCase):
 
             issues = hygiene.validate_readiness_manifest_file(manifest_path, root)
 
-        self.assertTrue(any("Euclidean track as diagnostic_blocked" in issue.message for issue in issues))
+        self.assertTrue(
+            any("Euclidean track as historical_comparability_limited" in issue.message for issue in issues)
+        )
         self.assertTrue(any("forbid reproduction claims" in issue.message for issue in issues))
 
     def test_readiness_manifest_rejects_missing_recommended_axis(self) -> None:
@@ -1307,7 +1309,7 @@ class ReproducibilityHygieneTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             gates = list(hygiene.REQUIRED_READINESS_GATES)
-            gates.remove("keep Euclidean claims diagnostic")
+            gates.remove("keep Euclidean claims diagnostic or local-semantics-only")
             protocol_path = _write_research_cycle_template_fixture(
                 root,
                 protocol_overrides={"minimum_next_session_gates": gates},
@@ -1316,7 +1318,10 @@ class ReproducibilityHygieneTests(unittest.TestCase):
             issues = hygiene.validate_research_cycle_template_file(protocol_path, root)
 
         self.assertTrue(any("minimum_next_session_gates drifted" in issue.message for issue in issues))
-        self.assertTrue(any("keep Euclidean claims diagnostic" in issue.message for issue in issues))
+        self.assertTrue(
+            any("keep Euclidean claims diagnostic or local-semantics-only" in issue.message
+                for issue in issues)
+        )
 
     def test_research_cycle_records_accept_generated_record(self) -> None:
         with TemporaryDirectory() as directory:
@@ -1940,7 +1945,7 @@ class ReproducibilityHygieneTests(unittest.TestCase):
             _write_readiness_handoff_docs(
                 root,
                 omitted_doc_path=roadmap_path,
-                omitted_term="euclidean results diagnostic",
+                omitted_term="euclidean results diagnostic or local-semantics-only",
             )
 
             issues = hygiene.validate_readiness_handoff_sync(root)

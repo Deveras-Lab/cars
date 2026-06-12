@@ -325,7 +325,7 @@ REQUIRED_READINESS_GATES = (
     "update roadmap and artifact index",
     "run focused tests and full Python suite",
     "run Rust tests if Rust code or exact-baseline claims are touched",
-    "keep Euclidean claims diagnostic",
+    "keep Euclidean claims diagnostic or local-semantics-only",
 )
 
 REQUIRED_RECOMMENDED_AXIS_GATES = {
@@ -450,7 +450,9 @@ READINESS_HANDOFF_GATE_TERMS = {
             "parser semantics",
             "exact-baseline claims",
         ),
-        "keep Euclidean claims diagnostic": ("euclidean claims diagnostic",),
+        "keep Euclidean claims diagnostic or local-semantics-only": (
+            "euclidean claims diagnostic or local-semantics-only",
+        ),
     },
     "docs/reproducibility/next-session-roadmap.md": {
         "identify research axis": ("identify the axis",),
@@ -495,7 +497,9 @@ READINESS_HANDOFF_GATE_TERMS = {
             "parser semantics",
             "exact-baseline claims",
         ),
-        "keep Euclidean claims diagnostic": ("euclidean results diagnostic",),
+        "keep Euclidean claims diagnostic or local-semantics-only": (
+            "euclidean results diagnostic or local-semantics-only",
+        ),
     },
 }
 
@@ -2759,12 +2763,12 @@ def validate_readiness_manifest_file(manifest_path: Path, root: Path = ROOT) -> 
             )
         )
     euclidean_track = tracks.get("sbpo_euclidean_euc2d_vector", {})
-    if euclidean_track.get("status") != "diagnostic_blocked":
+    if euclidean_track.get("status") != "historical_comparability_limited":
         issues.append(
             HygieneIssue(
                 "error",
                 rel_path,
-                "readiness manifest must keep Euclidean track as diagnostic_blocked",
+                "readiness manifest must keep Euclidean track as historical_comparability_limited",
             )
         )
     euclidean_limits = " ".join(_string_values(euclidean_track.get("limits", []))).lower()

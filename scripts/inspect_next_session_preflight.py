@@ -342,7 +342,7 @@ def _scientific_boundary(readiness: dict[str, Any]) -> dict[str, Any]:
             "track": euclidean.get("track"),
             "status": euclidean.get("status"),
             "allowed_claim": euclidean.get("allowed_claim"),
-            "blocked_until": [
+            "paper_equivalence_requires": [
                 "original EUC_2D/VECTOR generator or conversion formula",
                 "original GLPK files",
                 "author confirmation or primary-source evidence",

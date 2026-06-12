@@ -38,7 +38,8 @@ Diagnostic-only track:
   explicitly reported as a local-semantics benchmark result;
 - any claim that local Euclidean costs improve the paper values.
 
-Do not claim full Euclidean reproduction until one of these is available:
+Paper-equivalent Euclidean comparison remains unavailable unless one of these
+is obtained:
 
 - original Euclidean generator;
 - original GLPK input files;
@@ -108,7 +109,7 @@ Do not claim full Euclidean reproduction until one of these is available:
 | Asymmetric travel-cost heuristic smoke | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-heuristic-smoke-report.md` |
 | Asymmetric travel-cost b600 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-b600-report.md` |
 | Asymmetric travel-cost r10 b600/b1200 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-r10-b600-b1200-report.md` |
-| Euclidean blocker | `diagnostic_evidence` | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md` |
+| Euclidean historical comparability limit | `diagnostic_evidence` | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md` |
 
 ## Current Decisions
 
@@ -265,7 +266,7 @@ Do not claim full Euclidean reproduction until one of these is available:
   than the current ILS configuration by mean exact gap and paired direction at
   both hard evaluation caps. This is an equal-cap, not equal-consumed-
   evaluations, comparison and does not promote a global CaRS baseline or
-  resolve Euclidean reproduction.
+  provide paper-equivalent Euclidean conversion evidence.
 - Treat the executed `next_metaheuristic_experiment_smoke` as weak positive
   diagnostic evidence for `ils_candidate_route_block_regret`, not as a baseline
   promotion. The candidate tied the current ILS control on paired direction
@@ -1113,8 +1114,9 @@ Run this checklist before implementing a new CaRS algorithmic contribution:
 15. Run focused tests and the full Python suite.
 16. Run Rust tests when Rust code, parser semantics, or exact-baseline claims
     are touched.
-17. Keep Euclidean results diagnostic unless primary evidence resolves the
-   conversion semantics.
+17. Keep Euclidean results diagnostic or local-semantics-only; use
+    paper-equivalent Euclidean claims only if primary evidence establishes the
+    conversion semantics.
 18. For generic metaheuristic changes, follow
     `docs/reproducibility/metaheuristic-experiment-gate.md`.
 19. For city-car availability GRASP construction changes, follow
@@ -1152,9 +1154,10 @@ Do not write or imply these claims from the current evidence:
 - the return-set GRASP vs ILS comparison selects a universal variant heuristic.
 - the six-instance return-set budget extension proves behavior on all
   non-Euclidean instances.
-- the full 17-instance return-set protocol resolves Euclidean reproduction or
-  selects a universal heuristic for every possible return-set variant.
-- `block_reinsert` solves the unresolved Euclidean reproduction problem.
+- the full 17-instance return-set protocol resolves historical Euclidean
+  comparability or selects a universal heuristic for every possible return-set
+  variant.
+- `block_reinsert` resolves the Euclidean historical-comparability limitation.
 - `block_reinsert` establishes global algorithmic dominance beyond the local
   exact-known non-Euclidean protocol.
 - Current GRASP+VND results establish global algorithmic dominance.
