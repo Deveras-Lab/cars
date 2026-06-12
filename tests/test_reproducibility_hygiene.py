@@ -394,7 +394,9 @@ def _write_research_cycle_queue_fixture(
                     template.get("runner"),
                     template.get("pairwise_analyzer"),
                     template.get("exact_source"),
+                    template.get("scenario_config"),
                     *template.get("smoke_instances", []),
+                    *template.get("instances", []),
                 ]
             )
         contract = cycle.get("orientation_contract")
@@ -407,6 +409,13 @@ def _write_research_cycle_queue_fixture(
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("placeholder\n", encoding="utf-8")
     return queue_path
+
+
+def _cycle_by_label(cycles: list[dict[str, object]], label: str) -> dict[str, object]:
+    for cycle in cycles:
+        if cycle.get("cycle_label") == label:
+            return cycle
+    raise AssertionError(f"missing research-cycle fixture label: {label}")
 
 
 def _hard_budget_summary_with_direct_metrics_csv(
@@ -1655,7 +1664,8 @@ class ReproducibilityHygieneTests(unittest.TestCase):
 
     def test_research_cycle_queue_rejects_axis_gate_drift(self) -> None:
         def mutate(cycles: list[dict[str, object]]) -> None:
-            cycles[1]["required_gate"] = "docs/reproducibility/metaheuristic-experiment-gate.md"
+            cycle = _cycle_by_label(cycles, "local_search_move_ablation_next")
+            cycle["required_gate"] = "docs/reproducibility/metaheuristic-experiment-gate.md"
 
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -1667,7 +1677,8 @@ class ReproducibilityHygieneTests(unittest.TestCase):
 
     def test_research_cycle_queue_rejects_missing_metaheuristic_control(self) -> None:
         def mutate(cycles: list[dict[str, object]]) -> None:
-            cycles[0]["required_controls"] = ["ils_p2_block_default", "grasp_rcl2_lsp1"]
+            cycle = _cycle_by_label(cycles, "next_metaheuristic_experiment")
+            cycle["required_controls"] = ["ils_p2_block_default", "grasp_rcl2_lsp1"]
 
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -1696,7 +1707,8 @@ class ReproducibilityHygieneTests(unittest.TestCase):
 
     def test_research_cycle_queue_rejects_missing_metaheuristic_execution_template(self) -> None:
         def mutate(cycles: list[dict[str, object]]) -> None:
-            cycles[0].pop("execution_template", None)
+            cycle = _cycle_by_label(cycles, "next_metaheuristic_experiment")
+            cycle.pop("execution_template", None)
 
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -1708,7 +1720,8 @@ class ReproducibilityHygieneTests(unittest.TestCase):
 
     def test_research_cycle_queue_rejects_execution_template_without_exact_source(self) -> None:
         def mutate(cycles: list[dict[str, object]]) -> None:
-            template = cycles[0]["execution_template"]
+            cycle = _cycle_by_label(cycles, "next_metaheuristic_experiment")
+            template = cycle["execution_template"]
             assert isinstance(template, dict)
             template["exact_source"] = "experiments/runs/missing_exact.csv"
 
@@ -1722,7 +1735,8 @@ class ReproducibilityHygieneTests(unittest.TestCase):
 
     def test_research_cycle_queue_rejects_execution_template_missing_pairwise_output(self) -> None:
         def mutate(cycles: list[dict[str, object]]) -> None:
-            template = cycles[0]["execution_template"]
+            cycle = _cycle_by_label(cycles, "next_metaheuristic_experiment")
+            template = cycle["execution_template"]
             assert isinstance(template, dict)
             outputs = template["outputs"]
             assert isinstance(outputs, dict)
@@ -1739,7 +1753,8 @@ class ReproducibilityHygieneTests(unittest.TestCase):
 
     def test_research_cycle_queue_rejects_missing_local_orientation_contract(self) -> None:
         def mutate(cycles: list[dict[str, object]]) -> None:
-            cycles[1].pop("orientation_contract", None)
+            cycle = _cycle_by_label(cycles, "local_search_move_ablation_next")
+            cycle.pop("orientation_contract", None)
 
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -1751,7 +1766,8 @@ class ReproducibilityHygieneTests(unittest.TestCase):
 
     def test_research_cycle_queue_rejects_local_orientation_missing_pairwise_output(self) -> None:
         def mutate(cycles: list[dict[str, object]]) -> None:
-            contract = cycles[1]["orientation_contract"]
+            cycle = _cycle_by_label(cycles, "local_search_move_ablation_next")
+            contract = cycle["orientation_contract"]
             assert isinstance(contract, dict)
             outputs = contract["expected_outputs"]
             assert isinstance(outputs, dict)
@@ -1768,7 +1784,8 @@ class ReproducibilityHygieneTests(unittest.TestCase):
 
     def test_research_cycle_queue_rejects_local_orientation_bad_output_path(self) -> None:
         def mutate(cycles: list[dict[str, object]]) -> None:
-            contract = cycles[1]["orientation_contract"]
+            cycle = _cycle_by_label(cycles, "local_search_move_ablation_next")
+            contract = cycle["orientation_contract"]
             assert isinstance(contract, dict)
             outputs = contract["expected_outputs"]
             assert isinstance(outputs, dict)
@@ -1784,7 +1801,8 @@ class ReproducibilityHygieneTests(unittest.TestCase):
 
     def test_research_cycle_queue_rejects_problem_variation_bad_evidence_policy(self) -> None:
         def mutate(cycles: list[dict[str, object]]) -> None:
-            contract = cycles[2]["orientation_contract"]
+            cycle = _cycle_by_label(cycles, "next_formal_variation")
+            contract = cycle["orientation_contract"]
             assert isinstance(contract, dict)
             policy = contract["evidence_label_policy"]
             assert isinstance(policy, dict)

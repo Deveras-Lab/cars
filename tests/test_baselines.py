@@ -58,6 +58,10 @@ class BaselineManifestTests(unittest.TestCase):
             "asymmetric_travel_grasp_vnd_r10_b600_b1200",
             registry["required_for_new_metaheuristic_cycle"],
         )
+        self.assertNotIn(
+            "topology_return_cost_ils_return_cost_b600_b1200",
+            registry["required_for_new_metaheuristic_cycle"],
+        )
 
         self.assertEqual(controls["ils_p2_block_default"]["status"], "current_control")
         self.assertEqual(
@@ -121,6 +125,31 @@ class BaselineManifestTests(unittest.TestCase):
         self.assertIn("not a global CaRS baseline", comparator["limits"])
         self.assertEqual(
             set(comparator["evidence_labels"]),
+            {"new_variant_exact_result", "new_variant_heuristic_result"},
+        )
+
+        topology = comparators["topology_return_cost_ils_return_cost_b600_b1200"]
+        self.assertEqual(topology["variation"], "topology_dependent_return_costs")
+        self.assertEqual(topology["algorithm"], "ils_return_cost")
+        self.assertEqual(
+            topology["recommended_comparator"],
+            {"algorithm": "ils_return_cost", "config_label": "alns_return_cost_regret"},
+        )
+        self.assertEqual(
+            topology["scenario_config"],
+            "experiments/configs/topology_return_cost_smoke_scenarios_v1.json",
+        )
+        self.assertEqual(topology["status"], "scoped_comparator_not_global_baseline")
+        self.assertEqual(topology["primary_track"], "noneuclidean_exact_known")
+        self.assertEqual(topology["summary_status"], "available")
+        self.assertEqual(topology["scope"]["budgets"], [600, 1200])
+        self.assertEqual(topology["scope"]["instance_class"], "noneuclidean")
+        self.assertEqual(topology["scope"]["instance_count"], 6)
+        self.assertEqual(topology["scope"]["work_units_kind"], "solution_cost_calls")
+        self.assertIn("not a global CaRS baseline", topology["limits"])
+        self.assertIn("mixed", topology["interpretation"])
+        self.assertEqual(
+            set(topology["evidence_labels"]),
             {"new_variant_exact_result", "new_variant_heuristic_result"},
         )
 

@@ -66,6 +66,89 @@
   "queued_cycles": [
     {
       "priority": 1,
+      "cycle_label": "topology_return_cost_route_return_mix",
+      "axis": "metaheuristics",
+      "starter_record": "docs/reproducibility/research-cycle-topology-return-cost-route-return-mix.md",
+      "required_gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "planned_evidence_label": "new_variant_heuristic_result",
+      "primary_validation_track": "noneuclidean_explicit_matrix",
+      "instance_policy": "six-instance exact-anchored topology-return-cost protocol on Mauritania10n, Colombia11n, Angola12n, Peru13n, Libia14n, and BrasilRJ14n at budgets 600 and 1200 before any full exact-known expansion",
+      "required_controls": [
+        "ils_return_cost",
+        "ils",
+        "grasp_vnd"
+      ],
+      "execution_template": {
+        "template_kind": "topology_return_cost_route_return_mix",
+        "runner": "scripts/run_topology_return_cost_smoke.py",
+        "pairwise_analyzer": "scripts/analyze_config_pairwise.py",
+        "scenario_config": "experiments/configs/topology_return_cost_smoke_scenarios_v1.json",
+        "instances": [
+          "data/instances/noneuclidean/Mauritania10n.car",
+          "data/instances/noneuclidean/Colombia11n.car",
+          "data/instances/noneuclidean/Angola12n.car",
+          "data/instances/noneuclidean/Peru13n.car",
+          "data/instances/noneuclidean/Libia14n.car",
+          "data/instances/noneuclidean/BrasilRJ14n.car"
+        ],
+        "runs": 10,
+        "budgets": [
+          600,
+          1200
+        ],
+        "seed_base": 20260612,
+        "max_cities": 14,
+        "max_states": 25000000,
+        "candidate_label": "ils_route_return_mix",
+        "control_labels": [
+          "ils_return_cost",
+          "ils",
+          "grasp_vnd"
+        ],
+        "work_units_kind": "solution_cost_calls",
+        "analysis_scope_template": "topology_return_cost_route_return_mix_b{budget}",
+        "protocol_label_template": "topology_return_cost_route_return_mix_b{budget}_v1",
+        "outputs": {
+          "b600_raw": "experiments/runs/topology_return_cost_route_return_mix_b600.csv",
+          "b600_summary": "experiments/runs/topology_return_cost_route_return_mix_b600_summary.csv",
+          "b600_pairwise": "experiments/runs/topology_return_cost_route_return_mix_b600_pairwise.csv",
+          "b600_pairwise_by_instance": "experiments/runs/topology_return_cost_route_return_mix_b600_pairwise_by_instance.csv",
+          "b600_pairwise_summary": "experiments/runs/topology_return_cost_route_return_mix_b600_pairwise_summary.csv",
+          "b1200_raw": "experiments/runs/topology_return_cost_route_return_mix_b1200.csv",
+          "b1200_summary": "experiments/runs/topology_return_cost_route_return_mix_b1200_summary.csv",
+          "b1200_pairwise": "experiments/runs/topology_return_cost_route_return_mix_b1200_pairwise.csv",
+          "b1200_pairwise_by_instance": "experiments/runs/topology_return_cost_route_return_mix_b1200_pairwise_by_instance.csv",
+          "b1200_pairwise_summary": "experiments/runs/topology_return_cost_route_return_mix_b1200_pairwise_summary.csv"
+        },
+        "pairwise": {
+          "protocol_label_template": "topology_return_cost_route_return_mix_b{budget}_pairwise_v1",
+          "evidence_label": "new_variant_heuristic_result",
+          "analysis_scope_template": "topology_return_cost_route_return_mix_b{budget}_pairwise",
+          "pairs": [
+            "route_return_mix_vs_ils_return_cost_base:ils_route_return_mix:base_return_table:ils_return_cost:base_return_table",
+            "route_return_mix_vs_ils_base:ils_route_return_mix:base_return_table:ils:base_return_table",
+            "route_return_mix_vs_grasp_base:ils_route_return_mix:base_return_table:grasp_vnd:base_return_table",
+            "route_return_mix_vs_ils_return_cost_single_return:ils_route_return_mix:penalize_car1_city1_to_city2_return:ils_return_cost:penalize_car1_city1_to_city2_return",
+            "route_return_mix_vs_ils_single_return:ils_route_return_mix:penalize_car1_city1_to_city2_return:ils:penalize_car1_city1_to_city2_return",
+            "route_return_mix_vs_grasp_single_return:ils_route_return_mix:penalize_car1_city1_to_city2_return:grasp_vnd:penalize_car1_city1_to_city2_return",
+            "route_return_mix_vs_ils_return_cost_witness_returns:ils_route_return_mix:penalize_smoke_witness_returns:ils_return_cost:penalize_smoke_witness_returns",
+            "route_return_mix_vs_ils_witness_returns:ils_route_return_mix:penalize_smoke_witness_returns:ils:penalize_smoke_witness_returns",
+            "route_return_mix_vs_grasp_witness_returns:ils_route_return_mix:penalize_smoke_witness_returns:grasp_vnd:penalize_smoke_witness_returns"
+          ]
+        }
+      },
+      "minimum_tests": [
+        "focused tests for mixed route-return perturbation semantics",
+        "tests/test_topology_return_cost_smoke.py",
+        "tests/test_ils.py",
+        "tests/test_grasp_vnd.py",
+        "regression that existing topology-return-cost controls still run",
+        "PYTHONPATH=src python -m unittest discover -s tests"
+      ],
+      "go_no_go": "continue only if the candidate preserves the return-cost gains against generic ILS and improves or clearly explains the mixed b1200 evidence against GRASP+VND without promoting a global baseline"
+    },
+    {
+      "priority": 2,
       "cycle_label": "next_metaheuristic_experiment",
       "axis": "metaheuristics",
       "starter_record": "docs/reproducibility/research-cycle-next-metaheuristic-experiment.md",
@@ -128,7 +211,7 @@
       "go_no_go": "continue only if exact-anchored smoke rows are ok and paired evidence does not contradict the claimed direction"
     },
     {
-      "priority": 2,
+      "priority": 3,
       "cycle_label": "local_search_move_ablation_next",
       "axis": "local_search",
       "starter_record": "docs/reproducibility/research-cycle-local-search-move-ablation-next.md",
@@ -171,7 +254,7 @@
       "go_no_go": "integrate only after isolated evidence shows no degradation in both mean and median exact gap against the no-new-move control"
     },
     {
-      "priority": 3,
+      "priority": 4,
       "cycle_label": "next_formal_variation",
       "axis": "problem_variations",
       "starter_record": "docs/reproducibility/research-cycle-next-formal-variation.md",

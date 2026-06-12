@@ -513,6 +513,17 @@ def _check_execution_template_readiness(
     controls: list[str],
     planned_label: str,
 ) -> None:
+    template_kind = str(template.get("template_kind", "")).strip()
+    if template_kind == "topology_return_cost_route_return_mix":
+        _check_topology_execution_template_readiness(
+            issues,
+            field_values,
+            template,
+            controls,
+            planned_label,
+        )
+        return
+
     focused_command = field_values.get("focused_smoke_command", "")
     outputs = _expected_outputs(template)
     smoke_instances = _string_values(template.get("smoke_instances", []))
@@ -621,6 +632,79 @@ def _check_execution_template_readiness(
                     field_values.get("pairwise_comparison_when_controlled", ""),
                 )
             )
+
+
+def _check_topology_execution_template_readiness(
+    issues: list[ReadinessIssue],
+    field_values: dict[str, str],
+    template: dict[str, Any],
+    controls: list[str],
+    planned_label: str,
+) -> None:
+    focused_command = field_values.get("focused_smoke_command", "")
+    outputs = _expected_outputs(template)
+    instances = _string_values(template.get("instances", []))
+    budgets = [str(budget) for budget in template.get("budgets", []) if isinstance(budget, int)]
+    runner = str(template.get("runner", "")).strip()
+    pairwise_analyzer = str(template.get("pairwise_analyzer", "")).strip()
+    scenario_config = str(template.get("scenario_config", "")).strip()
+    candidate_label = str(template.get("candidate_label", "")).strip()
+    command_snippets = [
+        runner,
+        pairwise_analyzer,
+        scenario_config,
+        candidate_label,
+        "--heuristic",
+        "grasp_vnd",
+        "ils",
+        "ils_return_cost",
+        "--heuristic-budget",
+        planned_label,
+    ]
+    command_snippets.extend(budgets)
+    _require_snippets(
+        issues,
+        field_values,
+        ("focused_smoke_command",),
+        command_snippets,
+        "focused_smoke_command must preserve the topology-return-cost runner template",
+    )
+    _require_snippets(
+        issues,
+        field_values,
+        ("focused_smoke_command", "instance_paths"),
+        instances,
+        "topology execution record must preserve queued instance paths",
+    )
+    _require_snippets(
+        issues,
+        field_values,
+        ("exact_reference_artifact", "exact_reference_policy", "exact_gap_policy"),
+        ["topology-return-cost", "exact"],
+        "topology exact-reference fields must cite variation-specific exact anchors",
+    )
+    pairwise_outputs = [
+        value for key, value in outputs.items()
+        if "pairwise" in key and value
+    ]
+    if controls and pairwise_outputs:
+        pairwise_state = field_values.get("pairwise_comparison_when_controlled", "").strip().lower()
+        if pairwise_state in {"no", "not applicable", "n/a"} or pairwise_state.startswith("no;"):
+            issues.append(
+                ReadinessIssue(
+                    "pairwise_comparison_when_controlled",
+                    "controlled topology execution-ready records must include the planned pairwise comparison",
+                    field_values.get("pairwise_comparison_when_controlled", ""),
+                )
+            )
+    if "--skip-exact" in focused_command:
+        issues.append(
+            ReadinessIssue(
+                "focused_smoke_command",
+                "focused smoke command must not include --skip-exact for exact-anchored topology queue smoke",
+                focused_command,
+            )
+        )
 
 
 def _check_orientation_contract_readiness(

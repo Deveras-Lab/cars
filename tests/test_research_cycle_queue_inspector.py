@@ -27,7 +27,7 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
         cycles = inspector.select_cycles(queue, next_only=True)
 
         self.assertEqual(len(cycles), 1)
-        self.assertEqual(cycles[0]["cycle_label"], "next_metaheuristic_experiment")
+        self.assertEqual(cycles[0]["cycle_label"], "topology_return_cost_route_return_mix")
         self.assertEqual(cycles[0]["axis"], "metaheuristics")
 
     def test_axis_filter_selects_local_search_cycle(self) -> None:
@@ -68,10 +68,6 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
             control["runner_config"],
             "ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert",
         )
-        self.assertIn(
-            "--ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert",
-            payload["selected_cycles"][0]["control_config_arguments"],
-        )
         self.assertIn("candidate_command_hint", payload["selected_cycles"][0])
         self.assertNotIn("candidate_commands", payload["selected_cycles"][0])
         self.assertIn("non_euclidean_primary_validation", payload["do_not_skip"])
@@ -86,28 +82,43 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
         )
         template = payload["selected_cycles"][0]["execution_template"]
         self.assertEqual(template["seed_base"], 20260612)
-        self.assertEqual(template["exact_source"], "experiments/runs/rust_exact_noneuclidean_upto14.csv")
-        self.assertEqual(template["control_labels"], ["ils_p2_block_default", "grasp_rcl2_lsp1", "memetic_p50_lp1"])
+        self.assertEqual(template["template_kind"], "topology_return_cost_route_return_mix")
+        self.assertEqual(template["runner"], "scripts/run_topology_return_cost_smoke.py")
+        self.assertEqual(template["scenario_config"], "experiments/configs/topology_return_cost_smoke_scenarios_v1.json")
+        self.assertEqual(template["budgets"], [600, 1200])
+        self.assertEqual(template["control_labels"], ["ils_return_cost", "ils", "grasp_vnd"])
         commands = payload["selected_cycles"][0]["start_commands"]
         self.assertIn("git status --short", commands)
         self.assertIn(
-            "python scripts/create_research_cycle_record.py --cycle-label next_metaheuristic_experiment "
+            "python scripts/create_research_cycle_record.py --cycle-label topology_return_cost_route_return_mix "
             "--axis metaheuristics --date 2026-06-12 --dry-run",
             commands,
         )
         self.assertEqual(
             payload["selected_cycles"][0]["focused_test_commands"],
             [
-                "PYTHONPATH=src python -m unittest tests.test_baselines",
-                "PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep",
+                "PYTHONPATH=src python -m unittest tests.test_topology_return_cost_smoke",
                 "PYTHONPATH=src python -m unittest tests.test_ils",
                 "PYTHONPATH=src python -m unittest tests.test_grasp_vnd",
-                "PYTHONPATH=src python -m unittest tests.test_memetic",
             ],
         )
-        self.assertIn("PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep", commands)
+        self.assertIn("PYTHONPATH=src python -m unittest tests.test_topology_return_cost_smoke", commands)
         self.assertTrue(any("validate_reproducibility_hygiene.py" in command for command in commands))
         self.assertTrue(any("unittest discover" in command for command in commands))
+
+    def test_generic_metaheuristic_cycle_still_emits_global_control_args(self) -> None:
+        queue = inspector.load_queue(ROOT)
+        cycles = inspector.select_cycles(queue, cycle_label="next_metaheuristic_experiment")
+
+        payload = inspector.build_payload(ROOT, queue, cycles)
+        cycle = payload["selected_cycles"][0]
+
+        self.assertIn(
+            "--ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert",
+            cycle["control_config_arguments"],
+        )
+        self.assertEqual(cycle["execution_template"]["exact_source"], "experiments/runs/rust_exact_noneuclidean_upto14.csv")
+        self.assertEqual(cycle["execution_template"]["control_labels"], ["ils_p2_block_default", "grasp_rcl2_lsp1", "memetic_p50_lp1"])
 
     def test_payload_exposes_record_command_for_non_metaheuristic_cycles(self) -> None:
         queue = inspector.load_queue(ROOT)
@@ -190,7 +201,7 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
         payload = json.loads(completed.stdout)
 
         self.assertEqual(payload["selected_cycle_count"], 1)
-        self.assertEqual(payload["selected_cycles"][0]["cycle_label"], "next_metaheuristic_experiment")
+        self.assertEqual(payload["selected_cycles"][0]["cycle_label"], "topology_return_cost_route_return_mix")
         self.assertEqual(payload["missing_paths"], [])
         self.assertEqual(payload["baseline_control_summary"]["status"], "available")
 
@@ -206,8 +217,8 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
         self.assertIn("Global controls:", completed.stdout)
         self.assertIn("ils_p2_block_default", completed.stdout)
         self.assertIn("--ils-config ils_p2_block_default", completed.stdout)
-        self.assertIn("control runner args:", completed.stdout)
         self.assertIn("candidate command hint:", completed.stdout)
+        self.assertIn("topology-return-cost cycle", completed.stdout)
         self.assertIn("research-cycle record command:", completed.stdout)
         self.assertIn("Do-not-skip gates:", completed.stdout)
         self.assertIn("non_euclidean_primary_validation", completed.stdout)
@@ -218,6 +229,7 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
         self.assertIn("Scoped variant comparators:", completed.stdout)
         self.assertIn("scoped_comparator_not_global_baseline", completed.stdout)
         self.assertIn("asymmetric_travel_grasp_vnd_r10_b600_b1200", completed.stdout)
+        self.assertIn("topology_return_cost_ils_return_cost_b600_b1200", completed.stdout)
 
     def test_cli_human_local_search_does_not_show_candidate_algorithm_hint(self) -> None:
         completed = subprocess.run(
@@ -255,7 +267,7 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
 
     def test_candidate_commands_generate_smoke_and_pairwise_templates(self) -> None:
         queue = inspector.load_queue(ROOT)
-        cycles = inspector.select_cycles(queue, next_only=True)
+        cycles = inspector.select_cycles(queue, cycle_label="next_metaheuristic_experiment")
 
         payload = inspector.build_payload(
             ROOT,
@@ -300,7 +312,7 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
 
     def test_candidate_commands_quote_shell_sensitive_candidate_config(self) -> None:
         queue = inspector.load_queue(ROOT)
-        cycles = inspector.select_cycles(queue, next_only=True)
+        cycles = inspector.select_cycles(queue, cycle_label="next_metaheuristic_experiment")
 
         payload = inspector.build_payload(
             ROOT,
@@ -322,7 +334,8 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
             [
                 sys.executable,
                 str(SCRIPT),
-                "--next",
+                "--cycle-label",
+                "next_metaheuristic_experiment",
                 "--candidate-algorithm",
                 "ils",
                 "--candidate-config",

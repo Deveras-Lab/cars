@@ -40,6 +40,19 @@ ASYMMETRIC_TRAVEL_R10_PAIRWISE_SUMMARY_PATHS = [
     "experiments/runs/asymmetric_travel_confirm_b1200_r10_pairwise_summary.csv",
 ]
 
+TOPOLOGY_RETURN_COST_BUDGET_SENSITIVITY_REPORT = (
+    "docs/reproducibility/topology-dependent-return-costs-ils-return-cost-budget-sensitivity-report.md"
+)
+TOPOLOGY_RETURN_COST_SCENARIO_CONFIG = "experiments/configs/topology_return_cost_smoke_scenarios_v1.json"
+TOPOLOGY_RETURN_COST_SUMMARY_PATHS = [
+    "experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_summary.csv",
+    "experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_summary.csv",
+]
+TOPOLOGY_RETURN_COST_PAIRWISE_SUMMARY_PATHS = [
+    "experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_pairwise_summary.csv",
+    "experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_pairwise_summary.csv",
+]
+
 CURRENT_HEURISTIC_CONTROLS = [
     {
         "label": "ils_p2_block_default",
@@ -218,13 +231,20 @@ def _build_control_registry(root: Path) -> dict[str, Any]:
 
 
 def _build_scoped_variant_comparators(root: Path) -> list[dict[str, Any]]:
-    source_paths = [
+    asymmetric_source_paths = [
         ASYMMETRIC_TRAVEL_R10_B600_B1200_REPORT,
         ASYMMETRIC_TRAVEL_SCENARIO_CONFIG,
         *ASYMMETRIC_TRAVEL_R10_SUMMARY_PATHS,
         *ASYMMETRIC_TRAVEL_R10_PAIRWISE_SUMMARY_PATHS,
     ]
-    available = all((root / path).exists() for path in source_paths)
+    asymmetric_available = all((root / path).exists() for path in asymmetric_source_paths)
+    topology_source_paths = [
+        TOPOLOGY_RETURN_COST_BUDGET_SENSITIVITY_REPORT,
+        TOPOLOGY_RETURN_COST_SCENARIO_CONFIG,
+        *TOPOLOGY_RETURN_COST_SUMMARY_PATHS,
+        *TOPOLOGY_RETURN_COST_PAIRWISE_SUMMARY_PATHS,
+    ]
+    topology_available = all((root / path).exists() for path in topology_source_paths)
     return [
         {
             "label": "asymmetric_travel_grasp_vnd_r10_b600_b1200",
@@ -267,7 +287,7 @@ def _build_scoped_variant_comparators(root: Path) -> list[dict[str, Any]]:
             "source_report": ASYMMETRIC_TRAVEL_R10_B600_B1200_REPORT,
             "source_summary_paths": ASYMMETRIC_TRAVEL_R10_SUMMARY_PATHS,
             "source_pairwise_summary_paths": ASYMMETRIC_TRAVEL_R10_PAIRWISE_SUMMARY_PATHS,
-            "summary_status": "available" if available else "missing_source_artifact",
+            "summary_status": "available" if asymmetric_available else "missing_source_artifact",
             "interpretation": (
                 "GRASP+VND is the stronger comparator than the current ILS configuration "
                 "within the six-instance exact-known non-Euclidean asymmetric-travel protocol "
@@ -279,6 +299,67 @@ def _build_scoped_variant_comparators(root: Path) -> list[dict[str, Any]]:
                 "not a global CaRS baseline",
                 "equal evaluation cap, not equal consumed evaluations",
                 "witness-derived scenario is targeted diagnostic evidence",
+            ],
+        },
+        {
+            "label": "topology_return_cost_ils_return_cost_b600_b1200",
+            "variation": "topology_dependent_return_costs",
+            "algorithm": "ils_return_cost",
+            "config_label": "alns_return_cost_regret",
+            "role": "current_scoped_variant_candidate",
+            "status": "scoped_comparator_not_global_baseline",
+            "primary_track": "noneuclidean_exact_known",
+            "recommended_comparator": {
+                "algorithm": "ils_return_cost",
+                "config_label": "alns_return_cost_regret",
+            },
+            "compared_against": [
+                {
+                    "algorithm": "ils",
+                    "config_label": "generic_ils_same_runner_settings",
+                },
+                {
+                    "algorithm": "grasp_vnd",
+                    "config_label": "grasp_rcl2_lsp1_topology_runner",
+                },
+            ],
+            "scenario_config": TOPOLOGY_RETURN_COST_SCENARIO_CONFIG,
+            "scope": {
+                "instance_class": "noneuclidean",
+                "instance_count": 6,
+                "max_cities": 14,
+                "budgets": [600, 1200],
+                "runs_per_instance_scenario_heuristic": 10,
+                "work_units_kind": "solution_cost_calls",
+                "comparison_basis": "equal_cap_not_equal_consumed_evaluations",
+                "scenarios": [
+                    "base_return_table",
+                    "penalize_car1_city1_to_city2_return",
+                    "penalize_smoke_witness_returns",
+                ],
+                "comparison": "ILS return-cost candidate versus generic ILS and GRASP+VND within the topology-dependent return-cost variation",
+            },
+            "evidence_labels": [
+                "new_variant_exact_result",
+                "new_variant_heuristic_result",
+            ],
+            "source_report": TOPOLOGY_RETURN_COST_BUDGET_SENSITIVITY_REPORT,
+            "source_summary_paths": TOPOLOGY_RETURN_COST_SUMMARY_PATHS,
+            "source_pairwise_summary_paths": TOPOLOGY_RETURN_COST_PAIRWISE_SUMMARY_PATHS,
+            "summary_status": "available" if topology_available else "missing_source_artifact",
+            "interpretation": (
+                "ILS return-cost remains clearly favorable against generic ILS in the "
+                "six-instance topology-dependent return-cost protocol at budgets 600 and "
+                "1200. Against GRASP+VND, mean exact gap favors ILS return-cost, but "
+                "budget-1200 exact-match frequency and paired sign-test evidence are mixed."
+            ),
+            "limits": [
+                "not an SBPO 2025 reproduction result",
+                "not Euclidean reproduction",
+                "not a global CaRS baseline",
+                "equal evaluation cap, not equal consumed evaluations",
+                "witness-return scenario is targeted diagnostic evidence",
+                "ILS return-cost reuses the existing ILS ALNS return-cost perturbation",
             ],
         }
     ]

@@ -1224,15 +1224,18 @@ def _validate_queued_record_execution_template(
             )
         )
 
+    template_kind = str(template.get("template_kind", "")).strip()
+    is_topology_route_return_mix = template_kind == "topology_return_cost_route_return_mix"
     controls = _string_values(template.get("control_labels", [])) or _string_values(cycle.get("required_controls", []))
     require_snippets(
         ("selected_controls",),
         controls,
         "queued research-cycle record selected_controls must include queue controls",
     )
+    instance_key = "instances" if is_topology_route_return_mix else "smoke_instances"
     require_snippets(
         ("instance_paths",),
-        _string_values(template.get("smoke_instances", [])),
+        _string_values(template.get(instance_key, [])),
         "queued research-cycle record instance_paths must include queue smoke instances",
     )
 
@@ -1271,11 +1274,18 @@ def _validate_queued_record_execution_template(
                     [output_path],
                     f"queued research-cycle record {field_name} must inherit queue {output_key} output",
                 )
-        pairwise_outputs = [
-            str(outputs.get(key, "")).strip()
-            for key in ("pairwise_runs", "pairwise_by_instance", "pairwise_summary")
-            if str(outputs.get(key, "")).strip()
-        ]
+        if is_topology_route_return_mix:
+            pairwise_outputs = [
+                str(value).strip()
+                for key, value in outputs.items()
+                if "pairwise" in str(key) and str(value).strip()
+            ]
+        else:
+            pairwise_outputs = [
+                str(outputs.get(key, "")).strip()
+                for key in ("pairwise_runs", "pairwise_by_instance", "pairwise_summary")
+                if str(outputs.get(key, "")).strip()
+            ]
         require_snippets(
             ("pairwise_csv_when_controlled",),
             pairwise_outputs,
@@ -1283,16 +1293,35 @@ def _validate_queued_record_execution_template(
         )
 
     exact_source = str(template.get("exact_source", "")).strip()
-    require_snippets(
-        ("exact_reference_artifact", "exact_reference_policy", "exact_gap_policy"),
-        [REQUIRED_BASELINE_EXACT_REFERENCE, exact_source],
-        "queued research-cycle record exact reference fields must include queue exact source",
-    )
-    require_snippets(
-        ("focused_smoke_command",),
-        ["inspect_research_cycle_queue.py", "--candidate-algorithm", "--candidate-config"],
-        "queued research-cycle record focused_smoke_command must point to queue inspector candidate commands",
-    )
+    if is_topology_route_return_mix:
+        require_snippets(
+            ("exact_reference_artifact", "exact_reference_policy", "exact_gap_policy"),
+            ["topology-return-cost", "exact"],
+            "queued topology research-cycle record exact fields must cite variation-specific exact anchors",
+        )
+        require_snippets(
+            ("focused_smoke_command",),
+            [
+                str(template.get("runner", "")).strip(),
+                str(template.get("pairwise_analyzer", "")).strip(),
+                str(template.get("scenario_config", "")).strip(),
+                str(template.get("candidate_label", "")).strip(),
+                "--heuristic",
+                "--heuristic-budget",
+            ],
+            "queued topology research-cycle record focused_smoke_command must cite topology runner commands",
+        )
+    else:
+        require_snippets(
+            ("exact_reference_artifact", "exact_reference_policy", "exact_gap_policy"),
+            [REQUIRED_BASELINE_EXACT_REFERENCE, exact_source],
+            "queued research-cycle record exact reference fields must include queue exact source",
+        )
+        require_snippets(
+            ("focused_smoke_command",),
+            ["inspect_research_cycle_queue.py", "--candidate-algorithm", "--candidate-config"],
+            "queued research-cycle record focused_smoke_command must point to queue inspector candidate commands",
+        )
     return issues
 
 
@@ -1595,7 +1624,11 @@ def validate_research_cycle_queue_file(
         issues.append(HygieneIssue("error", rel_path, "research-cycle queue entries must be objects"))
 
     axes = [str(cycle.get("axis", "")) for cycle in cycle_dicts]
-    if tuple(axes[: len(REQUIRED_RESEARCH_CYCLE_QUEUE_AXES)]) != REQUIRED_RESEARCH_CYCLE_QUEUE_AXES:
+    first_axis_sequence: list[str] = []
+    for axis in axes:
+        if axis and axis not in first_axis_sequence:
+            first_axis_sequence.append(axis)
+    if tuple(first_axis_sequence[: len(REQUIRED_RESEARCH_CYCLE_QUEUE_AXES)]) != REQUIRED_RESEARCH_CYCLE_QUEUE_AXES:
         issues.append(
             HygieneIssue(
                 "error",
@@ -1719,30 +1752,33 @@ def validate_research_cycle_queue_file(
 
         if axis == "metaheuristics":
             controls = set(_string_values(cycle.get("required_controls", [])))
-            missing_controls = sorted(REQUIRED_BASELINE_CONTROL_LABELS - controls)
-            if missing_controls:
-                issues.append(
-                    HygieneIssue(
-                        "error",
-                        rel_path,
-                        f"research-cycle queue {label} is missing baseline controls: "
-                        + ", ".join(missing_controls),
+            template = cycle.get("execution_template")
+            template_kind = str(template.get("template_kind", "")).strip() if isinstance(template, dict) else ""
+            if template_kind != "topology_return_cost_route_return_mix":
+                missing_controls = sorted(REQUIRED_BASELINE_CONTROL_LABELS - controls)
+                if missing_controls:
+                    issues.append(
+                        HygieneIssue(
+                            "error",
+                            rel_path,
+                            f"research-cycle queue {label} is missing baseline controls: "
+                            + ", ".join(missing_controls),
+                        )
                     )
+                missing_executable_controls = sorted(
+                    control
+                    for control in controls & REQUIRED_BASELINE_CONTROL_LABELS
+                    if control not in executable_controls
                 )
-            missing_executable_controls = sorted(
-                control
-                for control in controls & REQUIRED_BASELINE_CONTROL_LABELS
-                if control not in executable_controls
-            )
-            if missing_executable_controls:
-                issues.append(
-                    HygieneIssue(
-                        "error",
-                        rel_path,
-                        f"research-cycle queue {label} references controls without runner specs: "
-                        + ", ".join(missing_executable_controls),
+                if missing_executable_controls:
+                    issues.append(
+                        HygieneIssue(
+                            "error",
+                            rel_path,
+                            f"research-cycle queue {label} references controls without runner specs: "
+                            + ", ".join(missing_executable_controls),
+                        )
                     )
-                )
             issues.extend(
                 _validate_metaheuristic_execution_template(
                     cycle.get("execution_template"),
@@ -2079,6 +2115,15 @@ def _validate_metaheuristic_execution_template(
                 f"research-cycle queue {cycle_label} execution_template must be an object",
             )
         ]
+    if str(template.get("template_kind", "")).strip() == "topology_return_cost_route_return_mix":
+        return _validate_topology_route_return_mix_template(
+            template,
+            root,
+            rel_path,
+            cycle_label,
+            required_controls,
+            planned_label,
+        )
     issues: list[HygieneIssue] = []
     if template.get("runner") != REQUIRED_CONTROL_RUNNER:
         issues.append(
@@ -2262,6 +2307,209 @@ def _validate_metaheuristic_execution_template(
                     f"research-cycle queue {cycle_label} execution_template pairwise {field} is missing",
                 )
             )
+    return issues
+
+
+def _validate_topology_route_return_mix_template(
+    template: dict[str, object],
+    root: Path,
+    rel_path: str,
+    cycle_label: str,
+    required_controls: set[str],
+    planned_label: str,
+) -> list[HygieneIssue]:
+    issues: list[HygieneIssue] = []
+    expected_controls = {"ils_return_cost", "ils", "grasp_vnd"}
+    if required_controls != expected_controls:
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                f"research-cycle queue {cycle_label} topology controls must be "
+                + ", ".join(sorted(expected_controls)),
+            )
+        )
+    if template.get("runner") != "scripts/run_topology_return_cost_smoke.py":
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                f"research-cycle queue {cycle_label} topology runner must be scripts/run_topology_return_cost_smoke.py",
+            )
+        )
+    if template.get("pairwise_analyzer") != REQUIRED_PAIRWISE_ANALYZER:
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                f"research-cycle queue {cycle_label} topology pairwise_analyzer must be {REQUIRED_PAIRWISE_ANALYZER}",
+            )
+        )
+    for path_field in ("runner", "pairwise_analyzer", "scenario_config"):
+        path_text = str(template.get(path_field, ""))
+        if not path_text or not (root / path_text).exists():
+            issues.append(
+                HygieneIssue(
+                    "error",
+                    rel_path,
+                    f"research-cycle queue {cycle_label} topology template references missing {path_field}: {path_text}",
+                )
+            )
+
+    instances = _string_values(template.get("instances", []))
+    required_instances = {
+        "data/instances/noneuclidean/Mauritania10n.car",
+        "data/instances/noneuclidean/Colombia11n.car",
+        "data/instances/noneuclidean/Angola12n.car",
+        "data/instances/noneuclidean/Peru13n.car",
+        "data/instances/noneuclidean/Libia14n.car",
+        "data/instances/noneuclidean/BrasilRJ14n.car",
+    }
+    missing_instances = sorted(required_instances - set(instances))
+    if missing_instances:
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                f"research-cycle queue {cycle_label} topology template is missing instances: "
+                + ", ".join(missing_instances),
+            )
+        )
+    for instance_path in instances:
+        lower_path = instance_path.lower()
+        if "noneuclidean" not in lower_path and "non-euclidean" not in lower_path:
+            issues.append(
+                HygieneIssue(
+                    "error",
+                    rel_path,
+                    f"research-cycle queue {cycle_label} topology instance is not non-Euclidean: {instance_path}",
+                )
+            )
+        if not (root / instance_path).exists():
+            issues.append(
+                HygieneIssue(
+                    "error",
+                    rel_path,
+                    f"research-cycle queue {cycle_label} topology template references missing instance {instance_path}",
+                )
+            )
+
+    if template.get("runs") != 10:
+        issues.append(HygieneIssue("error", rel_path, f"research-cycle queue {cycle_label} topology runs must be 10"))
+    if template.get("budgets") != [600, 1200]:
+        issues.append(
+            HygieneIssue("error", rel_path, f"research-cycle queue {cycle_label} topology budgets must be [600, 1200]")
+        )
+    if template.get("seed_base") != 20260612:
+        issues.append(
+            HygieneIssue("error", rel_path, f"research-cycle queue {cycle_label} topology seed_base must be 20260612")
+        )
+    if template.get("max_cities") != 14:
+        issues.append(HygieneIssue("error", rel_path, f"research-cycle queue {cycle_label} topology max_cities must be 14"))
+    if template.get("max_states") != 25000000:
+        issues.append(
+            HygieneIssue("error", rel_path, f"research-cycle queue {cycle_label} topology max_states must be 25000000")
+        )
+    if template.get("work_units_kind") != "solution_cost_calls":
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                f"research-cycle queue {cycle_label} topology work_units_kind must be solution_cost_calls",
+            )
+        )
+    if planned_label != "new_variant_heuristic_result":
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                f"research-cycle queue {cycle_label} topology planned_evidence_label must be new_variant_heuristic_result",
+            )
+        )
+    if not str(template.get("candidate_label", "")).strip():
+        issues.append(HygieneIssue("error", rel_path, f"research-cycle queue {cycle_label} topology candidate_label is missing"))
+    template_controls = set(_string_values(template.get("control_labels", [])))
+    if template_controls != required_controls:
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                f"research-cycle queue {cycle_label} topology control_labels must match required_controls",
+            )
+        )
+
+    outputs = template.get("outputs", {})
+    if not isinstance(outputs, dict):
+        outputs = {}
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                f"research-cycle queue {cycle_label} topology outputs must be an object",
+            )
+        )
+    required_outputs = {
+        "b600_raw",
+        "b600_summary",
+        "b600_pairwise",
+        "b600_pairwise_by_instance",
+        "b600_pairwise_summary",
+        "b1200_raw",
+        "b1200_summary",
+        "b1200_pairwise",
+        "b1200_pairwise_by_instance",
+        "b1200_pairwise_summary",
+    }
+    missing_outputs = sorted(required_outputs - set(outputs))
+    if missing_outputs:
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                f"research-cycle queue {cycle_label} topology outputs missing: "
+                + ", ".join(missing_outputs),
+            )
+        )
+    for output_key in required_outputs & set(outputs):
+        output_path = str(outputs.get(output_key, ""))
+        if not output_path.startswith("experiments/runs/") or not output_path.endswith(".csv"):
+            issues.append(
+                HygieneIssue(
+                    "error",
+                    rel_path,
+                    f"research-cycle queue {cycle_label} topology output {output_key} must be an experiments/runs CSV",
+                )
+            )
+
+    pairwise = template.get("pairwise", {})
+    if not isinstance(pairwise, dict):
+        pairwise = {}
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                f"research-cycle queue {cycle_label} topology pairwise must be an object",
+            )
+        )
+    if pairwise.get("evidence_label") != "new_variant_heuristic_result":
+        issues.append(
+            HygieneIssue(
+                "error",
+                rel_path,
+                f"research-cycle queue {cycle_label} topology pairwise evidence_label must be new_variant_heuristic_result",
+            )
+        )
+    for field in ("protocol_label_template", "analysis_scope_template"):
+        if not str(pairwise.get(field, "")).strip():
+            issues.append(
+                HygieneIssue(
+                    "error",
+                    rel_path,
+                    f"research-cycle queue {cycle_label} topology pairwise {field} is missing",
+                )
+            )
+    if not _string_values(pairwise.get("pairs", [])):
+        issues.append(HygieneIssue("error", rel_path, f"research-cycle queue {cycle_label} topology pairwise pairs missing"))
     return issues
 
 

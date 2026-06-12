@@ -285,6 +285,14 @@ def build_payload(
 
 def candidate_command_hint(cycle: dict[str, Any]) -> str:
     axis = str(cycle.get("axis", "")).strip()
+    template = cycle.get("execution_template", {})
+    template_kind = str(template.get("template_kind", "")).strip() if isinstance(template, dict) else ""
+    if template_kind == "topology_return_cost_route_return_mix":
+        return (
+            "This topology-return-cost cycle uses scripts/run_topology_return_cost_smoke.py "
+            "with explicit b600/b1200 commands in the starter record; generic "
+            "--candidate-algorithm/--candidate-config templates are not defined for it."
+        )
     if axis == "metaheuristics":
         return (
             "Pass --candidate-algorithm and --candidate-config to emit exact-anchored "
@@ -317,6 +325,18 @@ def candidate_commands(
     template = cycle.get("execution_template", {})
     if not isinstance(template, dict) or not template:
         raise ValueError("metaheuristic cycle requires an execution_template to generate candidate commands")
+    template_kind = str(template.get("template_kind", "")).strip()
+    if template_kind == "topology_return_cost_route_return_mix":
+        return {
+            "candidate_algorithm": candidate_algorithm,
+            "candidate_config_label": _config_label(candidate_config),
+            "template_supported": False,
+            "note": (
+                "Generic hard-budget candidate command generation is not defined for "
+                "the topology-return-cost route-return-mix cycle; use the starter "
+                "record and topology execution_template."
+            ),
+        }
     candidate_algorithm = _normal_candidate_algorithm(candidate_algorithm)
     candidate_config_label = _config_label(candidate_config)
     control_lookup = {
@@ -601,14 +621,22 @@ def format_human(payload: dict[str, Any]) -> str:
         lines.extend(f"    {command}" for command in cycle.get("start_commands", []))
         candidate_commands_payload = cycle.get("candidate_commands")
         if isinstance(candidate_commands_payload, dict):
-            lines.extend(
-                [
-                    "  candidate smoke command:",
-                    f"    {candidate_commands_payload.get('smoke_command')}",
-                    "  candidate pairwise command:",
-                    f"    {candidate_commands_payload.get('pairwise_command')}",
-                ]
-            )
+            if candidate_commands_payload.get("template_supported") is False:
+                lines.extend(
+                    [
+                        "  candidate command template:",
+                        f"    unsupported for this cycle: {candidate_commands_payload.get('note')}",
+                    ]
+                )
+            else:
+                lines.extend(
+                    [
+                        "  candidate smoke command:",
+                        f"    {candidate_commands_payload.get('smoke_command')}",
+                        "  candidate pairwise command:",
+                        f"    {candidate_commands_payload.get('pairwise_command')}",
+                    ]
+                )
         else:
             lines.extend(
                 [

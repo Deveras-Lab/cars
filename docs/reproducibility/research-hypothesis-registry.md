@@ -32,6 +32,8 @@ The registry depends on:
 - `experiments/protocols/direct_benchmark_extraction_v1.json`;
 - `experiments/protocols/research_cycle_queue_v1.json`;
 - `experiments/baselines/baseline_manifest.json`.
+- `experiments/protocols/topology_return_cost_ils_return_cost_budget_sensitivity_v1.json`;
+- `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-budget-sensitivity-report.md`.
 
 Direct CaRS/TCRP sources motivate local hypotheses, but benchmark details are
 not usable as performance evidence until paper-level extraction records the
@@ -44,6 +46,7 @@ sources provide design vocabulary only.
 | --- | --- | --- | --- | --- | --- |
 | `mh_gvns_route_segment_order` | metaheuristics | `next_metaheuristic_experiment` | `docs/reproducibility/metaheuristic-experiment-gate.md` | `hypothesis` | Three-instance exact-anchored smoke and paired controls |
 | `mh_grasp_car_aware_construction` | metaheuristics | `next_metaheuristic_experiment` | `docs/reproducibility/metaheuristic-experiment-gate.md` | `hypothesis` | Equal-budget raw, summary, and pairwise CSVs |
+| `mh_topology_route_return_mix` | metaheuristics | `topology_return_cost_route_return_mix` | `docs/reproducibility/metaheuristic-experiment-gate.md` | `hypothesis` | Six-instance topology-return-cost b600/b1200 exact-anchored smoke with paired controls |
 | `mh_matheuristic_segment_repair` | metaheuristics | not in immediate queue | `docs/reproducibility/metaheuristic-experiment-gate.md` | `hypothesis` | Repair-cost accounting and no-repair ablation |
 | `mh_aco_city_car_pheromone` | metaheuristics | not in immediate queue | `docs/reproducibility/metaheuristic-experiment-gate.md` | `hypothesis` | Representation note before code and exact-anchored smoke |
 | `mh_parameter_racing_confirmation` | metaheuristics | not in immediate queue | `docs/reproducibility/metaheuristic-experiment-gate.md` | `hypothesis` | Tuning protocol with train/confirmation split |

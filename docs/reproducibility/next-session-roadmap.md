@@ -131,6 +131,11 @@ is obtained:
   strongly favorable against generic ILS at both budgets. Against GRASP+VND,
   mean exact gap favors `ils_return_cost`, but b1200 exact-match frequency and
   paired sign-test evidence are mixed; this is not a global CaRS baseline.
+- Treat `mh_topology_route_return_mix` as the explicit next hypothesis for a
+  topology-return-cost metaheuristic follow-up. It is a planning row only; it
+  must reuse the topology-return-cost evaluator, compare against
+  `ils_return_cost`, generic ILS, and GRASP+VND, and preserve b600/b1200 hard
+  `solution_cost_calls` accounting before any full exact-known expansion.
 - Keep `grasp_rcl2_lsp1` as the historical GRASP+VND control and include it in
   future comparison tables.
 - Keep non-Euclidean exact-known instances as the primary validation set.
@@ -279,8 +284,9 @@ is obtained:
   both hard evaluation caps. This is an equal-cap, not equal-consumed-
   evaluations, comparison and does not promote a global CaRS baseline or
   provide paper-equivalent Euclidean conversion evidence.
-- Treat `var_topology_dependent_return_costs` as the selected next formal
-  variation scaffold. The theory document
+- Treat `var_topology_dependent_return_costs` as an active formalized variation
+  with exact-anchored local evidence, not as the next unstarted formal
+  variation. The theory document
   `docs/theory/topology_dependent_return_costs_variant.md` and formalization
   report exist; parser/evaluator tests, exact anchors, generic heuristic
   confirmation, `ils_return_cost` smoke, `ils_return_cost` b600 confirmation,
@@ -574,16 +580,27 @@ Completed scaffold:
     `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-budget-sensitivity-report.md`
     with protocol metadata in
     `experiments/protocols/topology_return_cost_ils_return_cost_budget_sensitivity_v1.json`.
+64. Added `topology_return_cost_ils_return_cost_b600_b1200` to the baseline
+    manifest as a scoped variant comparator, explicitly separate from global
+    CaRS controls.
+65. Added the `mh_topology_route_return_mix` hypothesis to the research
+    hypothesis registry as the next topology-return-cost metaheuristic
+    follow-up candidate.
 
 Next small target:
 
-1. Do not tune plain `ils_route_dp` further before changing the mechanism; the
+1. For topology-dependent return costs, inspect
+   `python scripts/inspect_research_hypotheses.py --candidate-id mh_topology_route_return_mix`
+   before implementation. The next implementation should test a mixed
+   route/block plus `return_cost+regret` policy against `ils_return_cost`,
+   generic ILS, and GRASP+VND under the same six-instance b600/b1200 protocol.
+2. Do not tune plain `ils_route_dp` further before changing the mechanism; the
    smoke suggests the fixed-route DP neighborhood spends budget poorly as a
    normal ILS local-search step.
-2. Do not expand `grasp_pickup_lookahead` to full29 as currently defined; the
+3. Do not expand `grasp_pickup_lookahead` to full29 as currently defined; the
    six-instance b600 confirmation is negative by mean gap in all tested
    scenarios.
-3. Treat the route/segment diagnostic as evidence against a simple restricted
+4. Treat the route/segment diagnostic as evidence against a simple restricted
    pickup-start explanation: on `Peru13n`, `BrasilRJ14n`, and `Colombia11n`,
    pickup lookahead does not increase mean restricted segment starts, but it
    often changes segment-start and return signatures and usually uses fewer
@@ -592,12 +609,12 @@ Next small target:
    one-step outgoing-edge score. The first local segment-boundary proxy has
    now been tested and is mixed, so the next candidate should address the
    restricted-scenario degradation before any six-instance confirmation.
-4. Use the GRASP construction gate before any new availability-aware GRASP
+5. Use the GRASP construction gate before any new availability-aware GRASP
    construction confirmation: first unit semantics, then runner label, then
    three-instance exact-anchored smoke with pairwise and segment diagnostics.
-5. Keep exact-anchored six-instance checks as the gate before any full29
+6. Keep exact-anchored six-instance checks as the gate before any full29
    heuristic-only expansion.
-6. Keep the local memetic baseline labeled as a local implementation, not the
+7. Keep the local memetic baseline labeled as a local implementation, not the
    unavailable original SBPO 2025 memetic implementation.
 
 ## Priority 1 - Adaptive ALNS Reward Tuning

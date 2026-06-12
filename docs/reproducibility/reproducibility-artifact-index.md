@@ -218,6 +218,8 @@ Date: 2026-06-12
   `docs/reproducibility/research-cycle-local-search-move-ablation-next.md`
 - Next formal variation starter cycle record:
   `docs/reproducibility/research-cycle-next-formal-variation.md`
+- Topology return-cost route-return-mix starter cycle record:
+  `docs/reproducibility/research-cycle-topology-return-cost-route-return-mix.md`
 - Research hypothesis registry:
   `docs/reproducibility/research-hypothesis-registry.md`
 - Next-session roadmap:

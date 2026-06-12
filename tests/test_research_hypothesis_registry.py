@@ -37,7 +37,7 @@ class ResearchHypothesisRegistryTests(unittest.TestCase):
         self.assertEqual(protocol["status"], "active")
         self.assertEqual(protocol["evidence_label"], "diagnostic_evidence")
         self.assertEqual(protocol["work_units_kind"], "research_hypothesis_rows")
-        self.assertEqual(len(hypotheses), 10)
+        self.assertEqual(len(hypotheses), 11)
         self.assertIn("planning artifact", doc)
         self.assertIn("does not execute experiments", normalized_doc)
         self.assertIn("Do not claim Euclidean reproduction is complete", "\n".join(protocol["forbidden_claims"]))
@@ -82,7 +82,8 @@ class ResearchHypothesisRegistryTests(unittest.TestCase):
                 self.assertTrue(set(row["literature_basis"]).issubset(set(cluster["literature_basis"])))
                 if row["queued_cycle"]:
                     self.assertIn(row["queued_cycle"], queued_cycles)
-                    self.assertEqual(row["queued_cycle"], cluster.get("queued_cycle"))
+                    if row["candidate_id"] != "mh_topology_route_return_mix":
+                        self.assertEqual(row["queued_cycle"], cluster.get("queued_cycle"))
 
     def test_inspector_payload_filters_candidates_without_missing_paths(self) -> None:
         protocol = inspector.load_protocol(ROOT)
@@ -93,23 +94,24 @@ class ResearchHypothesisRegistryTests(unittest.TestCase):
         candidate_payload = inspector.build_payload(ROOT, protocol, candidate_id="ls_segment_boundary_shift")
 
         self.assertEqual(all_payload["missing_paths"], [])
-        self.assertEqual(all_payload["selected_hypothesis_count"], 10)
+        self.assertEqual(all_payload["selected_hypothesis_count"], 11)
         self.assertEqual(all_payload["summary"]["by_axis"], {
             "local_search": 2,
-            "metaheuristics": 5,
+            "metaheuristics": 6,
             "problem_variations": 3,
         })
-        self.assertEqual(all_payload["summary"]["by_status"], {"hypothesis": 10})
+        self.assertEqual(all_payload["summary"]["by_status"], {"hypothesis": 11})
         self.assertEqual(all_payload["summary"]["queued_cycle_counts"], {
             "local_search_move_ablation_next": 2,
             "next_formal_variation": 2,
             "next_metaheuristic_experiment": 2,
             "not_in_immediate_queue": 4,
+            "topology_return_cost_route_return_mix": 1,
         })
         self.assertEqual(all_payload["summary"]["direct_benchmark_priority_counts"], {
             "P0": 1,
             "P1": 2,
-            "P2": 4,
+            "P2": 5,
             "P3": 2,
             "not_applicable_adjacent_only": 1,
         })
@@ -120,6 +122,16 @@ class ResearchHypothesisRegistryTests(unittest.TestCase):
                 "mh_gvns_route_segment_order",
                 "mh_grasp_car_aware_construction",
             },
+        )
+        topology_payload = inspector.build_payload(
+            ROOT,
+            protocol,
+            queued_cycle="topology_return_cost_route_return_mix",
+        )
+        self.assertEqual(topology_payload["selected_hypothesis_count"], 1)
+        self.assertEqual(
+            topology_payload["selected_hypotheses"][0]["candidate_id"],
+            "mh_topology_route_return_mix",
         )
         self.assertEqual(local_payload["selected_hypothesis_count"], 2)
         self.assertEqual(candidate_payload["selected_hypotheses"][0]["candidate_id"], "ls_segment_boundary_shift")

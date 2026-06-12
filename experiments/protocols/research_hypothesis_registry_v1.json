@@ -19,7 +19,9 @@
     "experiments/protocols/literature_to_experiment_traceability_v1.json",
     "experiments/protocols/direct_benchmark_extraction_v1.json",
     "experiments/protocols/research_cycle_queue_v1.json",
-    "experiments/baselines/baseline_manifest.json"
+    "experiments/baselines/baseline_manifest.json",
+    "experiments/protocols/topology_return_cost_ils_return_cost_budget_sensitivity_v1.json",
+    "docs/reproducibility/topology-dependent-return-costs-ils-return-cost-budget-sensitivity-report.md"
   ],
   "report": "docs/reproducibility/research-hypothesis-registry.md",
   "recommended_commands": [
@@ -117,6 +119,36 @@
         "Do not claim construction quality proves final heuristic quality.",
         "Do not use adjacent hybrid-taxonomy sources as CaRS performance evidence.",
         "Do not promote a parameter variant without paired outputs."
+      ]
+    },
+    {
+      "candidate_id": "mh_topology_route_return_mix",
+      "short_name": "Topology route-return mixed perturbation",
+      "axis": "metaheuristics",
+      "queued_cycle": "topology_return_cost_route_return_mix",
+      "required_gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "literature_cluster": "ILS and VNS",
+      "literature_basis": ["direct_source_14", "adjacent_source_35", "adjacent_source_37"],
+      "direct_benchmark_priority": "P2",
+      "claim_status_before_execution": "hypothesis",
+      "planned_result_evidence_label": "new_variant_heuristic_result",
+      "local_hypothesis": "Combining return_cost+regret perturbation with route/block perturbations can preserve the topology-return-cost gains against generic ILS while improving the mixed b1200 evidence against GRASP+VND.",
+      "representation_or_move": "Hamiltonian route plus rental-segment labels; perturbation schedule alternates return-cost regret repair with route-block reinsert or route-block regret moves, then reuses the topology-return-cost evaluator.",
+      "first_local_artifact": "refresh docs/reproducibility/research-cycle-next-metaheuristic-experiment.md or create a topology-specific cycle record for this candidate_id",
+      "required_controls": ["ils_return_cost", "grasp_vnd", "ils"],
+      "minimum_local_evidence": [
+        "six-instance non-Euclidean exact-anchored topology-return-cost smoke",
+        "paired comparison against ils_return_cost, generic ILS, and GRASP+VND",
+        "budget 600 and 1200 solution_cost_calls accounting",
+        "separate report before full exact-known expansion"
+      ],
+      "failure_mode": "Route/block perturbations dilute the return-cost improvement, increase consumed evaluations without paired gains, or remain mixed against GRASP+VND at b1200.",
+      "next_command": "python scripts/inspect_research_hypotheses.py --candidate-id mh_topology_route_return_mix",
+      "forbidden_claims": [
+        "Do not claim this is a global CaRS baseline.",
+        "Do not claim this resolves Euclidean comparability.",
+        "Do not treat the witness-return scenario as an unbiased scenario sample.",
+        "Do not compare changed return-cost outputs as SBPO 2025 reproduction."
       ]
     },
     {

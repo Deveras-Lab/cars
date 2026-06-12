@@ -72,10 +72,10 @@ class NextSessionPreflightTests(unittest.TestCase):
 
         selected = payload["queue_summary"]["selected_cycles"]
         self.assertEqual(len(selected), 1)
-        self.assertEqual(selected[0]["cycle_label"], "next_metaheuristic_experiment")
+        self.assertEqual(selected[0]["cycle_label"], "topology_return_cost_route_return_mix")
         self.assertEqual(selected[0]["axis"], "metaheuristics")
-        self.assertIn("--candidate-id mh_gvns_route_segment_order", selected[0]["record_command"])
-        self.assertEqual(payload["selected_candidate"]["candidate_id"], "mh_gvns_route_segment_order")
+        self.assertIn("--candidate-id mh_topology_route_return_mix", selected[0]["record_command"])
+        self.assertEqual(payload["selected_candidate"]["candidate_id"], "mh_topology_route_return_mix")
         self.assertEqual(payload["cycle_readiness"][0]["status"], "ready")
         self.assertEqual(payload["cycle_readiness"][0]["issue_count"], 0)
         self.assertEqual(payload["record_readiness"]["status"], "ready")
@@ -83,8 +83,8 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("command", payload["commands"]["inspect_queue"])
         self.assertIn("source", payload["commands"]["inspect_queue"])
         focused_commands = [entry["command"] for entry in payload["commands"]["focused_tests"]]
-        self.assertIn("PYTHONPATH=src python -m unittest tests.test_baselines", focused_commands)
-        self.assertIn("PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep", focused_commands)
+        self.assertIn("PYTHONPATH=src python -m unittest tests.test_topology_return_cost_smoke", focused_commands)
+        self.assertIn("PYTHONPATH=src python -m unittest tests.test_ils", focused_commands)
         portfolio = payload["literature_summary"]["portfolio_summary"]
         self.assertEqual(portfolio["total_clusters"], 1)
         self.assertEqual(portfolio["by_axis"]["metaheuristics"], 1)
@@ -105,12 +105,12 @@ class NextSessionPreflightTests(unittest.TestCase):
         hypotheses = payload["hypothesis_summary"]
         self.assertEqual(hypotheses["protocol_label"], "research_hypothesis_registry_v1")
         self.assertEqual(hypotheses["work_units_kind"], "research_hypothesis_rows")
-        self.assertEqual(hypotheses["total_hypotheses"], 10)
+        self.assertEqual(hypotheses["total_hypotheses"], 11)
         self.assertEqual(hypotheses["selected_hypothesis_count"], 1)
-        self.assertEqual(hypotheses["by_status"], {"hypothesis": 10})
+        self.assertEqual(hypotheses["by_status"], {"hypothesis": 11})
         self.assertEqual(
             {row["candidate_id"] for row in hypotheses["selected_hypotheses"]},
-            {"mh_gvns_route_segment_order"},
+            {"mh_topology_route_return_mix"},
         )
         self.assertIn("hypotheses only", hypotheses["evidence_boundary"])
         self.assertEqual(
@@ -121,7 +121,7 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertTrue(
             any("check_research_cycle_readiness.py" in command for command in payload["next_commands"])
         )
-        self.assertIn("PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep", payload["next_commands"])
+        self.assertIn("PYTHONPATH=src python -m unittest tests.test_topology_return_cost_smoke", payload["next_commands"])
         self.assertTrue(
             any("validate_reproducibility_hygiene.py --include-csv --json" in command
                 for command in payload["next_commands"])
@@ -129,7 +129,7 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("python scripts/inspect_direct_benchmark_extraction.py --list", payload["next_commands"])
         self.assertIn("python scripts/inspect_research_hypotheses.py --list", payload["next_commands"])
         self.assertIn(
-            "python scripts/inspect_research_hypotheses.py --candidate-id mh_gvns_route_segment_order",
+            "python scripts/inspect_research_hypotheses.py --candidate-id mh_topology_route_return_mix",
             payload["next_commands"],
         )
         self.assertIn(
@@ -210,6 +210,7 @@ class NextSessionPreflightTests(unittest.TestCase):
     def test_candidate_payload_surfaces_smoke_and_pairwise_commands(self) -> None:
         payload = preflight.build_payload(
             ROOT,
+            cycle_label="next_metaheuristic_experiment",
             candidate_algorithm="ils",
             candidate_config="ils_candidate:100:2:1:greedy:2:default:improvement:block_reinsert",
         )
@@ -313,6 +314,8 @@ class NextSessionPreflightTests(unittest.TestCase):
             [
                 sys.executable,
                 str(SCRIPT),
+                "--cycle-label",
+                "next_metaheuristic_experiment",
                 "--candidate-algorithm",
                 "ils",
                 "--candidate-config",
@@ -363,6 +366,8 @@ class NextSessionPreflightTests(unittest.TestCase):
             [
                 sys.executable,
                 str(SCRIPT),
+                "--cycle-label",
+                "next_metaheuristic_experiment",
                 "--candidate-algorithm",
                 "ils",
                 "--candidate-config",

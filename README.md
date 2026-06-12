@@ -163,8 +163,9 @@ python scripts/run_city_car_availability_smoke.py
 python scripts/analyze_city_car_availability_pairwise.py --help
 python scripts/create_research_cycle_record.py --cycle-label demo-cycle --axis metaheuristics --date 2026-06-12 --dry-run
 python scripts/inspect_research_cycle_queue.py --next
-python scripts/inspect_research_cycle_queue.py --next --candidate-algorithm ils --candidate-config ils_candidate:100:2:1:greedy:2:default:improvement:alns_route_block_regret
+python scripts/inspect_research_cycle_queue.py --cycle-label next_metaheuristic_experiment --candidate-algorithm ils --candidate-config ils_candidate:100:2:1:greedy:2:default:improvement:alns_route_block_regret
 python scripts/inspect_next_session_preflight.py --candidate-id mh_gvns_route_segment_order
+python scripts/inspect_next_session_preflight.py --candidate-id mh_topology_route_return_mix
 python scripts/inspect_direct_benchmark_extraction.py --list
 python scripts/validate_reproducibility_hygiene.py
 python scripts/build_instance_inventory.py
