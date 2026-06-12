@@ -20,12 +20,15 @@
     "docs/literature/claims-table.md",
     "docs/literature/search-log.md",
     "docs/reproducibility/next-session-roadmap.md",
+    "docs/reproducibility/research-hypothesis-registry.md",
+    "experiments/protocols/research_hypothesis_registry_v1.json",
     "experiments/protocols/research_cycle_queue_v1.json"
   ],
   "report": "docs/literature/literature-to-experiment-traceability.md",
   "recommended_commands": [
     "sed -n '1,220p' docs/literature/literature-to-experiment-traceability.md",
     "python scripts/inspect_literature_traceability.py --cluster \"ILS and VNS\"",
+    "python scripts/inspect_research_hypotheses.py --cluster \"ILS and VNS\"",
     "python scripts/inspect_research_cycle_queue.py --next",
     "python scripts/validate_reproducibility_hygiene.py --include-csv --json"
   ],

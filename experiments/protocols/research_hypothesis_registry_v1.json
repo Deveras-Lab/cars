@@ -1,0 +1,374 @@
+{
+  "protocol_label": "research_hypothesis_registry_v1",
+  "date": "2026-06-12",
+  "status": "active",
+  "research_axis": "cross_axis_hypothesis_planning",
+  "evidence_label": "diagnostic_evidence",
+  "purpose": "Machine-readable registry of named CaRS research hypotheses that can be selected for future metaheuristic, local-search, or problem-variation cycles without promoting unsupported performance claims.",
+  "validation_track": {
+    "primary_track": "noneuclidean_exact_anchored",
+    "instance_class": "noneuclidean",
+    "exact_reference_policy": "use exact references where feasible before reporting exact gaps",
+    "euclidean_status": "diagnostic or excluded because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "work_units_kind": "research_hypothesis_rows",
+  "evidence_base": [
+    "docs/literature/literature-to-experiment-traceability.md",
+    "docs/literature/literature-method-matrix.csv",
+    "docs/literature/direct-benchmark-extraction-protocol.md",
+    "experiments/protocols/literature_to_experiment_traceability_v1.json",
+    "experiments/protocols/direct_benchmark_extraction_v1.json",
+    "experiments/protocols/research_cycle_queue_v1.json",
+    "experiments/baselines/baseline_manifest.json"
+  ],
+  "report": "docs/reproducibility/research-hypothesis-registry.md",
+  "recommended_commands": [
+    "python scripts/inspect_research_hypotheses.py --list",
+    "python scripts/inspect_research_hypotheses.py --axis metaheuristics",
+    "python scripts/inspect_research_hypotheses.py --queued-cycle next_metaheuristic_experiment",
+    "python scripts/inspect_next_session_preflight.py",
+    "python scripts/validate_reproducibility_hygiene.py --include-csv --json"
+  ],
+  "required_phases": [
+    {
+      "name": "candidate_selection",
+      "required": true,
+      "minimum_evidence": [
+        "one candidate_id selected",
+        "claim_status_before_execution remains hypothesis",
+        "axis gate and queued cycle inspected",
+        "required controls or exact-anchor policy recorded"
+      ]
+    },
+    {
+      "name": "cycle_record_refresh",
+      "required": true,
+      "minimum_evidence": [
+        "research-cycle record states the selected hypothesis",
+        "failure mode and falsification signal are explicit",
+        "validation set and seed or deterministic policy are recorded",
+        "planned outputs and metrics match the experiment metrics contract"
+      ]
+    },
+    {
+      "name": "local_evidence_before_interpretation",
+      "required": true,
+      "minimum_evidence": [
+        "non-Euclidean exact-anchored smoke where feasible",
+        "raw, summary, and pairwise outputs for stochastic comparisons",
+        "focused tests for parser, evaluator, move, or operator semantics",
+        "report written before any promotion beyond hypothesis"
+      ]
+    }
+  ],
+  "hypotheses": [
+    {
+      "candidate_id": "mh_gvns_route_segment_order",
+      "short_name": "GVNS route-segment ordering",
+      "axis": "metaheuristics",
+      "queued_cycle": "next_metaheuristic_experiment",
+      "required_gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "literature_cluster": "ILS and VNS",
+      "literature_basis": ["direct_source_14", "adjacent_source_35", "adjacent_source_37"],
+      "direct_benchmark_priority": "P2",
+      "claim_status_before_execution": "hypothesis",
+      "planned_result_evidence_label": "diagnostic_evidence",
+      "local_hypothesis": "A GVNS-style ordering of route, segment, and car-reassignment neighborhoods can reduce exact gaps under the same hard solution_cost_calls budget.",
+      "representation_or_move": "Hamiltonian route plus rental-segment labels; neighborhood schedule alternates route moves, segment-boundary moves, and car reassignment.",
+      "first_local_artifact": "refresh docs/reproducibility/research-cycle-next-metaheuristic-experiment.md for this candidate_id",
+      "required_controls": ["ils_p2_block_default", "grasp_rcl2_lsp1", "memetic_p50_lp1"],
+      "minimum_local_evidence": [
+        "three-instance non-Euclidean exact-anchored smoke",
+        "paired comparison against all required controls",
+        "hard solution_cost_calls accounting",
+        "no promotion without broader non-Euclidean confirmation"
+      ],
+      "failure_mode": "Mean and median exact gaps degrade against ils_p2_block_default, or neighborhood sequencing increases over-budget runs.",
+      "next_command": "python scripts/inspect_research_hypotheses.py --candidate-id mh_gvns_route_segment_order",
+      "forbidden_claims": [
+        "Do not claim GVNS is a new baseline from this registry row.",
+        "Do not claim transfer to Euclidean instances.",
+        "Do not compare to literature values before direct benchmark extraction."
+      ]
+    },
+    {
+      "candidate_id": "mh_grasp_car_aware_construction",
+      "short_name": "GRASP car-aware construction",
+      "axis": "metaheuristics",
+      "queued_cycle": "next_metaheuristic_experiment",
+      "required_gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "literature_cluster": "GRASP plus VND/VNS construction",
+      "literature_basis": ["direct_source_8", "direct_source_9", "direct_source_10", "direct_source_16", "adjacent_source_30"],
+      "direct_benchmark_priority": "P2",
+      "claim_status_before_execution": "hypothesis",
+      "planned_result_evidence_label": "diagnostic_evidence",
+      "local_hypothesis": "A construction phase that scores city insertion jointly with feasible car and return-point consequences can improve initial solution quality or reduce repair overhead.",
+      "representation_or_move": "Greedy-randomized route construction with marginal rental-segment and return-fee lookahead.",
+      "first_local_artifact": "candidate configuration emitted by scripts/inspect_research_cycle_queue.py with a hard-budget smoke template",
+      "required_controls": ["ils_p2_block_default", "grasp_rcl2_lsp1", "memetic_p50_lp1"],
+      "minimum_local_evidence": [
+        "raw, by-instance, summary, and pairwise CSVs",
+        "equal solution_cost_calls budget against current controls",
+        "exact references enabled where feasible"
+      ],
+      "failure_mode": "Initial-cost gains vanish after local search or paired exact gaps degrade against grasp_rcl2_lsp1.",
+      "next_command": "python scripts/inspect_research_hypotheses.py --candidate-id mh_grasp_car_aware_construction",
+      "forbidden_claims": [
+        "Do not claim construction quality proves final heuristic quality.",
+        "Do not use adjacent hybrid-taxonomy sources as CaRS performance evidence.",
+        "Do not promote a parameter variant without paired outputs."
+      ]
+    },
+    {
+      "candidate_id": "mh_matheuristic_segment_repair",
+      "short_name": "Exact segment-repair intensification",
+      "axis": "metaheuristics",
+      "queued_cycle": "",
+      "required_gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "literature_cluster": "Matheuristic repair",
+      "literature_basis": ["direct_source_18", "direct_source_11", "direct_source_17"],
+      "direct_benchmark_priority": "P2",
+      "claim_status_before_execution": "hypothesis",
+      "planned_result_evidence_label": "diagnostic_evidence",
+      "local_hypothesis": "A fixed-route or subroute exact repair can improve heuristic solutions if its evaluation cost is charged consistently.",
+      "representation_or_move": "Heuristic wrapper calls exact reoptimization for a fixed route, subroute, or rental-segment block.",
+      "first_local_artifact": "repair accounting note plus no-repair ablation protocol before integration",
+      "required_controls": ["ils_p2_block_default", "no_repair_or_no_dp_ablation_control"],
+      "minimum_local_evidence": [
+        "explicit solution_cost_calls accounting for repair calls",
+        "paired ablation isolating the repair component",
+        "exact-reference policy before exact-gap reporting"
+      ],
+      "failure_mode": "Wrapper improvements disappear when repair cost is charged, or the no-repair ablation explains the observed effect.",
+      "next_command": "python scripts/inspect_research_hypotheses.py --candidate-id mh_matheuristic_segment_repair",
+      "forbidden_claims": [
+        "Do not claim repair superiority without a no-repair ablation.",
+        "Do not count solver or DP work as free heuristic work.",
+        "Do not report exact gaps from heuristic-only rows."
+      ]
+    },
+    {
+      "candidate_id": "mh_aco_city_car_pheromone",
+      "short_name": "ACO city-car pheromone",
+      "axis": "metaheuristics",
+      "queued_cycle": "",
+      "required_gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "literature_cluster": "ACO",
+      "literature_basis": ["direct_source_19", "adjacent_source_33", "adjacent_source_34"],
+      "direct_benchmark_priority": "P2",
+      "claim_status_before_execution": "hypothesis",
+      "planned_result_evidence_label": "diagnostic_evidence",
+      "local_hypothesis": "Pheromone over city-car or city-segment transitions may diversify construction beyond current GRASP without changing SBPO-compatible semantics.",
+      "representation_or_move": "Probabilistic construction state includes current city, candidate next city, chosen car, and segment-continuation state.",
+      "first_local_artifact": "ACO representation and pheromone-state design note before code",
+      "required_controls": ["grasp_rcl2_lsp1", "ils_p2_block_default", "memetic_p50_lp1"],
+      "minimum_local_evidence": [
+        "fixed seed policy",
+        "construction traceability",
+        "exact-anchored smoke before any broader comparison",
+        "pairwise comparison against current controls"
+      ],
+      "failure_mode": "Pheromone state is too sparse for small exact-known instances or collapses to GRASP-like behavior without quality gains.",
+      "next_command": "python scripts/inspect_research_hypotheses.py --candidate-id mh_aco_city_car_pheromone",
+      "forbidden_claims": [
+        "Do not treat ACO literature as local performance evidence.",
+        "Do not skip the representation note.",
+        "Do not claim immediate queue priority over already queued cycles."
+      ]
+    },
+    {
+      "candidate_id": "mh_parameter_racing_confirmation",
+      "short_name": "Parameter racing with confirmation",
+      "axis": "metaheuristics",
+      "queued_cycle": "",
+      "required_gate": "docs/reproducibility/metaheuristic-experiment-gate.md",
+      "literature_cluster": "Automatic configuration",
+      "literature_basis": ["adjacent_source_36"],
+      "direct_benchmark_priority": "not_applicable_adjacent_only",
+      "claim_status_before_execution": "hypothesis",
+      "planned_result_evidence_label": "diagnostic_evidence",
+      "local_hypothesis": "A racing or tuning protocol can improve parameters after a candidate family is frozen, provided tuning and confirmation instances are separated.",
+      "representation_or_move": "Train/confirmation split over existing candidate configuration parameters; no new evaluator semantics.",
+      "first_local_artifact": "tuning protocol with fixed candidate family and held-out confirmation policy",
+      "required_controls": ["frozen_current_controls", "frozen_candidate_family"],
+      "minimum_local_evidence": [
+        "separate tuning and confirmation sets",
+        "non-Euclidean exact-known confirmation instances",
+        "fixed seed and budget policy",
+        "no baseline promotion from tuning-only evidence"
+      ],
+      "failure_mode": "Tuned parameters improve only the training set or fail to improve paired confirmation gaps against frozen controls.",
+      "next_command": "python scripts/inspect_research_hypotheses.py --candidate-id mh_parameter_racing_confirmation",
+      "forbidden_claims": [
+        "Do not tune before the candidate family is frozen.",
+        "Do not promote tuning-only evidence to a baseline.",
+        "Do not use adjacent configuration literature as CaRS performance evidence."
+      ]
+    },
+    {
+      "candidate_id": "ls_segment_boundary_shift",
+      "short_name": "Segment boundary shift",
+      "axis": "local_search",
+      "queued_cycle": "local_search_move_ablation_next",
+      "required_gate": "docs/reproducibility/local-search-move-ablation-gate.md",
+      "literature_cluster": "Segment-aware local search",
+      "literature_basis": ["direct_source_11", "direct_source_15", "direct_source_17"],
+      "direct_benchmark_priority": "P1",
+      "claim_status_before_execution": "hypothesis",
+      "planned_result_evidence_label": "diagnostic_evidence",
+      "local_hypothesis": "Moving a rental-segment boundary to the previous or next feasible return city can reduce return cost without changing the route.",
+      "representation_or_move": "Fixed route; shift one segment end point by one feasible boundary and reassign affected edge-car labels.",
+      "first_local_artifact": "one named move definition plus toy-instance tests",
+      "required_controls": ["local_search_no_new_move_control"],
+      "minimum_local_evidence": [
+        "unit tests for improvement, no-op, and infeasible or repaired cases",
+        "isolated non-Euclidean smoke before integration",
+        "pairwise output if compared against a control"
+      ],
+      "failure_mode": "Boundary shifts mostly create infeasible returns or produce no improvement after fixed-route reoptimization.",
+      "next_command": "python scripts/inspect_research_hypotheses.py --candidate-id ls_segment_boundary_shift",
+      "forbidden_claims": [
+        "Do not claim value inside ILS or GRASP until an integration cycle exists.",
+        "Do not change SBPO-compatible return-city semantics.",
+        "Do not report exact gaps without exact references."
+      ]
+    },
+    {
+      "candidate_id": "ls_two_opt_segment_reopt",
+      "short_name": "2-opt plus segment reoptimization",
+      "axis": "local_search",
+      "queued_cycle": "local_search_move_ablation_next",
+      "required_gate": "docs/reproducibility/local-search-move-ablation-gate.md",
+      "literature_cluster": "Segment-aware local search",
+      "literature_basis": ["direct_source_11", "direct_source_15", "direct_source_17"],
+      "direct_benchmark_priority": "P1",
+      "claim_status_before_execution": "hypothesis",
+      "planned_result_evidence_label": "diagnostic_evidence",
+      "local_hypothesis": "A route 2-opt move followed by fixed-route segment reoptimization can find route-car improvements missed by route-only or segment-only moves.",
+      "representation_or_move": "Reverse one route subsequence, then reoptimize car and segment assignments for the changed route under the existing evaluator.",
+      "first_local_artifact": "toy-instance tests for route reversal, no-op, and repaired segment assignments",
+      "required_controls": ["local_search_no_new_move_control"],
+      "minimum_local_evidence": [
+        "focused tests for route and segment feasibility",
+        "isolated exact-anchored ablation up to 12-city non-Euclidean instances",
+        "separate report before metaheuristic integration"
+      ],
+      "failure_mode": "The added segment reoptimization consumes budget without improving paired exact gaps against the no-new-move control.",
+      "next_command": "python scripts/inspect_research_hypotheses.py --candidate-id ls_two_opt_segment_reopt",
+      "forbidden_claims": [
+        "Do not count fixed-route DP work as free.",
+        "Do not infer value for stochastic metaheuristics from isolated move tests.",
+        "Do not alter the default evaluator semantics."
+      ]
+    },
+    {
+      "candidate_id": "var_topology_dependent_return_costs",
+      "short_name": "Topology-dependent return costs",
+      "axis": "problem_variations",
+      "queued_cycle": "next_formal_variation",
+      "required_gate": "docs/reproducibility/problem-variation-formalization-gate.md",
+      "literature_cluster": "Problem variations",
+      "literature_basis": ["direct_source_21"],
+      "direct_benchmark_priority": "P0",
+      "claim_status_before_execution": "hypothesis",
+      "planned_result_evidence_label": "new_variant_model_scaffold",
+      "local_hypothesis": "Replacing index-based or fixed return costs with topology-dependent return costs can be formalized while preserving the default SBPO-compatible evaluator.",
+      "representation_or_move": "Variation adds a return-cost matrix or return-cost callback independent of travel-edge costs.",
+      "first_local_artifact": "new docs/theory/ variation document before parser or evaluator changes",
+      "required_controls": ["variation-specific exact anchors before heuristic controls"],
+      "minimum_local_evidence": [
+        "theory document",
+        "input contract",
+        "evaluator tests for valid and invalid toy cases",
+        "small exact anchors before heuristic adaptation"
+      ],
+      "failure_mode": "Return-cost semantics cannot be separated cleanly from default SBPO-compatible costs or toy exact anchors become ambiguous.",
+      "next_command": "python scripts/inspect_research_hypotheses.py --candidate-id var_topology_dependent_return_costs",
+      "forbidden_claims": [
+        "Do not label changed-semantics results as SBPO 2025 reproduction.",
+        "Do not modify default parser or evaluator behavior without regression tests.",
+        "Do not run heuristics before exact anchors exist."
+      ]
+    },
+    {
+      "candidate_id": "var_limited_fleet_by_car_type",
+      "short_name": "Limited fleet by car type",
+      "axis": "problem_variations",
+      "queued_cycle": "next_formal_variation",
+      "required_gate": "docs/reproducibility/problem-variation-formalization-gate.md",
+      "literature_cluster": "Problem variations",
+      "literature_basis": ["direct_source_6", "direct_source_7"],
+      "direct_benchmark_priority": "P3",
+      "claim_status_before_execution": "hypothesis",
+      "planned_result_evidence_label": "new_variant_model_scaffold",
+      "local_hypothesis": "A limited-fleet restriction by car type can be introduced as a changed-semantics CaRS variant if feasibility and exact anchors are specified before heuristics.",
+      "representation_or_move": "Variation adds per-car-type availability counts over simultaneous or total rentals, with explicit reuse semantics.",
+      "first_local_artifact": "formal reuse and fleet-capacity semantics under docs/theory/",
+      "required_controls": ["variation-specific exact anchors before heuristic controls"],
+      "minimum_local_evidence": [
+        "capacity semantics and feasibility rules",
+        "toy parser/evaluator tests",
+        "exact anchors for small non-Euclidean cases",
+        "heuristic adaptation only after scaffold evidence"
+      ],
+      "failure_mode": "Fleet-cap semantics conflict with the current segment-reuse assumption or require a state model too large for small exact anchors.",
+      "next_command": "python scripts/inspect_research_hypotheses.py --candidate-id var_limited_fleet_by_car_type",
+      "forbidden_claims": [
+        "Do not treat fleet-limited outputs as default CaRS results.",
+        "Do not skip feasibility tests for repeated car rental.",
+        "Do not compare changed-semantics gaps to SBPO tables."
+      ]
+    },
+    {
+      "candidate_id": "var_passenger_cost_sharing",
+      "short_name": "Passenger cost sharing",
+      "axis": "problem_variations",
+      "queued_cycle": "",
+      "required_gate": "docs/reproducibility/problem-variation-formalization-gate.md",
+      "literature_cluster": "Problem variations",
+      "literature_basis": ["direct_source_12", "direct_source_13"],
+      "direct_benchmark_priority": "P3",
+      "claim_status_before_execution": "hypothesis",
+      "planned_result_evidence_label": "new_variant_model_scaffold",
+      "local_hypothesis": "Passenger or cost-sharing constraints can be studied after simpler return-cost and availability variants stabilize.",
+      "representation_or_move": "Variation augments route and rental segments with passenger assignment or shared-cost state.",
+      "first_local_artifact": "scope note that separates passenger semantics from default SBPO-compatible reproduction",
+      "required_controls": ["variation-specific exact anchors before heuristic controls"],
+      "minimum_local_evidence": [
+        "formal objective and passenger feasibility rules",
+        "small toy instances",
+        "exact anchors before heuristic adaptation",
+        "separate changed-semantics report"
+      ],
+      "failure_mode": "Passenger assignment dominates the original CaRS structure and requires a different benchmark platform before local heuristics are meaningful.",
+      "next_command": "python scripts/inspect_research_hypotheses.py --candidate-id var_passenger_cost_sharing",
+      "forbidden_claims": [
+        "Do not open this before simpler queued variations unless explicitly chosen.",
+        "Do not label passenger results as SBPO 2025 reproduction.",
+        "Do not infer passenger performance from default CaRS controls."
+      ]
+    }
+  ],
+  "selection_policy": {
+    "default_rule": "Prefer one queued candidate at a time; start with non-Euclidean exact-anchored smoke or toy exact anchors before broader runs.",
+    "queued_cycle_priority": [
+      "next_metaheuristic_experiment",
+      "local_search_move_ablation_next",
+      "next_formal_variation"
+    ],
+    "tie_breakers": [
+      "candidate has direct CaRS/TCRP source support",
+      "candidate can reuse existing evaluator and controls",
+      "candidate has a focused unit-test path",
+      "candidate does not depend on unresolved Euclidean semantics"
+    ]
+  },
+  "forbidden_claims": [
+    "Do not claim this registry is an experiment result.",
+    "Do not claim a hypothesis is validated until local outputs, tests, analysis, and report exist.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not promote a heuristic baseline from literature support alone.",
+    "Do not label changed-variation results as SBPO 2025 reproduction.",
+    "Do not report exact gaps from heuristic-only evidence."
+  ]
+}

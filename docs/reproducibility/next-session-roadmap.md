@@ -40,6 +40,7 @@ Do not claim full Euclidean reproduction until one of these is available:
 | Direct benchmark extraction queue | `diagnostic_evidence` | `docs/literature/direct-benchmark-extraction-protocol.md` |
 | Direct benchmark extraction template | `diagnostic_evidence` | `docs/literature/direct-benchmark-extraction-template.csv` |
 | Literature-to-experiment traceability | `diagnostic_evidence` | `docs/literature/literature-to-experiment-traceability.md` |
+| Research hypothesis registry | `diagnostic_evidence`; rows remain `hypothesis` before execution | `docs/reproducibility/research-hypothesis-registry.md` |
 | Reproducibility status | `validated_reproduction` and `diagnostic_evidence` | `docs/reproducibility/reproducibility-artifact-index.md` |
 | Platform readiness boundary | `diagnostic_evidence` | `docs/reproducibility/research-platform-readiness-audit.md` |
 | Reproducibility hygiene validator | `diagnostic_evidence` | `docs/reproducibility/reproducibility-hygiene-validator-report.md` |
@@ -1003,6 +1004,14 @@ Run this checklist before implementing a new CaRS algorithmic contribution:
    with `python scripts/inspect_direct_benchmark_extraction.py --list` or a
    priority filter; this is an extraction task list, not extracted benchmark
    evidence.
+   Before refreshing the cycle record, inspect the research hypothesis registry
+   with `python scripts/inspect_research_hypotheses.py --list`, or narrow it by
+   `--axis`, `--queued-cycle`, `--cluster`, or `--candidate-id`. Record one
+   explicit `candidate_id` from
+   `docs/reproducibility/research-hypothesis-registry.md`; registry rows use
+   `work_units_kind=research_hypothesis_rows`, are backed by
+   `experiments/protocols/research_hypothesis_registry_v1.json`, and remain
+   `hypothesis` until local outputs, analysis, tests, and a report exist.
 5. Create or update a research-cycle record with
    `scripts/create_research_cycle_record.py` or start from
    `docs/reproducibility/research-cycle-record-template.md`; its

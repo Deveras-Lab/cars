@@ -209,11 +209,16 @@ The direct CaRS/TCRP benchmark-extraction queue is
 `docs/literature/direct-benchmark-extraction-protocol.md`, with the template in
 `docs/literature/direct-benchmark-extraction-template.csv`; it keeps benchmark
 details as `not_extracted` until full-text evidence locations exist.
+The research-hypothesis registry is
+`docs/reproducibility/research-hypothesis-registry.md`, backed by
+`experiments/protocols/research_hypothesis_registry_v1.json`; it names
+candidate hypotheses by axis, queue, gate, controls, failure mode, and minimum
+local evidence without treating them as validated algorithmic results.
 Start a new research session with
 `python scripts/inspect_next_session_preflight.py`; it aggregates platform
 readiness, queue priority, starter-record readiness, literature handoffs, next
-commands, direct benchmark-extraction queue status, and anti-claims without
-running experiments.
+commands, direct benchmark-extraction queue status, research-hypothesis
+registry status, and anti-claims without running experiments.
 For a selected metaheuristic candidate, pass `--candidate-algorithm` and
 `--candidate-config` to emit exact-anchored smoke and pairwise command
 templates; these remain planning templates until explicitly executed and
@@ -229,6 +234,9 @@ must be narrowed to one execution record.
 Use `python scripts/inspect_direct_benchmark_extraction.py --priority P1` to
 inspect the direct-source benchmark extraction queue before using literature
 comparisons to refine local baseline or semantics hypotheses.
+Use `python scripts/inspect_research_hypotheses.py --queued-cycle next_metaheuristic_experiment`
+to narrow the next queued cycle to one explicit `candidate_id` before refreshing
+its research-cycle record.
 
 ## Research Extension Protocol
 
@@ -254,6 +262,12 @@ The current ordered starter queue can be inspected with
 the same inspector can emit the exact smoke and pairwise command templates with
 `--candidate-algorithm` and `--candidate-config`, using the queue
 `execution_template`.
+The hypothesis backlog can be inspected with
+`python scripts/inspect_research_hypotheses.py --list`, or filtered by
+`--axis`, `--queued-cycle`, `--cluster`, or `--candidate-id`. Registry rows are
+planning rows with `work_units_kind=research_hypothesis_rows`; they remain
+`hypothesis` until the matching local protocol, outputs, analysis, tests, and
+report exist.
 New experiment tables and reports should also follow the minimum metrics
 contract in `docs/reproducibility/experiment-metrics-contract.md`, with the
 machine-readable protocol

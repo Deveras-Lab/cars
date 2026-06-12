@@ -18,6 +18,7 @@ if str(SCRIPT_DIR) not in sys.path:
 import check_research_cycle_readiness as record_readiness
 import inspect_direct_benchmark_extraction as direct_benchmark_extraction
 import inspect_literature_traceability as literature_traceability
+import inspect_research_hypotheses as research_hypotheses
 import inspect_research_cycle_queue as queue_inspector
 
 
@@ -84,6 +85,17 @@ def build_payload(
         direct_benchmark_protocol,
         direct_benchmark_rows,
     )
+    hypothesis_queued_cycle = cycle_label
+    if not hypothesis_queued_cycle and not axis and not literature_cluster and cycles:
+        hypothesis_queued_cycle = str(cycles[0].get("cycle_label", "")).strip() or None
+    hypothesis_protocol = research_hypotheses.load_protocol(root)
+    hypothesis_payload = research_hypotheses.build_payload(
+        root,
+        hypothesis_protocol,
+        axis=axis,
+        queued_cycle=hypothesis_queued_cycle,
+        cluster=literature_cluster,
+    )
 
     cycle_readiness = [_cycle_readiness(root, cycle) for cycle in cycles]
     path_status = _merged_path_status(
@@ -92,12 +104,15 @@ def build_payload(
         queue_payload,
         literature_payload,
         direct_benchmark_payload,
+        hypothesis_payload,
         cycle_readiness,
     )
     next_commands = _next_commands(
         queue_payload,
         cycle_readiness,
         literature_cluster,
+        axis=axis,
+        cycle_label=cycle_label,
         candidate_algorithm=candidate_algorithm,
         candidate_config=candidate_config,
     )
@@ -106,6 +121,8 @@ def build_payload(
         queue_payload,
         cycle_readiness,
         literature_cluster,
+        axis=axis,
+        cycle_label=cycle_label,
         candidate_algorithm=candidate_algorithm,
         candidate_config=candidate_config,
     )
@@ -124,6 +141,7 @@ def build_payload(
             queue_payload,
             literature_payload,
             direct_benchmark_payload,
+            hypothesis_payload,
             cycle_readiness,
         ),
         "scientific_boundary": _scientific_boundary(readiness),
@@ -133,6 +151,7 @@ def build_payload(
         "cycle_readiness": cycle_readiness,
         "literature_summary": _literature_summary(literature_payload),
         "direct_benchmark_summary": _direct_benchmark_summary(direct_benchmark_payload),
+        "hypothesis_summary": _hypothesis_summary(hypothesis_payload),
         "commands": command_catalog,
         "next_commands": next_commands,
         "path_status": path_status,
@@ -273,6 +292,7 @@ def _evidence_scope(
     queue_payload: dict[str, Any],
     literature_payload: dict[str, Any],
     direct_benchmark_payload: dict[str, Any],
+    hypothesis_payload: dict[str, Any],
     cycle_readiness: list[dict[str, Any]],
 ) -> dict[str, Any]:
     files = [
@@ -283,6 +303,7 @@ def _evidence_scope(
     files.extend(str(path) for path in queue_payload.get("path_status", {}))
     files.extend(str(path) for path in literature_payload.get("path_status", {}))
     files.extend(str(path) for path in direct_benchmark_payload.get("path_status", {}))
+    files.extend(str(path) for path in hypothesis_payload.get("path_status", {}))
     files.extend(str(cycle.get("starter_record", "")) for cycle in cycle_readiness)
     scripts = [
         "scripts/inspect_next_session_preflight.py",
@@ -290,6 +311,7 @@ def _evidence_scope(
         "scripts/check_research_cycle_readiness.py",
         "scripts/inspect_literature_traceability.py",
         "scripts/inspect_direct_benchmark_extraction.py",
+        "scripts/inspect_research_hypotheses.py",
     ]
     return {
         "files_read": [path for path in dict.fromkeys(files) if path],
@@ -346,11 +368,68 @@ def _direct_benchmark_summary(direct_benchmark_payload: dict[str, Any]) -> dict[
     }
 
 
+def _hypothesis_summary(hypothesis_payload: dict[str, Any]) -> dict[str, Any]:
+    summary = hypothesis_payload.get("summary", {})
+    selected = []
+    for row in hypothesis_payload.get("selected_hypotheses", []):
+        if not isinstance(row, dict):
+            continue
+        selected.append(
+            {
+                "candidate_id": row.get("candidate_id"),
+                "axis": row.get("axis"),
+                "queued_cycle": row.get("queued_cycle"),
+                "queue_binding": row.get("queue_binding"),
+                "claim_status_before_execution": row.get("claim_status_before_execution"),
+                "planned_result_evidence_label": row.get("planned_result_evidence_label"),
+                "literature_cluster": row.get("literature_cluster"),
+                "required_gate": row.get("required_gate"),
+                "next_command": row.get("next_command"),
+            }
+        )
+    return {
+        "protocol_label": hypothesis_payload.get("protocol_label"),
+        "evidence_label": hypothesis_payload.get("evidence_label"),
+        "work_units_kind": hypothesis_payload.get("work_units_kind"),
+        "selected_hypothesis_count": hypothesis_payload.get("selected_hypothesis_count"),
+        "selected_hypotheses": selected,
+        "total_hypotheses": summary.get("total_hypotheses") if isinstance(summary, dict) else None,
+        "by_axis": summary.get("by_axis", {}) if isinstance(summary, dict) else {},
+        "by_status": summary.get("by_status", {}) if isinstance(summary, dict) else {},
+        "queued_cycle_counts": summary.get("queued_cycle_counts", {}) if isinstance(summary, dict) else {},
+        "selected_queued_cycle_counts": (
+            summary.get("selected_queued_cycle_counts", {}) if isinstance(summary, dict) else {}
+        ),
+        "contested_queued_cycles": (
+            summary.get("contested_queued_cycles", {}) if isinstance(summary, dict) else {}
+        ),
+        "evidence_boundary": hypothesis_payload.get("evidence_boundary"),
+        "recommended_command": "python scripts/inspect_research_hypotheses.py --list",
+    }
+
+
+def _hypothesis_command(
+    *,
+    axis: str | None = None,
+    cycle_label: str | None = None,
+    literature_cluster: str | None = None,
+) -> str:
+    if literature_cluster:
+        return f"python scripts/inspect_research_hypotheses.py --cluster {json.dumps(literature_cluster)}"
+    if cycle_label:
+        return f"python scripts/inspect_research_hypotheses.py --queued-cycle {cycle_label}"
+    if axis:
+        return f"python scripts/inspect_research_hypotheses.py --axis {axis}"
+    return "python scripts/inspect_research_hypotheses.py --list"
+
+
 def _command_catalog(
     queue_payload: dict[str, Any],
     cycle_readiness: list[dict[str, Any]],
     literature_cluster: str | None,
     *,
+    axis: str | None = None,
+    cycle_label: str | None = None,
     candidate_algorithm: str | None = None,
     candidate_config: str | None = None,
 ) -> dict[str, Any]:
@@ -359,7 +438,8 @@ def _command_catalog(
         if isinstance(cycle, dict)
     ]
     selected_cycle = selected_cycles[0] if selected_cycles else {}
-    cycle_label = str(selected_cycle.get("cycle_label", "")).strip()
+    selected_cycle_label = str(selected_cycle.get("cycle_label", "")).strip()
+    cycle_label = cycle_label or selected_cycle_label
     starter = str(cycle_readiness[0].get("starter_record", "")).strip() if cycle_readiness else ""
     focused_tests: list[str] = []
     for cycle in selected_cycles:
@@ -400,6 +480,10 @@ def _command_catalog(
         "inspect_direct_benchmark_extraction": {
             "command": "python scripts/inspect_direct_benchmark_extraction.py --list",
             "source": "scripts/inspect_direct_benchmark_extraction.py",
+        },
+        "inspect_research_hypotheses": {
+            "command": _hypothesis_command(axis=axis, cycle_label=cycle_label, literature_cluster=literature_cluster),
+            "source": "scripts/inspect_research_hypotheses.py",
         },
         "create_record_dry_run": {
             "command": str(selected_cycle.get("record_command", "")),
@@ -449,6 +533,7 @@ def _merged_path_status(
     queue_payload: dict[str, Any],
     literature_payload: dict[str, Any],
     direct_benchmark_payload: dict[str, Any],
+    hypothesis_payload: dict[str, Any],
     cycle_readiness: list[dict[str, Any]],
 ) -> dict[str, bool]:
     paths: dict[str, bool] = {
@@ -460,6 +545,8 @@ def _merged_path_status(
     for path, exists in literature_payload.get("path_status", {}).items():
         paths[str(path)] = bool(exists)
     for path, exists in direct_benchmark_payload.get("path_status", {}).items():
+        paths[str(path)] = bool(exists)
+    for path, exists in hypothesis_payload.get("path_status", {}).items():
         paths[str(path)] = bool(exists)
     for cycle in cycle_readiness:
         starter = str(cycle.get("starter_record", "")).strip()
@@ -473,6 +560,8 @@ def _next_commands(
     cycle_readiness: list[dict[str, Any]],
     literature_cluster: str | None,
     *,
+    axis: str | None = None,
+    cycle_label: str | None = None,
     candidate_algorithm: str | None = None,
     candidate_config: str | None = None,
 ) -> list[str]:
@@ -481,9 +570,15 @@ def _next_commands(
         "python scripts/inspect_next_session_preflight.py",
         "python scripts/inspect_literature_traceability.py --list",
         "python scripts/inspect_direct_benchmark_extraction.py --list",
+        "python scripts/inspect_research_hypotheses.py --list",
     ]
     if literature_cluster:
         commands.append(f"python scripts/inspect_literature_traceability.py --cluster {json.dumps(literature_cluster)}")
+        commands.append(f"python scripts/inspect_research_hypotheses.py --cluster {json.dumps(literature_cluster)}")
+    elif cycle_label:
+        commands.append(f"python scripts/inspect_research_hypotheses.py --queued-cycle {cycle_label}")
+    elif axis:
+        commands.append(f"python scripts/inspect_research_hypotheses.py --axis {axis}")
     selected_cycles = queue_payload.get("selected_cycles", [])
     if selected_cycles and isinstance(selected_cycles[0], dict):
         cycle = selected_cycles[0]
@@ -501,6 +596,7 @@ def _next_commands(
                     ]
                 )
             commands.append(inspect_command)
+            commands.append(f"python scripts/inspect_research_hypotheses.py --queued-cycle {label}")
         record_command = str(cycle.get("record_command", "")).strip()
         if record_command:
             commands.append(record_command)
@@ -631,6 +727,29 @@ def format_human(payload: dict[str, Any]) -> str:
                 f"- boundary: {direct_benchmark.get('evidence_boundary')}",
             ]
         )
+    hypotheses = payload.get("hypothesis_summary", {})
+    if isinstance(hypotheses, dict):
+        lines.extend(
+            [
+                "",
+                "Research hypothesis registry:",
+                f"- protocol: {hypotheses.get('protocol_label')}",
+                f"- total hypotheses: {hypotheses.get('total_hypotheses')}",
+                f"- selected hypotheses: {hypotheses.get('selected_hypothesis_count')}",
+                f"- by axis: {json.dumps(hypotheses.get('by_axis', {}), sort_keys=True)}",
+                f"- selected queues: {json.dumps(hypotheses.get('selected_queued_cycle_counts', {}), sort_keys=True)}",
+                f"- status counts: {json.dumps(hypotheses.get('by_status', {}), sort_keys=True)}",
+                f"- boundary: {hypotheses.get('evidence_boundary')}",
+            ]
+        )
+        contested = hypotheses.get("contested_queued_cycles", {})
+        if contested:
+            lines.append(f"- contested queued cycles: {json.dumps(contested, sort_keys=True)}")
+        for row in hypotheses.get("selected_hypotheses", []):
+            lines.append(
+                f"  - {row.get('candidate_id')} -> {row.get('axis')} "
+                f"({row.get('claim_status_before_execution')})"
+            )
     lines.append("")
     missing_paths = payload["missing_paths"]
     if missing_paths:
@@ -644,6 +763,7 @@ def format_human(payload: dict[str, Any]) -> str:
         "inspect_queue",
         "inspect_literature_cluster",
         "inspect_direct_benchmark_extraction",
+        "inspect_research_hypotheses",
         "create_record_dry_run",
         "check_record_readiness",
         "hygiene_validator",

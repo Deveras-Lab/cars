@@ -48,6 +48,7 @@ ALLOWED_PROTOCOL_STATUSES = {
 ALLOWED_WORK_UNITS_KINDS = {
     "dp_states",
     "literature_source_rows",
+    "research_hypothesis_rows",
     "solution_cost_calls",
 }
 

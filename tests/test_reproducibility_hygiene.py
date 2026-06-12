@@ -977,6 +977,32 @@ class ReproducibilityHygieneTests(unittest.TestCase):
 
         self.assertEqual(issues, [])
 
+    def test_protocol_contract_accepts_research_hypothesis_rows_work_unit(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            protocol_path = root / "good.json"
+            protocol_path.write_text(
+                json.dumps(
+                    {
+                        "protocol_label": "hypothesis_registry",
+                        "date": "2026-06-12",
+                        "status": "active",
+                        "evidence_label": "diagnostic_evidence",
+                        "validation_track": {
+                            "instance_class": "noneuclidean",
+                            "euclidean_status": "excluded because unresolved",
+                        },
+                        "work_units_kind": "research_hypothesis_rows",
+                        "recommended_command": "python scripts/inspect_research_hypotheses.py --list",
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            issues = hygiene.validate_protocol_file(protocol_path, root)
+
+        self.assertEqual(issues, [])
+
     def test_protocol_contract_rejects_missing_required_metadata(self) -> None:
         with TemporaryDirectory() as directory:
             root = Path(directory)

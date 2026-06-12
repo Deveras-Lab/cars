@@ -32,8 +32,13 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("scripts/inspect_next_session_preflight.py", payload["evidence_scope"]["scripts_used"])
         self.assertIn("scripts/check_research_cycle_readiness.py", payload["evidence_scope"]["scripts_used"])
         self.assertIn("scripts/inspect_direct_benchmark_extraction.py", payload["evidence_scope"]["scripts_used"])
+        self.assertIn("scripts/inspect_research_hypotheses.py", payload["evidence_scope"]["scripts_used"])
         self.assertIn(
             "docs/literature/direct-benchmark-extraction-template.csv",
+            payload["evidence_scope"]["files_read"],
+        )
+        self.assertIn(
+            "docs/reproducibility/research-hypothesis-registry.md",
             payload["evidence_scope"]["files_read"],
         )
 
@@ -76,6 +81,20 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertEqual(direct_benchmark["priority_counts"], {"P0": 1, "P1": 3, "P2": 7, "P3": 4, "P4": 6})
         self.assertEqual(direct_benchmark["extraction_status_counts"], {"not_started": 21})
         self.assertIn("extraction queue", direct_benchmark["evidence_boundary"])
+        hypotheses = payload["hypothesis_summary"]
+        self.assertEqual(hypotheses["protocol_label"], "research_hypothesis_registry_v1")
+        self.assertEqual(hypotheses["work_units_kind"], "research_hypothesis_rows")
+        self.assertEqual(hypotheses["total_hypotheses"], 10)
+        self.assertEqual(hypotheses["selected_hypothesis_count"], 2)
+        self.assertEqual(hypotheses["by_status"], {"hypothesis": 10})
+        self.assertEqual(
+            {row["candidate_id"] for row in hypotheses["selected_hypotheses"]},
+            {
+                "mh_gvns_route_segment_order",
+                "mh_grasp_car_aware_construction",
+            },
+        )
+        self.assertIn("hypotheses only", hypotheses["evidence_boundary"])
         self.assertEqual(
             payload["commands"]["candidate_smoke"],
             None,
@@ -90,8 +109,17 @@ class NextSessionPreflightTests(unittest.TestCase):
                 for command in payload["next_commands"])
         )
         self.assertIn("python scripts/inspect_direct_benchmark_extraction.py --list", payload["next_commands"])
+        self.assertIn("python scripts/inspect_research_hypotheses.py --list", payload["next_commands"])
+        self.assertIn(
+            "python scripts/inspect_research_hypotheses.py --queued-cycle next_metaheuristic_experiment",
+            payload["next_commands"],
+        )
         self.assertIn(
             "inspect_direct_benchmark_extraction",
+            payload["commands"],
+        )
+        self.assertIn(
+            "inspect_research_hypotheses",
             payload["commands"],
         )
 
@@ -116,9 +144,18 @@ class NextSessionPreflightTests(unittest.TestCase):
             payload["literature_summary"]["portfolio_summary"]["clusters_by_queued_cycle"],
             {"local_search_move_ablation_next": ["Segment-aware local search"]},
         )
+        self.assertEqual(payload["hypothesis_summary"]["selected_hypothesis_count"], 2)
+        self.assertEqual(
+            {row["candidate_id"] for row in payload["hypothesis_summary"]["selected_hypotheses"]},
+            {"ls_segment_boundary_shift", "ls_two_opt_segment_reopt"},
+        )
         self.assertIn(
             "Segment-aware local search",
             payload["commands"]["inspect_literature_cluster"]["command"],
+        )
+        self.assertIn(
+            "Segment-aware local search",
+            payload["commands"]["inspect_research_hypotheses"]["command"],
         )
 
     def test_axis_filter_selects_problem_variation_cycle(self) -> None:
@@ -127,6 +164,7 @@ class NextSessionPreflightTests(unittest.TestCase):
         selected = payload["queue_summary"]["selected_cycles"]
         self.assertEqual([cycle["cycle_label"] for cycle in selected], ["next_formal_variation"])
         self.assertEqual(payload["cycle_readiness"][0]["axis"], "problem_variations")
+        self.assertEqual(payload["hypothesis_summary"]["selected_hypothesis_count"], 3)
         self.assertTrue(
             any("problem-variation-formalization-gate.md" in command for command in payload["next_commands"])
             or selected[0]["required_gate"].endswith("problem-variation-formalization-gate.md")
@@ -200,8 +238,10 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("method matrix: 38 rows", completed.stdout)
         self.assertIn("method matrix boundary:", completed.stdout)
         self.assertIn("Direct benchmark extraction:", completed.stdout)
+        self.assertIn("Research hypothesis registry:", completed.stdout)
         self.assertIn('"P1": 3', completed.stdout)
         self.assertIn('"problem_variations": 1', completed.stdout)
+        self.assertIn("var_topology_dependent_return_costs", completed.stdout)
         self.assertIn("Next commands:", completed.stdout)
         self.assertIn("Anti-claims:", completed.stdout)
         self.assertIn("Do not claim Euclidean reproduction is complete", completed.stdout)

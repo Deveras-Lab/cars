@@ -198,6 +198,8 @@ Date: 2026-06-12
   `docs/reproducibility/research-cycle-local-search-move-ablation-next.md`
 - Next formal variation starter cycle record:
   `docs/reproducibility/research-cycle-next-formal-variation.md`
+- Research hypothesis registry:
+  `docs/reproducibility/research-hypothesis-registry.md`
 - Next-session roadmap:
   `docs/reproducibility/next-session-roadmap.md`
 
@@ -314,6 +316,8 @@ Date: 2026-06-12
   `experiments/protocols/research_cycle_record_template_v1.json`
 - Research-cycle queue protocol:
   `experiments/protocols/research_cycle_queue_v1.json`
+- Research hypothesis registry protocol:
+  `experiments/protocols/research_hypothesis_registry_v1.json`
 - Baseline manifest with global controls and scoped variant comparators:
   `experiments/baselines/baseline_manifest.json`
 
@@ -423,6 +427,8 @@ Date: 2026-06-12
   `scripts/inspect_literature_traceability.py`
 - Direct benchmark extraction inspector:
   `scripts/inspect_direct_benchmark_extraction.py`
+- Research hypothesis registry inspector:
+  `scripts/inspect_research_hypotheses.py`
 - Reproducibility hygiene validator:
   `scripts/validate_reproducibility_hygiene.py`
 
@@ -474,6 +480,8 @@ Date: 2026-06-12
   `tests/test_literature_traceability_inspector.py`
 - Direct benchmark extraction tests:
   `tests/test_direct_benchmark_extraction.py`
+- Research hypothesis registry tests:
+  `tests/test_research_hypothesis_registry.py`
 - Local-search tests:
   `tests/test_local_search.py`
 - Memetic heuristic tests:

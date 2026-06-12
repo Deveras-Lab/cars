@@ -24,6 +24,11 @@ Evidence base:
   unavailable original artifacts.
 - `docs/literature/search-log.md`, which records the local targeted
   state-of-art search method and its limits.
+- `docs/reproducibility/research-hypothesis-registry.md`, which names concrete
+  candidate hypotheses by axis, gate, controls, and failure mode without
+  promoting them to validated results.
+- `experiments/protocols/research_hypothesis_registry_v1.json`, the
+  machine-readable version of that registry.
 - `docs/reproducibility/next-session-roadmap.md` and
   `experiments/protocols/research_cycle_queue_v1.json`, which define the
   current non-Euclidean, exact-anchored execution handoff.
@@ -151,6 +156,16 @@ python scripts/inspect_direct_benchmark_extraction.py --priority P1
 
 This inspector lists paper-level extraction tasks only. It does not extract
 papers and does not convert ledger-level source rows into performance evidence.
+
+After choosing a literature cluster, inspect the research hypothesis registry
+to select one explicit `candidate_id` before refreshing a cycle record:
+
+```bash
+python scripts/inspect_research_hypotheses.py --cluster "ILS and VNS"
+```
+
+Registry rows remain `hypothesis`; the inspector only narrows the planning
+handoff to a candidate, gate, controls, minimum evidence, and anti-claims.
 
 ## Limits
 
