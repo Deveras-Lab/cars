@@ -177,8 +177,9 @@ Observed status:
 
 ## Next Steps
 
-1. Run a six-instance `b600` confirmation for `grasp_vnd`, `ils`, and
-   `ils_return_cost`.
-2. If it remains competitive, test a mixed adaptive policy combining
-   `return_cost+regret` and the strongest route/block perturbations.
+1. Use the six-instance b600 confirmation in
+   `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-confirm-b600-report.md`
+   as the stronger evidence for `ils_return_cost`.
+2. Test budget sensitivity at 600 and 1200, then a mixed adaptive policy
+   combining `return_cost+regret` and the strongest route/block perturbations.
 3. Keep Euclidean work on the evidence-acquisition track only.

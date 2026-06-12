@@ -129,9 +129,9 @@ Observed status:
 
 ## Next Steps
 
-1. Confirm `ils_return_cost` against `grasp_vnd` at budget 600 on the same
-   six-instance protocol.
-2. If it survives, test a mixed policy combining `return_cost+regret` with the
-   strongest route/block perturbations.
-3. If the mixed policy survives, expand to the 17-instance exact-known
+1. Use `docs/reproducibility/topology-dependent-return-costs-ils-return-cost-confirm-b600-report.md`
+   as the confirmation evidence for `ils_return_cost`.
+2. Test budget sensitivity at 600 and 1200, then a mixed policy combining
+   `return_cost+regret` with the strongest route/block perturbations.
+3. If the candidate remains strong, expand to the 17-instance exact-known
    non-Euclidean set.

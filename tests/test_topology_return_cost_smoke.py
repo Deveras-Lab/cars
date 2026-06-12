@@ -156,6 +156,46 @@ class TopologyReturnCostSmokeScriptTests(unittest.TestCase):
             any("Do not promote ils_return_cost" in claim for claim in protocol["forbidden_claims"])
         )
 
+    def test_ils_return_cost_confirmation_protocol_preserves_candidate_boundaries(self) -> None:
+        protocol_path = (
+            ROOT
+            / "experiments"
+            / "protocols"
+            / "topology_return_cost_ils_return_cost_confirm_b600_v1.json"
+        )
+        with protocol_path.open(encoding="utf-8") as handle:
+            protocol = json.load(handle)
+
+        self.assertEqual(protocol["status"], "executed")
+        self.assertEqual(protocol["evidence_label_after_execution"], "new_variant_heuristic_result")
+        self.assertEqual(protocol["scientific_framing"]["benchmark_status"], "original_local_benchmark")
+        self.assertEqual(protocol["scientific_framing"]["relationship_to_sbpo2025"], "reference_and_inspiration_only")
+        self.assertEqual(protocol["validation_track"]["instance_class"], "noneuclidean")
+        self.assertEqual(protocol["validation_track"]["instances"], 6)
+        self.assertEqual(protocol["validation_track"]["max_cities"], 14)
+        self.assertEqual(protocol["validation_track"]["max_states"], 25_000_000)
+        self.assertEqual(protocol["runs_per_instance_scenario_heuristic"], 10)
+        self.assertEqual(protocol["budget"], 600)
+        self.assertEqual(protocol["work_units_kind"], "solution_cost_calls")
+        self.assertEqual(
+            {heuristic["algorithm"] for heuristic in protocol["heuristics"]},
+            {"grasp_vnd", "ils", "ils_return_cost"},
+        )
+        candidate = [
+            heuristic for heuristic in protocol["heuristics"]
+            if heuristic["algorithm"] == "ils_return_cost"
+        ][0]
+        self.assertEqual(candidate["perturbation_profile"], "alns_return_cost_regret")
+        self.assertEqual(candidate["operator_label"], "return_cost+regret")
+        self.assertEqual(protocol["row_counts_after_execution"]["raw_rows"], 558)
+        self.assertEqual(protocol["row_counts_after_execution"]["pairwise_rows"], 360)
+        self.assertTrue(all((ROOT / path).exists() for path in protocol["instance_paths"]))
+        self.assertTrue(all((ROOT / path).exists() for path in protocol["outputs_after_execution"].values()))
+        self.assertTrue((ROOT / protocol["execution_report"]).exists())
+        self.assertTrue(
+            any("global CaRS baseline" in claim for claim in protocol["forbidden_claims"])
+        )
+
     def test_runner_writes_exact_and_heuristic_rows(self) -> None:
         with TemporaryDirectory() as directory:
             output = Path(directory) / "topology_return_cost.csv"

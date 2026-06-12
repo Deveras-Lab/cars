@@ -112,8 +112,9 @@ Completed in the first implementation cycle:
 
 Remaining next steps:
 
-1. Confirm the first topology-return-cost-aware perturbation candidate,
-   `ils_return_cost`, before broader claims.
+1. Use the six-instance b600 `ils_return_cost` confirmation as scoped candidate
+   evidence, then test budget sensitivity and mixed policies before broader
+   claims.
 
 ## Limitations
 

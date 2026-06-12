@@ -1,0 +1,96 @@
+{
+  "protocol_label": "topology_return_cost_ils_return_cost_confirm_b600_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "research_axis": "problem_variation_topology_aware_heuristic_confirmation",
+  "evidence_label_after_execution": "new_variant_heuristic_result",
+  "scientific_framing": {
+    "benchmark_status": "original_local_benchmark",
+    "relationship_to_sbpo2025": "reference_and_inspiration_only",
+    "claim_boundary": "This is a local benchmark confirmation for a changed return-cost objective; it is not an SBPO 2025 GLPK, original memetic, or Euclidean reproduction claim."
+  },
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 6,
+    "max_cities": 14,
+    "max_states": 25000000,
+    "euclidean_status": "excluded from paper-equivalent claims because EUC_2D/VECTOR semantics and original GLPK artifacts are unavailable"
+  },
+  "variation": {
+    "theory_document": "docs/theory/topology_dependent_return_costs_variant.md",
+    "scenario_config": "experiments/configs/topology_return_cost_smoke_scenarios_v1.json",
+    "candidate_smoke_protocol": "experiments/protocols/topology_return_cost_ils_return_cost_smoke_v1.json",
+    "generic_comparator_protocol": "experiments/protocols/topology_return_cost_confirm_b600_v1.json",
+    "operator_reuse_note": "The candidate reuses the existing ILS alns_return_cost_regret perturbation and exposes it as a separate topology-return-cost benchmark algorithm."
+  },
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car",
+    "data/instances/noneuclidean/Peru13n.car",
+    "data/instances/noneuclidean/Libia14n.car",
+    "data/instances/noneuclidean/BrasilRJ14n.car"
+  ],
+  "scenarios": [
+    "base_return_table",
+    "penalize_car1_city1_to_city2_return",
+    "penalize_smoke_witness_returns"
+  ],
+  "heuristics": [
+    {
+      "algorithm": "grasp_vnd",
+      "role": "generic topology-return-cost comparator"
+    },
+    {
+      "algorithm": "ils",
+      "role": "generic ILS comparator"
+    },
+    {
+      "algorithm": "ils_return_cost",
+      "role": "confirmed topology-return-cost-aware candidate for this scoped variation protocol",
+      "perturbation_profile": "alns_return_cost_regret",
+      "operator_label": "return_cost+regret"
+    }
+  ],
+  "runs_per_instance_scenario_heuristic": 10,
+  "seed_base": 20260612,
+  "budget": 600,
+  "work_units_kind": "solution_cost_calls",
+  "row_counts_after_execution": {
+    "raw_rows": 558,
+    "exact_rows": 18,
+    "heuristic_rows": 540,
+    "ils_return_cost_rows": 180,
+    "pairwise_rows": 360,
+    "pairwise_by_instance_rows": 36,
+    "pairwise_summary_rows": 6
+  },
+  "recommended_command": "PYTHONPATH=src python scripts/run_topology_return_cost_smoke.py --max-cities 14 --max-states 25000000 --scenario-config experiments/configs/topology_return_cost_smoke_scenarios_v1.json --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car --protocol-label topology_return_cost_ils_return_cost_confirm_b600_v1 --analysis-scope topology_return_cost_ils_return_cost_confirm_b600 --heuristic grasp_vnd --heuristic ils --heuristic ils_return_cost --heuristic-runs 10 --heuristic-budget 600 --grasp-iterations 100 --grasp-rcl-size 2 --grasp-local-search-passes 1 --ils-iterations 100 --ils-perturbation-strength 2 --ils-local-search-passes 1 --ils-initialization greedy --ils-rcl-size 2 --local-search-passes 1 --output experiments/runs/topology_return_cost_ils_return_cost_confirm_b600.csv --summary-output experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_summary.csv",
+  "recommended_pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/topology_return_cost_ils_return_cost_confirm_b600.csv --pair return_vs_ils_base:ils_return_cost:base_return_table:ils:base_return_table --pair return_vs_ils_single_return:ils_return_cost:penalize_car1_city1_to_city2_return:ils:penalize_car1_city1_to_city2_return --pair return_vs_ils_witness_returns:ils_return_cost:penalize_smoke_witness_returns:ils:penalize_smoke_witness_returns --pair return_vs_grasp_base:ils_return_cost:base_return_table:grasp_vnd:base_return_table --pair return_vs_grasp_single_return:ils_return_cost:penalize_car1_city1_to_city2_return:grasp_vnd:penalize_car1_city1_to_city2_return --pair return_vs_grasp_witness_returns:ils_return_cost:penalize_smoke_witness_returns:grasp_vnd:penalize_smoke_witness_returns --protocol-label topology_return_cost_ils_return_cost_confirm_b600_pairwise_v1 --evidence-label new_variant_heuristic_result --analysis-scope topology_return_cost_ils_return_cost_confirm_b600_pairwise --output experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_pairwise.csv --instance-output experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_pairwise_by_instance.csv --summary-output experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_pairwise_summary.csv",
+  "outputs_after_execution": {
+    "raw_runs": "experiments/runs/topology_return_cost_ils_return_cost_confirm_b600.csv",
+    "summary": "experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_summary.csv",
+    "pairwise_runs": "experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_pairwise.csv",
+    "pairwise_by_instance": "experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/topology_return_cost_ils_return_cost_confirm_b600_pairwise_summary.csv"
+  },
+  "execution_report": "docs/reproducibility/topology-dependent-return-costs-ils-return-cost-confirm-b600-report.md",
+  "executed_interpretation": [
+    "All rows are non-Euclidean and exact-anchored where exact DP was feasible under max_states=25000000.",
+    "All ils_return_cost rows recorded return_cost+regret operator counts and respected the hard 600 solution_cost_calls cap.",
+    "The candidate improved mean exact gap over generic ILS and GRASP+VND in all three scenarios on this six-instance b600 confirmation.",
+    "Against generic ILS, paired direction is strongly favorable to ils_return_cost in all three scenarios.",
+    "Against GRASP+VND, paired direction is favorable to ils_return_cost in all three scenarios, with stronger evidence on the witness-return scenario than on the base and single-return scenarios.",
+    "Treat ils_return_cost as the confirmed topology-return-cost-aware candidate for this scoped variation protocol, not as a global CaRS baseline."
+  ],
+  "forbidden_claims": [
+    "Do not claim this is a reproduction of the SBPO 2025 GLPK results.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not claim local Euclidean costs below paper values are improvements on the same paper instances.",
+    "Do not claim the original solver environment is recovered.",
+    "Do not claim ils_return_cost is a new algorithm independent of the existing ILS ALNS code.",
+    "Do not promote ils_return_cost as a global CaRS baseline from this scoped confirmation alone.",
+    "Do not treat the witness-return scenario as an unbiased scenario sample.",
+    "Do not claim statistical dominance beyond the reported paired sign-test evidence."
+  ]
+}
