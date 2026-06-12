@@ -274,6 +274,15 @@ Do not claim full Euclidean reproduction until one of these is available:
   this three-instance smoke. Keep `ils_p2_block_default` as the current
   hard-budget heuristic control; a broader route-block/regret confirmation
   should stay non-Euclidean and exact-anchored.
+- Treat the executed `local_search_move_ablation_next` as positive isolated
+  evidence for `two_opt_segment_reopt`, not as an integrated local-search
+  default. On the three exact-anchored non-Euclidean smoke instances, the
+  composite 2-opt plus fixed-route segment reoptimization move beat the
+  route-only 2-opt control on all three paired rows and reduced mean exact gap
+  from 218.493502% to 28.373247%, but used more evaluations and still remained
+  far from exact on `Colombia11n` and `Angola12n`. Confirm on a broader
+  non-Euclidean exact-known set before integration into ILS, GRASP+VND, or
+  memetic search.
 - Treat the research-platform readiness audit as the current boundary for what
   is ready, diagnostic, and still missing across metaheuristics, local search,
   variants, and experiment hygiene.

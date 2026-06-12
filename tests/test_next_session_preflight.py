@@ -156,17 +156,19 @@ class NextSessionPreflightTests(unittest.TestCase):
             payload["literature_summary"]["portfolio_summary"]["clusters_by_queued_cycle"],
             {"local_search_move_ablation_next": ["Segment-aware local search"]},
         )
-        self.assertEqual(payload["hypothesis_summary"]["selected_hypothesis_count"], 2)
+        self.assertEqual(payload["hypothesis_summary"]["selected_hypothesis_count"], 1)
         self.assertEqual(
             {row["candidate_id"] for row in payload["hypothesis_summary"]["selected_hypotheses"]},
-            {"ls_segment_boundary_shift", "ls_two_opt_segment_reopt"},
+            {"ls_two_opt_segment_reopt"},
         )
+        self.assertEqual(payload["selected_candidate"]["candidate_id"], "ls_two_opt_segment_reopt")
+        self.assertEqual(payload["record_readiness"]["status"], "ready")
         self.assertIn(
             "Segment-aware local search",
             payload["commands"]["inspect_literature_cluster"]["command"],
         )
         self.assertIn(
-            "Segment-aware local search",
+            "ls_two_opt_segment_reopt",
             payload["commands"]["inspect_research_hypotheses"]["command"],
         )
 

@@ -126,6 +126,8 @@ Date: 2026-06-12
   `docs/reproducibility/ils-return-cost-alns-smoke-report.md`
 - Next metaheuristic experiment smoke report:
   `docs/reproducibility/next-metaheuristic-experiment-smoke-report.md`
+- Local-search 2-opt segment-reoptimization smoke report:
+  `docs/reproducibility/local-search-two-opt-segment-reopt-smoke-report.md`
 - Metaheuristic experiment gate:
   `docs/reproducibility/metaheuristic-experiment-gate.md`
 - Return-set variation smoke report:
@@ -488,6 +490,8 @@ Date: 2026-06-12
   `tests/test_research_hypothesis_registry.py`
 - Local-search tests:
   `tests/test_local_search.py`
+- Local-search ablation runner tests:
+  `tests/test_local_search_ablation_runner.py`
 - Memetic heuristic tests:
   `tests/test_memetic.py`
 - Memetic experiment helper tests:
@@ -642,6 +646,15 @@ Next metaheuristic experiment smoke outputs:
 - `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_runs.csv`
 - `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_by_instance.csv`
 - `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv`
+
+Local-search move ablation next outputs:
+
+- `experiments/runs/local_search_move_ablation_next_runs.csv`
+- `experiments/runs/local_search_move_ablation_next_by_instance.csv`
+- `experiments/runs/local_search_move_ablation_next_summary.csv`
+- `experiments/runs/local_search_move_ablation_next_pairwise_runs.csv`
+- `experiments/runs/local_search_move_ablation_next_pairwise_by_instance.csv`
+- `experiments/runs/local_search_move_ablation_next_pairwise_summary.csv`
 
 ILS adaptive ALNS outputs:
 

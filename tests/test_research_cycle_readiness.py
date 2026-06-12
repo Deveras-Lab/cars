@@ -11,8 +11,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "check_research_cycle_readiness.py"
 METAHEURISTIC_RECORD = ROOT / "docs" / "reproducibility" / "research-cycle-next-metaheuristic-experiment.md"
+LOCAL_SEARCH_RECORD = ROOT / "docs" / "reproducibility" / "research-cycle-local-search-move-ablation-next.md"
 STARTER_RECORDS = [
-    ROOT / "docs" / "reproducibility" / "research-cycle-local-search-move-ablation-next.md",
     ROOT / "docs" / "reproducibility" / "research-cycle-next-formal-variation.md",
 ]
 INFRA_RECORD = ROOT / "docs" / "reproducibility" / "research-cycle-infrastructure-cycle-record-tooling.md"
@@ -169,6 +169,14 @@ def _ready_metaheuristic_record(record_path: Path) -> str:
 class ResearchCycleReadinessTests(unittest.TestCase):
     def test_metaheuristic_record_is_execution_ready(self) -> None:
         completed = _run_checker(METAHEURISTIC_RECORD)
+        payload = _payload(completed)
+
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        self.assertEqual(payload["status"], "ready")
+        self.assertEqual(payload["issue_count"], 0)
+
+    def test_local_search_record_is_execution_ready(self) -> None:
+        completed = _run_checker(LOCAL_SEARCH_RECORD)
         payload = _payload(completed)
 
         self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)

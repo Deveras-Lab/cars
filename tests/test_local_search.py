@@ -17,6 +17,7 @@ from graph_optimization.local_search import (
     SEGMENT_SPLIT_REASSIGN,
     SWAP,
     TWO_OPT,
+    TWO_OPT_SEGMENT_REOPT,
     iter_neighbors,
     repair_solution,
     run_local_search,
@@ -238,6 +239,31 @@ class LocalSearchTests(unittest.TestCase):
 
         self.assertEqual(neighbors, [])
 
+    def test_two_opt_segment_reopt_neighbors_reoptimize_reversed_route(self) -> None:
+        solution = Solution(tour=(1, 2, 3, 4), cars=(1, 1, 1, 1))
+
+        neighbors = list(iter_neighbors(self.instance, solution, neighborhoods=(TWO_OPT_SEGMENT_REOPT,)))
+
+        self.assertTrue(neighbors)
+        self.assertTrue(all(candidate.neighborhood == TWO_OPT_SEGMENT_REOPT for candidate in neighbors))
+        self.assertTrue(all(candidate.objective_evaluations > 0 for candidate in neighbors))
+        self.assertTrue(all(validate_solution(self.instance, candidate.solution) == [] for candidate in neighbors))
+        self.assertTrue(any(candidate.solution.tour != solution.tour for candidate in neighbors))
+
+    def test_two_opt_segment_reopt_respects_exhausted_reoptimization_budget(self) -> None:
+        solution = Solution(tour=(1, 2, 3, 4), cars=(1, 1, 1, 1))
+
+        neighbors = list(
+            iter_neighbors(
+                self.instance,
+                solution,
+                neighborhoods=(TWO_OPT_SEGMENT_REOPT,),
+                fixed_route_max_objective_evaluations=0,
+            )
+        )
+
+        self.assertEqual(neighbors, [])
+
     def test_local_search_respects_evaluation_budget(self) -> None:
         solution = Solution(tour=(1, 2, 3, 4), cars=(2, 2, 2, 2))
         result = run_local_search(
@@ -277,6 +303,7 @@ class LocalSearchTests(unittest.TestCase):
             RELOCATE,
             EDGE_REASSIGN,
             FIXED_ROUTE_REOPT,
+            TWO_OPT_SEGMENT_REOPT,
         ):
             with self.subTest(neighborhood=neighborhood):
                 result = run_local_search(

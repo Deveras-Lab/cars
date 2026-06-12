@@ -12,6 +12,7 @@ from .fixed_route import optimize_cars_for_solution
 
 SWAP = "swap"
 TWO_OPT = "two_opt"
+TWO_OPT_SEGMENT_REOPT = "two_opt_segment_reopt"
 RELOCATE = "relocate"
 SEGMENT_REASSIGN = "segment_reassign"
 SEGMENT_SPLIT_REASSIGN = "segment_split_reassign"
@@ -20,6 +21,7 @@ FIXED_ROUTE_REOPT = "fixed_route_reopt"
 
 DEFAULT_NEIGHBORHOODS = (SEGMENT_REASSIGN, SWAP, TWO_OPT, RELOCATE)
 ALL_NEIGHBORHOODS = DEFAULT_NEIGHBORHOODS + (
+    TWO_OPT_SEGMENT_REOPT,
     SEGMENT_SPLIT_REASSIGN,
     EDGE_REASSIGN,
     FIXED_ROUTE_REOPT,
@@ -140,6 +142,14 @@ def iter_neighbors(
             yield from _swap_neighbors(instance, base)
         elif neighborhood == TWO_OPT:
             yield from _two_opt_neighbors(instance, base)
+        elif neighborhood == TWO_OPT_SEGMENT_REOPT:
+            if fixed_route_max_objective_evaluations is not None and fixed_route_max_objective_evaluations < 1:
+                continue
+            yield from _two_opt_segment_reopt_neighbors(
+                instance,
+                base,
+                fixed_route_max_objective_evaluations=fixed_route_max_objective_evaluations,
+            )
         elif neighborhood == RELOCATE:
             yield from _relocate_neighbors(instance, base)
         elif neighborhood == EDGE_REASSIGN:
@@ -283,6 +293,26 @@ def _two_opt_neighbors(instance: CarsInstance, solution: Solution) -> Iterable[M
         for j in range(i + 2, instance.n_cities):
             changed = tour[: i + 1] + list(reversed(tour[i + 1 : j + 1])) + tour[j + 1 :]
             yield MoveCandidate(TWO_OPT, Solution(tuple(changed), cars))
+
+
+def _two_opt_segment_reopt_neighbors(
+    instance: CarsInstance,
+    solution: Solution,
+    *,
+    fixed_route_max_objective_evaluations: int | None = None,
+) -> Iterable[MoveCandidate]:
+    for candidate in _two_opt_neighbors(instance, solution):
+        result = optimize_cars_for_solution(
+            instance,
+            candidate.solution,
+            max_objective_evaluations=fixed_route_max_objective_evaluations,
+        )
+        yield MoveCandidate(
+            TWO_OPT_SEGMENT_REOPT,
+            result.solution,
+            result.objective_evaluations,
+            result.budget_exhausted,
+        )
 
 
 def _relocate_neighbors(instance: CarsInstance, solution: Solution) -> Iterable[MoveCandidate]:

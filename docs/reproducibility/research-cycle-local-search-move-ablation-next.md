@@ -17,8 +17,8 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `date` Date: 2026-06-12
 - `research_axis` Research axis: local_search
 - `gate_followed` Gate followed: docs/reproducibility/local-search-move-ablation-gate.md
-- `cycle_owned_files` Files expected to belong to this cycle: this starter record; future cycle may own one local-search implementation change, focused tests in `tests/test_local_search.py`, a smoke protocol or command, CSV outputs, and an interpretation report.
-- `out_of_scope_dirty_entries` Existing dirty worktree entries explicitly out of scope: pre-existing broad project changes and historical experiment outputs not required by this starter record; list exact dirty entries again at execution time.
+- `cycle_owned_files` Files expected to belong to this cycle: `docs/reproducibility/research-cycle-local-search-move-ablation-next.md`; implementation files `src/graph_optimization/local_search.py`, `src/graph_optimization/__init__.py`, and `scripts/run_local_search_ablation.py`; focused tests `tests/test_local_search.py` and `tests/test_local_search_ablation_runner.py`; smoke outputs `experiments/runs/local_search_move_ablation_next_runs.csv`, `experiments/runs/local_search_move_ablation_next_by_instance.csv`, and `experiments/runs/local_search_move_ablation_next_summary.csv`; pairwise outputs `experiments/runs/local_search_move_ablation_next_pairwise_runs.csv`, `experiments/runs/local_search_move_ablation_next_pairwise_by_instance.csv`, and `experiments/runs/local_search_move_ablation_next_pairwise_summary.csv`; report `docs/reproducibility/local-search-two-opt-segment-reopt-smoke-report.md`.
+- `out_of_scope_dirty_entries` Existing dirty worktree entries explicitly out of scope: none before cycle execution; post-execution dirty entries belong to this cycle.
 
 ## Scientific Boundary
 
@@ -33,10 +33,10 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Hypothesis and Failure Mode
 
-- `candidate_id` Hypothesis registry candidate id: TBD; choose one candidate_id from `ls_segment_boundary_shift`, `ls_two_opt_segment_reopt`; inspect `python scripts/inspect_research_hypotheses.py --queued-cycle local_search_move_ablation_next`
-- `hypothesis` Hypothesis: one named local move, measured in isolation, can reduce exact gap or repair overhead without changing SBPO-compatible semantics when compared with the current local-search control.
-- `expected_mechanism` Expected mechanism: a route move followed by fixed-route segment reoptimization, or a restricted segment/return-point move, should expose improvement opportunities that edge-only car changes miss while keeping feasibility checks simple.
-- `failure_mode` Failure mode: the move may create costly repair churn, duplicate existing VND behavior, or improve only a toy case without improving exact-anchored smoke results.
+- `candidate_id` Hypothesis registry candidate id: ls_two_opt_segment_reopt
+- `hypothesis` Hypothesis: a route 2-opt move followed immediately by fixed-route car/segment reoptimization can reduce exact gap versus a route-only 2-opt local-search control on the three-instance non-Euclidean exact-anchored smoke, without changing SBPO-compatible semantics.
+- `expected_mechanism` Expected mechanism: reversing a route subsequence changes edge order, and fixed-route DP then reoptimizes car and rental-segment assignments for the changed route. This exposes route-car improvements that route-only 2-opt leaves hidden.
+- `failure_mode` Failure mode: the fixed-route DP reoptimization may consume substantially more `solution_cost_calls`, may still leave large exact gaps, or may improve only the deterministic sequential-start smoke without transferring to metaheuristic integration.
 - `falsification_signal` Diagnostic signal that would falsify or weaken the hypothesis: the isolated smoke has worse mean and median gap than the control, paired direction is mostly negative, or unit tests reveal ambiguous feasibility semantics.
 - `broader_followup_threshold` Minimum result needed to justify a broader follow-up: all focused tests pass, all smoke rows `ok`, exact references are present, and the move does not degrade both mean and median gap against the no-new-move control.
 
@@ -72,31 +72,45 @@ experiments/protocols/research_cycle_record_template_v1.json
 ## Implementation Plan
 
 - `representation` Representation: reuse the existing solution representation and derived rental segments; the move must accept and return a normal validated CaRS solution.
-- `operators` New or changed operators: choose exactly one move family first, such as restricted return-point shift, segment-level car swap with repair, or `2-opt`/relocate followed by fixed-route segment reoptimization.
+- `operators` New or changed operators: add `two_opt_segment_reopt`, a composite local-search neighborhood that applies each public `two_opt` route candidate and then calls fixed-route car/segment reoptimization through the existing DP helper before candidate evaluation.
 - `parser_evaluator_exact_changes` Parser/evaluator/exact changes: none planned; this is a local-search contribution, not a semantic change.
 - `repair_or_infeasibility_handling` Repair or infeasibility handling: reject infeasible moves or repair through existing validation and fixed-route segment reoptimization; authorized return-city constraints remain mandatory.
-- `seed_policy` Randomness and seed policy: deterministic move tests first; if stochastic tie-breaking is introduced, use fixed seed base `20260612`.
-- `budget_and_stopping` Budget and stopping criterion: use hard `solution_cost_calls` and identical candidate/control budgets for any isolated comparison.
-- `expected_outputs` Expected output files: raw: `experiments/runs/local_search_move_ablation_next_runs.csv`; by-instance: `experiments/runs/local_search_move_ablation_next_by_instance.csv`; summary: `experiments/runs/local_search_move_ablation_next_summary.csv`; pairwise runs: `experiments/runs/local_search_move_ablation_next_pairwise_runs.csv`; pairwise by-instance: `experiments/runs/local_search_move_ablation_next_pairwise_by_instance.csv`; pairwise summary: `experiments/runs/local_search_move_ablation_next_pairwise_summary.csv`; plus a report under `docs/reproducibility/`.
+- `seed_policy` Randomness and seed policy: deterministic move and runner tests; raw smoke rows record fixed seed `20260612` for contract compatibility, but no stochastic choice is used.
+- `budget_and_stopping` Budget and stopping criterion: hard `solution_cost_calls` budget `600`, `passes=2`, identical candidate/control budget, deterministic one-run smoke per instance/configuration.
+- `expected_outputs` Expected output files: raw: `experiments/runs/local_search_move_ablation_next_runs.csv`; by-instance: `experiments/runs/local_search_move_ablation_next_by_instance.csv`; summary: `experiments/runs/local_search_move_ablation_next_summary.csv`; pairwise runs: `experiments/runs/local_search_move_ablation_next_pairwise_runs.csv`; pairwise by-instance: `experiments/runs/local_search_move_ablation_next_pairwise_by_instance.csv`; pairwise summary: `experiments/runs/local_search_move_ablation_next_pairwise_summary.csv`; report: `docs/reproducibility/local-search-two-opt-segment-reopt-smoke-report.md`.
 
 ## Required Tests
 
-- `unit_tests` Unit tests: add focused toy-instance tests for improvement, no-op, infeasible or repaired move, and preservation of all-cars-available SBPO-compatible semantics.
-- `regression_tests` Regression tests: keep existing local-search tests passing and keep existing hard-budget control labels runnable unchanged.
+- `unit_tests` Unit tests: focused tests cover `two_opt_segment_reopt` candidate generation, fixed-route reoptimization evaluation accounting, zero-DP-budget no-op behavior, public-neighborhood execution on a non-Euclidean instance, and selected-config runner output.
+- `regression_tests` Regression tests: existing local-search tests pass; `scripts/run_local_search_ablation.py` still defaults to historical all-config output while adding selected-config and by-instance support.
 - `readiness_preflight_command` Research-cycle readiness preflight command: python scripts/check_research_cycle_readiness.py docs/reproducibility/research-cycle-local-search-move-ablation-next.md
-- `focused_smoke_command` Focused smoke command: define one move label, run `PYTHONPATH=src python -m unittest tests.test_local_search`, then run an exact-anchored isolated ablation against the no-new-move control.
+- `focused_smoke_command` Focused smoke command: first run `PYTHONPATH=src python -m unittest tests.test_local_search tests.test_local_search_ablation_runner`; then run the exact-anchored isolated ablation against the no-new-move control with `PYTHONPATH=src python scripts/run_local_search_ablation.py --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --passes 2 --max-evaluations 600 --protocol-label local_search_move_ablation_next --evidence-label diagnostic_evidence --analysis-scope local_search_move_ablation_next --budget-note hard_solution_cost_call_local_search_move_ablation_next --run 0 --seed 20260612 --config local_search_no_new_move_control --config two_opt_segment_reopt --output experiments/runs/local_search_move_ablation_next_runs.csv --instance-output experiments/runs/local_search_move_ablation_next_by_instance.csv --summary-output experiments/runs/local_search_move_ablation_next_summary.csv`; emitted pairwise command: `PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/local_search_move_ablation_next_runs.csv --pair two_opt_segment_reopt_vs_local_search_no_new_move_control:local_search:two_opt_segment_reopt:local_search:local_search_no_new_move_control --protocol-label local_search_move_ablation_next_pairwise --evidence-label diagnostic_evidence --analysis-scope local_search_move_ablation_next_pairwise --output experiments/runs/local_search_move_ablation_next_pairwise_runs.csv --instance-output experiments/runs/local_search_move_ablation_next_pairwise_by_instance.csv --summary-output experiments/runs/local_search_move_ablation_next_pairwise_summary.csv`.
 - `full_python_command` Full Python command: PYTHONPATH=src python -m unittest discover -s tests
 - `rust_command_or_not_required` Rust command if Rust/parser/exact semantics are touched: not required unless Rust/parser/exact semantics are touched
 - `hygiene_validator_command` Hygiene validator command: python scripts/validate_reproducibility_hygiene.py --include-csv --json
 
 ## Result Artifacts
 
-- `raw_csv` Raw CSV: planned `experiments/runs/local_search_move_ablation_next_runs.csv`
-- `summary_csv` Summary CSV: planned `experiments/runs/local_search_move_ablation_next_summary.csv`
-- `pairwise_csv_when_controlled` Pairwise CSV when controlled: planned `experiments/runs/local_search_move_ablation_next_pairwise_runs.csv`, `experiments/runs/local_search_move_ablation_next_pairwise_by_instance.csv`, `experiments/runs/local_search_move_ablation_next_pairwise_summary.csv`
-- `report_path` Report path: docs/reproducibility/research-cycle-local-search-move-ablation-next-report.md
-- `roadmap_update` Roadmap update: add a decision only after isolated smoke results; this starter is listed as a next-session starting point.
-- `artifact_index_update` Artifact-index update: this starter record is listed in `docs/reproducibility/reproducibility-artifact-index.md`.
+- `raw_csv` Raw CSV: `experiments/runs/local_search_move_ablation_next_runs.csv`
+- `summary_csv` Summary CSV: `experiments/runs/local_search_move_ablation_next_summary.csv`
+- `pairwise_csv_when_controlled` Pairwise CSV when controlled: `experiments/runs/local_search_move_ablation_next_pairwise_runs.csv`, `experiments/runs/local_search_move_ablation_next_pairwise_by_instance.csv`, `experiments/runs/local_search_move_ablation_next_pairwise_summary.csv`
+- `report_path` Report path: docs/reproducibility/local-search-two-opt-segment-reopt-smoke-report.md
+- `roadmap_update` Roadmap update: executed local-search smoke decision added to `docs/reproducibility/next-session-roadmap.md`.
+- `artifact_index_update` Artifact-index update: report, script/test files, and output CSVs added to `docs/reproducibility/reproducibility-artifact-index.md`.
+
+## Executed Smoke Summary
+
+- `raw_rows` Raw run rows: 6
+- `by_instance_rows` By-instance rows: 6
+- `summary_rows` Summary rows: 2
+- `pairwise_run_rows` Pairwise run rows: 3
+- `pairwise_instance_rows` Pairwise instance rows: 3
+- `pairwise_summary_rows` Pairwise summary rows: 1
+- `status_summary` Status summary: all rows are `ok`; no over-budget or budget-exhausted row was reported.
+- `candidate_vs_control` Candidate `two_opt_segment_reopt` vs `local_search_no_new_move_control`: 3 candidate wins, 0 control wins, 0 ties; mean exact-gap delta is -190.120255 percentage points and median exact-gap delta is -212.050079 percentage points.
+- `candidate_cost_summary` Candidate mean cost is 825.0 with mean exact gap 28.373247%; control mean cost is 2059.0 with mean exact gap 218.493502%.
+- `evaluation_overhead` Candidate uses more evaluations than the control: mean 154.0 vs 7.333333 `solution_cost_calls`.
+- `decision` Decision: keep `two_opt_segment_reopt` as a positive isolated local-search candidate for confirmation, but do not promote it into ILS, GRASP+VND, memetic search, or a default local-search bundle from this three-instance deterministic smoke.
 
 ## Interpretation Boundary
 
@@ -115,14 +129,14 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Closeout Checklist
 
-- `commands_recorded` Commands recorded exactly: starter only; execution commands must be recorded in the future report.
-- `seeds_budget_scenarios_outputs_recorded` Seeds, budget, scenarios, and output paths recorded: planned seeds, budget policy, smoke instances, and output paths are inherited from the queue orientation_contract; future execution must record exact command arguments.
-- `outputs_saved` Raw and processed outputs saved: no, this starter does not execute results.
-- `evidence_labels_checked` Evidence labels checked: starter uses `diagnostic_evidence`; future rows must be checked before interpretation.
-- `pairwise_comparison_when_controlled` Pairwise comparison included when a control is used: no
-- `focused_tests_run` Focused tests run: no
-- `full_python_suite_run` Full Python suite run: no
+- `commands_recorded` Commands recorded exactly: yes; focused tests, smoke command, pairwise command, readiness command, hygiene validator, and full Python suite command are recorded in this cycle record or report.
+- `seeds_budget_scenarios_outputs_recorded` Seeds, budget, scenarios, and output paths recorded: yes; deterministic seed field `20260612`, hard budget `600`, `passes=2`, three non-Euclidean smoke instances, exact reference source, raw output, by-instance output, summary output, and pairwise outputs are recorded.
+- `outputs_saved` Raw and processed outputs saved: yes; raw, by-instance, summary, pairwise raw, pairwise by-instance, and pairwise summary CSVs were generated.
+- `evidence_labels_checked` Evidence labels checked: yes; smoke and pairwise rows use `diagnostic_evidence`.
+- `pairwise_comparison_when_controlled` Pairwise comparison included when a control is used: yes; candidate `two_opt_segment_reopt` is compared against `local_search_no_new_move_control`.
+- `focused_tests_run` Focused tests run: yes; `PYTHONPATH=src python -m unittest tests.test_local_search tests.test_local_search_ablation_runner` passed.
+- `full_python_suite_run` Full Python suite run: yes; `PYTHONPATH=src python -m unittest discover -s tests` passed after report creation.
 - `rust_tests_run_or_not_required` Rust tests run or explicitly not required: not required
-- `hygiene_validator_run` Hygiene validator run: no
-- `roadmap_and_artifact_index_updated` Roadmap and artifact index updated: starter record is intended to be listed in both; verify with the hygiene validator.
-- `dirty_worktree_scope_listed` Dirty worktree scope listed: partial starter scope listed; execution cycle must refresh from `git status --short`.
+- `hygiene_validator_run` Hygiene validator run: yes; `python scripts/validate_reproducibility_hygiene.py --include-csv --json` passed after report creation.
+- `roadmap_and_artifact_index_updated` Roadmap and artifact index updated: yes; local-search decision, report, and output CSVs are listed.
+- `dirty_worktree_scope_listed` Dirty worktree scope listed: yes; all post-execution dirty entries belong to this cycle before commit.

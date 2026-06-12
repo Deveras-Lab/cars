@@ -22,6 +22,7 @@ from graph_optimization.local_search import (  # noqa: E402
     SEGMENT_SPLIT_REASSIGN,
     SWAP,
     TWO_OPT,
+    TWO_OPT_SEGMENT_REOPT,
     LocalSearchConfig,
     run_local_search,
     sequential_solution,
@@ -30,10 +31,12 @@ from graph_optimization.parser import read_car_file  # noqa: E402
 
 
 ABLATION_CONFIGS = (
+    ("local_search_no_new_move_control", (TWO_OPT,)),
     ("segment_reassign", (SEGMENT_REASSIGN,)),
     ("segment_split_reassign", (SEGMENT_SPLIT_REASSIGN,)),
     ("swap", (SWAP,)),
     ("two_opt", (TWO_OPT,)),
+    ("two_opt_segment_reopt", (TWO_OPT_SEGMENT_REOPT,)),
     ("relocate", (RELOCATE,)),
     ("edge_reassign", (EDGE_REASSIGN,)),
     ("fixed_route_reopt", (FIXED_ROUTE_REOPT,)),
@@ -58,9 +61,22 @@ def main() -> int:
     parser.add_argument("--run", type=int, default=0)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
+        "--config",
+        action="append",
+        help=(
+            "Ablation config label to run. Can be repeated. "
+            "Defaults to all registered configs."
+        ),
+    )
+    parser.add_argument(
         "--output",
         default="experiments/runs/local_search_ablation.csv",
         help="Detailed CSV path relative to the repository root.",
+    )
+    parser.add_argument(
+        "--instance-output",
+        default="experiments/runs/local_search_ablation_by_instance.csv",
+        help="By-instance CSV path relative to the repository root.",
     )
     parser.add_argument(
         "--summary-output",
@@ -77,6 +93,7 @@ def main() -> int:
     manifest = build_baseline_manifest(ROOT)
     instance_paths = args.instances or manifest["recommended_first_research_cycle"]["validation_instances"]
     exact_costs = _read_exact_costs(ROOT / "experiments" / "runs" / "rust_exact_noneuclidean_upto14.csv")
+    ablation_configs = _select_configs(args.config)
 
     rows = []
     for relative_path in instance_paths:
@@ -84,7 +101,7 @@ def main() -> int:
         instance = read_car_file(path).instance
         initial = sequential_solution(instance)
         exact_cost = exact_costs.get(instance.name)
-        for label, neighborhoods in ABLATION_CONFIGS:
+        for label, neighborhoods in ablation_configs:
             result = run_local_search(
                 instance,
                 initial,
@@ -133,14 +150,28 @@ def main() -> int:
                     "status": "ok",
                 }
             )
-        print(f"{instance.name}: {len(ABLATION_CONFIGS)} local-search configs complete", flush=True)
+        print(f"{instance.name}: {len(ablation_configs)} local-search configs complete", flush=True)
 
+    instance_rows = _summarize_by_instance(rows)
     summary_rows = _summarize(rows)
     _write_csv(ROOT / args.output, rows)
+    _write_csv(ROOT / args.instance_output, instance_rows)
     _write_csv(ROOT / args.summary_output, summary_rows)
     print(f"wrote {len(rows)} rows to {args.output}")
+    print(f"wrote {len(instance_rows)} instance rows to {args.instance_output}")
     print(f"wrote {len(summary_rows)} summary rows to {args.summary_output}")
     return 0
+
+
+def _select_configs(labels: list[str] | None) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    if not labels:
+        return ABLATION_CONFIGS
+    by_label = {label: (label, neighborhoods) for label, neighborhoods in ABLATION_CONFIGS}
+    unknown = [label for label in labels if label not in by_label]
+    if unknown:
+        available = ", ".join(sorted(by_label))
+        raise ValueError(f"unknown local-search ablation config(s): {', '.join(unknown)}; available: {available}")
+    return tuple(by_label[label] for label in labels)
 
 
 def _read_exact_costs(path: Path) -> dict[str, float]:
@@ -158,6 +189,48 @@ def _gap(observed: float, reference: float | None) -> float | None:
     if reference is None:
         return None
     return 100.0 * (observed - reference) / reference
+
+
+def _summarize_by_instance(rows: list[dict[str, object]]) -> list[dict[str, object]]:
+    grouped: dict[tuple[str, str], list[dict[str, object]]] = {}
+    for row in rows:
+        grouped.setdefault((str(row["config"]), str(row["name"])), []).append(row)
+
+    summaries = []
+    for (config, _name), group in sorted(grouped.items()):
+        gaps = [float(row["gap_to_exact_percent"]) for row in group if row["gap_to_exact_percent"] != ""]
+        costs = [float(row["best_cost"]) for row in group]
+        improvements = [float(row["improvement"]) for row in group]
+        first = group[0]
+        summaries.append(
+            {
+                "protocol_label": first["protocol_label"],
+                "algorithm": first["algorithm"],
+                "config_label": config,
+                "name": first["name"],
+                "class": first["class"],
+                "path": first["path"],
+                "cities": first["cities"],
+                "cars": first["cars"],
+                "runs": len(group),
+                "exact_cost": first["exact_cost"],
+                "best_cost": min(costs),
+                "mean_cost": mean(costs),
+                "mean_improvement": mean(improvements),
+                "best_gap_to_exact_percent": "" if not gaps else min(gaps),
+                "mean_gap_to_exact_percent": "" if not gaps else mean(gaps),
+                "mean_evaluations": mean(float(row["evaluations"]) for row in group),
+                "mean_time_s": mean(float(row["elapsed_s"]) for row in group),
+                "budget_exhausted_runs": sum(1 for row in group if str(row["budget_exhausted"]) == "True"),
+                "over_budget_runs": sum(1 for row in group if str(row["over_budget"]) == "True"),
+                "work_units_kind": first["work_units_kind"],
+                "parameter_signature": first["parameter_signature"],
+                "evidence_label": first["evidence_label"],
+                "analysis_scope": first["analysis_scope"],
+                "budget_note": first["budget_note"],
+            }
+        )
+    return summaries
 
 
 def _summarize(rows: list[dict[str, object]]) -> list[dict[str, object]]:
