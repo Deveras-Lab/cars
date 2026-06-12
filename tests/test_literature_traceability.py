@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
+import re
 import unittest
 
 
@@ -9,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs" / "literature" / "literature-to-experiment-traceability.md"
 PROTOCOL = ROOT / "experiments" / "protocols" / "literature_to_experiment_traceability_v1.json"
 QUEUE = ROOT / "experiments" / "protocols" / "research_cycle_queue_v1.json"
+MATRIX = ROOT / "docs" / "literature" / "literature-method-matrix.csv"
 
 
 class LiteratureTraceabilityTests(unittest.TestCase):
@@ -76,8 +79,71 @@ class LiteratureTraceabilityTests(unittest.TestCase):
                 if queued_cycle:
                     self.assertIn(queued_cycle, queued_labels)
 
+    def test_method_matrix_preserves_ledger_level_evidence_boundaries(self) -> None:
+        with MATRIX.open(encoding="utf-8", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+
+        self.assertEqual(len(rows), 38)
+        required_columns = {
+            "source_key",
+            "ledger_number",
+            "support_type",
+            "method_family",
+            "local_research_clusters",
+            "local_axis",
+            "benchmark_detail_status",
+            "seed_reporting_status",
+            "statistical_testing_status",
+            "code_data_availability_status",
+            "allowed_use",
+            "forbidden_use",
+            "extraction_status",
+            "evidence_note",
+        }
+        self.assertTrue(required_columns.issubset(rows[0]))
+        self.assertEqual([int(row["ledger_number"]) for row in rows], list(range(1, 39)))
+
+        expected_keys = {f"direct_source_{index}" for index in range(1, 22)}
+        expected_keys.update(f"adjacent_source_{index}" for index in range(22, 39))
+        by_key = {row["source_key"]: row for row in rows}
+        self.assertEqual(set(by_key), expected_keys)
+
+        for row in rows:
+            number = int(row["ledger_number"])
+            with self.subTest(source=row["source_key"]):
+                if number <= 21:
+                    self.assertEqual(row["support_type"], "direct_cars_tcrp_or_variant")
+                    self.assertTrue(row["source_key"].startswith("direct_source_"))
+                else:
+                    self.assertEqual(row["support_type"], "adjacent_method_or_foundation")
+                    self.assertTrue(row["source_key"].startswith("adjacent_source_"))
+                    self.assertIn(
+                        "do_not_use_as_direct_cars_tcrp_performance_evidence",
+                        row["forbidden_use"],
+                    )
+                self.assertIn("not_extracted", row["benchmark_detail_status"])
+                self.assertIn("not_extracted", row["seed_reporting_status"])
+                self.assertIn("not_extracted", row["statistical_testing_status"])
+                self.assertEqual(
+                    row["extraction_status"],
+                    "ledger_summary_only_not_full_paper_extraction",
+                )
+
+        self.assertEqual(by_key["direct_source_14"]["method_family"], "iterated_local_search")
+        self.assertEqual(by_key["direct_source_19"]["local_research_clusters"], "ACO")
+        self.assertEqual(
+            by_key["adjacent_source_36"]["method_family"],
+            "automatic_algorithm_configuration",
+        )
+        self.assertEqual(by_key["direct_source_21"]["problem_scope"], "sbpo2025_variant")
+        self.assertEqual(
+            by_key["direct_source_21"]["code_data_availability_status"],
+            "unavailable_original_code_and_glpk_artifacts",
+        )
+
     def test_markdown_traceability_map_mentions_queue_controls_and_promotion_boundaries(self) -> None:
         text = DOC.read_text(encoding="utf-8")
+        normalized_text = re.sub(r"\s+", " ", text)
 
         required_terms = [
             "No new external search",
@@ -104,6 +170,8 @@ class LiteratureTraceabilityTests(unittest.TestCase):
             "inspect_literature_traceability.py",
             "inspect_literature_traceability.py --list",
             "portfolio summary by research axis",
+            "method-matrix entries",
+            "ledger-level method-matrix row count",
             "contested queued cycle",
             "first local artifact",
             "required controls",
@@ -111,7 +179,7 @@ class LiteratureTraceabilityTests(unittest.TestCase):
         ]
         for term in required_terms:
             with self.subTest(term=term):
-                self.assertIn(term, text)
+                self.assertIn(term, normalized_text)
 
     def test_markdown_and_protocol_reference_same_core_artifacts(self) -> None:
         protocol = json.loads(PROTOCOL.read_text(encoding="utf-8"))

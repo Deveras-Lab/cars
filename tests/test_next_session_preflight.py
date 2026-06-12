@@ -60,6 +60,10 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertEqual(portfolio["queue_binding_counts"], {"not_in_immediate_queue": 3, "queued": 4})
         self.assertIn("next_metaheuristic_experiment", portfolio["contested_queued_cycles"])
         self.assertIn("planning metadata only", portfolio["evidence_boundary"])
+        matrix_summary = payload["literature_summary"]["method_matrix_summary"]
+        self.assertEqual(matrix_summary["row_count"], 38)
+        self.assertEqual(matrix_summary["selected_source_count"], 21)
+        self.assertIn("ledger-level extraction", matrix_summary["evidence_boundary"])
         self.assertEqual(
             payload["commands"]["candidate_smoke"],
             None,
@@ -82,6 +86,10 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertEqual(selected[0]["axis"], "local_search")
         self.assertEqual(payload["cycle_readiness"][0]["starter_record"], "docs/reproducibility/research-cycle-local-search-move-ablation-next.md")
         self.assertEqual(payload["literature_summary"]["selected_clusters"][0]["cluster"], "Segment-aware local search")
+        self.assertEqual(
+            len(payload["literature_summary"]["selected_clusters"][0]["method_matrix_entries"]),
+            3,
+        )
         self.assertEqual(
             payload["literature_summary"]["selected_clusters"][0]["queue_binding"]["status"],
             "queued",
@@ -172,6 +180,8 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("next_formal_variation", completed.stdout)
         self.assertIn("not_ready", completed.stdout)
         self.assertIn("portfolio by axis:", completed.stdout)
+        self.assertIn("method matrix: 38 rows", completed.stdout)
+        self.assertIn("method matrix boundary:", completed.stdout)
         self.assertIn('"problem_variations": 1', completed.stdout)
         self.assertIn("Next commands:", completed.stdout)
         self.assertIn("Anti-claims:", completed.stdout)

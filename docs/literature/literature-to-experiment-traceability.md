@@ -10,6 +10,9 @@ Evidence base:
 
 - `docs/literature/literature-ledger.md`, with 21 direct CaRS/TCRP or variant
   papers and 17 adjacent/foundational papers.
+- `docs/literature/literature-method-matrix.csv`, a ledger-level method matrix
+  that maps each source to method family, allowed use, forbidden use, and
+  extraction status.
 - `docs/literature/state-of-art-review.md`, which separates direct CaRS/TCRP
   evidence from adjacent metaheuristic and formulation context.
 - `docs/literature/algorithmic-research-agenda.md`, which prioritizes
@@ -107,10 +110,11 @@ python scripts/inspect_literature_traceability.py --cluster "ILS and VNS"
 ```
 
 The inspector emits the recommended axis, gate, queued cycle when available,
-first local artifact, required controls, minimum evidence before
-interpretation, and starter commands. Its output is a planning handoff only:
-literature support remains `hypothesis` until the corresponding research-cycle
-record, local commands, raw outputs, analysis, tests, and report exist.
+first local artifact, required controls, method-matrix entries, minimum evidence
+before interpretation, and starter commands. Its output is a planning handoff
+only: literature support remains `hypothesis` until the corresponding
+research-cycle record, local commands, raw outputs, analysis, tests, and report
+exist.
 
 Use the cluster inventory to inspect the whole literature portfolio before
 choosing a cycle:
@@ -121,7 +125,8 @@ python scripts/inspect_literature_traceability.py --list
 
 The list output includes a planning-only portfolio summary by research axis,
 queue-binding status, clusters outside the immediate queue, and queued cycles
-with more than one literature-derived hypothesis. A contested queued cycle
+with more than one literature-derived hypothesis. It also reports the
+ledger-level method-matrix row count and boundary. A contested queued cycle
 means that one hypothesis must be chosen and recorded before execution; it is
 not a performance ranking and does not promote any cluster.
 
@@ -138,6 +143,7 @@ not convert literature support into `diagnostic_evidence` or
 ## Limits
 
 - The source ledger is targeted, not exhaustive.
+- The method matrix is a ledger-level extraction, not a full-paper extraction.
 - The map does not include a fresh 2026 literature search.
 - DOI metadata and paper titles in the ledger are accepted as local evidence,
   but benchmark details still need paper-level extraction before detailed

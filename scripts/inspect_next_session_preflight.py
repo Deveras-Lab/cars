@@ -286,6 +286,7 @@ def _literature_summary(literature_payload: dict[str, Any]) -> dict[str, Any]:
                 "gate": cluster.get("gate"),
                 "queue_binding": cluster.get("queue_binding", {}),
                 "promotion_boundary": cluster.get("promotion_boundary"),
+                "method_matrix_entries": cluster.get("method_matrix_entries", []),
                 "allowed_result_labels": cluster.get("promotion_requirements", {}).get("allowed_result_labels", []),
             }
         )
@@ -295,6 +296,7 @@ def _literature_summary(literature_payload: dict[str, Any]) -> dict[str, Any]:
         "selected_cluster_count": literature_payload.get("selected_cluster_count"),
         "selected_clusters": clusters,
         "portfolio_summary": literature_payload.get("portfolio_summary", {}),
+        "method_matrix_summary": literature_payload.get("method_matrix_summary", {}),
         "forbidden_claims": literature_payload.get("forbidden_claims", []),
     }
 
@@ -546,6 +548,13 @@ def format_human(payload: dict[str, Any]) -> str:
         warning = str(portfolio.get("cycle_selection_warning", "")).strip()
         if warning:
             lines.append(f"- portfolio warning: {warning}")
+    method_matrix = payload["literature_summary"].get("method_matrix_summary", {})
+    if isinstance(method_matrix, dict):
+        lines.append(
+            f"- method matrix: {method_matrix.get('row_count')} rows; "
+            f"selected sources: {method_matrix.get('selected_source_count')}"
+        )
+        lines.append(f"- method matrix boundary: {method_matrix.get('evidence_boundary')}")
     for cluster in payload["literature_summary"].get("selected_clusters", []):
         binding = cluster.get("queue_binding", {})
         lines.extend(

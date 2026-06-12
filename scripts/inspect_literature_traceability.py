@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
 import re
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL_PATH = "experiments/protocols/literature_to_experiment_traceability_v1.json"
 QUEUE_PATH = "experiments/protocols/research_cycle_queue_v1.json"
 TRACEABILITY_DOC_PATH = "docs/literature/literature-to-experiment-traceability.md"
+METHOD_MATRIX_PATH = "docs/literature/literature-method-matrix.csv"
 
 
 def load_protocol(root: Path = ROOT, protocol_path: str = PROTOCOL_PATH) -> dict[str, Any]:
@@ -39,6 +41,31 @@ def load_queue(root: Path = ROOT, queue_path: str = QUEUE_PATH) -> dict[str, Any
     return data
 
 
+def load_method_matrix(root: Path = ROOT, matrix_path: str = METHOD_MATRIX_PATH) -> list[dict[str, str]]:
+    path = root / matrix_path
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    if not rows:
+        raise ValueError(f"{matrix_path} must contain at least one row")
+    required = {
+        "source_key",
+        "ledger_number",
+        "support_type",
+        "method_family",
+        "benchmark_detail_status",
+        "seed_reporting_status",
+        "statistical_testing_status",
+        "code_data_availability_status",
+        "allowed_use",
+        "forbidden_use",
+        "extraction_status",
+    }
+    missing = sorted(required - set(rows[0]))
+    if missing:
+        raise ValueError(f"{matrix_path} is missing required columns: {', '.join(missing)}")
+    return rows
+
+
 def select_clusters(protocol: dict[str, Any], cluster_name: str | None = None) -> list[dict[str, Any]]:
     clusters = [cluster for cluster in protocol.get("traceability_clusters", []) if isinstance(cluster, dict)]
     if cluster_name is None:
@@ -59,7 +86,13 @@ def build_payload(
     queue: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     queue = queue if queue is not None else load_queue(root)
-    selected = [_cluster_payload(root, protocol, queue, cluster) for cluster in clusters]
+    method_matrix = load_method_matrix(root)
+    method_lookup = {
+        str(row.get("source_key", "")).strip(): row
+        for row in method_matrix
+        if str(row.get("source_key", "")).strip()
+    }
+    selected = [_cluster_payload(root, protocol, queue, cluster, method_lookup) for cluster in clusters]
     path_status = _path_status(root, selected)
     return {
         "protocol_label": protocol.get("protocol_label"),
@@ -70,6 +103,7 @@ def build_payload(
         "selected_cluster_count": len(selected),
         "selected_clusters": selected,
         "portfolio_summary": _portfolio_summary(selected),
+        "method_matrix_summary": _method_matrix_summary(selected, method_matrix),
         "forbidden_claims": protocol.get("forbidden_claims", []),
         "path_status": path_status,
         "missing_paths": [path for path, exists in path_status.items() if not exists],
@@ -81,6 +115,7 @@ def _cluster_payload(
     protocol: dict[str, Any],
     queue: dict[str, Any],
     cluster: dict[str, Any],
+    method_lookup: dict[str, dict[str, str]],
 ) -> dict[str, Any]:
     cluster_name = str(cluster.get("cluster", "")).strip()
     queued_cycle = _queued_cycle(queue, str(cluster.get("queued_cycle", "")).strip())
@@ -94,6 +129,7 @@ def _cluster_payload(
         "cluster": cluster_name,
         "literature_basis": _string_values(cluster.get("literature_basis", [])),
         "literature_basis_details": _literature_basis_details(cluster.get("literature_basis", [])),
+        "method_matrix_entries": _method_matrix_entries(cluster.get("literature_basis", []), method_lookup),
         "recommended_axis": axis,
         "gate": gate,
         "queued_cycle": str(cluster.get("queued_cycle", "")).strip(),
@@ -311,13 +347,45 @@ def _queued_cycle(queue: dict[str, Any], cycle_label: str) -> dict[str, Any] | N
 
 
 def _path_status(root: Path, selected_clusters: list[dict[str, Any]]) -> dict[str, bool]:
-    paths = [PROTOCOL_PATH, TRACEABILITY_DOC_PATH, QUEUE_PATH]
+    paths = [PROTOCOL_PATH, TRACEABILITY_DOC_PATH, METHOD_MATRIX_PATH, QUEUE_PATH]
     for cluster in selected_clusters:
         for key in ("gate", "queued_starter_record"):
             value = str(cluster.get(key, "")).strip()
             if value:
                 paths.append(value)
     return {path: (root / path).exists() for path in dict.fromkeys(paths)}
+
+
+def _method_matrix_entries(value: Any, method_lookup: dict[str, dict[str, str]]) -> list[dict[str, str]]:
+    entries: list[dict[str, str]] = []
+    for source_key in _string_values(value):
+        row = method_lookup.get(source_key)
+        if not row:
+            entries.append(
+                {
+                    "source_key": source_key,
+                    "status": "missing_from_method_matrix",
+                    "method_family": "",
+                    "support_type": "",
+                    "extraction_status": "",
+                    "allowed_use": "",
+                    "forbidden_use": "",
+                }
+            )
+            continue
+        entries.append(
+            {
+                "source_key": source_key,
+                "status": "available",
+                "method_family": str(row.get("method_family", "")).strip(),
+                "support_type": str(row.get("support_type", "")).strip(),
+                "extraction_status": str(row.get("extraction_status", "")).strip(),
+                "benchmark_detail_status": str(row.get("benchmark_detail_status", "")).strip(),
+                "allowed_use": str(row.get("allowed_use", "")).strip(),
+                "forbidden_use": str(row.get("forbidden_use", "")).strip(),
+            }
+        )
+    return entries
 
 
 def _portfolio_summary(selected_clusters: list[dict[str, Any]]) -> dict[str, Any]:
@@ -366,6 +434,65 @@ def _portfolio_summary(selected_clusters: list[dict[str, Any]]) -> dict[str, Any
     }
 
 
+def _method_matrix_summary(
+    selected_clusters: list[dict[str, Any]],
+    method_matrix: list[dict[str, str]],
+) -> dict[str, Any]:
+    selected_source_keys = sorted(
+        {
+            source_key
+            for cluster in selected_clusters
+            for source_key in _string_values(cluster.get("literature_basis", []))
+        }
+    )
+    selected_rows = [
+        row for row in method_matrix
+        if str(row.get("source_key", "")).strip() in selected_source_keys
+    ]
+    support_counts: dict[str, int] = {}
+    for row in method_matrix:
+        support = str(row.get("support_type", "")).strip() or "unknown"
+        support_counts[support] = support_counts.get(support, 0) + 1
+    extraction_counts: dict[str, int] = {}
+    for row in selected_rows:
+        extraction = str(row.get("extraction_status", "")).strip() or "unknown"
+        extraction_counts[extraction] = extraction_counts.get(extraction, 0) + 1
+    method_families = sorted(
+        {
+            str(row.get("method_family", "")).strip()
+            for row in selected_rows
+            if str(row.get("method_family", "")).strip()
+        }
+    )
+    not_extracted_columns = [
+        "benchmark_detail_status",
+        "seed_reporting_status",
+        "statistical_testing_status",
+        "code_data_availability_status",
+    ]
+    not_extracted_cells = sum(
+        1
+        for row in selected_rows
+        for column in not_extracted_columns
+        if "not_extracted" in str(row.get(column, "")).strip()
+    )
+    return {
+        "path": METHOD_MATRIX_PATH,
+        "row_count": len(method_matrix),
+        "support_type_counts": dict(sorted(support_counts.items())),
+        "selected_source_count": len(selected_source_keys),
+        "selected_source_keys": selected_source_keys,
+        "selected_method_families": method_families,
+        "selected_extraction_status_counts": dict(sorted(extraction_counts.items())),
+        "selected_not_extracted_field_count": not_extracted_cells,
+        "evidence_boundary": (
+            "The method matrix is a ledger-level extraction. Benchmark, seed, statistical, "
+            "code, and data-availability details remain not_extracted unless paper-level "
+            "extractions or explicit local artifacts support them."
+        ),
+    }
+
+
 def _human_report(payload: dict[str, Any]) -> str:
     lines = [
         f"protocol: {payload.get('protocol_label')}",
@@ -387,6 +514,19 @@ def _human_report(payload: dict[str, Any]) -> str:
         if warning:
             lines.append(f"  warning: {warning}")
         lines.append("")
+    method_matrix = payload.get("method_matrix_summary", {})
+    if isinstance(method_matrix, dict):
+        lines.extend(
+            [
+                "Method matrix summary:",
+                f"  path: {method_matrix.get('path')}",
+                f"  rows: {method_matrix.get('row_count')}",
+                f"  selected sources: {method_matrix.get('selected_source_count')}",
+                f"  selected methods: {_join(method_matrix.get('selected_method_families', []))}",
+                f"  boundary: {method_matrix.get('evidence_boundary')}",
+                "",
+            ]
+        )
     for cluster in payload.get("selected_clusters", []):
         if not isinstance(cluster, dict):
             continue
@@ -410,6 +550,18 @@ def _human_report(payload: dict[str, Any]) -> str:
                     "    - "
                     f"{item.get('source_id')}: {item.get('support_type')}; "
                     f"allowed={item.get('allowed_use')}"
+                )
+        matrix_entries = [
+            item for item in cluster.get("method_matrix_entries", [])
+            if isinstance(item, dict)
+        ]
+        if matrix_entries:
+            lines.append("  method matrix entries:")
+            for item in matrix_entries:
+                lines.append(
+                    "    - "
+                    f"{item.get('source_key')}: {item.get('method_family')}; "
+                    f"extraction={item.get('extraction_status')}"
                 )
         lines.extend(
             [
@@ -477,6 +629,15 @@ def _list_report(payload: dict[str, Any]) -> str:
         warning = str(portfolio.get("cycle_selection_warning", "")).strip()
         if warning:
             lines.append(f"Warning: {warning}")
+    method_matrix = payload.get("method_matrix_summary", {})
+    if isinstance(method_matrix, dict):
+        lines.extend(
+            [
+                f"Method matrix: {method_matrix.get('row_count')} rows | "
+                f"selected_sources={method_matrix.get('selected_source_count')}",
+                f"Method matrix boundary: {method_matrix.get('evidence_boundary')}",
+            ]
+        )
     return "\n".join(lines) + "\n"
 
 

@@ -36,6 +36,7 @@ Do not claim full Euclidean reproduction until one of these is available:
 | --- | --- | --- |
 | Formal SBPO-compatible semantics | `validated_reproduction` for non-Euclidean path | `docs/theory/cars_variant.md` |
 | Literature-driven algorithmic agenda | `diagnostic_evidence` | `docs/literature/algorithmic-research-agenda.md` |
+| Literature method matrix | `diagnostic_evidence` | `docs/literature/literature-method-matrix.csv` |
 | Literature-to-experiment traceability | `diagnostic_evidence` | `docs/literature/literature-to-experiment-traceability.md` |
 | Reproducibility status | `validated_reproduction` and `diagnostic_evidence` | `docs/reproducibility/reproducibility-artifact-index.md` |
 | Platform readiness boundary | `diagnostic_evidence` | `docs/reproducibility/research-platform-readiness-audit.md` |
@@ -993,8 +994,9 @@ Run this checklist before implementing a new CaRS algorithmic contribution:
    set.
    If the cycle is literature-motivated, inspect its cluster first with
    `python scripts/inspect_literature_traceability.py --cluster "<cluster>"`;
-   this reports the gate, controls, queue binding, promotion boundary, and
-   evidence limits without treating literature support as performance evidence.
+   this reports the gate, controls, queue binding, promotion boundary,
+   method-matrix entries, and evidence limits without treating literature
+   support as performance evidence.
 5. Create or update a research-cycle record with
    `scripts/create_research_cycle_record.py` or start from
    `docs/reproducibility/research-cycle-record-template.md`; its

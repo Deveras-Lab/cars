@@ -9,6 +9,9 @@ Review type: `state_of_art`, targeted for algorithmic planning.
 Evidence base:
 
 - `docs/literature/literature-ledger.md`, 38-source CaRS/TCRP and adjacent-methods ledger.
+- `docs/literature/literature-method-matrix.csv`, a ledger-level matrix of
+  method family, local research cluster, allowed use, forbidden use, and
+  extraction status.
 - `docs/literature/state-of-art-review.md`, prior synthesis for reproducibility.
 - `docs/literature/claims-table.md`, claim/evidence boundary for presentation.
 - `docs/literature/search-log.md`, search method and inclusion notes.
@@ -21,7 +24,9 @@ themselves validate behavior on the SBPO 2025 CaRS variant.
 
 For a cycle-by-cycle mapping from these literature clusters to hypotheses,
 first artifacts, gates, controls, and minimum local evidence, see
-`docs/literature/literature-to-experiment-traceability.md`.
+`docs/literature/literature-to-experiment-traceability.md`. For a
+machine-readable ledger-level classification of the 38 sources, use
+`docs/literature/literature-method-matrix.csv`.
 
 ## Direct Evidence
 
@@ -62,9 +67,11 @@ controls under equal `solution_cost_calls`.
 
 ## Recommended Next Literature Tasks
 
-1. Convert the ledger into a machine-readable matrix with explicit columns for
-   representation, neighborhoods, exact model use, benchmark instances, seeds,
-   time limits, statistical testing, and code/data availability.
+1. Expand `docs/literature/literature-method-matrix.csv` from ledger-level
+   classification into paper-level extraction only where full papers are read
+   and cited. Keep representation, neighborhoods, exact model use, benchmark
+   instances, seeds, time limits, statistical testing, and code/data
+   availability as `not_extracted` until then.
 2. Add a benchmark-review layer for the direct CaRS/TCRP papers only. The
    review question should be: which algorithmic comparisons are reproducible
    enough to inform fair baselines for this platform?

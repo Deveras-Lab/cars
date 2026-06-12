@@ -54,6 +54,15 @@ class LiteratureTraceabilityInspectorTests(unittest.TestCase):
             cluster["literature_basis_details"][1]["support_type"],
             "adjacent_method_or_foundation",
         )
+        matrix_entries = cluster["method_matrix_entries"]
+        self.assertEqual(len(matrix_entries), 3)
+        self.assertTrue(all(entry["status"] == "available" for entry in matrix_entries))
+        self.assertEqual(matrix_entries[0]["method_family"], "iterated_local_search")
+        self.assertEqual(
+            matrix_entries[0]["extraction_status"],
+            "ledger_summary_only_not_full_paper_extraction",
+        )
+        self.assertIn("not_extracted", matrix_entries[0]["benchmark_detail_status"])
         self.assertEqual(
             cluster["control_requirements"][0]["source_registry"],
             "baseline_manifest.control_registry",
@@ -83,6 +92,20 @@ class LiteratureTraceabilityInspectorTests(unittest.TestCase):
         self.assertEqual(portfolio["nonqueued_clusters"], [])
         self.assertEqual(portfolio["cycle_selection_warning"], "")
         self.assertIn("planning metadata only", portfolio["evidence_boundary"])
+        matrix_summary = payload["method_matrix_summary"]
+        self.assertEqual(matrix_summary["path"], "docs/literature/literature-method-matrix.csv")
+        self.assertEqual(matrix_summary["row_count"], 38)
+        self.assertEqual(matrix_summary["selected_source_count"], 3)
+        self.assertEqual(
+            matrix_summary["support_type_counts"],
+            {"adjacent_method_or_foundation": 17, "direct_cars_tcrp_or_variant": 21},
+        )
+        self.assertEqual(
+            matrix_summary["selected_extraction_status_counts"],
+            {"ledger_summary_only_not_full_paper_extraction": 3},
+        )
+        self.assertIn("variable_neighborhood_search", matrix_summary["selected_method_families"])
+        self.assertIn("ledger-level extraction", matrix_summary["evidence_boundary"])
 
     def test_payload_portfolio_summarizes_all_clusters_and_contested_cycles(self) -> None:
         protocol = inspector.load_protocol(ROOT)
@@ -106,6 +129,11 @@ class LiteratureTraceabilityInspectorTests(unittest.TestCase):
         )
         self.assertIn("next_metaheuristic_experiment", portfolio["contested_queued_cycles"])
         self.assertIn("choose one hypothesis", portfolio["cycle_selection_warning"])
+        self.assertEqual(payload["method_matrix_summary"]["selected_source_count"], 21)
+        self.assertIn(
+            "automatic_algorithm_configuration",
+            payload["method_matrix_summary"]["selected_method_families"],
+        )
 
     def test_payload_for_nonqueued_cluster_uses_literature_label(self) -> None:
         protocol = inspector.load_protocol(ROOT)
@@ -158,6 +186,8 @@ class LiteratureTraceabilityInspectorTests(unittest.TestCase):
         self.assertIn("ACO | axis=metaheuristics | queue=not_in_immediate_queue", completed.stdout)
         self.assertIn("Summary by axis:", completed.stdout)
         self.assertIn('"metaheuristics": 5', completed.stdout)
+        self.assertIn("Method matrix: 38 rows", completed.stdout)
+        self.assertIn("Method matrix boundary:", completed.stdout)
         self.assertIn("Warning: Multiple literature clusters map", completed.stdout)
 
     def test_cli_human_output_preserves_hypothesis_boundary(self) -> None:
@@ -171,6 +201,8 @@ class LiteratureTraceabilityInspectorTests(unittest.TestCase):
 
         self.assertIn("Cluster: Automatic configuration", completed.stdout)
         self.assertIn("Portfolio summary:", completed.stdout)
+        self.assertIn("Method matrix summary:", completed.stdout)
+        self.assertIn("method matrix entries:", completed.stdout)
         self.assertIn("nonqueued clusters: Automatic configuration", completed.stdout)
         self.assertIn("claim status before execution: hypothesis", completed.stdout)
         self.assertIn("Configuration can overfit", completed.stdout)

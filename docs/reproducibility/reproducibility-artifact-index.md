@@ -218,6 +218,8 @@ Date: 2026-06-12
   `docs/literature/state-of-art-review.md`
 - Literature ledger:
   `docs/literature/literature-ledger.md`
+- Literature method matrix:
+  `docs/literature/literature-method-matrix.csv`
 - Claims table:
   `docs/literature/claims-table.md`
 - Search log:
@@ -868,7 +870,7 @@ Return-set variation outputs:
 | GLPK binary | Available | Built locally from GNU GLPK 5.0. |
 | Original GLPK model | Missing | Not public in recovered artifacts. |
 | Original memetic source | Missing | Local implementation is independent. |
-| Literature review | Present | 30+ papers with source links and relevance labels. |
+| Literature review | Present | 38-source ledger with a ledger-level method matrix; paper-level benchmark extraction remains a separate task. |
 
 ## Commands for Rechecking
 

@@ -13,6 +13,7 @@
   "work_units_kind": "solution_cost_calls",
   "evidence_base": [
     "docs/literature/literature-ledger.md",
+    "docs/literature/literature-method-matrix.csv",
     "docs/literature/state-of-art-review.md",
     "docs/literature/algorithmic-research-agenda.md",
     "docs/literature/claims-table.md",

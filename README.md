@@ -202,7 +202,8 @@ papers, with direct CaRS/TCRP papers separated from adjacent methodological
 foundations. The planning-oriented synthesis for the next algorithmic cycles is
 `docs/literature/algorithmic-research-agenda.md`; the traceability map from
 literature clusters to queued experiments is
-`docs/literature/literature-to-experiment-traceability.md`.
+`docs/literature/literature-to-experiment-traceability.md`; and the
+ledger-level method matrix is `docs/literature/literature-method-matrix.csv`.
 Start a new research session with
 `python scripts/inspect_next_session_preflight.py`; it aggregates platform
 readiness, queue priority, starter-record readiness, literature handoffs, next
