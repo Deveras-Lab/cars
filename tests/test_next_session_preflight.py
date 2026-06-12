@@ -111,6 +111,43 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertEqual(payload["queue_summary"]["selected_cycle_count"], 1)
         self.assertEqual(payload["cycle_readiness"][0]["status"], "not_ready")
 
+    def test_candidate_payload_surfaces_smoke_and_pairwise_commands(self) -> None:
+        payload = preflight.build_payload(
+            ROOT,
+            candidate_algorithm="ils",
+            candidate_config="ils_candidate:100:2:1:greedy:2:default:improvement:block_reinsert",
+        )
+
+        smoke = payload["commands"]["candidate_smoke"]
+        pairwise = payload["commands"]["candidate_pairwise"]
+        self.assertIsInstance(smoke, dict)
+        self.assertIsInstance(pairwise, dict)
+        smoke_command = smoke["command"]
+        pairwise_command = pairwise["command"]
+        self.assertIn("scripts/run_hard_budget_sweep.py", smoke_command)
+        self.assertIn("data/instances/noneuclidean/Mauritania10n.car", smoke_command)
+        self.assertIn("--exact-source experiments/runs/rust_exact_noneuclidean_upto14.csv", smoke_command)
+        self.assertIn("--evidence-label diagnostic_evidence", smoke_command)
+        self.assertIn("--ils-config ils_p2_block_default", smoke_command)
+        self.assertIn("--grasp-config grasp_rcl2_lsp1:100:2:1", smoke_command)
+        self.assertIn("--memetic-config memetic_p50_lp1:50:100:1", smoke_command)
+        self.assertIn(
+            "--ils-config ils_candidate:100:2:1:greedy:2:default:improvement:block_reinsert",
+            smoke_command,
+        )
+        self.assertIn("scripts/analyze_config_pairwise.py", pairwise_command)
+        self.assertIn(
+            "--pair ils_candidate_vs_ils_p2_block_default:ils:ils_candidate:ils:ils_p2_block_default",
+            pairwise_command,
+        )
+        self.assertTrue(smoke["template_only"])
+        self.assertTrue(pairwise["template_only"])
+        self.assertNotIn(smoke_command, payload["next_commands"])
+        self.assertNotIn(pairwise_command, payload["next_commands"])
+        self.assertIn("--candidate-algorithm ils", payload["commands"]["inspect_queue"]["command"])
+        self.assertIn("--candidate-config", payload["commands"]["inspect_queue"]["command"])
+        self.assertEqual(payload["status"], "ready_for_planning_not_execution")
+
     def test_cli_human_output_includes_next_commands_and_anticlaims(self) -> None:
         completed = subprocess.run(
             [sys.executable, str(SCRIPT), "--literature-cluster", "Problem variations"],
@@ -126,6 +163,60 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("Next commands:", completed.stdout)
         self.assertIn("Anti-claims:", completed.stdout)
         self.assertIn("Do not claim Euclidean reproduction is complete", completed.stdout)
+
+    def test_cli_human_output_includes_candidate_commands_when_provided(self) -> None:
+        completed = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--candidate-algorithm",
+                "ils",
+                "--candidate-config",
+                "ils_candidate:100:2:1:greedy:2:default:improvement:block_reinsert",
+            ],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertIn("candidate command templates (not run by preflight):", completed.stdout)
+        self.assertIn("candidate_smoke:", completed.stdout)
+        self.assertIn("scripts/run_hard_budget_sweep.py", completed.stdout)
+        self.assertIn("candidate_pairwise:", completed.stdout)
+        self.assertIn("scripts/analyze_config_pairwise.py", completed.stdout)
+        self.assertIn("Do not claim Euclidean reproduction is complete", completed.stdout)
+
+    def test_cli_rejects_incomplete_candidate_arguments(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, str(SCRIPT), "--candidate-algorithm", "ils"],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertEqual(completed.returncode, 2)
+        self.assertIn("candidate_algorithm and candidate_config must be provided together", completed.stderr)
+
+    def test_cli_rejects_candidate_label_that_matches_control(self) -> None:
+        completed = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--candidate-algorithm",
+                "ils",
+                "--candidate-config",
+                "ils_p2_block_default:100:2:1",
+            ],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertEqual(completed.returncode, 2)
+        self.assertIn("candidate config label must be distinct from required control labels", completed.stderr)
 
     def test_cli_rejects_unknown_literature_cluster(self) -> None:
         completed = subprocess.run(

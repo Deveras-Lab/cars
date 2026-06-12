@@ -207,6 +207,10 @@ Start a new research session with
 `python scripts/inspect_next_session_preflight.py`; it aggregates platform
 readiness, queue priority, starter-record readiness, literature handoffs, next
 commands, and anti-claims without running experiments.
+For a selected metaheuristic candidate, pass `--candidate-algorithm` and
+`--candidate-config` to emit exact-anchored smoke and pairwise command
+templates; these remain planning templates until explicitly executed and
+reported.
 Inspect a literature cluster before opening a new cycle with
 `python scripts/inspect_literature_traceability.py --cluster "ILS and VNS"`;
 this emits the required gate, controls, evidence boundary, and starter commands

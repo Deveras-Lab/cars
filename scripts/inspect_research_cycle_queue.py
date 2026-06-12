@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import shlex
 import sys
 from typing import Any
 
@@ -403,16 +404,20 @@ def candidate_commands(
     return {
         "candidate_algorithm": candidate_algorithm,
         "candidate_config_label": candidate_config_label,
-        "candidate_config_argument": f"{candidate_flag} {candidate_config}",
+        "candidate_config_argument": f"{candidate_flag} {shlex.quote(candidate_config)}",
         "smoke_instances": smoke_instances,
         "runs": template.get("runs"),
         "budgets": budgets,
         "seed_base": template.get("seed_base"),
         "exact_source": template.get("exact_source"),
         "outputs": outputs,
-        "smoke_command": " ".join(run_parts),
-        "pairwise_command": " ".join(pairwise_parts),
+        "smoke_command": _shell_command(run_parts),
+        "pairwise_command": _shell_command(pairwise_parts),
     }
+
+
+def _shell_command(parts: list[str]) -> str:
+    return " ".join(shlex.quote(str(part)) for part in parts)
 
 
 def _normal_candidate_algorithm(value: str) -> str:

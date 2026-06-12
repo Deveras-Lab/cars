@@ -983,6 +983,9 @@ Run this checklist before implementing a new CaRS algorithmic contribution:
    Run `python scripts/inspect_next_session_preflight.py` for the aggregated
    start-of-session view of platform readiness, queue priority, starter-record
    readiness, literature handoffs, next commands, and anti-claims.
+   For a chosen metaheuristic candidate, add `--candidate-algorithm` and
+   `--candidate-config` to emit exact-anchored smoke and pairwise command
+   templates; the preflight still does not run experiments or promote results.
 2. Inspect `git status --short`; do not revert unrelated user or prior-session
    changes, and list which files belong to the current cycle.
 3. Identify the axis: metaheuristic, local search, or problem variation.

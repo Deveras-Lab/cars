@@ -7,6 +7,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import shlex
 import sys
 from typing import Any
 
@@ -38,7 +39,11 @@ def build_payload(
     axis: str | None = None,
     cycle_label: str | None = None,
     literature_cluster: str | None = None,
+    candidate_algorithm: str | None = None,
+    candidate_config: str | None = None,
 ) -> dict[str, Any]:
+    if bool(candidate_algorithm) != bool(candidate_config):
+        raise ValueError("candidate_algorithm and candidate_config must be provided together")
     root = root.resolve()
     readiness = load_readiness_manifest(root)
     queue = queue_inspector.load_queue(root)
@@ -57,7 +62,13 @@ def build_payload(
         cycle_label=cycle_label,
         next_only=not axis and not cycle_label,
     )
-    queue_payload = queue_inspector.build_payload(root, queue, cycles)
+    queue_payload = queue_inspector.build_payload(
+        root,
+        queue,
+        cycles,
+        candidate_algorithm=candidate_algorithm,
+        candidate_config=candidate_config,
+    )
 
     literature_payload = literature_traceability.build_payload(
         root,
@@ -68,9 +79,21 @@ def build_payload(
 
     cycle_readiness = [_cycle_readiness(root, cycle) for cycle in cycles]
     path_status = _merged_path_status(root, readiness, queue_payload, literature_payload, cycle_readiness)
-    next_commands = _next_commands(queue_payload, cycle_readiness, literature_cluster)
+    next_commands = _next_commands(
+        queue_payload,
+        cycle_readiness,
+        literature_cluster,
+        candidate_algorithm=candidate_algorithm,
+        candidate_config=candidate_config,
+    )
     status = _overall_status(path_status, cycle_readiness)
-    command_catalog = _command_catalog(queue_payload, cycle_readiness, literature_cluster)
+    command_catalog = _command_catalog(
+        queue_payload,
+        cycle_readiness,
+        literature_cluster,
+        candidate_algorithm=candidate_algorithm,
+        candidate_config=candidate_config,
+    )
     return {
         "preflight_version": "research_start_preflight_v1",
         "protocol_label": "next_session_preflight_v1",
@@ -279,6 +302,9 @@ def _command_catalog(
     queue_payload: dict[str, Any],
     cycle_readiness: list[dict[str, Any]],
     literature_cluster: str | None,
+    *,
+    candidate_algorithm: str | None = None,
+    candidate_config: str | None = None,
 ) -> dict[str, Any]:
     selected_cycles = [
         cycle for cycle in queue_payload.get("selected_cycles", [])
@@ -290,16 +316,30 @@ def _command_catalog(
     focused_tests: list[str] = []
     for cycle in selected_cycles:
         focused_tests.extend(str(command) for command in cycle.get("focused_test_commands", []))
+    inspect_queue_command = (
+        f"python scripts/inspect_research_cycle_queue.py --cycle-label {cycle_label}"
+        if cycle_label else "python scripts/inspect_research_cycle_queue.py --next"
+    )
+    if candidate_algorithm and candidate_config:
+        inspect_queue_command = " ".join(
+            [
+                inspect_queue_command,
+                "--candidate-algorithm",
+                shlex.quote(candidate_algorithm),
+                "--candidate-config",
+                shlex.quote(candidate_config),
+            ]
+        )
+    candidate_commands = selected_cycle.get("candidate_commands", {})
+    if not isinstance(candidate_commands, dict):
+        candidate_commands = {}
     command_catalog: dict[str, Any] = {
         "git_status": {
             "command": "git status --short",
             "source": "next-session preflight",
         },
         "inspect_queue": {
-            "command": (
-                f"python scripts/inspect_research_cycle_queue.py --cycle-label {cycle_label}"
-                if cycle_label else "python scripts/inspect_research_cycle_queue.py --next"
-            ),
+            "command": inspect_queue_command,
             "source": "scripts/inspect_research_cycle_queue.py",
         },
         "inspect_literature_cluster": {
@@ -329,8 +369,24 @@ def _command_catalog(
             "command": "PYTHONPATH=src python -m unittest discover -s tests",
             "source": "next-session readiness gate",
         },
-        "candidate_smoke": None,
-        "candidate_pairwise": None,
+        "candidate_smoke": (
+            {
+                "command": str(candidate_commands.get("smoke_command", "")),
+                "source": "scripts/inspect_research_cycle_queue.py",
+                "template_only": True,
+                "description": "Exact-anchored smoke command template; not executed by this preflight.",
+            }
+            if candidate_commands.get("smoke_command") else None
+        ),
+        "candidate_pairwise": (
+            {
+                "command": str(candidate_commands.get("pairwise_command", "")),
+                "source": "scripts/inspect_research_cycle_queue.py",
+                "template_only": True,
+                "description": "Pairwise analysis command template; not executed by this preflight.",
+            }
+            if candidate_commands.get("pairwise_command") else None
+        ),
     }
     return command_catalog
 
@@ -361,6 +417,9 @@ def _next_commands(
     queue_payload: dict[str, Any],
     cycle_readiness: list[dict[str, Any]],
     literature_cluster: str | None,
+    *,
+    candidate_algorithm: str | None = None,
+    candidate_config: str | None = None,
 ) -> list[str]:
     commands = [
         "git status --short",
@@ -374,7 +433,18 @@ def _next_commands(
         cycle = selected_cycles[0]
         label = str(cycle.get("cycle_label", "")).strip()
         if label:
-            commands.append(f"python scripts/inspect_research_cycle_queue.py --cycle-label {label}")
+            inspect_command = f"python scripts/inspect_research_cycle_queue.py --cycle-label {label}"
+            if candidate_algorithm and candidate_config:
+                inspect_command = " ".join(
+                    [
+                        inspect_command,
+                        "--candidate-algorithm",
+                        shlex.quote(candidate_algorithm),
+                        "--candidate-config",
+                        shlex.quote(candidate_config),
+                    ]
+                )
+            commands.append(inspect_command)
         record_command = str(cycle.get("record_command", "")).strip()
         if record_command:
             commands.append(record_command)
@@ -499,6 +569,17 @@ def format_human(payload: dict[str, Any]) -> str:
         lines.append("- focused_tests:")
         for entry in focused_tests:
             lines.append(f"  - {entry.get('command')}")
+    candidate_smoke = commands.get("candidate_smoke")
+    candidate_templates: list[tuple[str, dict[str, Any]]] = []
+    if isinstance(candidate_smoke, dict):
+        candidate_templates.append(("candidate_smoke", candidate_smoke))
+    candidate_pairwise = commands.get("candidate_pairwise")
+    if isinstance(candidate_pairwise, dict):
+        candidate_templates.append(("candidate_pairwise", candidate_pairwise))
+    if candidate_templates:
+        lines.append("- candidate command templates (not run by preflight):")
+        for name, entry in candidate_templates:
+            lines.append(f"  - {name}: {entry.get('command')}")
     lines.append("")
     lines.append("Next commands:")
     lines.extend(f"- {command}" for command in payload["next_commands"])
@@ -518,6 +599,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--axis", help="Filter queued cycles by research axis.")
     parser.add_argument("--cycle-label", help="Select a specific queued cycle label.")
     parser.add_argument("--literature-cluster", help="Select a specific literature cluster.")
+    parser.add_argument(
+        "--candidate-algorithm",
+        choices=sorted(queue_inspector.RUNNER_CONFIG_FLAG_BY_ALGORITHM),
+        help="Candidate algorithm for metaheuristic smoke/pairwise command generation.",
+    )
+    parser.add_argument(
+        "--candidate-config",
+        help="Candidate config string for metaheuristic smoke/pairwise command generation.",
+    )
     parser.add_argument("--root", type=Path, default=ROOT, help="Workspace root.")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON.")
     return parser.parse_args()
@@ -531,6 +621,8 @@ def main() -> int:
             axis=args.axis,
             cycle_label=args.cycle_label,
             literature_cluster=args.literature_cluster,
+            candidate_algorithm=args.candidate_algorithm,
+            candidate_config=args.candidate_config,
         )
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         sys.stderr.write(f"error: {exc}\n")

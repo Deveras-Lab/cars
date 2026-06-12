@@ -298,6 +298,25 @@ class ResearchCycleQueueInspectorTests(unittest.TestCase):
             "experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv",
         )
 
+    def test_candidate_commands_quote_shell_sensitive_candidate_config(self) -> None:
+        queue = inspector.load_queue(ROOT)
+        cycles = inspector.select_cycles(queue, next_only=True)
+
+        payload = inspector.build_payload(
+            ROOT,
+            queue,
+            cycles,
+            candidate_algorithm="ils",
+            candidate_config="candidate;echo:100:2:1",
+        )
+        commands = payload["selected_cycles"][0]["candidate_commands"]
+
+        self.assertIn("--ils-config 'candidate;echo:100:2:1'", commands["smoke_command"])
+        self.assertIn(
+            "'candidate_echo_vs_ils_p2_block_default:ils:candidate;echo:ils:ils_p2_block_default'",
+            commands["pairwise_command"],
+        )
+
     def test_cli_human_outputs_candidate_commands_when_candidate_is_provided(self) -> None:
         completed = subprocess.run(
             [
