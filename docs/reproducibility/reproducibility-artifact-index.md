@@ -124,6 +124,8 @@ Date: 2026-06-12
   `docs/reproducibility/ils-segment-rebuild-dp-report.md`
 - ILS return-cost ALNS smoke report:
   `docs/reproducibility/ils-return-cost-alns-smoke-report.md`
+- Next metaheuristic experiment smoke report:
+  `docs/reproducibility/next-metaheuristic-experiment-smoke-report.md`
 - Metaheuristic experiment gate:
   `docs/reproducibility/metaheuristic-experiment-gate.md`
 - Return-set variation smoke report:
@@ -631,6 +633,15 @@ ILS ALNS fixed-pair outputs:
 - `experiments/runs/ils_alns_fixed_pair_v1_internal_pairwise_runs.csv`
 - `experiments/runs/ils_alns_fixed_pair_v1_internal_pairwise_by_instance.csv`
 - `experiments/runs/ils_alns_fixed_pair_v1_internal_pairwise_summary.csv`
+
+Next metaheuristic experiment smoke outputs:
+
+- `experiments/runs/next_metaheuristic_experiment_smoke_runs.csv`
+- `experiments/runs/next_metaheuristic_experiment_smoke_by_instance.csv`
+- `experiments/runs/next_metaheuristic_experiment_smoke_summary.csv`
+- `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_runs.csv`
+- `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_by_instance.csv`
+- `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv`
 
 ILS adaptive ALNS outputs:
 

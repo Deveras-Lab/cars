@@ -17,8 +17,8 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `date` Date: 2026-06-12
 - `research_axis` Research axis: metaheuristics
 - `gate_followed` Gate followed: docs/reproducibility/metaheuristic-experiment-gate.md
-- `cycle_owned_files` Files expected to belong to this cycle: `docs/reproducibility/research-cycle-next-metaheuristic-experiment.md`; planned smoke outputs `experiments/runs/next_metaheuristic_experiment_smoke_runs.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_by_instance.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_summary.csv`; planned pairwise outputs `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_runs.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_by_instance.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv`; planned report `docs/reproducibility/research-cycle-next-metaheuristic-experiment-report.md`.
-- `out_of_scope_dirty_entries` Existing dirty worktree entries explicitly out of scope: none at handoff creation; rerun `git status --short` before executing smoke commands.
+- `cycle_owned_files` Files expected to belong to this cycle: `docs/reproducibility/research-cycle-next-metaheuristic-experiment.md`; smoke outputs `experiments/runs/next_metaheuristic_experiment_smoke_runs.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_by_instance.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_summary.csv`; pairwise outputs `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_runs.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_by_instance.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv`; report `docs/reproducibility/next-metaheuristic-experiment-smoke-report.md`.
+- `out_of_scope_dirty_entries` Existing dirty worktree entries explicitly out of scope: none before executing smoke commands; post-execution dirty entries belong to this cycle.
 
 ## Scientific Boundary
 
@@ -91,12 +91,26 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Result Artifacts
 
-- `raw_csv` Raw CSV: planned `experiments/runs/next_metaheuristic_experiment_smoke_runs.csv`
-- `summary_csv` Summary CSV: planned `experiments/runs/next_metaheuristic_experiment_smoke_summary.csv`
-- `pairwise_csv_when_controlled` Pairwise CSV when controlled: planned `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_runs.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_by_instance.csv`, and `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv`
-- `report_path` Report path: docs/reproducibility/research-cycle-next-metaheuristic-experiment-report.md
-- `roadmap_update` Roadmap update: add or revise a decision only after executed results; this starter is listed as a next-session starting point.
-- `artifact_index_update` Artifact-index update: this starter record is listed in `docs/reproducibility/reproducibility-artifact-index.md`.
+- `raw_csv` Raw CSV: `experiments/runs/next_metaheuristic_experiment_smoke_runs.csv`
+- `summary_csv` Summary CSV: `experiments/runs/next_metaheuristic_experiment_smoke_summary.csv`
+- `pairwise_csv_when_controlled` Pairwise CSV when controlled: `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_runs.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_by_instance.csv`, and `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv`
+- `report_path` Report path: docs/reproducibility/next-metaheuristic-experiment-smoke-report.md
+- `roadmap_update` Roadmap update: executed smoke decision added to `docs/reproducibility/next-session-roadmap.md`.
+- `artifact_index_update` Artifact-index update: report and output CSVs added to `docs/reproducibility/reproducibility-artifact-index.md`.
+
+## Executed Smoke Summary
+
+- `raw_rows` Raw run rows: 36
+- `by_instance_rows` By-instance rows: 12
+- `summary_rows` Summary rows: 4
+- `pairwise_run_rows` Pairwise run rows: 27
+- `pairwise_instance_rows` Pairwise instance rows: 9
+- `pairwise_summary_rows` Pairwise summary rows: 3
+- `status_summary` Status summary: all raw smoke rows are `ok`; no over-budget row was reported; all runs exhausted the hard 600-call cap.
+- `candidate_vs_current_control` Candidate vs `ils_p2_block_default`: 3 candidate wins, 3 control wins, and 3 ties; candidate mean gap is worse by 0.363594 percentage points and median gap is tied.
+- `candidate_vs_grasp` Candidate vs `grasp_rcl2_lsp1`: 4 candidate wins, 4 control wins, and 1 tie; candidate mean gap is better by 6.177212 percentage points and median gap is tied.
+- `candidate_vs_memetic` Candidate vs `memetic_p50_lp1`: 8 candidate wins, 1 control win, and no ties; candidate mean gap is better by 5.307907 percentage points.
+- `decision` Decision: keep `ils_p2_block_default` as the current hard-budget heuristic control; treat `ils_candidate_route_block_regret` as a weak positive diagnostic candidate for cautious 17-instance non-Euclidean confirmation, not as a promoted baseline.
 
 ## Interpretation Boundary
 
@@ -117,12 +131,12 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 - `commands_recorded` Commands recorded exactly: yes; the queue inspector command, emitted hard-budget smoke command, emitted pairwise analysis command, readiness command, full Python command, and hygiene command are recorded in this handoff.
 - `seeds_budget_scenarios_outputs_recorded` Seeds, budget, scenarios, and output paths recorded: yes; seed base `20260612`, budget `600` `solution_cost_calls`, three non-Euclidean smoke instances, queue scenario, candidate config, exact source, raw output, by-instance output, summary output, and pairwise output paths are recorded.
-- `outputs_saved` Raw and processed outputs saved: planned output CSV paths are recorded before execution; files will be generated only when the recorded smoke and pairwise commands are explicitly run.
+- `outputs_saved` Raw and processed outputs saved: yes; raw, by-instance, summary, pairwise raw, pairwise by-instance, and pairwise summary CSVs were generated.
 - `evidence_labels_checked` Evidence labels checked: yes; smoke and pairwise commands use `diagnostic_evidence`, and interpretation must remain diagnostic until result rows and a report exist.
 - `pairwise_comparison_when_controlled` Pairwise comparison included when a control is used: yes; the emitted `analyze_config_pairwise.py` command records pairwise comparisons against `ils_p2_block_default`, `grasp_rcl2_lsp1`, and `memetic_p50_lp1`.
-- `focused_tests_run` Focused tests run: planned validation commands are `PYTHONPATH=src python -m unittest tests.test_baselines`, `PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep`, `PYTHONPATH=src python -m unittest tests.test_ils`, `PYTHONPATH=src python -m unittest tests.test_grasp_vnd`, and `PYTHONPATH=src python -m unittest tests.test_memetic`; run them before executing smoke.
-- `full_python_suite_run` Full Python suite run: planned validation command is `PYTHONPATH=src python -m unittest discover -s tests`; run it before interpreting smoke outputs.
+- `focused_tests_run` Focused tests run: yes; `tests.test_baselines` (4 tests), `tests.test_hard_budget_sweep` (24 tests), `tests.test_ils` (39 tests), and `tests.test_grasp_vnd tests.test_memetic` (22 tests) passed before smoke execution.
+- `full_python_suite_run` Full Python suite run: yes; `PYTHONPATH=src python -m unittest discover -s tests` passed after report creation.
 - `rust_tests_run_or_not_required` Rust tests run or explicitly not required: not required
-- `hygiene_validator_run` Hygiene validator run: planned validation command is `python scripts/validate_reproducibility_hygiene.py --include-csv --json`; run it before interpreting smoke outputs.
-- `roadmap_and_artifact_index_updated` Roadmap and artifact index updated: starter record is intended to be listed in both; verify with the hygiene validator.
-- `dirty_worktree_scope_listed` Dirty worktree scope listed: partial starter scope listed; execution cycle must refresh from `git status --short`.
+- `hygiene_validator_run` Hygiene validator run: yes; `python scripts/validate_reproducibility_hygiene.py --include-csv --json` passed after report creation.
+- `roadmap_and_artifact_index_updated` Roadmap and artifact index updated: yes; smoke decision, report, and output CSVs are listed.
+- `dirty_worktree_scope_listed` Dirty worktree scope listed: yes; all post-execution dirty entries belong to this cycle before commit.

@@ -266,6 +266,14 @@ Do not claim full Euclidean reproduction until one of these is available:
   both hard evaluation caps. This is an equal-cap, not equal-consumed-
   evaluations, comparison and does not promote a global CaRS baseline or
   resolve Euclidean reproduction.
+- Treat the executed `next_metaheuristic_experiment_smoke` as weak positive
+  diagnostic evidence for `ils_candidate_route_block_regret`, not as a baseline
+  promotion. The candidate tied the current ILS control on paired direction
+  (3 wins, 3 losses, 3 ties), had a worse mean gap but equal median gap, split
+  paired direction against GRASP+VND, and beat the local memetic comparator on
+  this three-instance smoke. Keep `ils_p2_block_default` as the current
+  hard-budget heuristic control; a broader route-block/regret confirmation
+  should stay non-Euclidean and exact-anchored.
 - Treat the research-platform readiness audit as the current boundary for what
   is ready, diagnostic, and still missing across metaheuristics, local search,
   variants, and experiment hygiene.
