@@ -150,6 +150,8 @@ Date: 2026-06-12
   `docs/reproducibility/topology-dependent-return-costs-smoke-report.md`
 - Topology-dependent return-cost heuristic smoke report:
   `docs/reproducibility/topology-dependent-return-costs-heuristic-smoke-report.md`
+- Topology-dependent return-cost b600 confirmation report:
+  `docs/reproducibility/topology-dependent-return-costs-confirm-b600-report.md`
 - City-car availability smoke report:
   `docs/reproducibility/city-car-availability-smoke-report.md`
 - City-car availability local-search support report:
@@ -312,6 +314,8 @@ Date: 2026-06-12
   `experiments/protocols/topology_return_cost_smoke_v1.json`
 - Topology-dependent return-cost heuristic smoke protocol:
   `experiments/protocols/topology_return_cost_heuristic_smoke_v1.json`
+- Topology-dependent return-cost b600 confirmation protocol:
+  `experiments/protocols/topology_return_cost_confirm_b600_v1.json`
 - Topology-dependent return-cost smoke scenario config:
   `experiments/configs/topology_return_cost_smoke_scenarios_v1.json`
 - Metaheuristic experiment gate protocol:
@@ -924,6 +928,11 @@ Return-set variation outputs:
 - `experiments/runs/topology_return_cost_heuristic_smoke_pairwise.csv`
 - `experiments/runs/topology_return_cost_heuristic_smoke_pairwise_by_instance.csv`
 - `experiments/runs/topology_return_cost_heuristic_smoke_pairwise_summary.csv`
+- `experiments/runs/topology_return_cost_confirm_b600.csv`
+- `experiments/runs/topology_return_cost_confirm_b600_summary.csv`
+- `experiments/runs/topology_return_cost_confirm_b600_pairwise.csv`
+- `experiments/runs/topology_return_cost_confirm_b600_pairwise_by_instance.csv`
+- `experiments/runs/topology_return_cost_confirm_b600_pairwise_summary.csv`
 
 ## Reproduction Status by Evidence Type
 

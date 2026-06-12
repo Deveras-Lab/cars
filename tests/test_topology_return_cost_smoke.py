@@ -80,6 +80,46 @@ class TopologyReturnCostSmokeScriptTests(unittest.TestCase):
             any("Do not select a final topology-return-cost baseline" in claim for claim in protocol["forbidden_claims"])
         )
 
+    def test_b600_confirmation_protocol_preserves_variant_boundaries(self) -> None:
+        protocol_path = (
+            ROOT
+            / "experiments"
+            / "protocols"
+            / "topology_return_cost_confirm_b600_v1.json"
+        )
+        with protocol_path.open(encoding="utf-8") as handle:
+            protocol = json.load(handle)
+
+        self.assertEqual(protocol["status"], "executed")
+        self.assertEqual(protocol["evidence_label_after_execution"], "new_variant_heuristic_result")
+        self.assertEqual(protocol["scientific_framing"]["benchmark_status"], "original_local_benchmark")
+        self.assertEqual(protocol["validation_track"]["instance_class"], "noneuclidean")
+        self.assertEqual(protocol["validation_track"]["instances"], 6)
+        self.assertEqual(protocol["validation_track"]["max_cities"], 14)
+        self.assertEqual(protocol["validation_track"]["max_states"], 25_000_000)
+        self.assertEqual(protocol["runs_per_instance_scenario_heuristic"], 10)
+        self.assertEqual(protocol["seed_base"], 20260612)
+        self.assertEqual(protocol["budget"], 600)
+        self.assertEqual(protocol["work_units_kind"], "solution_cost_calls")
+        self.assertEqual(
+            {heuristic["algorithm"] for heuristic in protocol["heuristics"]},
+            {"grasp_vnd", "ils"},
+        )
+        self.assertEqual(
+            set(protocol["scenarios"]),
+            {
+                "base_return_table",
+                "penalize_car1_city1_to_city2_return",
+                "penalize_smoke_witness_returns",
+            },
+        )
+        self.assertTrue(all((ROOT / path).exists() for path in protocol["instance_paths"]))
+        self.assertTrue(all((ROOT / path).exists() for path in protocol["outputs_after_execution"].values()))
+        self.assertTrue((ROOT / protocol["execution_report"]).exists())
+        self.assertTrue(
+            any("Do not claim topology-specific heuristic adaptation" in claim for claim in protocol["forbidden_claims"])
+        )
+
     def test_runner_writes_exact_and_heuristic_rows(self) -> None:
         with TemporaryDirectory() as directory:
             output = Path(directory) / "topology_return_cost.csv"

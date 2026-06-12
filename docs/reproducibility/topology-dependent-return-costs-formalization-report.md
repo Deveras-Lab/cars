@@ -112,8 +112,7 @@ Completed in the first implementation cycle:
 
 Remaining next steps:
 
-1. Run a 6-instance confirmation for the existing generic heuristic smoke.
-2. Add a topology-return-cost-specific move, construction rule, or
+1. Add a topology-return-cost-specific move, construction rule, or
    perturbation operator before broader claims.
 
 ## Limitations

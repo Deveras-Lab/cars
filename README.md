@@ -95,6 +95,7 @@ Completed reproduction, benchmark-framing, and reproducibility notes are in:
 - `docs/reproducibility/topology-dependent-return-costs-formalization-report.md`
 - `docs/reproducibility/topology-dependent-return-costs-smoke-report.md`
 - `docs/reproducibility/topology-dependent-return-costs-heuristic-smoke-report.md`
+- `docs/reproducibility/topology-dependent-return-costs-confirm-b600-report.md`
 - `docs/reproducibility/city-car-availability-smoke-report.md`
 - `docs/reproducibility/city-car-availability-local-search-support-report.md`
 - `docs/reproducibility/city-car-availability-grasp-ils-support-report.md`

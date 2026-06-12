@@ -109,7 +109,7 @@ is obtained:
 | Asymmetric travel-cost heuristic smoke | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-heuristic-smoke-report.md` |
 | Asymmetric travel-cost b600 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-b600-report.md` |
 | Asymmetric travel-cost r10 b600/b1200 confirmation | `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/asymmetric-travel-confirm-r10-b600-b1200-report.md` |
-| Topology-dependent return-cost scaffold, exact smoke, and heuristic smoke | `new_variant_model_scaffold`, `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/topology-dependent-return-costs-formalization-report.md`; `docs/reproducibility/topology-dependent-return-costs-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-heuristic-smoke-report.md` |
+| Topology-dependent return-cost scaffold, exact smoke, heuristic smoke, and b600 confirmation | `new_variant_model_scaffold`, `new_variant_exact_result`, `new_variant_heuristic_result` | `docs/reproducibility/topology-dependent-return-costs-formalization-report.md`; `docs/reproducibility/topology-dependent-return-costs-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-heuristic-smoke-report.md`; `docs/reproducibility/topology-dependent-return-costs-confirm-b600-report.md` |
 | Euclidean historical comparability limit | `diagnostic_evidence` | `docs/reproducibility/euc2d-vector-semantics-sweep-report.md` |
 
 ## Current Decisions
@@ -123,6 +123,9 @@ is obtained:
   evidence on the local non-Euclidean benchmark, not as paper reproduction.
 - Treat the topology-dependent return-cost heuristic smoke as three-instance
   orientation evidence; do not promote a final variant baseline from it.
+- Treat the topology-dependent return-cost b600 confirmation as support for
+  `grasp_vnd` as the current generic comparator, not as a topology-specific
+  heuristic contribution.
 - Keep `grasp_rcl2_lsp1` as the historical GRASP+VND control and include it in
   future comparison tables.
 - Keep non-Euclidean exact-known instances as the primary validation set.

@@ -31,6 +31,8 @@ paper-equivalent claims.
   `experiments/runs/topology_return_cost_heuristic_smoke_pairwise_by_instance.csv`
 - Pairwise summary:
   `experiments/runs/topology_return_cost_heuristic_smoke_pairwise_summary.csv`
+- Six-instance confirmation:
+  `docs/reproducibility/topology-dependent-return-costs-confirm-b600-report.md`
 
 ## Commands
 
@@ -97,9 +99,7 @@ commit.
 
 ## Next Steps
 
-1. Run a 6-instance confirmation with the same scenarios and GRASP+VND versus
-   ILS only.
-2. Add a topology-return-cost-specific construction or perturbation operator
+1. Add a topology-return-cost-specific construction or perturbation operator
    before any full 17-instance comparison.
-3. Keep exact anchors enabled for all instances where the exact DP remains
+2. Keep exact anchors enabled for all instances where the exact DP remains
    feasible.
