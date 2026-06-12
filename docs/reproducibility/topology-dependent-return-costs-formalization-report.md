@@ -112,10 +112,9 @@ Completed in the first implementation cycle:
 
 Remaining next steps:
 
-1. Add a small runner test for `scripts/run_topology_return_cost_smoke.py`.
-2. Adapt one existing heuristic using the same scenario semantics.
-3. Run paired exact-anchored heuristic smoke before expanding beyond the three
-   non-Euclidean orientation instances.
+1. Run a 6-instance confirmation for the existing generic heuristic smoke.
+2. Add a topology-return-cost-specific move, construction rule, or
+   perturbation operator before broader claims.
 
 ## Limitations
 

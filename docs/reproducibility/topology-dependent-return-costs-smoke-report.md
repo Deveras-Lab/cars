@@ -30,6 +30,8 @@ scenario-level return-fee table used when closing rental segments.
   `experiments/runs/topology_return_cost_smoke.csv`
 - Summary output:
   `experiments/runs/topology_return_cost_smoke_summary.csv`
+- Follow-up heuristic smoke:
+  `docs/reproducibility/topology-dependent-return-costs-heuristic-smoke-report.md`
 - Focused tests:
   `tests/test_variants.py`
 - Smoke-runner tests:
@@ -103,14 +105,15 @@ OK
 - This is an exact-only smoke on three non-Euclidean explicit-matrix instances.
 - The witness scenario is synthetic and derived from local exact control
   solutions; it is useful for integration evidence, not external benchmarking.
-- No heuristic has been adapted to this variation yet.
+- Heuristic adaptation is documented separately in
+  `docs/reproducibility/topology-dependent-return-costs-heuristic-smoke-report.md`.
 - No Euclidean claim is made.
 - No changed-objective row should be compared as if it were the same SBPO 2025
   instance.
 
 ## Next Steps
 
-1. Adapt one existing heuristic with the same scenario loader and hard
-   `solution_cost_calls` budgets.
-2. Run paired exact-anchored heuristic smoke on the same three non-Euclidean
-   instances before expanding to the 17-instance exact-known set.
+1. Run a 6-instance confirmation with GRASP+VND versus ILS under the same
+   scenario semantics.
+2. Add a topology-return-cost-specific construction or perturbation operator
+   before expanding beyond generic heuristic reuse.

@@ -41,7 +41,46 @@ class TopologyReturnCostSmokeScriptTests(unittest.TestCase):
             any("Do not claim topology-return-cost results reproduce" in claim for claim in protocol["forbidden_claims"])
         )
 
-    def test_runner_writes_exact_rows(self) -> None:
+    def test_heuristic_protocol_preserves_smoke_boundaries(self) -> None:
+        protocol_path = (
+            ROOT
+            / "experiments"
+            / "protocols"
+            / "topology_return_cost_heuristic_smoke_v1.json"
+        )
+        with protocol_path.open(encoding="utf-8") as handle:
+            protocol = json.load(handle)
+
+        self.assertEqual(protocol["status"], "executed")
+        self.assertEqual(protocol["evidence_label_after_execution"], "new_variant_heuristic_result")
+        self.assertEqual(protocol["scientific_framing"]["benchmark_status"], "original_local_benchmark")
+        self.assertEqual(protocol["validation_track"]["instance_class"], "noneuclidean")
+        self.assertEqual(protocol["validation_track"]["instances"], 3)
+        self.assertEqual(protocol["validation_track"]["max_cities"], 12)
+        self.assertEqual(protocol["runs_per_instance_scenario_heuristic"], 3)
+        self.assertEqual(protocol["seed_base"], 20260612)
+        self.assertEqual(protocol["budget"], 300)
+        self.assertEqual(protocol["work_units_kind"], "solution_cost_calls")
+        self.assertEqual(
+            {heuristic["algorithm"] for heuristic in protocol["heuristics"]},
+            {"grasp_vnd", "ils", "local_search"},
+        )
+        self.assertEqual(
+            set(protocol["scenarios"]),
+            {
+                "base_return_table",
+                "penalize_car1_city1_to_city2_return",
+                "penalize_smoke_witness_returns",
+            },
+        )
+        self.assertTrue(all((ROOT / path).exists() for path in protocol["instance_paths"]))
+        self.assertTrue(all((ROOT / path).exists() for path in protocol["outputs_after_execution"].values()))
+        self.assertTrue((ROOT / protocol["execution_report"]).exists())
+        self.assertTrue(
+            any("Do not select a final topology-return-cost baseline" in claim for claim in protocol["forbidden_claims"])
+        )
+
+    def test_runner_writes_exact_and_heuristic_rows(self) -> None:
         with TemporaryDirectory() as directory:
             output = Path(directory) / "topology_return_cost.csv"
             summary = Path(directory) / "topology_return_cost_summary.csv"
@@ -55,6 +94,12 @@ class TopologyReturnCostSmokeScriptTests(unittest.TestCase):
                     "12",
                     "--max-states",
                     "2000000",
+                    "--heuristic",
+                    "local_search",
+                    "--heuristic-runs",
+                    "1",
+                    "--heuristic-budget",
+                    "80",
                     "--output",
                     str(output),
                     "--summary-output",
@@ -69,15 +114,28 @@ class TopologyReturnCostSmokeScriptTests(unittest.TestCase):
             with summary.open(newline="", encoding="utf-8") as handle:
                 summary_rows = list(csv.DictReader(handle))
 
-        self.assertEqual(len(rows), 3)
-        self.assertEqual({row["algorithm"] for row in rows}, {"exact_dp"})
+        self.assertEqual(len(rows), 6)
+        self.assertEqual({row["algorithm"] for row in rows}, {"exact_dp", "local_search"})
         self.assertEqual({row["class"] for row in rows}, {"noneuclidean"})
-        self.assertEqual({row["evidence_label"] for row in rows}, {"new_variant_exact_result"})
+        self.assertEqual(
+            {row["evidence_label"] for row in rows if row["algorithm"] == "exact_dp"},
+            {"new_variant_exact_result"},
+        )
+        self.assertEqual(
+            {row["evidence_label"] for row in rows if row["algorithm"] == "local_search"},
+            {"new_variant_heuristic_result"},
+        )
         self.assertTrue(all(row["scenario"] == row["config_label"] for row in rows))
         self.assertTrue(all(row["solution_tour"] for row in rows))
-        self.assertTrue(all(row["work_units_kind"] == "dp_states" for row in rows))
-        self.assertEqual(len(summary_rows), 3)
-        self.assertEqual({row["algorithm"] for row in summary_rows}, {"exact_dp"})
+        self.assertTrue(all(row["work_units_kind"] == "dp_states" for row in rows if row["algorithm"] == "exact_dp"))
+        self.assertTrue(
+            all(row["work_units_kind"] == "solution_cost_calls" for row in rows if row["algorithm"] == "local_search")
+        )
+        self.assertTrue(
+            all(row["max_evaluations"] == "80" for row in rows if row["algorithm"] == "local_search")
+        )
+        self.assertEqual(len(summary_rows), 6)
+        self.assertEqual({row["algorithm"] for row in summary_rows}, {"exact_dp", "local_search"})
 
 
 if __name__ == "__main__":

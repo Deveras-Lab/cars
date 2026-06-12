@@ -1,0 +1,75 @@
+{
+  "protocol_label": "topology_return_cost_heuristic_smoke_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "research_axis": "problem_variation_heuristic_smoke",
+  "evidence_label_after_execution": "new_variant_heuristic_result",
+  "scientific_framing": {
+    "benchmark_status": "original_local_benchmark",
+    "relationship_to_sbpo2025": "reference_and_inspiration_only",
+    "historical_reproduction_artifacts": "audit_context_not_equivalence_claims"
+  },
+  "validation_track": {
+    "instance_class": "noneuclidean",
+    "instances": 3,
+    "max_cities": 12,
+    "euclidean_status": "excluded from paper-equivalent claims because EUC_2D/VECTOR semantics and original GLPK artifacts are unavailable"
+  },
+  "variation": {
+    "name": "topology_dependent_return_costs",
+    "theory_document": "docs/theory/topology_dependent_return_costs_variant.md",
+    "exact_anchor_protocol": "experiments/protocols/topology_return_cost_smoke_v1.json",
+    "scenario_config": "experiments/configs/topology_return_cost_smoke_scenarios_v1.json"
+  },
+  "instance_paths": [
+    "data/instances/noneuclidean/Mauritania10n.car",
+    "data/instances/noneuclidean/Colombia11n.car",
+    "data/instances/noneuclidean/Angola12n.car"
+  ],
+  "scenarios": [
+    "base_return_table",
+    "penalize_car1_city1_to_city2_return",
+    "penalize_smoke_witness_returns"
+  ],
+  "heuristics": [
+    {
+      "algorithm": "grasp_vnd",
+      "role": "existing GRASP+VND comparator using topology return costs through the evaluator"
+    },
+    {
+      "algorithm": "ils",
+      "role": "existing ILS comparator using topology return costs through the evaluator"
+    },
+    {
+      "algorithm": "local_search",
+      "role": "deterministic local-search scaffold comparator"
+    }
+  ],
+  "runs_per_instance_scenario_heuristic": 3,
+  "seed_base": 20260612,
+  "budget": 300,
+  "work_units_kind": "solution_cost_calls",
+  "recommended_command": "PYTHONPATH=src python scripts/run_topology_return_cost_smoke.py --max-cities 12 --max-states 2000000 --scenario-config experiments/configs/topology_return_cost_smoke_scenarios_v1.json --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --protocol-label topology_return_cost_heuristic_smoke_v1 --analysis-scope topology_return_cost_heuristic_smoke --heuristic grasp_vnd --heuristic ils --heuristic local_search --heuristic-runs 3 --heuristic-budget 300 --grasp-iterations 20 --grasp-rcl-size 2 --grasp-local-search-passes 1 --ils-iterations 50 --ils-perturbation-strength 2 --ils-local-search-passes 1 --ils-initialization greedy --ils-rcl-size 2 --local-search-passes 1 --output experiments/runs/topology_return_cost_heuristic_smoke.csv --summary-output experiments/runs/topology_return_cost_heuristic_smoke_summary.csv",
+  "recommended_pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/topology_return_cost_heuristic_smoke.csv --pair grasp_vs_ils_base:grasp_vnd:base_return_table:ils:base_return_table --pair grasp_vs_ils_single_return:grasp_vnd:penalize_car1_city1_to_city2_return:ils:penalize_car1_city1_to_city2_return --pair grasp_vs_ils_witness_returns:grasp_vnd:penalize_smoke_witness_returns:ils:penalize_smoke_witness_returns --pair local_vs_ils_base:local_search:base_return_table:ils:base_return_table --pair local_vs_ils_single_return:local_search:penalize_car1_city1_to_city2_return:ils:penalize_car1_city1_to_city2_return --pair local_vs_ils_witness_returns:local_search:penalize_smoke_witness_returns:ils:penalize_smoke_witness_returns --protocol-label topology_return_cost_heuristic_smoke_pairwise_v1 --evidence-label new_variant_heuristic_result --analysis-scope topology_return_cost_heuristic_smoke_pairwise --output experiments/runs/topology_return_cost_heuristic_smoke_pairwise.csv --instance-output experiments/runs/topology_return_cost_heuristic_smoke_pairwise_by_instance.csv --summary-output experiments/runs/topology_return_cost_heuristic_smoke_pairwise_summary.csv",
+  "outputs_after_execution": {
+    "raw_runs": "experiments/runs/topology_return_cost_heuristic_smoke.csv",
+    "summary": "experiments/runs/topology_return_cost_heuristic_smoke_summary.csv",
+    "pairwise": "experiments/runs/topology_return_cost_heuristic_smoke_pairwise.csv",
+    "pairwise_by_instance": "experiments/runs/topology_return_cost_heuristic_smoke_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/topology_return_cost_heuristic_smoke_pairwise_summary.csv"
+  },
+  "execution_report": "docs/reproducibility/topology-dependent-return-costs-heuristic-smoke-report.md",
+  "executed_interpretation": [
+    "GRASP+VND has lower mean exact gap than ILS and local-search-only on all three topology-return-cost scenarios in this smoke.",
+    "GRASP+VND beats ILS in all paired runs on the base and single-return scenarios, and in 8 of 9 paired runs on the witness-return scenario.",
+    "ILS beats local-search-only in all paired runs on all three scenarios.",
+    "This is three-instance smoke evidence only and does not select a final topology-return-cost baseline."
+  ],
+  "forbidden_claims": [
+    "Do not claim topology-return-cost heuristic smoke reproduces the SBPO 2025 paper.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not select a final topology-return-cost baseline from this three-instance smoke.",
+    "Do not treat the witness-derived return scenario as an unbiased scenario sample.",
+    "Do not compare changed return-cost scenarios as if they were the same paper instances."
+  ]
+}

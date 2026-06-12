@@ -158,8 +158,8 @@ adaptation should remain out of scope until exact anchors exist.
 
 - The CaRSLIB parser remains unchanged; topology-return scenarios are layered
   over already parsed instances.
-- Python variant helpers and exact-smoke output exist, but no heuristic has
-  been adapted yet.
+- Python variant helpers, exact-smoke output, and generic heuristic smoke output
+  exist. A topology-return-cost-specific heuristic operator remains future work.
 - Phase-1 executable scenarios reject same-city return overrides because the
   current evaluator and exact-DP accounting need a separate diagonal-return
   semantics decision.
@@ -167,8 +167,8 @@ adaptation should remain out of scope until exact anchors exist.
   distance-derived topology callbacks require a later input-contract extension.
 - The variation changes objective semantics, so results must not be compared as
   same-instance improvements over SBPO 2025 tables.
-- A heuristic comparison is not ready until a scoped heuristic protocol is
-  written over the exact-smoke anchors.
+- Broader heuristic comparison is not ready until a scoped confirmation
+  protocol expands beyond the three-instance smoke.
 
 ## Evidence Labels
 
