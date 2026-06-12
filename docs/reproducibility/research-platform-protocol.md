@@ -20,9 +20,13 @@ boundary.
 Use these labels in experiment reports and result tables:
 
 - `paper_claim`: value or statement extracted from the SBPO 2025 paper.
-- `validated_reproduction`: local result supported by parser, evaluator, tests,
-  and exact checks on the same local semantics; use this as compatibility
-  evidence, not as a full original-environment equivalence claim.
+- `validated_compatibility`: active label for local benchmark results supported
+  by parser, evaluator, tests, and exact checks on the same local semantics.
+  Use this for non-Euclidean compatibility anchors in new reports.
+- `validated_reproduction`: legacy label retained for historical audit
+  artifacts only. Do not use it in new experiment outputs unless the report
+  explicitly states that it means local compatibility rather than original
+  GLPK or Euclidean-environment equivalence.
 - `diagnostic_evidence`: result that exposes a mismatch or open issue.
 - `new_heuristic_result`: result from a new algorithm implemented in this
   workspace.

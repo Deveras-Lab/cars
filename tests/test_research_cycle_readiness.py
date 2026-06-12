@@ -10,8 +10,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "check_research_cycle_readiness.py"
+METAHEURISTIC_RECORD = ROOT / "docs" / "reproducibility" / "research-cycle-next-metaheuristic-experiment.md"
 STARTER_RECORDS = [
-    ROOT / "docs" / "reproducibility" / "research-cycle-next-metaheuristic-experiment.md",
     ROOT / "docs" / "reproducibility" / "research-cycle-local-search-move-ablation-next.md",
     ROOT / "docs" / "reproducibility" / "research-cycle-next-formal-variation.md",
 ]
@@ -20,7 +20,8 @@ INSPECT_COMMAND = (
     "PYTHONPATH=src python scripts/inspect_research_cycle_queue.py "
     "--cycle-label next_metaheuristic_experiment "
     "--candidate-algorithm ils "
-    "--candidate-config ils_candidate_block:100:2:1:greedy:2:default:improvement:block_reinsert"
+    "--candidate-config "
+    "ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret"
 )
 SMOKE_COMMAND = (
     "PYTHONPATH=src python scripts/run_hard_budget_sweep.py "
@@ -38,7 +39,8 @@ SMOKE_COMMAND = (
     "--ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert "
     "--grasp-config grasp_rcl2_lsp1:100:2:1 "
     "--memetic-config memetic_p50_lp1:50:100:1 "
-    "--ils-config ils_candidate_block:100:2:1:greedy:2:default:improvement:block_reinsert "
+    "--ils-config "
+    "ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret "
     "--output experiments/runs/next_metaheuristic_experiment_smoke_runs.csv "
     "--instance-output experiments/runs/next_metaheuristic_experiment_smoke_by_instance.csv "
     "--summary-output experiments/runs/next_metaheuristic_experiment_smoke_summary.csv"
@@ -46,9 +48,15 @@ SMOKE_COMMAND = (
 PAIRWISE_COMMAND = (
     "PYTHONPATH=src python scripts/analyze_config_pairwise.py "
     "--input experiments/runs/next_metaheuristic_experiment_smoke_runs.csv "
-    "--pair ils_candidate_block_vs_ils_p2_block_default:ils:ils_candidate_block:ils:ils_p2_block_default "
-    "--pair ils_candidate_block_vs_grasp_rcl2_lsp1:ils:ils_candidate_block:grasp_vnd:grasp_rcl2_lsp1 "
-    "--pair ils_candidate_block_vs_memetic_p50_lp1:ils:ils_candidate_block:memetic:memetic_p50_lp1 "
+    "--pair "
+    "ils_candidate_route_block_regret_vs_ils_p2_block_default:ils:"
+    "ils_candidate_route_block_regret:ils:ils_p2_block_default "
+    "--pair "
+    "ils_candidate_route_block_regret_vs_grasp_rcl2_lsp1:ils:"
+    "ils_candidate_route_block_regret:grasp_vnd:grasp_rcl2_lsp1 "
+    "--pair "
+    "ils_candidate_route_block_regret_vs_memetic_p50_lp1:ils:"
+    "ils_candidate_route_block_regret:memetic:memetic_p50_lp1 "
     "--protocol-label next_metaheuristic_experiment_smoke_pairwise "
     "--evidence-label diagnostic_evidence "
     "--analysis-scope next_metaheuristic_experiment_smoke_pairwise "
@@ -93,7 +101,7 @@ def _set_field(markdown: str, field: str, value: str) -> str:
 
 
 def _ready_metaheuristic_record(record_path: Path) -> str:
-    text = STARTER_RECORDS[0].read_text(encoding="utf-8")
+    text = METAHEURISTIC_RECORD.read_text(encoding="utf-8")
     replacements = {
         "candidate_id": "mh_gvns_route_segment_order",
         "cycle_owned_files": (
@@ -111,12 +119,12 @@ def _ready_metaheuristic_record(record_path: Path) -> str:
             "for this execution handoff"
         ),
         "hypothesis": (
-            "ILS candidate `ils_candidate_block` will match or improve the selected controls on "
-            "three non-Euclidean smoke instances under the same solution_cost_calls budget."
+            "ILS candidate `ils_candidate_route_block_regret` will match or improve the selected "
+            "controls on three non-Euclidean smoke instances under the same solution_cost_calls budget."
         ),
         "expected_mechanism": (
-            "Block reinsertion plus local route improvement should reduce early poor city-car choices "
-            "while preserving feasible return points."
+            "ALNS route-block regret perturbation plus local route improvement should reduce early "
+            "poor city-car choices while preserving feasible return points."
         ),
         "failure_mode": (
             "The candidate loses paired runs or exceeds the configured solution_cost_calls budget "
@@ -132,7 +140,8 @@ def _ready_metaheuristic_record(record_path: Path) -> str:
         ),
         "scenario_or_config_path": (
             "`experiments/protocols/research_cycle_queue_v1.json` queued cycle "
-            "`next_metaheuristic_experiment` execution_template; candidate `ils_candidate_block`"
+            "`next_metaheuristic_experiment` execution_template; candidate "
+            "`ils_candidate_route_block_regret`"
         ),
         "focused_smoke_command": FOCUSED_COMMAND,
         "readiness_preflight_command": f"python scripts/check_research_cycle_readiness.py {record_path}",
@@ -158,7 +167,15 @@ def _ready_metaheuristic_record(record_path: Path) -> str:
 
 
 class ResearchCycleReadinessTests(unittest.TestCase):
-    def test_starter_records_are_not_execution_ready(self) -> None:
+    def test_metaheuristic_record_is_execution_ready(self) -> None:
+        completed = _run_checker(METAHEURISTIC_RECORD)
+        payload = _payload(completed)
+
+        self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+        self.assertEqual(payload["status"], "ready")
+        self.assertEqual(payload["issue_count"], 0)
+
+    def test_remaining_starter_records_are_not_execution_ready(self) -> None:
         for record_path in STARTER_RECORDS:
             with self.subTest(record=record_path.name):
                 completed = _run_checker(record_path)
@@ -200,7 +217,9 @@ class ResearchCycleReadinessTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             record_path = Path(directory) / "research-cycle-control-candidate.md"
             text = _ready_metaheuristic_record(record_path).replace(
-                "--candidate-config ils_candidate_block:100:2:1:greedy:2:default:improvement:block_reinsert",
+                "--candidate-config "
+                "ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:"
+                "alns_route_block_regret",
                 "--candidate-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert",
             )
             record_path.write_text(text, encoding="utf-8")

@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 ALLOWED_EVIDENCE_LABELS = {
     "paper_claim",
+    "validated_compatibility",
     "validated_reproduction",
     "diagnostic_evidence",
     "new_heuristic_result",

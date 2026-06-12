@@ -59,8 +59,10 @@ Use this framing in new reports:
 - report the local solver version and command whenever GLPK is mentioned;
 - compare new algorithms against the current local baselines, not against an
   implied unavailable original implementation;
-- keep `paper_claim`, `diagnostic_evidence`, `validated_reproduction`,
-  `new_heuristic_result`, and `new_variant_*` labels explicit.
+- use `validated_compatibility` for new local benchmark anchors;
+- keep `paper_claim`, `diagnostic_evidence`, legacy `validated_reproduction`,
+  `new_heuristic_result`, and `new_variant_*` labels explicit when interpreting
+  older artifacts.
 
 ## Practical Interpretation
 

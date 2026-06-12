@@ -232,11 +232,13 @@ presented as misconduct or proof that the paper is wrong.
 
 ## Audit Verdict
 
-The non-Euclidean reproduction is strong enough to present as a successful
-partial reproduction.
+The non-Euclidean explicit-matrix track is strong enough to present as local
+benchmark compatibility evidence under the recovered data and documented local
+semantics.
 
-The Euclidean reproduction is unresolved and should be presented as an
-identified reproducibility blocker.
+The Euclidean paper-equivalence question is unresolved and should be presented
+as an identified reproducibility blocker for the earlier-paper comparison, not
+as a blocker for using the local benchmark under documented semantics.
 
 The local implementation is useful for scientific audit, future exact checks,
 and presentation preparation, but it is not a full replication of the original

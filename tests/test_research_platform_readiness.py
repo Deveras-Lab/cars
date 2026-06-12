@@ -27,6 +27,7 @@ class ResearchPlatformReadinessTests(unittest.TestCase):
             manifest["overall_assessment"],
             "ready_for_incremental_noneuclidean_research_not_goal_complete",
         )
+        self.assertIn("validated_compatibility", manifest["evidence_classes"])
         self.assertIn("validated_reproduction", manifest["evidence_classes"])
         self.assertIn("diagnostic_evidence", manifest["evidence_classes"])
         self.assertIn("new_heuristic_result", manifest["evidence_classes"])
@@ -48,6 +49,9 @@ class ResearchPlatformReadinessTests(unittest.TestCase):
             "docs/reproducibility/original-benchmark-framing.md",
             manifest["core_protocols"],
         )
+        legacy = manifest["legacy_evidence_classes"][0]
+        self.assertEqual(legacy["label"], "validated_reproduction")
+        self.assertEqual(legacy["replacement_for_new_reports"], "validated_compatibility")
 
         tracks = {track["track"]: track for track in manifest["scientific_tracks"]}
         self.assertEqual(

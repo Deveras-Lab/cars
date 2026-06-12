@@ -155,6 +155,7 @@ def _readiness_manifest(overrides: dict[str, object] | None = None) -> dict[str,
         "overall_assessment": "ready_for_incremental_noneuclidean_research_not_goal_complete",
         "evidence_classes": [
             "paper_claim",
+            "validated_compatibility",
             "validated_reproduction",
             "diagnostic_evidence",
             "new_heuristic_result",

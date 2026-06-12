@@ -25,7 +25,7 @@ class NextSessionPreflightTests(unittest.TestCase):
 
         self.assertEqual(payload["preflight_version"], "research_start_preflight_v1")
         self.assertEqual(payload["protocol_label"], "next_session_preflight_v1")
-        self.assertEqual(payload["status"], "ready_for_planning_not_execution")
+        self.assertEqual(payload["status"], "execution_ready_for_selected_cycles")
         self.assertEqual(payload["evidence_label"], "diagnostic_evidence")
         self.assertEqual(payload["missing_paths"], [])
         self.assertIn("does not execute experiments", payload["purpose"])
@@ -68,24 +68,26 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertEqual(len(selected), 1)
         self.assertEqual(selected[0]["cycle_label"], "next_metaheuristic_experiment")
         self.assertEqual(selected[0]["axis"], "metaheuristics")
-        self.assertEqual(payload["cycle_readiness"][0]["status"], "not_ready")
-        self.assertGreater(payload["cycle_readiness"][0]["issue_count"], 0)
-        self.assertEqual(payload["record_readiness"]["status"], "not_ready")
-        self.assertTrue(payload["record_readiness"]["issues"])
+        self.assertIn("--candidate-id mh_gvns_route_segment_order", selected[0]["record_command"])
+        self.assertEqual(payload["selected_candidate"]["candidate_id"], "mh_gvns_route_segment_order")
+        self.assertEqual(payload["cycle_readiness"][0]["status"], "ready")
+        self.assertEqual(payload["cycle_readiness"][0]["issue_count"], 0)
+        self.assertEqual(payload["record_readiness"]["status"], "ready")
+        self.assertEqual(payload["record_readiness"]["issues"], [])
         self.assertIn("command", payload["commands"]["inspect_queue"])
         self.assertIn("source", payload["commands"]["inspect_queue"])
         focused_commands = [entry["command"] for entry in payload["commands"]["focused_tests"]]
         self.assertIn("PYTHONPATH=src python -m unittest tests.test_baselines", focused_commands)
         self.assertIn("PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep", focused_commands)
         portfolio = payload["literature_summary"]["portfolio_summary"]
-        self.assertEqual(portfolio["total_clusters"], 7)
-        self.assertEqual(portfolio["by_axis"]["metaheuristics"], 5)
-        self.assertEqual(portfolio["queue_binding_counts"], {"not_in_immediate_queue": 3, "queued": 4})
-        self.assertIn("next_metaheuristic_experiment", portfolio["contested_queued_cycles"])
+        self.assertEqual(portfolio["total_clusters"], 1)
+        self.assertEqual(portfolio["by_axis"]["metaheuristics"], 1)
+        self.assertEqual(portfolio["queue_binding_counts"], {"queued": 1})
+        self.assertEqual(portfolio["contested_queued_cycles"], {})
         self.assertIn("planning metadata only", portfolio["evidence_boundary"])
         matrix_summary = payload["literature_summary"]["method_matrix_summary"]
         self.assertEqual(matrix_summary["row_count"], 38)
-        self.assertEqual(matrix_summary["selected_source_count"], 21)
+        self.assertEqual(matrix_summary["selected_source_count"], 3)
         self.assertIn("ledger-level extraction", matrix_summary["evidence_boundary"])
         direct_benchmark = payload["direct_benchmark_summary"]
         self.assertEqual(direct_benchmark["protocol_label"], "direct_benchmark_extraction_v1")
@@ -98,14 +100,11 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertEqual(hypotheses["protocol_label"], "research_hypothesis_registry_v1")
         self.assertEqual(hypotheses["work_units_kind"], "research_hypothesis_rows")
         self.assertEqual(hypotheses["total_hypotheses"], 10)
-        self.assertEqual(hypotheses["selected_hypothesis_count"], 2)
+        self.assertEqual(hypotheses["selected_hypothesis_count"], 1)
         self.assertEqual(hypotheses["by_status"], {"hypothesis": 10})
         self.assertEqual(
             {row["candidate_id"] for row in hypotheses["selected_hypotheses"]},
-            {
-                "mh_gvns_route_segment_order",
-                "mh_grasp_car_aware_construction",
-            },
+            {"mh_gvns_route_segment_order"},
         )
         self.assertIn("hypotheses only", hypotheses["evidence_boundary"])
         self.assertEqual(
@@ -124,7 +123,7 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("python scripts/inspect_direct_benchmark_extraction.py --list", payload["next_commands"])
         self.assertIn("python scripts/inspect_research_hypotheses.py --list", payload["next_commands"])
         self.assertIn(
-            "python scripts/inspect_research_hypotheses.py --queued-cycle next_metaheuristic_experiment",
+            "python scripts/inspect_research_hypotheses.py --candidate-id mh_gvns_route_segment_order",
             payload["next_commands"],
         )
         self.assertIn(
@@ -196,7 +195,7 @@ class NextSessionPreflightTests(unittest.TestCase):
 
         self.assertEqual(payload["protocol_label"], "next_session_preflight_v1")
         self.assertEqual(payload["queue_summary"]["selected_cycle_count"], 1)
-        self.assertEqual(payload["cycle_readiness"][0]["status"], "not_ready")
+        self.assertEqual(payload["cycle_readiness"][0]["status"], "ready")
 
     def test_candidate_payload_surfaces_smoke_and_pairwise_commands(self) -> None:
         payload = preflight.build_payload(
@@ -233,7 +232,7 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertNotIn(pairwise_command, payload["next_commands"])
         self.assertIn("--candidate-algorithm ils", payload["commands"]["inspect_queue"]["command"])
         self.assertIn("--candidate-config", payload["commands"]["inspect_queue"]["command"])
-        self.assertEqual(payload["status"], "ready_for_planning_not_execution")
+        self.assertEqual(payload["status"], "execution_ready_for_selected_cycles")
 
     def test_candidate_id_infers_cycle_cluster_and_record_command(self) -> None:
         payload = preflight.build_payload(ROOT, candidate_id="mh_gvns_route_segment_order")
@@ -271,7 +270,7 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertTrue(
             any("--candidate-id mh_gvns_route_segment_order" in command for command in payload["next_commands"])
         )
-        self.assertEqual(payload["status"], "ready_for_planning_not_execution")
+        self.assertEqual(payload["status"], "execution_ready_for_selected_cycles")
 
     def test_cli_human_output_includes_next_commands_and_anticlaims(self) -> None:
         completed = subprocess.run(

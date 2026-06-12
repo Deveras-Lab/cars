@@ -141,12 +141,13 @@ they cannot prove that the original implementation behaved identically.
    recovered from the Internet Archive.
 2. The recovered archive gave enough material to implement independent parsers,
    validators, and benchmarks.
-3. Non-Euclidean instances are reproducible under the recovered data and local
-   model implementation.
+3. Non-Euclidean explicit-matrix instances provide strong compatibility
+   evidence under the recovered data and local model implementation.
 4. Euclidean instances expose a precise unresolved reproducibility gap:
    `EUC_2D`/`VECTOR` conversion.
-5. This is not a failed reproduction; it is a useful reproducibility audit that
-   identifies exactly which assumptions still need primary-source evidence.
+5. This is not a binary reproduction verdict; it is a useful audit and the
+   basis for a new benchmark that identifies exactly which assumptions still
+   need primary-source evidence.
 
 ## Recommended Next Step
 

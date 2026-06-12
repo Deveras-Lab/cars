@@ -11,7 +11,7 @@ can be run reproducibly on the primary non-Euclidean validation track and emit a
 structured result table.
 
 Evidence label: `new_heuristic_result` for the local-search output, with
-`validated_reproduction` baselines supplied by the Rust exact DP artifact on
+`validated_compatibility` baselines supplied by the Rust exact DP artifact on
 small non-Euclidean instances.
 
 ## Implementation

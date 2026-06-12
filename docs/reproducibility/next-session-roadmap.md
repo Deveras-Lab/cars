@@ -7,7 +7,8 @@ Date: 2026-06-12
 This document is the handoff packet for the next CaRS research sessions. It is
 not a new benchmark result. It consolidates the current evidence into a small,
 testable sequence of next actions while preserving the distinction between
-reproduction, validation, new heuristic results, and unresolved hypotheses.
+historical reproduction audits, local benchmark compatibility, new heuristic
+results, and unresolved hypotheses.
 
 Active framing: future experiments belong to an original CaRS benchmark and
 research platform inspired by SBPO 2025. The paper, extracted tables, and
@@ -49,14 +50,14 @@ Do not claim full Euclidean reproduction until one of these is available:
 | Topic | Evidence class | Anchor |
 | --- | --- | --- |
 | Original benchmark framing | `diagnostic_evidence` | `docs/reproducibility/original-benchmark-framing.md` |
-| Formal SBPO-compatible semantics | `validated_reproduction` for non-Euclidean path | `docs/theory/cars_variant.md` |
+| Formal SBPO-compatible semantics | `validated_compatibility` for the non-Euclidean local benchmark path | `docs/theory/cars_variant.md` |
 | Literature-driven algorithmic agenda | `diagnostic_evidence` | `docs/literature/algorithmic-research-agenda.md` |
 | Literature method matrix | `diagnostic_evidence` | `docs/literature/literature-method-matrix.csv` |
 | Direct benchmark extraction queue | `diagnostic_evidence` | `docs/literature/direct-benchmark-extraction-protocol.md` |
 | Direct benchmark extraction template | `diagnostic_evidence` | `docs/literature/direct-benchmark-extraction-template.csv` |
 | Literature-to-experiment traceability | `diagnostic_evidence` | `docs/literature/literature-to-experiment-traceability.md` |
 | Research hypothesis registry | `diagnostic_evidence`; rows remain `hypothesis` before execution | `docs/reproducibility/research-hypothesis-registry.md` |
-| Reproducibility status | `validated_reproduction` and `diagnostic_evidence` | `docs/reproducibility/reproducibility-artifact-index.md` |
+| Reproducibility status | `validated_compatibility`, legacy `validated_reproduction`, and `diagnostic_evidence` | `docs/reproducibility/reproducibility-artifact-index.md` |
 | Platform readiness boundary | `diagnostic_evidence` | `docs/reproducibility/research-platform-readiness-audit.md` |
 | Reproducibility hygiene validator | `diagnostic_evidence` | `docs/reproducibility/reproducibility-hygiene-validator-report.md` |
 | Minimum experiment metrics contract | `diagnostic_evidence` | `docs/reproducibility/experiment-metrics-contract.md` |

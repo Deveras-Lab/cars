@@ -17,8 +17,8 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `date` Date: 2026-06-12
 - `research_axis` Research axis: metaheuristics
 - `gate_followed` Gate followed: docs/reproducibility/metaheuristic-experiment-gate.md
-- `cycle_owned_files` Files expected to belong to this cycle: this starter record; future cycle may own a new metaheuristic implementation module, focused tests, protocol JSON, CSV outputs under `experiments/runs/`, and an interpretation report.
-- `out_of_scope_dirty_entries` Existing dirty worktree entries explicitly out of scope: pre-existing broad project changes and historical experiment outputs not required by this starter record; list exact dirty entries again at execution time.
+- `cycle_owned_files` Files expected to belong to this cycle: `docs/reproducibility/research-cycle-next-metaheuristic-experiment.md`; planned smoke outputs `experiments/runs/next_metaheuristic_experiment_smoke_runs.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_by_instance.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_summary.csv`; planned pairwise outputs `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_runs.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_by_instance.csv`, `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv`; planned report `docs/reproducibility/research-cycle-next-metaheuristic-experiment-report.md`.
+- `out_of_scope_dirty_entries` Existing dirty worktree entries explicitly out of scope: none at handoff creation; rerun `git status --short` before executing smoke commands.
 
 ## Scientific Boundary
 
@@ -33,12 +33,12 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Hypothesis and Failure Mode
 
-- `candidate_id` Hypothesis registry candidate id: TBD; choose one candidate_id from `mh_gvns_route_segment_order`, `mh_grasp_car_aware_construction`; inspect `python scripts/inspect_research_hypotheses.py --queued-cycle next_metaheuristic_experiment`
-- `hypothesis` Hypothesis: a bounded structural destroy/repair or GVNS-style metaheuristic that rebuilds route blocks and rental segments jointly can improve mean and median exact gap over at least one current control under equal `solution_cost_calls` budgets on the non-Euclidean exact-known track.
-- `expected_mechanism` Expected mechanism: route-block removal/reinsertion plus fixed-route car/segment reoptimization should escape segment-boundary patterns that simple scalar ILS acceptance changes and segment-cost removal variants did not improve reliably.
-- `failure_mode` Failure mode: the extra reconstruction overhead may spend evaluations without improving route quality, or may duplicate behavior already captured by `ils_p2_block_default`.
-- `falsification_signal` Diagnostic signal that would falsify or weaken the hypothesis: on the exact-anchored smoke, both mean and median exact gap degrade against `ils_p2_block_default` and paired direction is worse on most paired runs.
-- `broader_followup_threshold` Minimum result needed to justify a broader follow-up: all rows `ok`, exact references present, no over-budget rows, and at least one budget where mean or median gap does not degrade against `ils_p2_block_default` while paired evidence is not contradictory.
+- `candidate_id` Hypothesis registry candidate id: mh_gvns_route_segment_order
+- `hypothesis` Hypothesis: the executable `ils_candidate_route_block_regret` ALNS route-block regret profile is a first operational test for the `mh_gvns_route_segment_order` hypothesis; under the same hard `solution_cost_calls` budget, it should match or improve at least one current control on the three-instance non-Euclidean exact-anchored smoke.
+- `expected_mechanism` Expected mechanism: route-block regret removal and repair perturbs the Hamiltonian route at a larger structural scale than scalar ILS acceptance changes, then existing local improvement and route/car evaluation rebuild feasible rental-segment consequences without changing parser, evaluator, exact, or Euclidean semantics.
+- `failure_mode` Failure mode: the candidate duplicates the behavior of `ils_p2_block_default`, loses paired runs against all selected controls, worsens exact gaps on the smoke set, or exhausts the hard budget without useful route/segment diversification.
+- `falsification_signal` Diagnostic signal that would falsify or weaken the hypothesis: at least two of the three exact-anchored smoke instances favor the selected controls, exact gaps worsen on every paired instance, or the smoke rows miss required status, budget, exact-reference, or output fields.
+- `broader_followup_threshold` Minimum result needed to justify a broader follow-up: proceed only if all smoke rows have status `ok`, exact references are present, the candidate wins at least half of non-tie paired runs or does not degrade both mean and median gap against every control, and no evidence boundary is violated.
 
 ## Baselines and Controls
 
@@ -57,7 +57,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `instance_paths` Instance paths: start with `data/instances/noneuclidean/Mauritania10n.car`, `data/instances/noneuclidean/Colombia11n.car`, and `data/instances/noneuclidean/Angola12n.car`; expand to the 17 exact-known non-Euclidean instances up to 14 cities only after smoke evidence passes.
 - `max_city_count` Maximum city count: 12 for the first smoke, 14 for exact-anchored confirmation.
 - `exact_reference_policy` Exact reference policy: keep exact references enabled where feasible; queue execution_template exact_source is `experiments/runs/rust_exact_noneuclidean_upto14.csv`.
-- `scenario_or_config_path` Scenario/config path, if any: `experiments/protocols/research_cycle_queue_v1.json` now carries the `execution_template` for this starter, including smoke instances, controls, budget, seed base, exact source, outputs, and evidence label before execution.
+- `scenario_or_config_path` Scenario/config path, if any: `experiments/protocols/research_cycle_queue_v1.json` queued cycle `next_metaheuristic_experiment` execution_template; candidate config `ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret`.
 - `skip_exact_policy` Skip-exact policy, if any: do not use `--skip-exact` in the first smoke or confirmation; if a later heuristic-only expansion uses skip_exact, leave exact gap fields blank and do not make exact-gap claims.
 
 ## Metrics Contract
@@ -72,7 +72,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 ## Implementation Plan
 
 - `representation` Representation: reuse the existing tour plus per-edge car assignment and derived rental-segment representation; do not introduce a new instance format.
-- `operators` New or changed operators: one structural candidate only, preferably a route-block destroy/repair or GVNS neighborhood sequence that explicitly rebuilds route blocks and rental segments; avoid another scalar-only acceptance or RCL-size tweak.
+- `operators` New or changed operators: use existing ILS ALNS route-block regret perturbation via candidate config `ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret`; this handoff does not claim a complete GVNS implementation and treats the profile as the first structural route-neighborhood test for the registry row.
 - `parser_evaluator_exact_changes` Parser/evaluator/exact changes: none planned; any parser, evaluator, or exact-solver semantic change requires a separate theory or variation gate.
 - `repair_or_infeasibility_handling` Repair or infeasibility handling: use existing solution validation and fixed-route car/segment reoptimization where possible; rejected or repaired moves must preserve authorized return cities.
 - `seed_policy` Randomness and seed policy: fixed seed base `20260612` from the queue execution_template with deterministic per-instance, per-run derivation; 3 runs per instance for smoke and at least 10 runs per instance for confirmation.
@@ -81,10 +81,10 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Required Tests
 
-- `unit_tests` Unit tests: add focused tests for the new construction, perturbation, acceptance, destroy/repair, or recombination rule, plus deterministic seed behavior if stochastic.
-- `regression_tests` Regression tests: keep existing labels `ils_p2_block_default`, `grasp_rcl2_lsp1`, and `memetic_p50_lp1` runnable unchanged.
+- `unit_tests` Unit tests: run focused support tests `PYTHONPATH=src python -m unittest tests.test_baselines`, `PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep`, `PYTHONPATH=src python -m unittest tests.test_ils`, `PYTHONPATH=src python -m unittest tests.test_grasp_vnd`, and `PYTHONPATH=src python -m unittest tests.test_memetic`.
+- `regression_tests` Regression tests: preserve existing labels `ils_p2_block_default`, `grasp_rcl2_lsp1`, and `memetic_p50_lp1` in the same smoke command, plus pairwise comparisons against all three controls.
 - `readiness_preflight_command` Research-cycle readiness preflight command: python scripts/check_research_cycle_readiness.py docs/reproducibility/research-cycle-next-metaheuristic-experiment.md
-- `focused_smoke_command` Focused smoke command: generate the exact three-instance non-Euclidean smoke and pairwise commands with `python scripts/inspect_research_cycle_queue.py --next --candidate-algorithm <ils|grasp_vnd|memetic> --candidate-config <candidate-config>`, then execute the emitted `run_hard_budget_sweep.py` command followed by the emitted `analyze_config_pairwise.py` command.
+- `focused_smoke_command` Focused smoke command: `PYTHONPATH=src python scripts/inspect_research_cycle_queue.py --cycle-label next_metaheuristic_experiment --candidate-algorithm ils --candidate-config ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret`; emitted smoke command: `PYTHONPATH=src python scripts/run_hard_budget_sweep.py --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --runs 3 --budget 600 --seed-base 20260612 --exact-source experiments/runs/rust_exact_noneuclidean_upto14.csv --protocol-label next_metaheuristic_experiment_smoke --evidence-label diagnostic_evidence --analysis-scope next_metaheuristic_experiment_smoke --budget-note hard_solution_cost_call_next_metaheuristic_experiment_smoke --ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert --grasp-config grasp_rcl2_lsp1:100:2:1 --memetic-config memetic_p50_lp1:50:100:1 --ils-config ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret --output experiments/runs/next_metaheuristic_experiment_smoke_runs.csv --instance-output experiments/runs/next_metaheuristic_experiment_smoke_by_instance.csv --summary-output experiments/runs/next_metaheuristic_experiment_smoke_summary.csv`; emitted pairwise command: `PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/next_metaheuristic_experiment_smoke_runs.csv --pair ils_candidate_route_block_regret_vs_ils_p2_block_default:ils:ils_candidate_route_block_regret:ils:ils_p2_block_default --pair ils_candidate_route_block_regret_vs_grasp_rcl2_lsp1:ils:ils_candidate_route_block_regret:grasp_vnd:grasp_rcl2_lsp1 --pair ils_candidate_route_block_regret_vs_memetic_p50_lp1:ils:ils_candidate_route_block_regret:memetic:memetic_p50_lp1 --protocol-label next_metaheuristic_experiment_smoke_pairwise --evidence-label diagnostic_evidence --analysis-scope next_metaheuristic_experiment_smoke_pairwise --output experiments/runs/next_metaheuristic_experiment_smoke_pairwise_runs.csv --instance-output experiments/runs/next_metaheuristic_experiment_smoke_pairwise_by_instance.csv --summary-output experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv`.
 - `full_python_command` Full Python command: PYTHONPATH=src python -m unittest discover -s tests
 - `rust_command_or_not_required` Rust command if Rust/parser/exact semantics are touched: not required unless Rust/parser/exact semantics are touched
 - `hygiene_validator_command` Hygiene validator command: python scripts/validate_reproducibility_hygiene.py --include-csv --json
@@ -115,14 +115,14 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Closeout Checklist
 
-- `commands_recorded` Commands recorded exactly: starter only; execution commands must be recorded in the future report.
-- `seeds_budget_scenarios_outputs_recorded` Seeds, budget, scenarios, and output paths recorded: planned seeds, budget, smoke instances, and output paths are inherited from the queue execution_template; future execution must record exact command arguments.
-- `outputs_saved` Raw and processed outputs saved: no, this starter does not execute results.
-- `evidence_labels_checked` Evidence labels checked: starter uses `diagnostic_evidence`; future rows must be checked before interpretation.
-- `pairwise_comparison_when_controlled` Pairwise comparison included when a control is used: no
-- `focused_tests_run` Focused tests run: no
-- `full_python_suite_run` Full Python suite run: no
+- `commands_recorded` Commands recorded exactly: yes; the queue inspector command, emitted hard-budget smoke command, emitted pairwise analysis command, readiness command, full Python command, and hygiene command are recorded in this handoff.
+- `seeds_budget_scenarios_outputs_recorded` Seeds, budget, scenarios, and output paths recorded: yes; seed base `20260612`, budget `600` `solution_cost_calls`, three non-Euclidean smoke instances, queue scenario, candidate config, exact source, raw output, by-instance output, summary output, and pairwise output paths are recorded.
+- `outputs_saved` Raw and processed outputs saved: planned output CSV paths are recorded before execution; files will be generated only when the recorded smoke and pairwise commands are explicitly run.
+- `evidence_labels_checked` Evidence labels checked: yes; smoke and pairwise commands use `diagnostic_evidence`, and interpretation must remain diagnostic until result rows and a report exist.
+- `pairwise_comparison_when_controlled` Pairwise comparison included when a control is used: yes; the emitted `analyze_config_pairwise.py` command records pairwise comparisons against `ils_p2_block_default`, `grasp_rcl2_lsp1`, and `memetic_p50_lp1`.
+- `focused_tests_run` Focused tests run: planned validation commands are `PYTHONPATH=src python -m unittest tests.test_baselines`, `PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep`, `PYTHONPATH=src python -m unittest tests.test_ils`, `PYTHONPATH=src python -m unittest tests.test_grasp_vnd`, and `PYTHONPATH=src python -m unittest tests.test_memetic`; run them before executing smoke.
+- `full_python_suite_run` Full Python suite run: planned validation command is `PYTHONPATH=src python -m unittest discover -s tests`; run it before interpreting smoke outputs.
 - `rust_tests_run_or_not_required` Rust tests run or explicitly not required: not required
-- `hygiene_validator_run` Hygiene validator run: no
+- `hygiene_validator_run` Hygiene validator run: planned validation command is `python scripts/validate_reproducibility_hygiene.py --include-csv --json`; run it before interpreting smoke outputs.
 - `roadmap_and_artifact_index_updated` Roadmap and artifact index updated: starter record is intended to be listed in both; verify with the hygiene validator.
 - `dirty_worktree_scope_listed` Dirty worktree scope listed: partial starter scope listed; execution cycle must refresh from `git status --short`.

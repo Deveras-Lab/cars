@@ -55,9 +55,12 @@ Primary status:
 
 Future sessions should keep these labels strict:
 
-- `validated_reproduction`: non-Euclidean parser/evaluator/exact evidence under
-  the checked local semantics; use as compatibility evidence, not as a full
-  original-benchmark equivalence claim.
+- `validated_compatibility`: non-Euclidean parser/evaluator/exact evidence
+  under the checked local semantics; this is the active label for compatibility
+  anchors in the original local benchmark.
+- `validated_reproduction`: legacy historical-audit label only. Treat it as
+  compatibility evidence when reading older reports, not as full original GLPK
+  or Euclidean-environment equivalence.
 - `diagnostic_evidence`: Euclidean mismatch, failed or mixed algorithmic
   mechanisms, smoke plumbing, and structural diagnostics.
 - `new_heuristic_result`: algorithms implemented in this workspace under

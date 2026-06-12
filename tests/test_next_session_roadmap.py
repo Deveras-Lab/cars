@@ -19,6 +19,7 @@ class NextSessionRoadmapTests(unittest.TestCase):
             "diagnostic_evidence",
             "new_heuristic_result",
             "new_variant_exact_result",
+            "validated_compatibility",
             "validated_reproduction",
             "original CaRS benchmark",
             "Anti-Claims",

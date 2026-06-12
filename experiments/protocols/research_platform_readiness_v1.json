@@ -38,6 +38,7 @@
   ],
   "evidence_classes": [
     "paper_claim",
+    "validated_compatibility",
     "validated_reproduction",
     "diagnostic_evidence",
     "new_heuristic_result",
@@ -47,6 +48,14 @@
     "new_variant_heuristic_result",
     "new_variant_heuristic_result_without_exact_reference",
     "hypothesis"
+  ],
+  "legacy_evidence_classes": [
+    {
+      "label": "validated_reproduction",
+      "active_use": "historical_audit_only",
+      "replacement_for_new_reports": "validated_compatibility",
+      "reason": "The active benchmark is local and original; compatibility with earlier non-Euclidean anchors is not proof of original GLPK or Euclidean-environment reproduction."
+    }
   ],
   "scientific_tracks": [
     {

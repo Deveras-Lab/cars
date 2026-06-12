@@ -200,6 +200,7 @@ python scripts/validate_reproducibility_hygiene.py --include-csv --json
 Allowed evidence labels are:
 
 - `paper_claim`
+- `validated_compatibility`
 - `validated_reproduction`
 - `diagnostic_evidence`
 - `new_heuristic_result`

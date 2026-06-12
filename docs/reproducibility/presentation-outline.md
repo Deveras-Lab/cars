@@ -138,10 +138,11 @@ Ask authors/maintainers for:
 
 Suggested close:
 
-> The reproduction effort did not merely fail or succeed. It narrowed the
-> problem. Non-Euclidean results are strongly reproducible from recovered public
-> artifacts; Euclidean results depend on missing conversion semantics. That is
-> actionable scientific evidence.
+> The audit did not merely fail or succeed. It narrowed the problem.
+> Non-Euclidean explicit-matrix results provide strong local benchmark
+> compatibility evidence from recovered public artifacts; Euclidean paper
+> equivalence depends on missing conversion semantics. That is actionable
+> scientific evidence for a new, traceable benchmark.
 
 ## Backup Slide - Numeric Summary
 

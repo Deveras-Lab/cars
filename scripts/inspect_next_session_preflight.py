@@ -51,13 +51,15 @@ def build_payload(
     readiness = load_readiness_manifest(root)
     queue = queue_inspector.load_queue(root)
     hypothesis_protocol = research_hypotheses.load_protocol(root)
-    candidate_row = _candidate_row(
-        hypothesis_protocol,
-        candidate_id=candidate_id,
-        axis=axis,
-        cycle_label=cycle_label,
-        literature_cluster=literature_cluster,
-    )
+    candidate_row = None
+    if candidate_id:
+        candidate_row = _candidate_row(
+            hypothesis_protocol,
+            candidate_id=candidate_id,
+            axis=axis,
+            cycle_label=cycle_label,
+            literature_cluster=literature_cluster,
+        )
     if candidate_row:
         axis = axis or str(candidate_row.get("axis", "")).strip() or None
         cycle_label = cycle_label or str(candidate_row.get("queued_cycle", "")).strip() or None
@@ -81,6 +83,24 @@ def build_payload(
         cycle_label=cycle_label,
         next_only=not axis and not cycle_label,
     )
+    if not candidate_id:
+        candidate_id = _selected_record_candidate_id(root, cycles)
+        if candidate_id:
+            candidate_row = _candidate_row(
+                hypothesis_protocol,
+                candidate_id=candidate_id,
+                axis=axis,
+                cycle_label=cycle_label,
+                literature_cluster=literature_cluster,
+            )
+            axis = axis or str(candidate_row.get("axis", "")).strip() or None
+            cycle_label = cycle_label or str(candidate_row.get("queued_cycle", "")).strip() or None
+            literature_cluster = (
+                literature_cluster
+                or str(candidate_row.get("literature_cluster", "")).strip()
+                or None
+            )
+            literature_clusters = literature_traceability.select_clusters(literature_protocol, literature_cluster)
     queue_payload = queue_inspector.build_payload(
         root,
         queue,
@@ -235,6 +255,30 @@ def _record_command_with_candidate(command: str, candidate_id: str | None) -> st
     if " --candidate-id " in f" {command} ":
         return command
     return f"{command} --candidate-id {shlex.quote(candidate_id)}"
+
+
+def _selected_record_candidate_id(root: Path, cycles: list[dict[str, Any]]) -> str | None:
+    if len(cycles) != 1:
+        return None
+    starter = str(cycles[0].get("starter_record", "")).strip()
+    if not starter:
+        return None
+    try:
+        lines = (root / starter).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        if not line.startswith("- `candidate_id`"):
+            continue
+        candidate_id = line.partition(":")[2].strip()
+        if (
+            not candidate_id
+            or candidate_id.lower().startswith("tbd")
+            or candidate_id == "not_applicable_infrastructure_cycle"
+        ):
+            return None
+        return candidate_id
+    return None
 
 
 def _cycle_readiness(root: Path, cycle: dict[str, Any]) -> dict[str, Any]:
