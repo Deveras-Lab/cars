@@ -147,6 +147,7 @@ python scripts/analyze_city_car_availability_pairwise.py --help
 python scripts/create_research_cycle_record.py --cycle-label demo-cycle --axis metaheuristics --date 2026-06-12 --dry-run
 python scripts/inspect_research_cycle_queue.py --next
 python scripts/inspect_research_cycle_queue.py --next --candidate-algorithm ils --candidate-config ils_candidate:100:2:1:greedy:2:default:improvement:alns_route_block_regret
+python scripts/inspect_direct_benchmark_extraction.py --list
 python scripts/validate_reproducibility_hygiene.py
 python scripts/build_instance_inventory.py
 PYTHONPATH=src python scripts/run_benchmark.py --runs 1 --iterations 10 --population 50
@@ -204,10 +205,15 @@ foundations. The planning-oriented synthesis for the next algorithmic cycles is
 literature clusters to queued experiments is
 `docs/literature/literature-to-experiment-traceability.md`; and the
 ledger-level method matrix is `docs/literature/literature-method-matrix.csv`.
+The direct CaRS/TCRP benchmark-extraction queue is
+`docs/literature/direct-benchmark-extraction-protocol.md`, with the template in
+`docs/literature/direct-benchmark-extraction-template.csv`; it keeps benchmark
+details as `not_extracted` until full-text evidence locations exist.
 Start a new research session with
 `python scripts/inspect_next_session_preflight.py`; it aggregates platform
 readiness, queue priority, starter-record readiness, literature handoffs, next
-commands, and anti-claims without running experiments.
+commands, direct benchmark-extraction queue status, and anti-claims without
+running experiments.
 For a selected metaheuristic candidate, pass `--candidate-algorithm` and
 `--candidate-config` to emit exact-anchored smoke and pairwise command
 templates; these remain planning templates until explicitly executed and
@@ -220,6 +226,9 @@ Use `python scripts/inspect_literature_traceability.py --list` for the full
 planning portfolio: clusters by research axis, queued versus non-queued
 clusters, and any queued cycle with multiple literature-derived hypotheses that
 must be narrowed to one execution record.
+Use `python scripts/inspect_direct_benchmark_extraction.py --priority P1` to
+inspect the direct-source benchmark extraction queue before using literature
+comparisons to refine local baseline or semantics hypotheses.
 
 ## Research Extension Protocol
 

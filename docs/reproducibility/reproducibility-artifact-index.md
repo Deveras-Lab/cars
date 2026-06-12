@@ -220,6 +220,10 @@ Date: 2026-06-12
   `docs/literature/literature-ledger.md`
 - Literature method matrix:
   `docs/literature/literature-method-matrix.csv`
+- Direct benchmark extraction protocol:
+  `docs/literature/direct-benchmark-extraction-protocol.md`
+- Direct benchmark extraction template:
+  `docs/literature/direct-benchmark-extraction-template.csv`
 - Claims table:
   `docs/literature/claims-table.md`
 - Search log:
@@ -300,6 +304,8 @@ Date: 2026-06-12
   `experiments/protocols/problem_variation_formalization_gate_v1.json`
 - Literature-to-experiment traceability protocol:
   `experiments/protocols/literature_to_experiment_traceability_v1.json`
+- Direct benchmark extraction protocol:
+  `experiments/protocols/direct_benchmark_extraction_v1.json`
 - Experiment metrics contract protocol:
   `experiments/protocols/experiment_metrics_contract_v1.json`
 - Research platform readiness manifest:
@@ -415,6 +421,8 @@ Date: 2026-06-12
   `scripts/inspect_research_cycle_queue.py`
 - Literature-to-experiment traceability inspector:
   `scripts/inspect_literature_traceability.py`
+- Direct benchmark extraction inspector:
+  `scripts/inspect_direct_benchmark_extraction.py`
 - Reproducibility hygiene validator:
   `scripts/validate_reproducibility_hygiene.py`
 
@@ -464,6 +472,8 @@ Date: 2026-06-12
   `tests/test_literature_traceability.py`
 - Literature-to-experiment traceability inspector tests:
   `tests/test_literature_traceability_inspector.py`
+- Direct benchmark extraction tests:
+  `tests/test_direct_benchmark_extraction.py`
 - Local-search tests:
   `tests/test_local_search.py`
 - Memetic heuristic tests:

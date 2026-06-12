@@ -13,6 +13,8 @@ Evidence base:
 - `docs/literature/literature-method-matrix.csv`, a ledger-level method matrix
   that maps each source to method family, allowed use, forbidden use, and
   extraction status.
+- `docs/literature/direct-benchmark-extraction-protocol.md`, which defines the
+  direct-source benchmark extraction queue without promoting extracted results.
 - `docs/literature/state-of-art-review.md`, which separates direct CaRS/TCRP
   evidence from adjacent metaheuristic and formulation context.
 - `docs/literature/algorithmic-research-agenda.md`, which prioritizes
@@ -139,6 +141,16 @@ python scripts/inspect_next_session_preflight.py
 As with the cluster inspector, the preflight does not run experiments and does
 not convert literature support into `diagnostic_evidence` or
 `new_heuristic_result`.
+
+Use the direct benchmark extraction inspector before using direct literature
+comparisons as baseline-design evidence:
+
+```bash
+python scripts/inspect_direct_benchmark_extraction.py --priority P1
+```
+
+This inspector lists paper-level extraction tasks only. It does not extract
+papers and does not convert ledger-level source rows into performance evidence.
 
 ## Limits
 

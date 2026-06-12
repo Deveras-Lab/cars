@@ -110,7 +110,8 @@ For recognized CSVs, the opt-in check also validates lightweight value domains:
 - `analysis_scope`, when present, must be nonblank;
 - `status`, when present, must use the controlled result-status vocabulary;
 - `work_units_kind`, when present, must be one of the recognized work-unit
-  measures;
+  measures: `dp_states`, `solution_cost_calls`, or
+  `literature_source_rows` for literature-extraction planning protocols;
 - nonblank `budget_exhausted` and `over_budget` values must be boolean-like.
 
 The same opt-in CSV path now also validates conservative numeric consistency:

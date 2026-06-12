@@ -31,6 +31,11 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("does not execute experiments", payload["purpose"])
         self.assertIn("scripts/inspect_next_session_preflight.py", payload["evidence_scope"]["scripts_used"])
         self.assertIn("scripts/check_research_cycle_readiness.py", payload["evidence_scope"]["scripts_used"])
+        self.assertIn("scripts/inspect_direct_benchmark_extraction.py", payload["evidence_scope"]["scripts_used"])
+        self.assertIn(
+            "docs/literature/direct-benchmark-extraction-template.csv",
+            payload["evidence_scope"]["files_read"],
+        )
 
         boundary = payload["scientific_boundary"]
         self.assertEqual(boundary["primary_validation"]["track"], "sbpo_noneuclidean_explicit_matrix")
@@ -64,6 +69,13 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertEqual(matrix_summary["row_count"], 38)
         self.assertEqual(matrix_summary["selected_source_count"], 21)
         self.assertIn("ledger-level extraction", matrix_summary["evidence_boundary"])
+        direct_benchmark = payload["direct_benchmark_summary"]
+        self.assertEqual(direct_benchmark["protocol_label"], "direct_benchmark_extraction_v1")
+        self.assertEqual(direct_benchmark["work_units_kind"], "literature_source_rows")
+        self.assertEqual(direct_benchmark["total_template_rows"], 21)
+        self.assertEqual(direct_benchmark["priority_counts"], {"P0": 1, "P1": 3, "P2": 7, "P3": 4, "P4": 6})
+        self.assertEqual(direct_benchmark["extraction_status_counts"], {"not_started": 21})
+        self.assertIn("extraction queue", direct_benchmark["evidence_boundary"])
         self.assertEqual(
             payload["commands"]["candidate_smoke"],
             None,
@@ -76,6 +88,11 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertTrue(
             any("validate_reproducibility_hygiene.py --include-csv --json" in command
                 for command in payload["next_commands"])
+        )
+        self.assertIn("python scripts/inspect_direct_benchmark_extraction.py --list", payload["next_commands"])
+        self.assertIn(
+            "inspect_direct_benchmark_extraction",
+            payload["commands"],
         )
 
     def test_literature_cluster_infers_matching_queued_cycle(self) -> None:
@@ -182,6 +199,8 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("portfolio by axis:", completed.stdout)
         self.assertIn("method matrix: 38 rows", completed.stdout)
         self.assertIn("method matrix boundary:", completed.stdout)
+        self.assertIn("Direct benchmark extraction:", completed.stdout)
+        self.assertIn('"P1": 3', completed.stdout)
         self.assertIn('"problem_variations": 1', completed.stdout)
         self.assertIn("Next commands:", completed.stdout)
         self.assertIn("Anti-claims:", completed.stdout)

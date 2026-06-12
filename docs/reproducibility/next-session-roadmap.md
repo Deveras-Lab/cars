@@ -37,6 +37,8 @@ Do not claim full Euclidean reproduction until one of these is available:
 | Formal SBPO-compatible semantics | `validated_reproduction` for non-Euclidean path | `docs/theory/cars_variant.md` |
 | Literature-driven algorithmic agenda | `diagnostic_evidence` | `docs/literature/algorithmic-research-agenda.md` |
 | Literature method matrix | `diagnostic_evidence` | `docs/literature/literature-method-matrix.csv` |
+| Direct benchmark extraction queue | `diagnostic_evidence` | `docs/literature/direct-benchmark-extraction-protocol.md` |
+| Direct benchmark extraction template | `diagnostic_evidence` | `docs/literature/direct-benchmark-extraction-template.csv` |
 | Literature-to-experiment traceability | `diagnostic_evidence` | `docs/literature/literature-to-experiment-traceability.md` |
 | Reproducibility status | `validated_reproduction` and `diagnostic_evidence` | `docs/reproducibility/reproducibility-artifact-index.md` |
 | Platform readiness boundary | `diagnostic_evidence` | `docs/reproducibility/research-platform-readiness-audit.md` |
@@ -997,6 +999,10 @@ Run this checklist before implementing a new CaRS algorithmic contribution:
    this reports the gate, controls, queue binding, promotion boundary,
    method-matrix entries, and evidence limits without treating literature
    support as performance evidence.
+   If literature benchmark details are needed, inspect the direct-source queue
+   with `python scripts/inspect_direct_benchmark_extraction.py --list` or a
+   priority filter; this is an extraction task list, not extracted benchmark
+   evidence.
 5. Create or update a research-cycle record with
    `scripts/create_research_cycle_record.py` or start from
    `docs/reproducibility/research-cycle-record-template.md`; its

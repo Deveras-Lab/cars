@@ -1,0 +1,179 @@
+{
+  "protocol_label": "direct_benchmark_extraction_v1",
+  "date": "2026-06-12",
+  "status": "active",
+  "review_type": "benchmark",
+  "research_axis": "literature_guided_benchmark_extraction",
+  "evidence_label": "diagnostic_evidence",
+  "purpose": "Machine-readable guardrail for extracting benchmark and reproducibility details from the 21 direct CaRS/TCRP sources before using literature comparisons as baseline-planning evidence.",
+  "validation_track": {
+    "primary_track": "noneuclidean_exact_anchored",
+    "instance_class": "noneuclidean",
+    "euclidean_status": "excluded or diagnostic because EUC_2D/VECTOR semantics remain unresolved"
+  },
+  "work_units_kind": "literature_source_rows",
+  "source_scope": {
+    "included_support_type": "direct_cars_tcrp_or_variant",
+    "included_source_keys": [
+      "direct_source_1",
+      "direct_source_2",
+      "direct_source_3",
+      "direct_source_4",
+      "direct_source_5",
+      "direct_source_6",
+      "direct_source_7",
+      "direct_source_8",
+      "direct_source_9",
+      "direct_source_10",
+      "direct_source_11",
+      "direct_source_12",
+      "direct_source_13",
+      "direct_source_14",
+      "direct_source_15",
+      "direct_source_16",
+      "direct_source_17",
+      "direct_source_18",
+      "direct_source_19",
+      "direct_source_20",
+      "direct_source_21"
+    ],
+    "excluded_support_type": "adjacent_method_or_foundation",
+    "excluded_use": "Adjacent sources remain method vocabulary only and are not benchmark-performance evidence for CaRS/TCRP."
+  },
+  "evidence_base": [
+    "docs/literature/literature-ledger.md",
+    "docs/literature/literature-method-matrix.csv",
+    "docs/literature/algorithmic-research-agenda.md",
+    "docs/literature/literature-to-experiment-traceability.md",
+    "docs/literature/claims-table.md"
+  ],
+  "template": "docs/literature/direct-benchmark-extraction-template.csv",
+  "report": "docs/literature/direct-benchmark-extraction-protocol.md",
+  "recommended_commands": [
+    "python scripts/inspect_direct_benchmark_extraction.py --list",
+    "python scripts/inspect_direct_benchmark_extraction.py --priority P1",
+    "python scripts/inspect_direct_benchmark_extraction.py --source-key direct_source_21 --json",
+    "python scripts/validate_reproducibility_hygiene.py --include-csv --json"
+  ],
+  "required_phases": [
+    {
+      "name": "source_selection",
+      "required": true,
+      "minimum_evidence": [
+        "source key belongs to direct_source_1 through direct_source_21",
+        "source appears in literature-method-matrix with support_type direct_cars_tcrp_or_variant",
+        "adjacent sources remain excluded from benchmark extraction"
+      ]
+    },
+    {
+      "name": "full_text_capture",
+      "required": true,
+      "minimum_evidence": [
+        "full_text_status recorded",
+        "full_text_path or unavailable reason recorded",
+        "no benchmark details extracted from title-only or ledger-only evidence"
+      ]
+    },
+    {
+      "name": "benchmark_extraction",
+      "required": true,
+      "minimum_evidence": [
+        "evidence_location recorded for every non-not_extracted benchmark field",
+        "instances, baselines, metrics, seeds/runs, time limits, hardware, code/data availability, and statistical testing extracted only when supported by full text or explicit artifacts",
+        "missing details remain not_extracted and are treated as limitations"
+      ]
+    },
+    {
+      "name": "platform_use_decision",
+      "required": true,
+      "minimum_evidence": [
+        "literature benchmark details compared against local semantics and data availability",
+        "candidate baseline use remains hypothesis until local non-Euclidean exact-anchored experiment exists",
+        "Euclidean reproduction claims remain blocked by unresolved EUC_2D/VECTOR semantics"
+      ]
+    }
+  ],
+  "priority_policy": [
+    {
+      "priority": "P0",
+      "meaning": "target paper and local reproduction anchor",
+      "source_keys": ["direct_source_21"]
+    },
+    {
+      "priority": "P1",
+      "meaning": "formulation, corrected-formulation, and exact-anchor context to read before semantic changes",
+      "source_keys": [
+        "direct_source_11",
+        "direct_source_15",
+        "direct_source_17"
+      ]
+    },
+    {
+      "priority": "P2",
+      "meaning": "direct algorithmic comparators for the next metaheuristic cycles",
+      "source_keys": [
+        "direct_source_8",
+        "direct_source_9",
+        "direct_source_10",
+        "direct_source_14",
+        "direct_source_16",
+        "direct_source_19",
+        "direct_source_18"
+      ]
+    },
+    {
+      "priority": "P3",
+      "meaning": "direct CaRS variant context for future problem-variation cycles",
+      "source_keys": [
+        "direct_source_6",
+        "direct_source_7",
+        "direct_source_12",
+        "direct_source_13"
+      ]
+    },
+    {
+      "priority": "P4",
+      "meaning": "historical baseline and diversification context",
+      "source_keys": [
+        "direct_source_1",
+        "direct_source_2",
+        "direct_source_3",
+        "direct_source_4",
+        "direct_source_5",
+        "direct_source_20"
+      ]
+    }
+  ],
+  "required_extraction_fields": [
+    "full_text_status",
+    "full_text_path",
+    "evidence_location",
+    "benchmark_instances",
+    "carslib_overlap",
+    "instance_generation",
+    "baselines",
+    "objective_metrics",
+    "stopping_criteria",
+    "seeds_or_runs",
+    "time_limit",
+    "hardware",
+    "solver_or_algorithm_version",
+    "code_availability",
+    "data_availability",
+    "statistical_testing",
+    "exact_reference_type"
+  ],
+  "field_policy": {
+    "default_unknown_value": "not_extracted",
+    "allowed_extraction_statuses": ["not_started", "in_progress", "extracted", "blocked"],
+    "allowed_full_text_statuses": ["not_checked", "local_full_text_available", "available", "unavailable", "blocked"],
+    "non_not_extracted_requires_evidence_location": true
+  },
+  "forbidden_claims": [
+    "Do not claim a source reports a benchmark field unless a full-text or artifact evidence location is recorded.",
+    "Do not treat adjacent method papers as direct CaRS/TCRP benchmark evidence.",
+    "Do not promote any literature algorithm as a local baseline without local non-Euclidean exact-anchored evidence.",
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not claim original SBPO 2025 source code or GLPK artifacts are available from the local workspace."
+  ]
+}

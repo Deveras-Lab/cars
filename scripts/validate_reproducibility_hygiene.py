@@ -47,6 +47,7 @@ ALLOWED_PROTOCOL_STATUSES = {
 
 ALLOWED_WORK_UNITS_KINDS = {
     "dp_states",
+    "literature_source_rows",
     "solution_cost_calls",
 }
 
@@ -205,6 +206,7 @@ PATH_KEYS = {
     "required_first_artifact",
     "scenario_config",
     "starter_record",
+    "template",
     "related_gates",
 }
 

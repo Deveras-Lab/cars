@@ -14,6 +14,7 @@
   "evidence_base": [
     "docs/literature/literature-ledger.md",
     "docs/literature/literature-method-matrix.csv",
+    "docs/literature/direct-benchmark-extraction-protocol.md",
     "docs/literature/state-of-art-review.md",
     "docs/literature/algorithmic-research-agenda.md",
     "docs/literature/claims-table.md",

@@ -16,6 +16,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import check_research_cycle_readiness as record_readiness
+import inspect_direct_benchmark_extraction as direct_benchmark_extraction
 import inspect_literature_traceability as literature_traceability
 import inspect_research_cycle_queue as queue_inspector
 
@@ -76,9 +77,23 @@ def build_payload(
         literature_clusters,
         queue=queue,
     )
+    direct_benchmark_protocol = direct_benchmark_extraction.load_protocol(root)
+    direct_benchmark_rows = direct_benchmark_extraction.load_template(root)
+    direct_benchmark_payload = direct_benchmark_extraction.build_payload(
+        root,
+        direct_benchmark_protocol,
+        direct_benchmark_rows,
+    )
 
     cycle_readiness = [_cycle_readiness(root, cycle) for cycle in cycles]
-    path_status = _merged_path_status(root, readiness, queue_payload, literature_payload, cycle_readiness)
+    path_status = _merged_path_status(
+        root,
+        readiness,
+        queue_payload,
+        literature_payload,
+        direct_benchmark_payload,
+        cycle_readiness,
+    )
     next_commands = _next_commands(
         queue_payload,
         cycle_readiness,
@@ -104,13 +119,20 @@ def build_payload(
             "Start-of-session orientation only; this report does not execute experiments "
             "or promote any heuristic, variation, or reproduction claim."
         ),
-        "evidence_scope": _evidence_scope(readiness, queue_payload, literature_payload, cycle_readiness),
+        "evidence_scope": _evidence_scope(
+            readiness,
+            queue_payload,
+            literature_payload,
+            direct_benchmark_payload,
+            cycle_readiness,
+        ),
         "scientific_boundary": _scientific_boundary(readiness),
         "readiness_summary": _readiness_summary(readiness),
         "queue_summary": _queue_summary(queue_payload),
         "record_readiness": _record_readiness_block(cycle_readiness),
         "cycle_readiness": cycle_readiness,
         "literature_summary": _literature_summary(literature_payload),
+        "direct_benchmark_summary": _direct_benchmark_summary(direct_benchmark_payload),
         "commands": command_catalog,
         "next_commands": next_commands,
         "path_status": path_status,
@@ -250,6 +272,7 @@ def _evidence_scope(
     readiness: dict[str, Any],
     queue_payload: dict[str, Any],
     literature_payload: dict[str, Any],
+    direct_benchmark_payload: dict[str, Any],
     cycle_readiness: list[dict[str, Any]],
 ) -> dict[str, Any]:
     files = [
@@ -259,12 +282,14 @@ def _evidence_scope(
     ]
     files.extend(str(path) for path in queue_payload.get("path_status", {}))
     files.extend(str(path) for path in literature_payload.get("path_status", {}))
+    files.extend(str(path) for path in direct_benchmark_payload.get("path_status", {}))
     files.extend(str(cycle.get("starter_record", "")) for cycle in cycle_readiness)
     scripts = [
         "scripts/inspect_next_session_preflight.py",
         "scripts/inspect_research_cycle_queue.py",
         "scripts/check_research_cycle_readiness.py",
         "scripts/inspect_literature_traceability.py",
+        "scripts/inspect_direct_benchmark_extraction.py",
     ]
     return {
         "files_read": [path for path in dict.fromkeys(files) if path],
@@ -298,6 +323,26 @@ def _literature_summary(literature_payload: dict[str, Any]) -> dict[str, Any]:
         "portfolio_summary": literature_payload.get("portfolio_summary", {}),
         "method_matrix_summary": literature_payload.get("method_matrix_summary", {}),
         "forbidden_claims": literature_payload.get("forbidden_claims", []),
+    }
+
+
+def _direct_benchmark_summary(direct_benchmark_payload: dict[str, Any]) -> dict[str, Any]:
+    summary = direct_benchmark_payload.get("summary", {})
+    return {
+        "protocol_label": direct_benchmark_payload.get("protocol_label"),
+        "review_type": direct_benchmark_payload.get("review_type"),
+        "evidence_label": direct_benchmark_payload.get("evidence_label"),
+        "work_units_kind": direct_benchmark_payload.get("work_units_kind"),
+        "selected_row_count": direct_benchmark_payload.get("selected_row_count"),
+        "total_template_rows": summary.get("total_template_rows") if isinstance(summary, dict) else None,
+        "priority_counts": summary.get("priority_counts", {}) if isinstance(summary, dict) else {},
+        "extraction_status_counts": summary.get("extraction_status_counts", {}) if isinstance(summary, dict) else {},
+        "full_text_status_counts": summary.get("full_text_status_counts", {}) if isinstance(summary, dict) else {},
+        "selected_not_extracted_field_count": (
+            summary.get("selected_not_extracted_field_count") if isinstance(summary, dict) else None
+        ),
+        "evidence_boundary": direct_benchmark_payload.get("evidence_boundary"),
+        "recommended_command": "python scripts/inspect_direct_benchmark_extraction.py --list",
     }
 
 
@@ -352,6 +397,10 @@ def _command_catalog(
             ),
             "source": "scripts/inspect_literature_traceability.py",
         },
+        "inspect_direct_benchmark_extraction": {
+            "command": "python scripts/inspect_direct_benchmark_extraction.py --list",
+            "source": "scripts/inspect_direct_benchmark_extraction.py",
+        },
         "create_record_dry_run": {
             "command": str(selected_cycle.get("record_command", "")),
             "source": "research_cycle_queue_v1",
@@ -399,6 +448,7 @@ def _merged_path_status(
     readiness: dict[str, Any],
     queue_payload: dict[str, Any],
     literature_payload: dict[str, Any],
+    direct_benchmark_payload: dict[str, Any],
     cycle_readiness: list[dict[str, Any]],
 ) -> dict[str, bool]:
     paths: dict[str, bool] = {
@@ -408,6 +458,8 @@ def _merged_path_status(
     for path, exists in queue_payload.get("path_status", {}).items():
         paths[str(path)] = bool(exists)
     for path, exists in literature_payload.get("path_status", {}).items():
+        paths[str(path)] = bool(exists)
+    for path, exists in direct_benchmark_payload.get("path_status", {}).items():
         paths[str(path)] = bool(exists)
     for cycle in cycle_readiness:
         starter = str(cycle.get("starter_record", "")).strip()
@@ -428,6 +480,7 @@ def _next_commands(
         "git status --short",
         "python scripts/inspect_next_session_preflight.py",
         "python scripts/inspect_literature_traceability.py --list",
+        "python scripts/inspect_direct_benchmark_extraction.py --list",
     ]
     if literature_cluster:
         commands.append(f"python scripts/inspect_literature_traceability.py --cluster {json.dumps(literature_cluster)}")
@@ -565,6 +618,19 @@ def format_human(payload: dict[str, Any]) -> str:
                 f"  allowed labels: {', '.join(cluster.get('allowed_result_labels', []))}",
             ]
         )
+    direct_benchmark = payload.get("direct_benchmark_summary", {})
+    if isinstance(direct_benchmark, dict):
+        lines.extend(
+            [
+                "",
+                "Direct benchmark extraction:",
+                f"- protocol: {direct_benchmark.get('protocol_label')}",
+                f"- rows: {direct_benchmark.get('total_template_rows')}",
+                f"- priorities: {json.dumps(direct_benchmark.get('priority_counts', {}), sort_keys=True)}",
+                f"- extraction status: {json.dumps(direct_benchmark.get('extraction_status_counts', {}), sort_keys=True)}",
+                f"- boundary: {direct_benchmark.get('evidence_boundary')}",
+            ]
+        )
     lines.append("")
     missing_paths = payload["missing_paths"]
     if missing_paths:
@@ -577,6 +643,7 @@ def format_human(payload: dict[str, Any]) -> str:
         "git_status",
         "inspect_queue",
         "inspect_literature_cluster",
+        "inspect_direct_benchmark_extraction",
         "create_record_dry_run",
         "check_record_readiness",
         "hygiene_validator",

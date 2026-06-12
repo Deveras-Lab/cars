@@ -12,6 +12,8 @@ Evidence base:
 - `docs/literature/literature-method-matrix.csv`, a ledger-level matrix of
   method family, local research cluster, allowed use, forbidden use, and
   extraction status.
+- `docs/literature/direct-benchmark-extraction-protocol.md`, a benchmark-review
+  extraction guardrail for the 21 direct CaRS/TCRP sources.
 - `docs/literature/state-of-art-review.md`, prior synthesis for reproducibility.
 - `docs/literature/claims-table.md`, claim/evidence boundary for presentation.
 - `docs/literature/search-log.md`, search method and inclusion notes.
@@ -26,7 +28,10 @@ For a cycle-by-cycle mapping from these literature clusters to hypotheses,
 first artifacts, gates, controls, and minimum local evidence, see
 `docs/literature/literature-to-experiment-traceability.md`. For a
 machine-readable ledger-level classification of the 38 sources, use
-`docs/literature/literature-method-matrix.csv`.
+`docs/literature/literature-method-matrix.csv`. For direct-source benchmark
+field extraction, use `docs/literature/direct-benchmark-extraction-protocol.md`
+and keep benchmark details as `not_extracted` until full-text evidence
+locations exist.
 
 ## Direct Evidence
 
@@ -72,9 +77,9 @@ controls under equal `solution_cost_calls`.
    and cited. Keep representation, neighborhoods, exact model use, benchmark
    instances, seeds, time limits, statistical testing, and code/data
    availability as `not_extracted` until then.
-2. Add a benchmark-review layer for the direct CaRS/TCRP papers only. The
-   review question should be: which algorithmic comparisons are reproducible
-   enough to inform fair baselines for this platform?
+2. Execute the direct benchmark-extraction protocol for the 21 direct CaRS/TCRP
+   papers. The review question should be: which algorithmic comparisons are
+   reproducible enough to inform fair baselines for this platform?
 3. Add a modeling-review layer for formulation papers #11, #15, and #17 before
    changing parser, evaluator, exact DP, or Euclidean conversion semantics.
 4. Keep adjacent metaheuristic sources as design vocabulary unless a direct
