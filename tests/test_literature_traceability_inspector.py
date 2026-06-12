@@ -72,6 +72,40 @@ class LiteratureTraceabilityInspectorTests(unittest.TestCase):
         self.assertTrue(
             any("check_research_cycle_readiness.py" in command for command in cluster["start_commands"])
         )
+        portfolio = payload["portfolio_summary"]
+        self.assertEqual(portfolio["total_clusters"], 1)
+        self.assertEqual(portfolio["by_axis"], {"metaheuristics": 1})
+        self.assertEqual(portfolio["queue_binding_counts"], {"queued": 1})
+        self.assertEqual(
+            portfolio["clusters_by_queued_cycle"],
+            {"next_metaheuristic_experiment": ["ILS and VNS"]},
+        )
+        self.assertEqual(portfolio["nonqueued_clusters"], [])
+        self.assertEqual(portfolio["cycle_selection_warning"], "")
+        self.assertIn("planning metadata only", portfolio["evidence_boundary"])
+
+    def test_payload_portfolio_summarizes_all_clusters_and_contested_cycles(self) -> None:
+        protocol = inspector.load_protocol(ROOT)
+        clusters = inspector.select_clusters(protocol)
+
+        payload = inspector.build_payload(ROOT, protocol, clusters)
+        portfolio = payload["portfolio_summary"]
+
+        self.assertEqual(portfolio["total_clusters"], 7)
+        self.assertEqual(portfolio["by_axis"]["metaheuristics"], 5)
+        self.assertEqual(portfolio["by_axis"]["local_search"], 1)
+        self.assertEqual(portfolio["by_axis"]["problem_variations"], 1)
+        self.assertEqual(portfolio["queue_binding_counts"], {"not_in_immediate_queue": 3, "queued": 4})
+        self.assertEqual(
+            portfolio["clusters_by_queued_cycle"]["next_metaheuristic_experiment"],
+            ["ILS and VNS", "GRASP plus VND/VNS construction"],
+        )
+        self.assertEqual(
+            portfolio["nonqueued_clusters"],
+            ["ACO", "Automatic configuration", "Matheuristic repair"],
+        )
+        self.assertIn("next_metaheuristic_experiment", portfolio["contested_queued_cycles"])
+        self.assertIn("choose one hypothesis", portfolio["cycle_selection_warning"])
 
     def test_payload_for_nonqueued_cluster_uses_literature_label(self) -> None:
         protocol = inspector.load_protocol(ROOT)
@@ -122,6 +156,9 @@ class LiteratureTraceabilityInspectorTests(unittest.TestCase):
         self.assertIn("Literature clusters:", completed.stdout)
         self.assertIn("ILS and VNS | axis=metaheuristics | queue=queued", completed.stdout)
         self.assertIn("ACO | axis=metaheuristics | queue=not_in_immediate_queue", completed.stdout)
+        self.assertIn("Summary by axis:", completed.stdout)
+        self.assertIn('"metaheuristics": 5', completed.stdout)
+        self.assertIn("Warning: Multiple literature clusters map", completed.stdout)
 
     def test_cli_human_output_preserves_hypothesis_boundary(self) -> None:
         completed = subprocess.run(
@@ -133,6 +170,8 @@ class LiteratureTraceabilityInspectorTests(unittest.TestCase):
         )
 
         self.assertIn("Cluster: Automatic configuration", completed.stdout)
+        self.assertIn("Portfolio summary:", completed.stdout)
+        self.assertIn("nonqueued clusters: Automatic configuration", completed.stdout)
         self.assertIn("claim status before execution: hypothesis", completed.stdout)
         self.assertIn("Configuration can overfit", completed.stdout)
         self.assertIn("train/confirmation split", completed.stdout)

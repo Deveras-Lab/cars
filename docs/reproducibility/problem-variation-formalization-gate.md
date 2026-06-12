@@ -139,6 +139,10 @@ Do not claim or imply that:
 ## Next Allowed Design Direction
 
 The next formal variation should be low risk and should reuse existing
-infrastructure where possible. Good candidates are asymmetric travel costs,
-explicit availability-file format, or topology-dependent return costs, provided
-the semantic delta is documented in `docs/theory/` before implementation.
+infrastructure where possible. Asymmetric travel costs and city-car
+availability are already active tracks, so they should be treated as follow-up
+or scoped-comparator work rather than as new formalization candidates. Good
+new candidates include topology-dependent return costs, mandatory or multiple
+base-city variants, limited fleet by car type, or time-window restrictions,
+provided the semantic delta is documented in `docs/theory/` before
+implementation.

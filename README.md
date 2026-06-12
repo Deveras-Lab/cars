@@ -215,6 +215,10 @@ Inspect a literature cluster before opening a new cycle with
 `python scripts/inspect_literature_traceability.py --cluster "ILS and VNS"`;
 this emits the required gate, controls, evidence boundary, and starter commands
 without treating literature support as performance evidence.
+Use `python scripts/inspect_literature_traceability.py --list` for the full
+planning portfolio: clusters by research axis, queued versus non-queued
+clusters, and any queued cycle with multiple literature-derived hypotheses that
+must be narrowed to one execution record.
 
 ## Research Extension Protocol
 

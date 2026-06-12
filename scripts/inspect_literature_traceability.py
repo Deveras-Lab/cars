@@ -69,6 +69,7 @@ def build_payload(
         "validation_track": protocol.get("validation_track", {}),
         "selected_cluster_count": len(selected),
         "selected_clusters": selected,
+        "portfolio_summary": _portfolio_summary(selected),
         "forbidden_claims": protocol.get("forbidden_claims", []),
         "path_status": path_status,
         "missing_paths": [path for path, exists in path_status.items() if not exists],
@@ -319,6 +320,52 @@ def _path_status(root: Path, selected_clusters: list[dict[str, Any]]) -> dict[st
     return {path: (root / path).exists() for path in dict.fromkeys(paths)}
 
 
+def _portfolio_summary(selected_clusters: list[dict[str, Any]]) -> dict[str, Any]:
+    by_axis: dict[str, int] = {}
+    binding_counts: dict[str, int] = {}
+    clusters_by_queued_cycle: dict[str, list[str]] = {}
+    nonqueued_clusters: list[str] = []
+    for cluster in selected_clusters:
+        cluster_name = str(cluster.get("cluster", "")).strip()
+        axis = str(cluster.get("recommended_axis", "")).strip() or "unknown"
+        by_axis[axis] = by_axis.get(axis, 0) + 1
+        binding = cluster.get("queue_binding", {})
+        binding_status = ""
+        queued_cycle = ""
+        if isinstance(binding, dict):
+            binding_status = str(binding.get("status", "")).strip()
+            queued_cycle = str(binding.get("queued_cycle", "")).strip()
+        binding_status = binding_status or "unknown"
+        binding_counts[binding_status] = binding_counts.get(binding_status, 0) + 1
+        if queued_cycle:
+            clusters_by_queued_cycle.setdefault(queued_cycle, []).append(cluster_name)
+        elif cluster_name:
+            nonqueued_clusters.append(cluster_name)
+
+    contested_cycles = {
+        cycle: clusters
+        for cycle, clusters in clusters_by_queued_cycle.items()
+        if len(clusters) > 1
+    }
+    return {
+        "total_clusters": len(selected_clusters),
+        "by_axis": dict(sorted(by_axis.items())),
+        "queue_binding_counts": dict(sorted(binding_counts.items())),
+        "clusters_by_queued_cycle": dict(sorted(clusters_by_queued_cycle.items())),
+        "nonqueued_clusters": sorted(nonqueued_clusters),
+        "contested_queued_cycles": contested_cycles,
+        "cycle_selection_warning": (
+            "Multiple literature clusters map to at least one queued cycle; choose one hypothesis "
+            "and one research-cycle record before execution."
+            if contested_cycles else ""
+        ),
+        "evidence_boundary": (
+            "Portfolio counts are planning metadata only; every selected cluster remains a hypothesis "
+            "until local commands, outputs, tests, and reports exist."
+        ),
+    }
+
+
 def _human_report(payload: dict[str, Any]) -> str:
     lines = [
         f"protocol: {payload.get('protocol_label')}",
@@ -326,6 +373,20 @@ def _human_report(payload: dict[str, Any]) -> str:
         f"selected_cluster_count: {payload.get('selected_cluster_count')}",
         "",
     ]
+    portfolio = payload.get("portfolio_summary", {})
+    if isinstance(portfolio, dict):
+        lines.extend(
+            [
+                "Portfolio summary:",
+                f"  by axis: {json.dumps(portfolio.get('by_axis', {}), sort_keys=True)}",
+                f"  queue bindings: {json.dumps(portfolio.get('queue_binding_counts', {}), sort_keys=True)}",
+                f"  nonqueued clusters: {_join(portfolio.get('nonqueued_clusters', []))}",
+            ]
+        )
+        warning = str(portfolio.get("cycle_selection_warning", "")).strip()
+        if warning:
+            lines.append(f"  warning: {warning}")
+        lines.append("")
     for cluster in payload.get("selected_clusters", []):
         if not isinstance(cluster, dict):
             continue
@@ -404,6 +465,18 @@ def _list_report(payload: dict[str, Any]) -> str:
             f"{cluster.get('cluster')} | axis={cluster.get('recommended_axis')} | "
             f"queue={queue_status} | gate={cluster.get('gate')}"
         )
+    portfolio = payload.get("portfolio_summary", {})
+    if isinstance(portfolio, dict):
+        lines.extend(
+            [
+                "",
+                f"Summary by axis: {json.dumps(portfolio.get('by_axis', {}), sort_keys=True)}",
+                f"Queue bindings: {json.dumps(portfolio.get('queue_binding_counts', {}), sort_keys=True)}",
+            ]
+        )
+        warning = str(portfolio.get("cycle_selection_warning", "")).strip()
+        if warning:
+            lines.append(f"Warning: {warning}")
     return "\n".join(lines) + "\n"
 
 

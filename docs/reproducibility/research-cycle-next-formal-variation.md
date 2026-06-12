@@ -31,7 +31,7 @@ experiments/protocols/research_cycle_record_template_v1.json
 
 ## Hypothesis and Failure Mode
 
-- `hypothesis` Hypothesis: a low-risk formal variation, such as asymmetric travel costs or topology-dependent return costs, can be added without disturbing SBPO-compatible default semantics if the theory document, input contract, evaluator tests, and small exact anchors are created before heuristic work.
+- `hypothesis` Hypothesis: a low-risk formal variation that is not already an active track, such as topology-dependent return costs, mandatory/multiple base-city variants, limited fleet by car type, or time-window restrictions, can be added without disturbing SBPO-compatible default semantics if the theory document, input contract, evaluator tests, and small exact anchors are created before heuristic work.
 - `expected_mechanism` Expected mechanism: isolating the semantic delta in a documented config or data field should let existing parsers, validators, fixed-route logic, and heuristics be reused with controlled changes.
 - `failure_mode` Failure mode: the variation may require deeper parser/evaluator changes than expected, may invalidate existing exact-DP assumptions, or may lack a clean default that reproduces the SBPO-compatible semantics.
 - `falsification_signal` Diagnostic signal that would falsify or weaken the hypothesis: the default SBPO-compatible tests regress, feasibility semantics are ambiguous in toy cases, or no small exact anchor can be produced and justified.

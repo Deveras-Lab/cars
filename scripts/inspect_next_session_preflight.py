@@ -294,6 +294,7 @@ def _literature_summary(literature_payload: dict[str, Any]) -> dict[str, Any]:
         "evidence_label": literature_payload.get("evidence_label"),
         "selected_cluster_count": literature_payload.get("selected_cluster_count"),
         "selected_clusters": clusters,
+        "portfolio_summary": literature_payload.get("portfolio_summary", {}),
         "forbidden_claims": literature_payload.get("forbidden_claims", []),
     }
 
@@ -535,6 +536,16 @@ def format_human(payload: dict[str, Any]) -> str:
             lines.append(f"  - {issue.get('field')}: {issue.get('message')}")
     lines.append("")
     lines.append("Literature planning clusters:")
+    portfolio = payload["literature_summary"].get("portfolio_summary", {})
+    if isinstance(portfolio, dict):
+        lines.append(f"- portfolio by axis: {json.dumps(portfolio.get('by_axis', {}), sort_keys=True)}")
+        lines.append(
+            f"- portfolio queue bindings: "
+            f"{json.dumps(portfolio.get('queue_binding_counts', {}), sort_keys=True)}"
+        )
+        warning = str(portfolio.get("cycle_selection_warning", "")).strip()
+        if warning:
+            lines.append(f"- portfolio warning: {warning}")
     for cluster in payload["literature_summary"].get("selected_clusters", []):
         binding = cluster.get("queue_binding", {})
         lines.extend(

@@ -54,6 +54,12 @@ class NextSessionPreflightTests(unittest.TestCase):
         focused_commands = [entry["command"] for entry in payload["commands"]["focused_tests"]]
         self.assertIn("PYTHONPATH=src python -m unittest tests.test_baselines", focused_commands)
         self.assertIn("PYTHONPATH=src python -m unittest tests.test_hard_budget_sweep", focused_commands)
+        portfolio = payload["literature_summary"]["portfolio_summary"]
+        self.assertEqual(portfolio["total_clusters"], 7)
+        self.assertEqual(portfolio["by_axis"]["metaheuristics"], 5)
+        self.assertEqual(portfolio["queue_binding_counts"], {"not_in_immediate_queue": 3, "queued": 4})
+        self.assertIn("next_metaheuristic_experiment", portfolio["contested_queued_cycles"])
+        self.assertIn("planning metadata only", portfolio["evidence_boundary"])
         self.assertEqual(
             payload["commands"]["candidate_smoke"],
             None,
@@ -79,6 +85,11 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertEqual(
             payload["literature_summary"]["selected_clusters"][0]["queue_binding"]["status"],
             "queued",
+        )
+        self.assertEqual(payload["literature_summary"]["portfolio_summary"]["by_axis"], {"local_search": 1})
+        self.assertEqual(
+            payload["literature_summary"]["portfolio_summary"]["clusters_by_queued_cycle"],
+            {"local_search_move_ablation_next": ["Segment-aware local search"]},
         )
         self.assertIn(
             "Segment-aware local search",
@@ -160,6 +171,8 @@ class NextSessionPreflightTests(unittest.TestCase):
         self.assertIn("CaRS next-session preflight", completed.stdout)
         self.assertIn("next_formal_variation", completed.stdout)
         self.assertIn("not_ready", completed.stdout)
+        self.assertIn("portfolio by axis:", completed.stdout)
+        self.assertIn('"problem_variations": 1', completed.stdout)
         self.assertIn("Next commands:", completed.stdout)
         self.assertIn("Anti-claims:", completed.stdout)
         self.assertIn("Do not claim Euclidean reproduction is complete", completed.stdout)

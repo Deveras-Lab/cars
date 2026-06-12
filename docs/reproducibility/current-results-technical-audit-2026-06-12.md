@@ -208,7 +208,15 @@ Smoke summary:
 The targeted witness-arc scenario changes exact optima on two of three smoke
 instances, but it was selected after inspecting exact witnesses. It is a
 diagnostic stress scenario, not an unbiased sample of directed-cost variants.
-No asymmetric-travel heuristic has been validated yet.
+
+Later asymmetric-travel reports add scoped heuristic evidence for the same
+variant. The current strongest asymmetric-travel evidence is the six-instance,
+10-seed, b600/b1200 confirmation in
+`docs/reproducibility/asymmetric-travel-confirm-r10-b600-b1200-report.md`,
+with exact DP anchors on non-Euclidean instances up to 14 cities and paired
+GRASP+VND-vs-ILS summaries. This supports a scoped asymmetric-travel comparator
+for that variation only. It is not a global CaRS baseline, not SBPO 2025
+reproduction, and not Euclidean evidence.
 
 ## Infrastructure and Hygiene
 
@@ -258,8 +266,9 @@ mixing unrelated experimental outputs in one closure step.
    universal winner.
 6. For city-car availability, separate exact-anchored six-instance evidence
    from full29 cost-only evidence.
-7. For asymmetric travel, run heuristic adaptation only after preserving the
-   exact smoke as the anchor.
+7. For asymmetric travel, treat the r10 b600/b1200 confirmation as scoped
+   variant evidence and preserve exact anchors before any broader scenario or
+   instance expansion.
 8. Run the hygiene validator with `--include-csv` after adding or updating any
    report, protocol, result CSV, or artifact-index entry.
 
