@@ -16,14 +16,20 @@ Machine-readable protocol:
 
 Revision note, 2026-06-13:
 
+- the related-work section was restored with CaRS/TCRP, TSP, GRASP, ILS,
+  VNS/VND, memetic-computation, and formulation references already present in
+  the local BibTeX file;
 - the article text was expanded with a formal semantic model for the local
   CaRS variant, including sets, parameters, objective, feasibility constraints,
   and the relation between the base variant and modeled variations;
 - the GRASP+VND, ILS, local-search, and memetic-comparator descriptions were
   expanded with implementation-level details tied to the workspace code;
+- seven in-text pseudocode blocks were added, covering exact DP, fixed-route
+  segment DP, GRASP+VND, configurable ILS variants, first-improvement local
+  search, the local memetic comparator, and the variation-evaluation protocol;
 - bibliography metadata was expanded and corrected for GRASP, ILS, VNS,
   CaRS/TCRP formulations, and CaRS/TCRP ILS context;
-- the rebuilt `paper/sbc_cars_report/main.pdf` has 13 A4 pages.
+- the rebuilt `paper/sbc_cars_report/main.pdf` has 16 A4 pages.
 
 ## Template Provenance
 

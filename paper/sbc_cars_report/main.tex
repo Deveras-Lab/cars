@@ -9,6 +9,24 @@
 
 \sloppy
 
+\newenvironment{pseudocodebox}[1]{%
+\begin{center}
+\begin{minipage}{0.94\textwidth}
+\hrule
+\smallskip
+\noindent\textbf{#1}
+\smallskip
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+}{%
+\end{enumerate}
+\smallskip
+\hrule
+\end{minipage}
+\end{center}
+}
+
 \title{Relatório Técnico de Benchmark Reprodutível para uma Variante do
 Problema do Caixeiro Alugador}
 
@@ -89,6 +107,39 @@ original de GLPK, os scripts de pré-processamento e a semântica original das
 instâncias Euclidianas não estão disponíveis. Portanto, a conclusão principal
 não é de reprodução integral, mas de construção de uma plataforma rastreável
 para novos estudos sobre a variante e seus desdobramentos.
+
+\section{Trabalhos Relacionados}
+
+O CaRS/TCRP pertence à família de problemas de roteamento Hamiltoniano
+derivados do Problema do Caixeiro Viajante. Essa relação é importante porque
+preserva a dificuldade combinatória do PCV e torna naturais movimentos de rota
+como troca, realocação e 2-opt \cite{gutin2002tsp,croes1958method}. A
+diferença central está na decisão adicional de locação: além de escolher a
+ordem das cidades, a solução precisa escolher o carro usado em cada trecho e
+os pontos em que uma locação termina.
+
+O trabalho de Goldbarg, Asconavieta e Goldbarg \cite{goldbarg2012cars} é uma
+referência inicial para algoritmos meméticos no CaRS, enquanto Lima et al.
+\cite{lima2025cars} propuseram a variante SBPO 2025 que inspira este
+benchmark. Entre esses dois pontos, a literatura também investigou formulações
+inteiras, linearizações, variantes de quota e correções de formulações para o
+TCRP/CaRS \cite{goldbarg2018ip,lacroix2021efficient,rios2021corrected}. Esses
+trabalhos reforçam que detalhes de modelagem afetam a interpretação da função
+objetivo, principalmente quando custos de retorno dependem simultaneamente da
+cidade de retirada, da cidade de devolução e do tipo de carro.
+
+As metaheurísticas usadas neste relatório seguem famílias bem estabelecidas em
+otimização combinatória. GRASP combina construção gulosa-randomizada e busca
+local \cite{feo1995grasp}; ILS organiza a busca como uma sequência de ótimos
+locais conectados por perturbações \cite{lourenco2010ils}; VNS/VND explora
+sequências de vizinhanças para escapar de ótimos locais de uma vizinhança
+isolada \cite{hansen2001vns}; e algoritmos meméticos combinam recombinação
+populacional com intensificação local \cite{ong2010memetic}. A revisão
+conceitual de Blum e Roli \cite{blum2003metaheuristics} fornece o vocabulário
+geral para comparar essas famílias. Há ainda evidência específica de uso de
+ILS no CaRS \cite{dias2021ilsCars}. Neste relatório, essas referências
+sustentam a escolha das famílias algorítmicas; os resultados numéricos,
+contudo, são exclusivamente os obtidos no benchmark local.
 
 \section{Variante Base do CaRS}
 
@@ -222,6 +273,24 @@ comparações heurísticas são feitas sob orçamento rígido em
 \texttt{solution\_cost\_calls}, evitando comparar algoritmos apenas por número
 de iterações internas.
 
+\begin{pseudocodebox}{Pseudocódigo 1 -- DP exato para instâncias pequenas}
+\item Para cada cidade inicial $r\in R$ e cada carro $k\in K$, inicialize o
+estado $(\{r\},r,k,r)$ com custo zero; o último componente guarda a cidade de
+retirada do segmento corrente.
+\item Para cada estado $(M,i,k,p)$, escolha uma cidade $j\notin M$ e avalie
+continuar com o mesmo carro, adicionando $d^k_{ij}$ ao custo.
+\item Se $i\in R$, avalie também fechar o segmento atual em $i$, pagar
+$\rho^k_{p i}$ quando $p\neq i$, retirar um novo carro $h\in K$ em $i$ e
+seguir para $j$ com custo adicional $d^h_{ij}$.
+\item Atualize o melhor custo de cada estado sucessor e preserve ponteiros de
+reconstrução quando o novo custo for menor.
+\item Quando todas as cidades estiverem visitadas, feche o ciclo voltando a
+$r$ e cobre a taxa de retorno do segmento final somente se a retirada e a
+devolução forem distintas.
+\item Retorne o menor custo entre todos os inícios, carros e estados finais,
+junto com a rota e a sequência de carros reconstruídas.
+\end{pseudocodebox}
+
 \begin{table}[ht]
 \centering
 \caption{Protocolo experimental principal.}
@@ -243,6 +312,23 @@ O controle heurístico atual na trilha não Euclidiana exata-conhecida é
 mantido como controle histórico local, e \texttt{memetic\_p50\_lp1} é usado
 como comparador memético local. O relatório também inclui variantes ILS/GVNS e
 ILS com perturbação por reinserção de blocos baseada em regret.
+
+\begin{pseudocodebox}{Pseudocódigo 2 -- DP de rota fixa para segmentos}
+\item Receba uma rota cíclica fixa $\pi$ e mantenha a ordem das cidades
+inalterada durante todo o procedimento.
+\item Para cada rotação de $\pi$ iniciada em uma cidade de $R$, crie estados
+que guardam posição na rota, carro corrente e cidade de retirada do segmento.
+\item Avalie a solução de segmento único para cada carro disponível, tratando
+a locação como fechada no próprio início quando o ciclo inteiro usa o mesmo
+carro.
+\item Para soluções com múltiplos segmentos, avance posição a posição:
+continue com o mesmo carro ou, se a cidade corrente pertence a $R$, feche o
+segmento, pague a taxa de retorno e abra um novo segmento com outro carro.
+\item Escolha a melhor rotação e reconstrua o vetor $\kappa$ de carros para
+as arestas da rota original.
+\item Entregue ao algoritmo externo uma solução viável $(\pi,\kappa)$ com
+carros e pontos de troca otimizados para a rota fixa.
+\end{pseudocodebox}
 
 \section{Metaheurísticas e Buscas Locais}
 
@@ -285,6 +371,23 @@ a solução é localmente ótima em relação ao conjunto testado. O orçamento 
 do relatório conta tanto avaliações diretas da solução quanto chamadas de
 reotimização por DP.
 
+\begin{pseudocodebox}{Pseudocódigo 3 -- GRASP+VND}
+\item Para cada iteração permitida pelo orçamento, sorteie uma cidade inicial
+em $R$ e inicie uma rota parcial com essa cidade.
+\item Enquanto existirem cidades não visitadas, calcule uma pontuação gulosa
+para cada candidata com base no menor custo de saída viável a partir da cidade
+corrente.
+\item Forme a RCL com as melhores candidatas e sorteie a próxima cidade dentro
+dessa lista restrita.
+\item Ao completar a rota, chame a DP de rota fixa para obter a melhor
+atribuição de carros e segmentos para a permutação construída.
+\item Aplique VND com vizinhanças de \texttt{swap}, 2-opt,
+\texttt{relocate} e reotimização de rota fixa; ao encontrar melhoria, reinicie
+a lista de vizinhanças.
+\item Atualize a melhor solução global quando a solução localmente melhorada
+tiver menor custo e interrompa quando o orçamento de avaliações for consumido.
+\end{pseudocodebox}
+
 \subsection{Iterated Local Search}
 
 O ILS explora o espaço por uma sequência de ótimos locais: constrói uma solução
@@ -315,6 +418,22 @@ perturbação de destruição/reparo estilo ALNS leve: remove um bloco de rota e
 reinsere cidades com regra de regret. Essas variações testam mecanismos de
 diversificação sem alterar a função objetivo nem a representação da solução.
 
+\begin{pseudocodebox}{Pseudocódigo 4 -- ILS e variações configuráveis}
+\item Construa uma solução inicial por rota aleatória ou gulosa-randomizada e
+repare a sequência de carros para obter uma solução viável.
+\item Aplique busca local first-improvement com a ordem de vizinhanças
+definida pela configuração, obtendo o primeiro ótimo local da trajetória.
+\item Repita enquanto houver orçamento: perturbe a solução corrente com
+\texttt{block\_reinsert}, reinserção por regret ou outro operador configurado.
+\item Repare a solução perturbada e aplique novamente a busca local até que
+nenhuma vizinhança ativa produza melhoria.
+\item Aceite o novo ótimo local segundo a política configurada: melhoria
+estrita, não piora, limiar, aceitação probabilística ou aceitação sempre.
+\item Registre a melhor solução global encontrada; nas variantes GVNS/ALNS
+leve, altere apenas a ordem das vizinhanças ou o operador de perturbação,
+mantendo o mesmo avaliador e a mesma função objetivo.
+\end{pseudocodebox}
+
 \subsection{Busca Local e Reotimização de Segmentos}
 
 As buscas locais são divididas em movimentos de rota e movimentos de
@@ -334,6 +453,22 @@ isolada no relatório mostra ganho claro frente ao 2-opt de rota, embora com
 maior número médio de avaliações; por isso, o movimento é tratado como
 candidato de intensificação e não como componente universal automático.
 
+\begin{pseudocodebox}{Pseudocódigo 5 -- Busca local/VND first-improvement}
+\item Receba uma solução viável, uma lista ordenada de vizinhanças e um
+orçamento de avaliações.
+\item Para a primeira vizinhança ativa, gere candidatos por movimentos de
+rota, movimentos de carro/segmento ou movimentos compostos.
+\item Para cada candidato, execute reparo de viabilidade e descarte soluções
+que violem devolução em $R$ ou disponibilidade de retirada.
+\item Avalie o custo do candidato; se houver melhoria estrita, aceite o
+candidato e volte para a primeira vizinhança da lista.
+\item No movimento \texttt{two\_opt\_segment\_reopt}, aplique 2-opt na rota e
+chame a DP de rota fixa antes da avaliação final.
+\item Encerre quando todas as vizinhanças forem examinadas sem melhoria ou
+quando o orçamento for atingido; quando usado como VND, uma melhoria reinicia
+a sequência de vizinhanças.
+\end{pseudocodebox}
+
 \subsection{Memético Local}
 
 O comparador memético local mantém uma população de soluções, aplica
@@ -345,6 +480,21 @@ implementação original do artigo não está disponível; logo, o rótulo
 50 e uma passagem de busca local, não uma réplica fonte-a-fonte do algoritmo
 publicado.
 
+\begin{pseudocodebox}{Pseudocódigo 6 -- Comparador memético local}
+\item Gere uma população inicial com soluções parcialmente gulosas e
+parcialmente aleatórias, reparando cada indivíduo antes da avaliação.
+\item Aplique busca local a cada indivíduo conforme o limite de passagens da
+configuração e ordene a população por custo.
+\item Preserve uma fração elite e selecione pais por torneio ou por combinação
+entre população e elite.
+\item Recombine as rotas e vetores de carros, repare inviabilidades de rota,
+devolução e retirada, e aplique busca local ao descendente.
+\item Insira descendentes e elites em uma população candidata e mantenha os
+melhores ou vencedores de torneio até restaurar o tamanho populacional.
+\item Atualize a melhor solução global e pare quando o orçamento de chamadas
+ao avaliador for atingido.
+\end{pseudocodebox}
+
 \section{Variações do Problema}
 
 Além da variante base, a plataforma formaliza e executa experimentos para:
@@ -353,6 +503,22 @@ custos de retorno dependentes de topologia e custos assimétricos de viagem.
 Essas variações mantêm compatibilidade com o caso base quando seus parâmetros
 retornam à semântica SBPO-inspirada. Resultados de variações são evidência de
 novos objetivos ou novas restrições, não reprodução do artigo original.
+
+\begin{pseudocodebox}{Pseudocódigo 7 -- Protocolo algorítmico para variações}
+\item Escolha a variação e materialize seus parâmetros: conjunto $R$,
+disponibilidade $a_{ik}$, custos assimétricos $d^k_{ij}$ ou retornos
+$\rho^k_{ij}$ dependentes de topologia.
+\item Instancie o mesmo avaliador semântico, alterando apenas a regra de
+viabilidade ou a matriz de custos afetada pela variação.
+\item Quando possível, execute o DP exato em instâncias pequenas para criar
+referência local da variação.
+\item Execute GRASP+VND, ILS ou o comparador selecionado sob as mesmas
+sementes e orçamentos definidos para o cenário.
+\item Agregue métricas por instância e compare contra o exato local ou contra
+o melhor baseline disponível.
+\item Interprete o resultado com rótulo de evidência próprio da variação, sem
+misturá-lo com reprodução da variante base.
+\end{pseudocodebox}
 
 \section{Metodologia Experimental}
 
