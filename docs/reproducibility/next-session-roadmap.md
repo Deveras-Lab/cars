@@ -610,13 +610,25 @@ Completed scaffold:
     (`swap > two_opt > relocate > fixed_route_reopt > segment_reassign`) and
     validated it with focused unit tests plus a three-instance exact-anchored
     smoke. The profile remains diagnostic and needs 17-instance confirmation.
+70. Fixed hard-budget accounting for late fixed-route reoptimization inside
+    local search by making expensive-neighborhood budget queries lazy. The
+    regression covers the previous `Mauritania10n`, seed `20260618`, budget
+    600 over-budget case.
+71. Confirmed `gvns_route_segment_order` on 17 exact-known non-Euclidean
+    instances at budgets 600 and 1200. The confirmation has 1360 raw rows,
+    1020 paired rows, zero over-budget rows, and is documented in
+    `docs/reproducibility/gvns-route-segment-order-confirmation-report.md`
+    with protocol metadata in
+    `experiments/protocols/gvns_route_segment_order_confirm_v1.json`.
 
 Next small target:
 
-1. Confirm `gvns_route_segment_order` on the 17 exact-known non-Euclidean
-   instances at budgets 600 and 1200, using `ils_p2_block_default`,
-   `grasp_rcl2_lsp1`, and `memetic_p50_lp1` as controls. Keep the current
-   three-instance smoke as diagnostic only until that confirmation exists.
+1. Do not promote `gvns_route_segment_order`: it beats GRASP+VND and the local
+   memetic comparator, but it has worse mean exact gap than
+   `ils_p2_block_default` at budgets 600 and 1200. Keep `ils_p2_block_default`
+   as the current hard-budget heuristic control and keep
+   `ils_gvns_route_segment_order` only as a route-first neighborhood-order
+   comparator.
 2. Do not tune plain `ils_route_dp` further before changing the mechanism; the
    smoke suggests the fixed-route DP neighborhood spends budget poorly as a
    normal ILS local-search step.

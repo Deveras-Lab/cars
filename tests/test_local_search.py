@@ -264,6 +264,22 @@ class LocalSearchTests(unittest.TestCase):
 
         self.assertEqual(neighbors, [])
 
+    def test_local_search_two_opt_segment_reopt_respects_budget(self) -> None:
+        solution = Solution(tour=(1, 2, 3, 4), cars=(1, 1, 1, 1))
+        result = run_local_search(
+            self.instance,
+            solution,
+            LocalSearchConfig(
+                neighborhoods=(TWO_OPT_SEGMENT_REOPT,),
+                passes=2,
+                max_evaluations=3,
+            ),
+        )
+
+        self.assertLessEqual(result.evaluations, 3)
+        self.assertTrue(result.budget_exhausted)
+        self.assertEqual(validate_solution(self.instance, result.solution), [])
+
     def test_local_search_respects_evaluation_budget(self) -> None:
         solution = Solution(tour=(1, 2, 3, 4), cars=(2, 2, 2, 2))
         result = run_local_search(

@@ -130,6 +130,8 @@ Date: 2026-06-12
   `docs/reproducibility/next-metaheuristic-route-block-regret-confirmation-report.md`
 - GVNS route-segment order smoke report:
   `docs/reproducibility/gvns-route-segment-order-smoke-report.md`
+- GVNS route-segment order confirmation report:
+  `docs/reproducibility/gvns-route-segment-order-confirmation-report.md`
 - Local-search 2-opt segment-reoptimization smoke report:
   `docs/reproducibility/local-search-two-opt-segment-reopt-smoke-report.md`
 - Metaheuristic experiment gate:
@@ -346,6 +348,8 @@ Date: 2026-06-12
   `experiments/protocols/next_metaheuristic_route_block_regret_confirm_v1.json`
 - GVNS route-segment order smoke protocol:
   `experiments/protocols/gvns_route_segment_order_smoke_v1.json`
+- GVNS route-segment order confirmation protocol:
+  `experiments/protocols/gvns_route_segment_order_confirm_v1.json`
 - ILS return-cost ALNS smoke protocol:
   `experiments/protocols/ils_return_cost_alns_smoke_v1.json`
 - Local-search move ablation gate protocol:
@@ -712,6 +716,15 @@ GVNS route-segment order smoke outputs:
 - `experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_runs.csv`
 - `experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_by_instance.csv`
 - `experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_summary.csv`
+
+GVNS route-segment order confirmation outputs:
+
+- `experiments/runs/gvns_route_segment_order_confirm_v1_runs.csv`
+- `experiments/runs/gvns_route_segment_order_confirm_v1_by_instance.csv`
+- `experiments/runs/gvns_route_segment_order_confirm_v1_summary.csv`
+- `experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_runs.csv`
+- `experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_by_instance.csv`
+- `experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_summary.csv`
 
 Local-search move ablation next outputs:
 

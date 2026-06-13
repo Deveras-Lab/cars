@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from time import perf_counter
-from typing import Iterable
+from typing import Callable, Iterable
 
 from .cars import CarsInstance, Solution, rental_segments, solution_cost, validate_solution
 from .fixed_route import optimize_cars_for_solution
@@ -127,6 +127,26 @@ def iter_neighbors(
 ) -> Iterable[MoveCandidate]:
     """Yield repaired move candidates for the selected neighborhoods."""
 
+    def fixed_route_budget() -> int | None:
+        return fixed_route_max_objective_evaluations
+
+    yield from _iter_neighbors(
+        instance,
+        solution,
+        neighborhoods,
+        fixed_route_budget=fixed_route_budget,
+    )
+
+
+def _iter_neighbors(
+    instance: CarsInstance,
+    solution: Solution,
+    neighborhoods: Iterable[str],
+    *,
+    fixed_route_budget: Callable[[], int | None],
+) -> Iterable[MoveCandidate]:
+    """Yield candidates, asking for expensive-neighborhood budget lazily."""
+
     requested = tuple(neighborhoods)
     unknown = sorted(set(requested) - set(ALL_NEIGHBORHOODS))
     if unknown:
@@ -143,24 +163,26 @@ def iter_neighbors(
         elif neighborhood == TWO_OPT:
             yield from _two_opt_neighbors(instance, base)
         elif neighborhood == TWO_OPT_SEGMENT_REOPT:
-            if fixed_route_max_objective_evaluations is not None and fixed_route_max_objective_evaluations < 1:
+            budget = fixed_route_budget()
+            if budget is not None and budget < 1:
                 continue
             yield from _two_opt_segment_reopt_neighbors(
                 instance,
                 base,
-                fixed_route_max_objective_evaluations=fixed_route_max_objective_evaluations,
+                fixed_route_budget=fixed_route_budget,
             )
         elif neighborhood == RELOCATE:
             yield from _relocate_neighbors(instance, base)
         elif neighborhood == EDGE_REASSIGN:
             yield from _edge_reassign_neighbors(instance, base)
         elif neighborhood == FIXED_ROUTE_REOPT:
-            if fixed_route_max_objective_evaluations is not None and fixed_route_max_objective_evaluations < 1:
+            budget = fixed_route_budget()
+            if budget is not None and budget < 1:
                 continue
             result = optimize_cars_for_solution(
                 instance,
                 base,
-                max_objective_evaluations=fixed_route_max_objective_evaluations,
+                max_objective_evaluations=budget,
             )
             yield MoveCandidate(
                 FIXED_ROUTE_REOPT,
@@ -196,11 +218,11 @@ def run_local_search(
         if budget_exhausted:
             break
         improved = False
-        for candidate in iter_neighbors(
+        for candidate in _iter_neighbors(
             instance,
             best,
             config.neighborhoods,
-            fixed_route_max_objective_evaluations=_fixed_route_budget(evaluations, config.max_evaluations),
+            fixed_route_budget=lambda: _fixed_route_budget(evaluations, config.max_evaluations),
         ):
             evaluations += candidate.objective_evaluations
             if candidate.budget_exhausted:
@@ -299,13 +321,16 @@ def _two_opt_segment_reopt_neighbors(
     instance: CarsInstance,
     solution: Solution,
     *,
-    fixed_route_max_objective_evaluations: int | None = None,
+    fixed_route_budget: Callable[[], int | None],
 ) -> Iterable[MoveCandidate]:
     for candidate in _two_opt_neighbors(instance, solution):
+        budget = fixed_route_budget()
+        if budget is not None and budget < 1:
+            break
         result = optimize_cars_for_solution(
             instance,
             candidate.solution,
-            max_objective_evaluations=fixed_route_max_objective_evaluations,
+            max_objective_evaluations=budget,
         )
         yield MoveCandidate(
             TWO_OPT_SEGMENT_REOPT,

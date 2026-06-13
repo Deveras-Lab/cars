@@ -281,6 +281,28 @@ class ILSTests(unittest.TestCase):
         self.assertEqual(validate_solution(instance, result.solution), [])
         self.assertLessEqual(result.evaluations, 160)
 
+    def test_ils_gvns_route_segment_profile_regression_respects_late_fixed_route_budget(self) -> None:
+        instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
+        result = run_ils(
+            instance,
+            seed=20260618,
+            config=ILSConfig(
+                iterations=100,
+                perturbation_strength=2,
+                local_search_passes=1,
+                max_evaluations=600,
+                initialization="greedy",
+                rcl_size=2,
+                neighborhoods=ils_neighborhoods_for_profile("gvns_route_segment_order"),
+                acceptance="improvement",
+                perturbation_profile="block_reinsert",
+            ),
+        )
+
+        self.assertEqual(validate_solution(instance, result.solution), [])
+        self.assertLessEqual(result.evaluations, 600)
+        self.assertTrue(result.budget_exhausted)
+
     def test_ils_acceptance_mode_is_normalized(self) -> None:
         self.assertEqual(ils_acceptance_for_mode("always"), "always")
         self.assertEqual(ils_acceptance_for_mode("sideways"), "non_worsening")

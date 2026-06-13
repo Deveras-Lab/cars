@@ -1,0 +1,100 @@
+{
+  "protocol_label": "gvns_route_segment_order_confirm_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "research_axis": "metaheuristics",
+  "evidence_label": "new_heuristic_result",
+  "work_units_kind": "solution_cost_calls",
+  "seed_base": 20260612,
+  "recommended_command": "PYTHONPATH=src python scripts/run_hard_budget_sweep.py --runs 10 --budget 600 --budget 1200 --max-cities 14 --seed-base 20260612 --exact-source experiments/runs/rust_exact_noneuclidean_upto14.csv --protocol-label gvns_route_segment_order_confirm_v1 --evidence-label new_heuristic_result --analysis-scope gvns_route_segment_order_confirmation --budget-note hard_solution_cost_call_gvns_route_segment_order_confirmation --ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert --grasp-config grasp_rcl2_lsp1:100:2:1 --memetic-config memetic_p50_lp1:50:100:1 --ils-config ils_gvns_route_segment_order:100:2:1:greedy:2:gvns_route_segment_order:improvement:block_reinsert --output experiments/runs/gvns_route_segment_order_confirm_v1_runs.csv --instance-output experiments/runs/gvns_route_segment_order_confirm_v1_by_instance.csv --summary-output experiments/runs/gvns_route_segment_order_confirm_v1_summary.csv",
+  "recommended_pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/gvns_route_segment_order_confirm_v1_runs.csv --pair gvns_route_segment_order_vs_ils_p2_block_default:ils:ils_gvns_route_segment_order:ils:ils_p2_block_default --pair gvns_route_segment_order_vs_grasp_rcl2_lsp1:ils:ils_gvns_route_segment_order:grasp_vnd:grasp_rcl2_lsp1 --pair gvns_route_segment_order_vs_memetic_p50_lp1:ils:ils_gvns_route_segment_order:memetic:memetic_p50_lp1 --protocol-label gvns_route_segment_order_confirm_v1_pairwise --evidence-label new_heuristic_result --analysis-scope gvns_route_segment_order_confirmation_pairwise --output experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_runs.csv --instance-output experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_by_instance.csv --summary-output experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_summary.csv",
+  "claim_boundary": "This is a 17-instance confirmation of a local-search neighborhood-order profile inside ILS. It is not a full standalone GVNS implementation, not an SBPO 2025 GLPK-environment reproduction, and not Euclidean evidence.",
+  "candidate": {
+    "candidate_id": "mh_gvns_route_segment_order",
+    "algorithm": "ils",
+    "config_label": "ils_gvns_route_segment_order",
+    "config_string": "ils_gvns_route_segment_order:100:2:1:greedy:2:gvns_route_segment_order:improvement:block_reinsert",
+    "neighborhood_profile": "gvns_route_segment_order",
+    "neighborhood_order": [
+      "swap",
+      "two_opt",
+      "relocate",
+      "fixed_route_reopt",
+      "segment_reassign"
+    ],
+    "perturbation_profile": "block_reinsert"
+  },
+  "controls": [
+    {
+      "algorithm": "ils",
+      "config_label": "ils_p2_block_default"
+    },
+    {
+      "algorithm": "grasp_vnd",
+      "config_label": "grasp_rcl2_lsp1"
+    },
+    {
+      "algorithm": "memetic",
+      "config_label": "memetic_p50_lp1"
+    }
+  ],
+  "validation_track": {
+    "class": "noneuclidean",
+    "exact_source": "experiments/runs/rust_exact_noneuclidean_upto14.csv",
+    "max_cities": 14,
+    "instances": 17,
+    "euclidean_rows": "excluded"
+  },
+  "execution": {
+    "runs_per_instance": 10,
+    "budgets": [
+      600,
+      1200
+    ],
+    "seed_base": 20260612,
+    "run_command": "PYTHONPATH=src python scripts/run_hard_budget_sweep.py --runs 10 --budget 600 --budget 1200 --max-cities 14 --seed-base 20260612 --exact-source experiments/runs/rust_exact_noneuclidean_upto14.csv --protocol-label gvns_route_segment_order_confirm_v1 --evidence-label new_heuristic_result --analysis-scope gvns_route_segment_order_confirmation --budget-note hard_solution_cost_call_gvns_route_segment_order_confirmation --ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert --grasp-config grasp_rcl2_lsp1:100:2:1 --memetic-config memetic_p50_lp1:50:100:1 --ils-config ils_gvns_route_segment_order:100:2:1:greedy:2:gvns_route_segment_order:improvement:block_reinsert --output experiments/runs/gvns_route_segment_order_confirm_v1_runs.csv --instance-output experiments/runs/gvns_route_segment_order_confirm_v1_by_instance.csv --summary-output experiments/runs/gvns_route_segment_order_confirm_v1_summary.csv",
+    "pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/gvns_route_segment_order_confirm_v1_runs.csv --pair gvns_route_segment_order_vs_ils_p2_block_default:ils:ils_gvns_route_segment_order:ils:ils_p2_block_default --pair gvns_route_segment_order_vs_grasp_rcl2_lsp1:ils:ils_gvns_route_segment_order:grasp_vnd:grasp_rcl2_lsp1 --pair gvns_route_segment_order_vs_memetic_p50_lp1:ils:ils_gvns_route_segment_order:memetic:memetic_p50_lp1 --protocol-label gvns_route_segment_order_confirm_v1_pairwise --evidence-label new_heuristic_result --analysis-scope gvns_route_segment_order_confirmation_pairwise --output experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_runs.csv --instance-output experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_by_instance.csv --summary-output experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_summary.csv"
+  },
+  "outputs": {
+    "raw_runs": "experiments/runs/gvns_route_segment_order_confirm_v1_runs.csv",
+    "by_instance": "experiments/runs/gvns_route_segment_order_confirm_v1_by_instance.csv",
+    "summary": "experiments/runs/gvns_route_segment_order_confirm_v1_summary.csv",
+    "pairwise_runs": "experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_runs.csv",
+    "pairwise_by_instance": "experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_summary.csv",
+    "report": "docs/reproducibility/gvns-route-segment-order-confirmation-report.md"
+  },
+  "outputs_after_execution": {
+    "raw_runs": "experiments/runs/gvns_route_segment_order_confirm_v1_runs.csv",
+    "by_instance": "experiments/runs/gvns_route_segment_order_confirm_v1_by_instance.csv",
+    "summary": "experiments/runs/gvns_route_segment_order_confirm_v1_summary.csv",
+    "pairwise_runs": "experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_runs.csv",
+    "pairwise_by_instance": "experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/gvns_route_segment_order_confirm_v1_pairwise_summary.csv"
+  },
+  "observed_counts": {
+    "raw_rows": 1360,
+    "by_instance_rows": 136,
+    "summary_rows": 8,
+    "pairwise_run_rows": 1020,
+    "pairwise_by_instance_rows": 102,
+    "pairwise_summary_rows": 6,
+    "over_budget_rows": 0
+  },
+  "summary": {
+    "decision": "Do not promote gvns_route_segment_order. Keep ils_p2_block_default as the current hard-budget heuristic control.",
+    "candidate_mean_gap_budget_600": 6.415667152941176,
+    "control_mean_gap_budget_600": 5.338781682352941,
+    "candidate_mean_gap_budget_1200": 4.578826147058823,
+    "control_mean_gap_budget_1200": 3.9191035470588234,
+    "candidate_vs_ils_control_budget_600": "46 wins, 58 losses, 66 ties",
+    "candidate_vs_ils_control_budget_1200": "44 wins, 43 losses, 83 ties"
+  },
+  "forbidden_claims": [
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not claim literature-level GVNS performance.",
+    "Do not claim this profile is a full standalone GVNS implementation.",
+    "Do not claim the local memetic implementation is the original SBPO 2025 implementation.",
+    "Do not replace ils_p2_block_default with gvns_route_segment_order from this confirmation."
+  ]
+}
