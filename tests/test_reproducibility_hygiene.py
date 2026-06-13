@@ -141,6 +141,59 @@ def _hard_budget_raw_csv(
     return ",".join(kept_columns) + "\n" + ",".join(row[column] for column in kept_columns) + "\n"
 
 
+def _instance_class_behavior_csv(
+    overrides: dict[str, str] | None = None,
+    *,
+    omit: set[str] | None = None,
+) -> str:
+    columns = [
+        "protocol_label",
+        "instance_class",
+        "city_count_band",
+        "car_count_band",
+        "scenario_label",
+        "algorithm",
+        "config_label",
+        "instances",
+        "runs",
+        "mean_cost",
+        "median_cost",
+        "mean_gap_to_exact_percent",
+        "mean_elapsed_s",
+        "mean_evaluations",
+        "exact_match_frequency",
+        "best_solution_frequency",
+        "work_units_kind",
+        "evidence_label",
+        "analysis_scope",
+    ]
+    row = {
+        "protocol_label": "class_behavior_unit",
+        "instance_class": "noneuclidean",
+        "city_count_band": "10-14",
+        "car_count_band": "2-5",
+        "scenario_label": "base",
+        "algorithm": "ils",
+        "config_label": "ils_p2_block_default",
+        "instances": "17",
+        "runs": "170",
+        "mean_cost": "700.5",
+        "median_cost": "700.0",
+        "mean_gap_to_exact_percent": "1.25",
+        "mean_elapsed_s": "0.05",
+        "mean_evaluations": "600",
+        "exact_match_frequency": "0.4",
+        "best_solution_frequency": "0.5",
+        "work_units_kind": "solution_cost_calls",
+        "evidence_label": "new_heuristic_result",
+        "analysis_scope": "test_scope",
+    }
+    row.update(overrides or {})
+    omitted = omit or set()
+    kept_columns = [column for column in columns if column not in omitted]
+    return ",".join(kept_columns) + "\n" + ",".join(row[column] for column in kept_columns) + "\n"
+
+
 def _generic_pairwise_summary_csv(overrides: dict[str, str] | None = None) -> str:
     columns = [
         "first_algorithm",
@@ -2345,6 +2398,79 @@ class ReproducibilityHygieneTests(unittest.TestCase):
         self.assertTrue(any("missing required columns" in issue.message for issue in issues))
         self.assertTrue(any("max_evaluations" in issue.message for issue in issues))
         self.assertTrue(any("over_budget" in issue.message for issue in issues))
+
+    def test_csv_schema_accepts_instance_class_behavior(self) -> None:
+        with TemporaryDirectory() as directory:
+            csv_path = Path(directory) / "instance_class_behavior.csv"
+            csv_path.write_text(_instance_class_behavior_csv(), encoding="utf-8")
+
+            issues = hygiene.validate_result_csv_file(csv_path, Path(directory))
+
+        self.assertEqual(issues, [])
+
+    def test_csv_schema_rejects_instance_class_behavior_missing_breakdowns(self) -> None:
+        with TemporaryDirectory() as directory:
+            csv_path = Path(directory) / "instance_class_behavior.csv"
+            csv_path.write_text(
+                _instance_class_behavior_csv(omit={"city_count_band", "car_count_band"}),
+                encoding="utf-8",
+            )
+
+            issues = hygiene.validate_result_csv_file(csv_path, Path(directory))
+
+        self.assertTrue(any("missing required columns" in issue.message for issue in issues))
+        self.assertTrue(any("city_count_band" in issue.message for issue in issues))
+        self.assertTrue(any("car_count_band" in issue.message for issue in issues))
+
+    def test_csv_schema_allows_instance_class_behavior_blank_exact_gap(self) -> None:
+        with TemporaryDirectory() as directory:
+            csv_path = Path(directory) / "instance_class_behavior.csv"
+            csv_path.write_text(
+                _instance_class_behavior_csv({"mean_gap_to_exact_percent": "", "exact_match_frequency": ""}),
+                encoding="utf-8",
+            )
+
+            issues = hygiene.validate_result_csv_file(csv_path, Path(directory))
+
+        self.assertEqual(issues, [])
+
+    def test_csv_schema_rejects_instance_class_behavior_bad_frequency(self) -> None:
+        with TemporaryDirectory() as directory:
+            csv_path = Path(directory) / "instance_class_behavior.csv"
+            csv_path.write_text(
+                _instance_class_behavior_csv({"best_solution_frequency": "1.25"}),
+                encoding="utf-8",
+            )
+
+            issues = hygiene.validate_result_csv_file(csv_path, Path(directory))
+
+        self.assertTrue(any("frequency values outside [0, 1]" in issue.message for issue in issues))
+        self.assertTrue(any("best_solution_frequency" in issue.message for issue in issues))
+
+    def test_csv_schema_rejects_instance_class_behavior_bad_work_units(self) -> None:
+        with TemporaryDirectory() as directory:
+            csv_path = Path(directory) / "instance_class_behavior.csv"
+            csv_path.write_text(
+                _instance_class_behavior_csv({"work_units_kind": "wall_clock_seconds"}),
+                encoding="utf-8",
+            )
+
+            issues = hygiene.validate_result_csv_file(csv_path, Path(directory))
+
+        self.assertTrue(any("unsupported work_units_kind" in issue.message for issue in issues))
+
+    def test_csv_schema_does_not_treat_legacy_class_summary_as_class_behavior(self) -> None:
+        with TemporaryDirectory() as directory:
+            csv_path = Path(directory) / "legacy_class_summary.csv"
+            csv_path.write_text(
+                "class,cities,cars,algorithm,config_label,instances,runs,mean_cost,median_cost\n"
+                "noneuclidean,10-14,2-5,ils,ils_p2_block_default,17,170,700.5,700.0\n",
+                encoding="utf-8",
+            )
+
+            issues = hygiene.validate_result_csv_file(csv_path, Path(directory))
+
+        self.assertEqual(issues, [])
 
     def test_csv_schema_rejects_missing_required_columns(self) -> None:
         with TemporaryDirectory() as directory:

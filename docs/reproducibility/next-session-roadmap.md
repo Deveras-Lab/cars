@@ -645,6 +645,12 @@ Completed scaffold:
     missing `over_budget` were backfilled mechanically from
     `evaluations > max_evaluations`; no objective, gap, seed, timing, or status
     values were reinterpreted.
+75. Added hygiene-validator recognition for `instance_class_behavior` CSVs
+    required by the experiment metrics contract. The schema now checks the
+    explicit `instance_class`, `city_count_band`, `car_count_band`, and
+    `scenario_label` breakdowns plus cost, gap, time, evaluation, frequency,
+    work-unit, evidence, and analysis-scope fields; frequency values are
+    bounded in `[0, 1]` when present.
 
 Next small target:
 

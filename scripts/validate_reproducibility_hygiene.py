@@ -65,6 +65,11 @@ BOOLEAN_TEXT_VALUES = {
     "true",
 }
 
+FREQUENCY_RESULT_COLUMNS = {
+    "best_solution_frequency",
+    "exact_match_frequency",
+}
+
 CONTINUOUS_METRIC_TOLERANCE = 1e-6
 
 AGGREGATE_KEY_COLUMNS = [
@@ -124,6 +129,7 @@ INTEGER_RESULT_COLUMNS = {
 
 FLOAT_RESULT_COLUMNS = {
     "baseline_better_rate_non_tie",
+    "best_solution_frequency",
     "candidate_elapsed_s",
     "candidate_gap_to_exact_percent",
     "best_cost",
@@ -136,6 +142,7 @@ FLOAT_RESULT_COLUMNS = {
     "delta_gap_first_minus_second",
     "elapsed_s",
     "exact_cost",
+    "exact_match_frequency",
     "first_mean_available_cars_at_segment_start",
     "first_mean_restricted_segment_start_count",
     "first_mean_restricted_segment_start_ratio",
@@ -152,7 +159,10 @@ FLOAT_RESULT_COLUMNS = {
     "mean_delta_restricted_segment_start_count_first_minus_second",
     "mean_delta_restricted_segment_start_ratio_first_minus_second",
     "mean_delta_solution_segment_count_first_minus_second",
+    "mean_cost",
+    "mean_elapsed_s",
     "mean_evaluations",
+    "mean_gap_to_exact_percent",
     "mean_run_cost",
     "mean_run_gap_to_exact_percent",
     "mean_time_s",
@@ -3277,6 +3287,7 @@ def validate_result_csv_file(csv_path: Path, root: Path = ROOT) -> list[HygieneI
                 )
             )
     issues.extend(_validate_numeric_result_columns(rows, headers, schema.name, rel_path))
+    issues.extend(_validate_frequency_bounds(rows, headers, schema.name, rel_path))
     issues.extend(_validate_pairwise_count_consistency(rows, headers, schema.name, rel_path))
     issues.extend(_validate_segment_diagnostic_count_bounds(rows, headers, schema.name, rel_path))
     issues.extend(_validate_csv_lineage(csv_path, schema.name, rel_path))
@@ -4218,6 +4229,33 @@ def _validate_pairwise_count_consistency(
     return issues
 
 
+def _validate_frequency_bounds(
+    rows: list[dict[str, str]],
+    headers: set[str],
+    schema_name: str,
+    rel_path: str,
+) -> list[HygieneIssue]:
+    issues: list[HygieneIssue] = []
+    for column in sorted(FREQUENCY_RESULT_COLUMNS & headers):
+        out_of_bounds: set[str] = set()
+        for row in rows:
+            value = _parse_optional_float(row.get(column))
+            if value is None:
+                continue
+            if value < 0.0 or value > 1.0:
+                out_of_bounds.add(str(row.get(column)))
+        if out_of_bounds:
+            issues.append(
+                HygieneIssue(
+                    "error",
+                    rel_path,
+                    f"{schema_name} CSV has frequency values outside [0, 1] in {column}: "
+                    f"{', '.join(sorted(out_of_bounds))}",
+                )
+            )
+    return issues
+
+
 def _validate_segment_diagnostic_count_bounds(
     rows: list[dict[str, str]],
     headers: set[str],
@@ -4639,6 +4677,33 @@ def _csv_schema_for(csv_path: Path, headers: set[str]) -> CsvSchema | None:
                     "evidence_label",
                     "analysis_scope",
                     "status",
+                }
+            ),
+        )
+    if {"instance_class", "algorithm", "config_label"} <= headers:
+        return CsvSchema(
+            "instance_class_behavior",
+            frozenset(
+                {
+                    "protocol_label",
+                    "instance_class",
+                    "city_count_band",
+                    "car_count_band",
+                    "scenario_label",
+                    "algorithm",
+                    "config_label",
+                    "instances",
+                    "runs",
+                    "mean_cost",
+                    "median_cost",
+                    "mean_gap_to_exact_percent",
+                    "mean_elapsed_s",
+                    "mean_evaluations",
+                    "exact_match_frequency",
+                    "best_solution_frequency",
+                    "work_units_kind",
+                    "evidence_label",
+                    "analysis_scope",
                 }
             ),
         )

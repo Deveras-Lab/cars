@@ -101,6 +101,7 @@ current major result families:
 - hard-budget heuristic raw, summary, and pairwise summary CSVs;
 - city-car availability raw CSVs;
 - return-set variation raw CSVs;
+- instance-class behavior CSVs;
 - generic pairwise summary CSVs;
 - segment-diagnostic summary CSVs.
 
@@ -117,6 +118,8 @@ For recognized CSVs, the opt-in check also validates lightweight value domains:
 - hard-budget raw CSVs must expose `elapsed_s`, `max_evaluations`, and
   explicit `over_budget` columns so the minimum experiment metrics contract can
   audit configured and consumed evaluation budgets.
+- instance-class behavior frequency columns such as `exact_match_frequency` and
+  `best_solution_frequency` must be finite values in `[0, 1]` when present.
 
 The same opt-in CSV path now also validates conservative numeric consistency:
 
