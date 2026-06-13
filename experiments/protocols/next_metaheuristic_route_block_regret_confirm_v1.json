@@ -1,0 +1,92 @@
+{
+  "protocol_label": "next_metaheuristic_route_block_regret_confirm_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "research_axis": "metaheuristics",
+  "evidence_label": "new_heuristic_result",
+  "work_units_kind": "solution_cost_calls",
+  "seed_base": 20260612,
+  "recommended_command": "PYTHONPATH=src python scripts/run_hard_budget_sweep.py --runs 10 --budget 600 --budget 1200 --max-cities 14 --seed-base 20260612 --exact-source experiments/runs/rust_exact_noneuclidean_upto14.csv --protocol-label next_metaheuristic_route_block_regret_confirm_v1 --evidence-label new_heuristic_result --analysis-scope next_metaheuristic_route_block_regret_confirmation --budget-note hard_solution_cost_call_route_block_regret_confirmation --ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert --grasp-config grasp_rcl2_lsp1:100:2:1 --memetic-config memetic_p50_lp1:50:100:1 --ils-config ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret --output experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_runs.csv --instance-output experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_by_instance.csv --summary-output experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_summary.csv",
+  "claim_boundary": "This confirms the existing route_block+regret ILS perturbation proxy on the local non-Euclidean benchmark. It is not a complete GVNS implementation, not an SBPO 2025 reproduction result, and not a Euclidean result.",
+  "candidate": {
+    "candidate_id": "mh_gvns_route_segment_order_proxy",
+    "algorithm": "ils",
+    "config_label": "ils_candidate_route_block_regret",
+    "config_string": "ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret",
+    "interpretation": "route-block/regret perturbation proxy previously used by next_metaheuristic_experiment_smoke"
+  },
+  "controls": [
+    {
+      "algorithm": "ils",
+      "config_label": "ils_p2_block_default",
+      "role": "current hard-budget heuristic control"
+    },
+    {
+      "algorithm": "grasp_vnd",
+      "config_label": "grasp_rcl2_lsp1",
+      "role": "historical GRASP+VND comparator"
+    },
+    {
+      "algorithm": "memetic",
+      "config_label": "memetic_p50_lp1",
+      "role": "local memetic comparator, not the original unavailable SBPO implementation"
+    }
+  ],
+  "validation_track": {
+    "class": "noneuclidean",
+    "exact_source": "experiments/runs/rust_exact_noneuclidean_upto14.csv",
+    "max_cities": 14,
+    "instances": 17
+  },
+  "execution": {
+    "runs_per_instance": 10,
+    "budgets": [
+      600,
+      1200
+    ],
+    "seed_base": 20260612,
+    "work_units_kind": "solution_cost_calls",
+    "run_command": "PYTHONPATH=src python scripts/run_hard_budget_sweep.py --runs 10 --budget 600 --budget 1200 --max-cities 14 --seed-base 20260612 --exact-source experiments/runs/rust_exact_noneuclidean_upto14.csv --protocol-label next_metaheuristic_route_block_regret_confirm_v1 --evidence-label new_heuristic_result --analysis-scope next_metaheuristic_route_block_regret_confirmation --budget-note hard_solution_cost_call_route_block_regret_confirmation --ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert --grasp-config grasp_rcl2_lsp1:100:2:1 --memetic-config memetic_p50_lp1:50:100:1 --ils-config ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret --output experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_runs.csv --instance-output experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_by_instance.csv --summary-output experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_summary.csv",
+    "pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_runs.csv --pair route_block_regret_vs_ils_p2_block_default:ils:ils_candidate_route_block_regret:ils:ils_p2_block_default --pair route_block_regret_vs_grasp_rcl2_lsp1:ils:ils_candidate_route_block_regret:grasp_vnd:grasp_rcl2_lsp1 --pair route_block_regret_vs_memetic_p50_lp1:ils:ils_candidate_route_block_regret:memetic:memetic_p50_lp1 --protocol-label next_metaheuristic_route_block_regret_confirm_v1_pairwise --evidence-label new_heuristic_result --analysis-scope next_metaheuristic_route_block_regret_confirmation_pairwise --output experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_pairwise_runs.csv --instance-output experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_pairwise_by_instance.csv --summary-output experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_pairwise_summary.csv"
+  },
+  "outputs": {
+    "raw_runs": "experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_runs.csv",
+    "by_instance": "experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_by_instance.csv",
+    "summary": "experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_summary.csv",
+    "pairwise_runs": "experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_pairwise_runs.csv",
+    "pairwise_by_instance": "experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_pairwise_summary.csv",
+    "report": "docs/reproducibility/next-metaheuristic-route-block-regret-confirmation-report.md"
+  },
+  "outputs_after_execution": {
+    "raw_runs": "experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_runs.csv",
+    "by_instance": "experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_by_instance.csv",
+    "summary": "experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_summary.csv",
+    "pairwise_runs": "experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_pairwise_runs.csv",
+    "pairwise_by_instance": "experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_pairwise_summary.csv"
+  },
+  "observed_counts": {
+    "raw_rows": 1360,
+    "by_instance_rows": 136,
+    "summary_rows": 8,
+    "pairwise_run_rows": 1020,
+    "pairwise_by_instance_rows": 102,
+    "pairwise_summary_rows": 6,
+    "over_budget_rows": 0
+  },
+  "summary": {
+    "decision": "Do not replace ils_p2_block_default. The candidate beats GRASP+VND and the local memetic comparator, but has worse mean exact gap than ils_p2_block_default at both budgets.",
+    "b600_mean_gap_candidate": 6.366502794117647,
+    "b600_mean_gap_ils_control": 5.338781682352941,
+    "b1200_mean_gap_candidate": 4.2066420764705885,
+    "b1200_mean_gap_ils_control": 3.9191035470588234
+  },
+  "forbidden_claims": [
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not claim this is a complete GVNS implementation.",
+    "Do not claim the candidate replaces ils_p2_block_default.",
+    "Do not claim the local memetic implementation is the original SBPO 2025 implementation.",
+    "Do not label this as SBPO 2025 GLPK reproduction."
+  ]
+}

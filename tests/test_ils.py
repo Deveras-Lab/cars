@@ -20,7 +20,14 @@ from graph_optimization.ils import (
     random_solution,
     run_ils,
 )
-from graph_optimization.local_search import FIXED_ROUTE_REOPT, sequential_solution
+from graph_optimization.local_search import (
+    FIXED_ROUTE_REOPT,
+    RELOCATE,
+    SEGMENT_REASSIGN,
+    SWAP,
+    TWO_OPT,
+    sequential_solution,
+)
 from graph_optimization.parser import read_car_file
 
 
@@ -227,6 +234,15 @@ class ILSTests(unittest.TestCase):
 
         self.assertIn(FIXED_ROUTE_REOPT, neighborhoods)
 
+    def test_ils_gvns_route_segment_profile_orders_route_before_segment_moves(self) -> None:
+        neighborhoods = ils_neighborhoods_for_profile("gvns_route_segment_order")
+
+        self.assertEqual(neighborhoods, (SWAP, TWO_OPT, RELOCATE, FIXED_ROUTE_REOPT, SEGMENT_REASSIGN))
+        self.assertEqual(
+            ils_neighborhoods_for_profile("mh_gvns_route_segment_order"),
+            neighborhoods,
+        )
+
     def test_ils_route_dp_profile_respects_budget(self) -> None:
         instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
         result = run_ils(
@@ -240,6 +256,25 @@ class ILSTests(unittest.TestCase):
                 initialization="greedy",
                 rcl_size=2,
                 neighborhoods=ils_neighborhoods_for_profile("route_dp"),
+            ),
+        )
+
+        self.assertEqual(validate_solution(instance, result.solution), [])
+        self.assertLessEqual(result.evaluations, 160)
+
+    def test_ils_gvns_route_segment_profile_respects_budget(self) -> None:
+        instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
+        result = run_ils(
+            instance,
+            seed=123,
+            config=ILSConfig(
+                iterations=20,
+                perturbation_strength=2,
+                local_search_passes=1,
+                max_evaluations=160,
+                initialization="greedy",
+                rcl_size=2,
+                neighborhoods=ils_neighborhoods_for_profile("gvns_route_segment_order"),
             ),
         )
 

@@ -1,0 +1,98 @@
+{
+  "protocol_label": "gvns_route_segment_order_smoke_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "research_axis": "metaheuristics",
+  "evidence_label": "diagnostic_evidence",
+  "work_units_kind": "solution_cost_calls",
+  "seed_base": 20260612,
+  "recommended_command": "PYTHONPATH=src python scripts/run_hard_budget_sweep.py --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --runs 3 --budget 600 --seed-base 20260612 --exact-source experiments/runs/rust_exact_noneuclidean_upto14.csv --protocol-label gvns_route_segment_order_smoke_v1 --evidence-label diagnostic_evidence --analysis-scope gvns_route_segment_order_smoke --budget-note hard_solution_cost_call_gvns_route_segment_order_smoke --ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert --grasp-config grasp_rcl2_lsp1:100:2:1 --memetic-config memetic_p50_lp1:50:100:1 --ils-config ils_gvns_route_segment_order:100:2:1:greedy:2:gvns_route_segment_order:improvement:block_reinsert --output experiments/runs/gvns_route_segment_order_smoke_v1_runs.csv --instance-output experiments/runs/gvns_route_segment_order_smoke_v1_by_instance.csv --summary-output experiments/runs/gvns_route_segment_order_smoke_v1_summary.csv",
+  "claim_boundary": "This is a three-instance smoke for a new ILS neighborhood-order profile. It validates plumbing and gives diagnostic evidence only; it is not a baseline-promotion result.",
+  "candidate": {
+    "candidate_id": "mh_gvns_route_segment_order",
+    "algorithm": "ils",
+    "config_label": "ils_gvns_route_segment_order",
+    "config_string": "ils_gvns_route_segment_order:100:2:1:greedy:2:gvns_route_segment_order:improvement:block_reinsert",
+    "neighborhood_profile": "gvns_route_segment_order",
+    "neighborhood_order": [
+      "swap",
+      "two_opt",
+      "relocate",
+      "fixed_route_reopt",
+      "segment_reassign"
+    ],
+    "perturbation_profile": "block_reinsert"
+  },
+  "controls": [
+    {
+      "algorithm": "ils",
+      "config_label": "ils_p2_block_default"
+    },
+    {
+      "algorithm": "grasp_vnd",
+      "config_label": "grasp_rcl2_lsp1"
+    },
+    {
+      "algorithm": "memetic",
+      "config_label": "memetic_p50_lp1"
+    }
+  ],
+  "validation_track": {
+    "class": "noneuclidean",
+    "exact_source": "experiments/runs/rust_exact_noneuclidean_upto14.csv",
+    "instances": [
+      "data/instances/noneuclidean/Mauritania10n.car",
+      "data/instances/noneuclidean/Colombia11n.car",
+      "data/instances/noneuclidean/Angola12n.car"
+    ],
+    "max_cities": 12
+  },
+  "execution": {
+    "runs_per_instance": 3,
+    "budgets": [
+      600
+    ],
+    "seed_base": 20260612,
+    "work_units_kind": "solution_cost_calls",
+    "run_command": "PYTHONPATH=src python scripts/run_hard_budget_sweep.py --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car --runs 3 --budget 600 --seed-base 20260612 --exact-source experiments/runs/rust_exact_noneuclidean_upto14.csv --protocol-label gvns_route_segment_order_smoke_v1 --evidence-label diagnostic_evidence --analysis-scope gvns_route_segment_order_smoke --budget-note hard_solution_cost_call_gvns_route_segment_order_smoke --ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert --grasp-config grasp_rcl2_lsp1:100:2:1 --memetic-config memetic_p50_lp1:50:100:1 --ils-config ils_gvns_route_segment_order:100:2:1:greedy:2:gvns_route_segment_order:improvement:block_reinsert --output experiments/runs/gvns_route_segment_order_smoke_v1_runs.csv --instance-output experiments/runs/gvns_route_segment_order_smoke_v1_by_instance.csv --summary-output experiments/runs/gvns_route_segment_order_smoke_v1_summary.csv",
+    "pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/gvns_route_segment_order_smoke_v1_runs.csv --pair gvns_route_segment_order_vs_ils_p2_block_default:ils:ils_gvns_route_segment_order:ils:ils_p2_block_default --pair gvns_route_segment_order_vs_grasp_rcl2_lsp1:ils:ils_gvns_route_segment_order:grasp_vnd:grasp_rcl2_lsp1 --pair gvns_route_segment_order_vs_memetic_p50_lp1:ils:ils_gvns_route_segment_order:memetic:memetic_p50_lp1 --protocol-label gvns_route_segment_order_smoke_v1_pairwise --evidence-label diagnostic_evidence --analysis-scope gvns_route_segment_order_smoke_pairwise --output experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_runs.csv --instance-output experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_by_instance.csv --summary-output experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_summary.csv"
+  },
+  "outputs": {
+    "raw_runs": "experiments/runs/gvns_route_segment_order_smoke_v1_runs.csv",
+    "by_instance": "experiments/runs/gvns_route_segment_order_smoke_v1_by_instance.csv",
+    "summary": "experiments/runs/gvns_route_segment_order_smoke_v1_summary.csv",
+    "pairwise_runs": "experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_runs.csv",
+    "pairwise_by_instance": "experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_summary.csv",
+    "report": "docs/reproducibility/gvns-route-segment-order-smoke-report.md"
+  },
+  "outputs_after_execution": {
+    "raw_runs": "experiments/runs/gvns_route_segment_order_smoke_v1_runs.csv",
+    "by_instance": "experiments/runs/gvns_route_segment_order_smoke_v1_by_instance.csv",
+    "summary": "experiments/runs/gvns_route_segment_order_smoke_v1_summary.csv",
+    "pairwise_runs": "experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_runs.csv",
+    "pairwise_by_instance": "experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_summary.csv"
+  },
+  "observed_counts": {
+    "raw_rows": 36,
+    "by_instance_rows": 12,
+    "summary_rows": 4,
+    "pairwise_run_rows": 27,
+    "pairwise_by_instance_rows": 9,
+    "pairwise_summary_rows": 3,
+    "over_budget_rows": 0
+  },
+  "summary": {
+    "decision": "Proceed only to cautious confirmation. The new profile improves mean gap over the default ILS control on this smoke, but the sample is too small for baseline promotion.",
+    "mean_gap_candidate": 0.20279255555555556,
+    "mean_gap_ils_control": 0.2722213333333333,
+    "candidate_vs_ils_control": "2 wins, 0 losses, 7 ties"
+  },
+  "forbidden_claims": [
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not promote gvns_route_segment_order as a baseline from this smoke.",
+    "Do not claim literature-level GVNS performance from this local smoke.",
+    "Do not claim the local memetic implementation is the original SBPO 2025 implementation."
+  ]
+}

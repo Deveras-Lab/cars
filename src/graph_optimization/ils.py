@@ -23,6 +23,7 @@ from .local_search import (
 
 
 ILS_ROUTE_DP_NEIGHBORHOODS = (FIXED_ROUTE_REOPT, SEGMENT_REASSIGN, SWAP, TWO_OPT, RELOCATE)
+ILS_GVNS_ROUTE_SEGMENT_NEIGHBORHOODS = (SWAP, TWO_OPT, RELOCATE, FIXED_ROUTE_REOPT, SEGMENT_REASSIGN)
 ALNS_LIGHT_POLICIES = {
     "alns_route_block_best": ("route_block", "block_best"),
     "alns_route_block_regret": ("route_block", "regret"),
@@ -135,7 +136,17 @@ def ils_neighborhoods_for_profile(profile: str) -> tuple[str, ...]:
         return DEFAULT_NEIGHBORHOODS
     if normalized in {"route_dp", "fixed_route", "fixed_route_reopt", "with_reopt"}:
         return ILS_ROUTE_DP_NEIGHBORHOODS
-    raise ValueError("ILS neighborhood profile must be 'default' or 'route_dp'")
+    if normalized in {
+        "gvns_route_segment_order",
+        "gvns-route-segment-order",
+        "route_segment_order",
+        "route-segment-order",
+        "mh_gvns_route_segment_order",
+    }:
+        return ILS_GVNS_ROUTE_SEGMENT_NEIGHBORHOODS
+    raise ValueError(
+        "ILS neighborhood profile must be 'default', 'route_dp', or 'gvns_route_segment_order'"
+    )
 
 
 def ils_acceptance_for_mode(mode: str) -> str:

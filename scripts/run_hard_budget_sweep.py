@@ -606,7 +606,15 @@ def _parse_ils_neighborhood_profile(text: str) -> str:
         return "default"
     if normalized in {"route_dp", "fixed_route", "fixed_route_reopt", "with_reopt"}:
         return "route_dp"
-    raise ValueError("ILS neighborhood profile must be default or route_dp")
+    if normalized in {
+        "gvns_route_segment_order",
+        "gvns-route-segment-order",
+        "route_segment_order",
+        "route-segment-order",
+        "mh_gvns_route_segment_order",
+    }:
+        return "gvns_route_segment_order"
+    raise ValueError("ILS neighborhood profile must be default, route_dp, or gvns_route_segment_order")
 
 
 def _parse_bool(text: str) -> bool:

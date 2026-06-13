@@ -454,6 +454,54 @@ class HardBudgetSweepScriptTests(unittest.TestCase):
         self.assertGreater(int(ils_rows[0]["construction_evaluations"]), 0)
         self.assertLessEqual(int(ils_rows[0]["evaluations"]), 160)
 
+    def test_script_accepts_gvns_route_segment_ils_profile(self) -> None:
+        with TemporaryDirectory() as directory:
+            raw = Path(directory) / "raw.csv"
+            by_instance = Path(directory) / "by_instance.csv"
+            summary = Path(directory) / "summary.csv"
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/run_hard_budget_sweep.py",
+                    "--instances",
+                    "data/instances/noneuclidean/Mauritania10n.car",
+                    "--runs",
+                    "1",
+                    "--budget",
+                    "160",
+                    "--grasp-config",
+                    "g1:100:2:1",
+                    "--ils-config",
+                    "ils_gvns_order:100:2:1:greedy:2:gvns_route_segment_order",
+                    "--memetic-config",
+                    "m1:6:100:1",
+                    "--output",
+                    str(raw),
+                    "--instance-output",
+                    str(by_instance),
+                    "--summary-output",
+                    str(summary),
+                ],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertIn("wrote 3 rows", completed.stdout)
+            with raw.open(newline="", encoding="utf-8") as handle:
+                raw_rows = list(csv.DictReader(handle))
+
+        ils_rows = [row for row in raw_rows if row["config_label"] == "ils_gvns_order"]
+        self.assertEqual(len(ils_rows), 1)
+        self.assertIn("initialization=greedy", ils_rows[0]["parameter_signature"])
+        self.assertIn(
+            "neighborhood_profile=gvns_route_segment_order",
+            ils_rows[0]["parameter_signature"],
+        )
+        self.assertGreater(int(ils_rows[0]["construction_evaluations"]), 0)
+        self.assertLessEqual(int(ils_rows[0]["evaluations"]), 160)
+
     def test_script_accepts_ils_acceptance_mode(self) -> None:
         with TemporaryDirectory() as directory:
             raw = Path(directory) / "raw.csv"

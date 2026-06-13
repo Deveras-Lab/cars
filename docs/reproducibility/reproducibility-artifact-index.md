@@ -126,6 +126,10 @@ Date: 2026-06-12
   `docs/reproducibility/ils-return-cost-alns-smoke-report.md`
 - Next metaheuristic experiment smoke report:
   `docs/reproducibility/next-metaheuristic-experiment-smoke-report.md`
+- Next metaheuristic route-block regret confirmation report:
+  `docs/reproducibility/next-metaheuristic-route-block-regret-confirmation-report.md`
+- GVNS route-segment order smoke report:
+  `docs/reproducibility/gvns-route-segment-order-smoke-report.md`
 - Local-search 2-opt segment-reoptimization smoke report:
   `docs/reproducibility/local-search-two-opt-segment-reopt-smoke-report.md`
 - Metaheuristic experiment gate:
@@ -338,6 +342,10 @@ Date: 2026-06-12
   `experiments/configs/topology_return_cost_smoke_scenarios_v1.json`
 - Metaheuristic experiment gate protocol:
   `experiments/protocols/metaheuristic_experiment_gate_v1.json`
+- Next metaheuristic route-block regret confirmation protocol:
+  `experiments/protocols/next_metaheuristic_route_block_regret_confirm_v1.json`
+- GVNS route-segment order smoke protocol:
+  `experiments/protocols/gvns_route_segment_order_smoke_v1.json`
 - ILS return-cost ALNS smoke protocol:
   `experiments/protocols/ils_return_cost_alns_smoke_v1.json`
 - Local-search move ablation gate protocol:
@@ -686,6 +694,24 @@ Next metaheuristic experiment smoke outputs:
 - `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_runs.csv`
 - `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_by_instance.csv`
 - `experiments/runs/next_metaheuristic_experiment_smoke_pairwise_summary.csv`
+
+Next metaheuristic route-block regret confirmation outputs:
+
+- `experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_runs.csv`
+- `experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_by_instance.csv`
+- `experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_summary.csv`
+- `experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_pairwise_runs.csv`
+- `experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_pairwise_by_instance.csv`
+- `experiments/runs/next_metaheuristic_route_block_regret_confirm_v1_pairwise_summary.csv`
+
+GVNS route-segment order smoke outputs:
+
+- `experiments/runs/gvns_route_segment_order_smoke_v1_runs.csv`
+- `experiments/runs/gvns_route_segment_order_smoke_v1_by_instance.csv`
+- `experiments/runs/gvns_route_segment_order_smoke_v1_summary.csv`
+- `experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_runs.csv`
+- `experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_by_instance.csv`
+- `experiments/runs/gvns_route_segment_order_smoke_v1_pairwise_summary.csv`
 
 Local-search move ablation next outputs:
 

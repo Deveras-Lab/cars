@@ -112,6 +112,25 @@ experiments/protocols/research_cycle_record_template_v1.json
 - `candidate_vs_memetic` Candidate vs `memetic_p50_lp1`: 8 candidate wins, 1 control win, and no ties; candidate mean gap is better by 5.307907 percentage points.
 - `decision` Decision: keep `ils_p2_block_default` as the current hard-budget heuristic control; treat `ils_candidate_route_block_regret` as a weak positive diagnostic candidate for cautious 17-instance non-Euclidean confirmation, not as a promoted baseline.
 
+## Follow-Up Confirmation and GVNS Profile Smoke
+
+- `route_block_regret_confirmation` Follow-up confirmation: executed as
+  `next_metaheuristic_route_block_regret_confirm_v1` on 17 exact-known
+  non-Euclidean instances, budgets 600 and 1200, 10 runs per instance, with
+  `ils_p2_block_default`, `grasp_rcl2_lsp1`, and `memetic_p50_lp1` as controls.
+  The proxy beats GRASP+VND and the local memetic comparator by mean gap and
+  paired direction, but it does not replace `ils_p2_block_default` because mean
+  exact gap is worse at both budgets.
+- `gvns_route_segment_order_profile` Implementation follow-up: added the
+  `gvns_route_segment_order` ILS neighborhood profile
+  `swap > two_opt > relocate > fixed_route_reopt > segment_reassign`, exposed
+  it through `--ils-config`, and ran a three-instance exact-anchored smoke as
+  `gvns_route_segment_order_smoke_v1`.
+- `gvns_route_segment_order_decision` Decision: treat the profile smoke as weak
+  positive diagnostic evidence only. The next metaheuristic step is a
+  17-instance non-Euclidean confirmation of `ils_gvns_route_segment_order`, not
+  baseline promotion.
+
 ## Interpretation Boundary
 
 - `allowed_claims_if_successful` Allowed Claims If Successful: if executed and labeled appropriately, claim only that the tested candidate produced diagnostic or new heuristic evidence on the specified non-Euclidean instances, budgets, seeds, and controls.

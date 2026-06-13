@@ -292,14 +292,19 @@ is obtained:
   report exist; parser/evaluator tests, exact anchors, generic heuristic
   confirmation, `ils_return_cost` smoke, `ils_return_cost` b600 confirmation,
   and `ils_return_cost` b600/b1200 budget sensitivity are now in place.
-- Treat the executed `next_metaheuristic_experiment_smoke` as weak positive
-  diagnostic evidence for `ils_candidate_route_block_regret`, not as a baseline
-  promotion. The candidate tied the current ILS control on paired direction
-  (3 wins, 3 losses, 3 ties), had a worse mean gap but equal median gap, split
-  paired direction against GRASP+VND, and beat the local memetic comparator on
-  this three-instance smoke. Keep `ils_p2_block_default` as the current
-  hard-budget heuristic control; a broader route-block/regret confirmation
-  should stay non-Euclidean and exact-anchored.
+- Treat the executed `next_metaheuristic_experiment_smoke` and the follow-up
+  `next_metaheuristic_route_block_regret_confirm_v1` as evidence for the
+  `route_block+regret` proxy, not for a complete GVNS implementation. The
+  17-instance confirmation shows the proxy beats GRASP+VND and the local
+  memetic comparator at budgets 600 and 1200, but it has worse mean exact gap
+  than `ils_p2_block_default` at both budgets. Keep `ils_p2_block_default` as
+  the current hard-budget heuristic control.
+- Treat the implemented `gvns_route_segment_order` profile as the current
+  executable version of the `mh_gvns_route_segment_order` hypothesis. Its
+  three-instance smoke is weakly positive against `ils_p2_block_default`
+  (2 wins, 0 losses, 7 ties; lower mean gap and equal median gap), but it is
+  diagnostic only. Confirm on the 17-instance non-Euclidean exact-known set
+  before any baseline claim.
 - Treat the executed `local_search_move_ablation_next` as positive isolated
   evidence for `two_opt_segment_reopt`, not as an integrated local-search
   default. On the three exact-anchored non-Euclidean smoke instances, the
@@ -596,14 +601,22 @@ Completed scaffold:
     `docs/reproducibility/topology-return-cost-route-return-mix-report.md` and
     demoted that cycle from the next-session priority because the result is
     mixed against `ils_return_cost` and b1200 GRASP+VND paired direction.
+68. Confirmed the route-block/regret proxy from
+    `next_metaheuristic_experiment_smoke` on 17 exact-known non-Euclidean
+    instances at budgets 600 and 1200. The candidate beats GRASP+VND and the
+    local memetic comparator but does not replace `ils_p2_block_default` by
+    mean exact gap.
+69. Added the real `gvns_route_segment_order` ILS neighborhood profile
+    (`swap > two_opt > relocate > fixed_route_reopt > segment_reassign`) and
+    validated it with focused unit tests plus a three-instance exact-anchored
+    smoke. The profile remains diagnostic and needs 17-instance confirmation.
 
 Next small target:
 
-1. Resume the generic metaheuristic queue with
-   `python scripts/inspect_research_hypotheses.py --candidate-id mh_gvns_route_segment_order`
-   and `python scripts/inspect_research_cycle_queue.py --cycle-label next_metaheuristic_experiment`.
-   Keep `ils_p2_block_default`, `grasp_rcl2_lsp1`, and `memetic_p50_lp1` as
-   controls unless a new gate justifies a scoped exception.
+1. Confirm `gvns_route_segment_order` on the 17 exact-known non-Euclidean
+   instances at budgets 600 and 1200, using `ils_p2_block_default`,
+   `grasp_rcl2_lsp1`, and `memetic_p50_lp1` as controls. Keep the current
+   three-instance smoke as diagnostic only until that confirmation exists.
 2. Do not tune plain `ils_route_dp` further before changing the mechanism; the
    smoke suggests the fixed-route DP neighborhood spends budget poorly as a
    normal ILS local-search step.
