@@ -1,0 +1,291 @@
+\pdfoutput=1
+\documentclass[12pt]{article}
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+
+\sloppy
+
+\title{Relatório Técnico de Benchmark Reprodutível para uma Variante do
+Problema do Caixeiro Alugador}
+
+\author{Projeto CaRS\inst{1}}
+
+\address{Deveras Lab\\
+  Repositório: \url{https://github.com/Deveras-Lab/cars}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{resumo}
+Este relatório apresenta uma plataforma experimental local para a variante do
+Problema do Caixeiro Alugador (CaRS) estudada no artigo SBPO 2025 de
+Lima et al. A contribuição não é uma reprodução completa do ambiente original,
+mas um benchmark original inspirado naquele trabalho, com parser, avaliador,
+solucionador exato por programação dinâmica para instâncias pequenas,
+metaheurísticas, buscas locais, variações do problema e protocolos de
+reprodutibilidade. A trilha principal de validação utiliza instâncias não
+Euclidianas de matriz explícita com referência exata local. Os resultados
+Euclidianos permanecem diagnósticos devido à semântica ainda não resolvida da
+geração/conversão \texttt{EUC\_2D}/\texttt{VECTOR}. A suíte pesada deste
+relatório compara controles heurísticos sob orçamento rígido de chamadas de
+avaliação e consolida evidências sobre metaheurísticas, buscas locais e
+variações do CaRS.
+\end{resumo}
+
+\noindent\textbf{PALAVRAS CHAVE.} Problema do Caixeiro Alugador,
+Metaheurísticas, Reprodutibilidade, Benchmark Computacional, Otimização
+Combinatória.
+
+\noindent\textbf{Tópicos.} MH -- Metaheurísticas; L\&T -- Logística e
+Transportes.
+
+\begin{abstract}
+This technical report presents a local experimental platform for the Traveling
+Car Renter Problem variant studied in the SBPO 2025 paper by Lima et al. The
+contribution is not a full reproduction of the original computational
+environment, but an original benchmark inspired by that work, including a
+parser, evaluator, exact dynamic-programming solver for small instances,
+metaheuristics, local searches, problem variations, and reproducibility
+protocols. The primary validation track uses explicit-matrix non-Euclidean
+instances with local exact references. Euclidean results remain diagnostic
+because the original \texttt{EUC\_2D}/\texttt{VECTOR} generation semantics are
+unresolved. The heavy benchmark suite compares heuristic controls under a hard
+objective-evaluation budget and consolidates evidence on metaheuristics, local
+searches, and CaRS variations.
+\end{abstract}
+
+\noindent\textbf{KEYWORDS.} Traveling Car Renter Problem, Metaheuristics,
+Reproducibility, Computational Benchmark, Combinatorial Optimization.
+
+\noindent\textbf{Paper topics.} MH -- Metaheuristics; L\&T -- Logistics and
+Transport.
+
+\section{Introdução}
+
+O Problema do Caixeiro Alugador, ou Traveling Car Renter Problem (CaRS),
+generaliza o Problema do Caixeiro Viajante ao permitir que o percurso seja
+realizado com diferentes carros alugados. Como o PCV é caso particular do
+CaRS, a versão estudada herda a dificuldade combinatória associada a problemas
+de roteamento Hamiltoniano \cite{gutin2002tsp,goldbarg2012cars}.
+
+O artigo SBPO 2025 de Lima et al. \cite{lima2025cars} propôs uma variante em
+que não há cidade-base fixa, o mesmo tipo de carro pode ser alugado múltiplas
+vezes e a devolução de veículos é permitida apenas em cidades autorizadas. O
+trabalho original apresentou uma formulação matemática e um algoritmo memético.
+Nas considerações finais, os autores indicaram três direções futuras:
+desenvolver outras metaheurísticas, investigar outras buscas locais e criar
+algoritmos para outras variações do CaRS.
+
+Este relatório consolida uma resposta experimental a essas três direções. A
+ênfase é metodológica e reprodutível: todos os resultados novos são tratados
+como evidência de um benchmark local inspirado no SBPO 2025. O ambiente
+original de GLPK, os scripts de pré-processamento e a semântica original das
+instâncias Euclidianas não estão disponíveis. Portanto, a conclusão principal
+não é de reprodução integral, mas de construção de uma plataforma rastreável
+para novos estudos sobre a variante e seus desdobramentos.
+
+\section{Variante Base do CaRS}
+
+Seja $G=(V,A)$ um grafo completo, em que $V$ representa cidades e $A$ representa
+arestas ou arcos entre cidades. Seja $C$ o conjunto de tipos de carro. Uma
+solução é representada por um ciclo Hamiltoniano e por uma atribuição de carro
+para cada aresta do ciclo. Sequências consecutivas de arestas percorridas pelo
+mesmo carro formam segmentos de locação. Cada segmento possui uma cidade de
+aluguel, uma cidade de devolução e uma taxa de retorno associada.
+
+A função objetivo local usada no benchmark soma custos de percurso dependentes
+do carro e custos de retorno dos segmentos de locação. A plataforma preserva as
+hipóteses centrais da variante SBPO-inspirada: todos os carros disponíveis em
+todas as cidades no caso base, possibilidade de reutilização do mesmo tipo de
+carro e restrição de devolução em cidades autorizadas. A regra padrão de
+compatibilidade usa cidades de índice ímpar como pontos de devolução.
+
+\section{Framing Experimental e Evidência}
+
+O workspace é tratado como benchmark original inspirado pelo artigo SBPO 2025.
+A trilha não Euclidiana de matriz explícita é a principal âncora de validação,
+pois evita a incerteza da geração Euclidiana. A trilha Euclidiana permanece
+diagnóstica até que exista evidência primária sobre a fórmula original
+\texttt{EUC\_2D}/\texttt{VECTOR}, arquivos GLPK originais ou confirmação dos
+autores.
+
+As referências exatas locais vêm de uma implementação Rust por programação
+dinâmica em subconjuntos pequenos. A suíte pesada deste relatório usa 17
+instâncias não Euclidianas até 14 cidades com custo exato conhecido. As
+comparações heurísticas são feitas sob orçamento rígido em
+\texttt{solution\_cost\_calls}, evitando comparar algoritmos apenas por número
+de iterações internas.
+
+\begin{table}[ht]
+\centering
+\caption{Protocolo experimental principal.}
+\resizebox{\textwidth}{!}{\input{tables/protocol_summary.tex}}
+\end{table}
+
+\section{Infraestrutura de Benchmark}
+
+A plataforma contém parser para instâncias CaRSLIB, avaliador de soluções,
+checagens de viabilidade, solução exata por programação dinâmica para
+instâncias pequenas, implementações de metaheurísticas e scripts de análise. Os
+artefatos são separados por protocolos, CSVs brutos, agregações por instância,
+comparações pareadas e relatórios. Cada experimento registra sementes,
+orçamentos, rótulo de evidência, unidade de trabalho e fronteiras de
+interpretação.
+
+O controle heurístico atual na trilha não Euclidiana exata-conhecida é
+\texttt{ils\_p2\_block\_default}. O GRASP+VND \texttt{grasp\_rcl2\_lsp1} é
+mantido como controle histórico local, e \texttt{memetic\_p50\_lp1} é usado
+como comparador memético local. O relatório também inclui variantes ILS/GVNS e
+ILS com perturbação por reinserção de blocos baseada em regret.
+
+\section{Metaheurísticas e Buscas Locais}
+
+As metaheurísticas avaliadas usam a mesma função objetivo e o mesmo avaliador
+local. O ILS parte de soluções aleatórias ou gulosas, aplica busca local,
+perturba soluções e aceita melhorias segundo política configurada. O GRASP+VND
+usa construção gulosa-randomizada e descida por vizinhanças. O memético local
+mantém população, recombinação e busca local, mas não deve ser confundido com a
+implementação original indisponível do artigo SBPO 2025.
+
+As buscas locais atuam sobre rota, carros e segmentos. Em particular, o
+movimento \texttt{two\_opt\_segment\_reopt} aplica uma reversão de rota do tipo
+2-opt \cite{croes1958method} e reotimiza a sequência de carros e pontos de
+devolução via DP de rota fixa. Essa busca é positiva como movimento isolado,
+mas ainda não é promovida automaticamente para todos os algoritmos.
+
+\section{Variações do Problema}
+
+Além da variante base, a plataforma formaliza e executa experimentos para:
+conjunto arbitrário de cidades de devolução, disponibilidade cidade-carro,
+custos de retorno dependentes de topologia e custos assimétricos de viagem.
+Essas variações mantêm compatibilidade com o caso base quando seus parâmetros
+retornam à semântica SBPO-inspirada. Resultados de variações são evidência de
+novos objetivos ou novas restrições, não reprodução do artigo original.
+
+\section{Metodologia Experimental}
+
+A suíte pesada do relatório usa 30 sementes por instância, configuração e
+orçamento. Os orçamentos são 600, 1200 e 2400 chamadas de avaliação. As
+instâncias são as 17 não Euclidianas com referência exata local até 14 cidades.
+As métricas reportadas incluem melhor custo, gap médio e mediano ao exato,
+pior gap, frequência de ótimo exato, avaliações médias, exaustão de orçamento,
+comparações pareadas e sinal estatístico por teste exato de sinais.
+
+Os testes pareados comparam algoritmos sob mesma instância, orçamento, run e
+semente. Diferenças negativas de gap favorecem o primeiro algoritmo na tabela.
+Como há múltiplas comparações, os valores de $p$ são interpretados como apoio
+descritivo dentro do protocolo, não como prova de dominância universal.
+
+\section{Resultados e Discussões}
+
+\subsection{Metaheurísticas na Variante Base}
+
+\begin{table}[ht]
+\centering
+\caption{Resumo da suíte pesada na trilha não Euclidiana exata-conhecida.}
+\resizebox{\textwidth}{!}{\input{tables/hard_budget_summary.tex}}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/mean_gap_by_budget.pdf}
+\caption{Gap médio ao exato por orçamento e configuração.}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/exact_match_frequency.pdf}
+\caption{Frequência de obtenção do ótimo exato por run.}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Comparações pareadas da suíte pesada.}
+\resizebox{\textwidth}{!}{\input{tables/hard_budget_pairwise.tex}}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/pairwise_delta_gap.pdf}
+\caption{Diferença média de gap em comparações pareadas contra controles.}
+\end{figure}
+
+Os resultados devem ser lidos de forma escopada. Se uma configuração apresenta
+gap médio menor em determinado orçamento, essa evidência vale para as 17
+instâncias não Euclidianas exatas, sementes fixas e unidade de trabalho
+adotada. Ela não implica dominância em instâncias Euclidianas, variações com
+outro objetivo ou ambientes de execução diferentes.
+
+\subsection{Busca Local Isolada}
+
+\begin{table}[ht]
+\centering
+\caption{Confirmação da busca local composta 2-opt com reotimização de segmentos.}
+\resizebox{0.85\textwidth}{!}{\input{tables/local_search_summary.tex}}
+\end{table}
+
+A busca local composta reduz custo frente ao 2-opt de rota na confirmação
+isolada, mas usa mais avaliações. Por isso, ela é mantida como candidata para
+integração controlada, não como componente padrão universal.
+
+\subsection{Comportamento por Classe de Instância}
+
+\begin{table}[ht]
+\centering
+\caption{Recorte de comportamento por tamanho e número de carros.}
+\resizebox{\textwidth}{!}{\input{tables/class_behavior.tex}}
+\end{table}
+
+Esse recorte evita que a leitura dependa apenas de médias globais. Diferenças
+por número de cidades e carros indicam heterogeneidade relevante para estudos
+futuros de seleção adaptativa de operadores.
+
+\subsection{Variações do CaRS}
+
+\begin{table}[ht]
+\centering
+\caption{Síntese de evidências em variações do CaRS.}
+\resizebox{\textwidth}{!}{\input{tables/variant_summary.tex}}
+\end{table}
+
+As variações mostram que o melhor algoritmo depende do cenário. Em conjuntos de
+devolução mais flexíveis, em disponibilidade cidade-carro e em custos
+assimétricos, a direção de vantagem entre ILS e GRASP+VND pode mudar. Portanto,
+o resultado mais robusto é metodológico: a plataforma permite comparar
+cenários com métricas e rótulos de evidência separados.
+
+\section{Ameaças à Validade}
+
+As principais ameaças são: ausência do modelo GLPK original; ausência do
+ambiente solver original; semântica Euclidiana não resolvida; uso de
+implementações locais de heurísticas, inclusive memético; cenários de algumas
+variações construídos para estresse ou diagnóstico; e limitação das referências
+exatas a instâncias pequenas. Resultados com \texttt{--skip-exact} não devem
+ser usados para gaps exatos. Testes smoke não devem ser tratados como validação
+estatística ampla.
+
+\section{Considerações Finais}
+
+O projeto endereça substancialmente as três frentes de trabalhos futuros
+indicadas no artigo SBPO 2025: outras metaheurísticas, outras buscas locais e
+algoritmos para variações do CaRS. Essa contribuição, contudo, é melhor
+descrita como uma plataforma experimental original, protocolada e rastreável,
+não como encerramento da agenda nem como reprodução integral do estudo
+original.
+
+Trabalhos futuros imediatos incluem expandir o conjunto de instâncias com
+referências exatas, integrar movimentos locais positivos em metaheurísticas sob
+ablação, investigar seleção adaptativa por classe de instância, obter evidência
+primária sobre a semântica Euclidiana original e aprofundar análises
+estatísticas pareadas em variações com maior número de cenários.
+
+\bibliographystyle{sbc}
+\bibliography{references}
+
+\end{document}

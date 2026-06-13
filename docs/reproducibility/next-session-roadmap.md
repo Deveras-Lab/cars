@@ -51,6 +51,7 @@ is obtained:
 | Topic | Evidence class | Anchor |
 | --- | --- | --- |
 | Original benchmark framing | `diagnostic_evidence` | `docs/reproducibility/original-benchmark-framing.md` |
+| SBC report v1 article package | `diagnostic_evidence`, `new_heuristic_result` | `docs/reproducibility/sbc-report-v1-build-report.md`; `experiments/protocols/sbc_report_v1.json` |
 | Formal SBPO-compatible semantics | `validated_compatibility` for the non-Euclidean local benchmark path | `docs/theory/cars_variant.md` |
 | Literature-driven algorithmic agenda | `diagnostic_evidence` | `docs/literature/algorithmic-research-agenda.md` |
 | Literature method matrix | `diagnostic_evidence` | `docs/literature/literature-method-matrix.csv` |
@@ -117,6 +118,8 @@ is obtained:
 
 - Use `ils_p2_block_default` as the current best hard-budget heuristic control
   on the exact-known non-Euclidean track.
+- Treat the SBC report v1 package as a reproducible article synthesis of the
+  local benchmark, not as an original GLPK-environment reproduction claim.
 - Treat active algorithmic and variation work as original local benchmark
   research inspired by SBPO 2025, not as a full rerun of the original paper
   environment.

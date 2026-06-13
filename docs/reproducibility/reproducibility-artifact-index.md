@@ -1,6 +1,6 @@
 # Reproducibility Artifact Index
 
-Date: 2026-06-12
+Date: 2026-06-13
 
 ## Reports
 
@@ -14,6 +14,8 @@ Date: 2026-06-12
   `docs/reproducibility/current-results-technical-audit-2026-06-12.md`
 - Original benchmark framing:
   `docs/reproducibility/original-benchmark-framing.md`
+- SBC report v1 build report:
+  `docs/reproducibility/sbc-report-v1-build-report.md`
 - Limitations:
   `docs/reproducibility/limitations-and-threats-to-validity.md`
 - EUC_2D/VECTOR semantics sweep:
@@ -277,6 +279,20 @@ Date: 2026-06-12
   `paper/extracted/paper.txt`
 - Paper DOI:
   https://doi.org/10.59254/sbpo-2025-212586
+- SBC report source:
+  `paper/sbc_cars_report/main.tex`
+- SBC report PDF:
+  `paper/sbc_cars_report/main.pdf`
+- SBC report bibliography:
+  `paper/sbc_cars_report/references.bib`
+- SBC official LaTeX style copy:
+  `paper/sbc_cars_report/sbc-template.sty`
+- SBC official BibTeX style copy:
+  `paper/sbc_cars_report/sbc.bst`
+- SBC template provenance:
+  `paper/sbc_cars_report/template/PROVENANCE.md`
+- SBC template ZIP:
+  `paper/sbc_cars_report/template/modelosparapublicaodeartigos.zip`
 
 ## Data
 
@@ -294,6 +310,8 @@ Date: 2026-06-12
   `data/processed/paper_results_noneuclidean.csv`
 - Equal-budget replication protocol:
   `experiments/protocols/equal_budget_replication_v1.json`
+- SBC report v1 protocol:
+  `experiments/protocols/sbc_report_v1.json`
 - Return-set variation explicit scenario protocol:
   `experiments/protocols/return_set_variation_explicit_v1.json`
 - Return-set variation dynamic scenario protocol:
@@ -493,6 +511,10 @@ Date: 2026-06-12
   `scripts/inspect_research_hypotheses.py`
 - Reproducibility hygiene validator:
   `scripts/validate_reproducibility_hygiene.py`
+- SBC report asset builder:
+  `scripts/build_sbc_report_assets.py`
+- SBC report figure requirements:
+  `requirements-report.txt`
 
 ## Python Tests
 
@@ -1023,6 +1045,32 @@ Return-set variation outputs:
 - `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_pairwise.csv`
 - `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_pairwise_by_instance.csv`
 - `experiments/runs/topology_return_cost_ils_return_cost_confirm_b1200_pairwise_summary.csv`
+
+SBC report v1 outputs:
+
+- `experiments/runs/sbc_report_v1_hard_budget_runs.csv`
+- `experiments/runs/sbc_report_v1_hard_budget_by_instance.csv`
+- `experiments/runs/sbc_report_v1_hard_budget_summary.csv`
+- `experiments/runs/sbc_report_v1_hard_budget_pairwise_runs.csv`
+- `experiments/runs/sbc_report_v1_hard_budget_pairwise_by_instance.csv`
+- `experiments/runs/sbc_report_v1_hard_budget_pairwise_summary.csv`
+- `experiments/runs/sbc_report_v1_hard_budget_instance_class_behavior.csv`
+- `experiments/runs/sbc_report_v1_local_search_runs.csv`
+- `experiments/runs/sbc_report_v1_local_search_by_instance.csv`
+- `experiments/runs/sbc_report_v1_local_search_summary.csv`
+- `experiments/runs/sbc_report_v1_local_search_pairwise_runs.csv`
+- `experiments/runs/sbc_report_v1_local_search_pairwise_by_instance.csv`
+- `experiments/runs/sbc_report_v1_local_search_pairwise_summary.csv`
+- `paper/sbc_cars_report/tables/hard_budget_summary.tex`
+- `paper/sbc_cars_report/tables/hard_budget_pairwise.tex`
+- `paper/sbc_cars_report/tables/local_search_summary.tex`
+- `paper/sbc_cars_report/tables/class_behavior.tex`
+- `paper/sbc_cars_report/tables/variant_summary.tex`
+- `paper/sbc_cars_report/tables/protocol_summary.tex`
+- `paper/sbc_cars_report/tables/asset_metadata.tex`
+- `paper/sbc_cars_report/figures/mean_gap_by_budget.pdf`
+- `paper/sbc_cars_report/figures/exact_match_frequency.pdf`
+- `paper/sbc_cars_report/figures/pairwise_delta_gap.pdf`
 
 ## Reproduction Status by Evidence Type
 

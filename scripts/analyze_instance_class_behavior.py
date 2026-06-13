@@ -78,10 +78,17 @@ def main() -> int:
         default=0,
         help="Positive band width for car counts; 0 keeps exact car counts.",
     )
+    parser.add_argument(
+        "--max-evaluations",
+        type=int,
+        default=None,
+        help="Optional filter for one hard-budget value before aggregation.",
+    )
     args = parser.parse_args()
 
     try:
         rows = _read_csv(_resolve(args.input))
+        rows = _filter_rows(rows, max_evaluations=args.max_evaluations)
         output_rows = build_instance_class_behavior_rows(
             rows,
             protocol_label=args.protocol_label,
@@ -97,6 +104,19 @@ def main() -> int:
 
     print(f"wrote {len(output_rows)} instance-class behavior rows to {_display_path(output)}")
     return 0
+
+
+def _filter_rows(
+    rows: list[dict[str, str]],
+    *,
+    max_evaluations: int | None,
+) -> list[dict[str, str]]:
+    if max_evaluations is None:
+        return rows
+    filtered = [row for row in rows if row.get("max_evaluations", "") == str(max_evaluations)]
+    if not filtered:
+        raise ValueError(f"no rows matched --max-evaluations {max_evaluations}")
+    return filtered
 
 
 def build_instance_class_behavior_rows(

@@ -119,6 +119,42 @@ class InstanceClassBehaviorAnalysisTests(unittest.TestCase):
         self.assertEqual(completed.returncode, 2)
         self.assertIn("mixed max_evaluations values", completed.stderr)
 
+    def test_max_evaluations_filter_allows_budget_specific_output(self) -> None:
+        with TemporaryDirectory() as directory:
+            input_path = Path(directory) / "runs.csv"
+            output_path = Path(directory) / "instance_class_behavior.csv"
+            _write_rows(
+                input_path,
+                [
+                    _row("Toy10n", "a", 0, 100, max_evaluations=600),
+                    _row("Toy10n", "a", 1, 95, max_evaluations=1200),
+                ],
+            )
+
+            subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/analyze_instance_class_behavior.py",
+                    "--input",
+                    str(input_path),
+                    "--output",
+                    str(output_path),
+                    "--protocol-label",
+                    "class_behavior_test",
+                    "--max-evaluations",
+                    "1200",
+                ],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            rows = _read_rows(output_path)
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["mean_cost"], "95.000000")
+        self.assertEqual(rows[0]["runs"], "1")
+
     def test_missing_cost_column_fails(self) -> None:
         with TemporaryDirectory() as directory:
             input_path = Path(directory) / "runs.csv"

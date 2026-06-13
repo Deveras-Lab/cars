@@ -1,0 +1,15 @@
+.venv/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.dvi
+build/
+template/source/
+texmf/
+texmf-var/
+texmf-config/
