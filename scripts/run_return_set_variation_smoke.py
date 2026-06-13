@@ -148,6 +148,7 @@ def main() -> int:
                     paper_odd_exact_cost="",
                     paper_odd_same_algorithm_cost="",
                     states=result.states,
+                    max_evaluations="",
                     evaluations="",
                     elapsed_s=result.elapsed_s,
                     budget_exhausted="",
@@ -278,9 +279,11 @@ _FIELDNAMES = [
     "paper_odd_same_algorithm_cost",
     "delta_vs_paper_odd_same_algorithm",
     "states",
+    "max_evaluations",
     "evaluations",
     "elapsed_s",
     "budget_exhausted",
+    "over_budget",
     "work_units_kind",
     "evidence_label",
     "analysis_scope",
@@ -310,7 +313,9 @@ _AGGREGATE_FIELDNAMES = [
     "exact_match_runs",
     "mean_delta_vs_paper_odd_exact",
     "mean_delta_vs_paper_odd_same_algorithm",
+    "max_evaluations",
     "budget_exhausted_runs",
+    "over_budget_runs",
     "mean_evaluations",
     "max_observed_evaluations",
     "mean_time_s",
@@ -333,7 +338,9 @@ _SUMMARY_FIELDNAMES = [
     "median_run_gap_to_exact_percent",
     "mean_delta_vs_paper_odd_exact",
     "mean_delta_vs_paper_odd_same_algorithm",
+    "max_evaluations",
     "budget_exhausted_runs",
+    "over_budget_runs",
     "mean_evaluations",
     "max_observed_evaluations",
     "work_units_kind",
@@ -360,8 +367,12 @@ _COMPARISON_FIELDNAMES = [
     "delta_gap_first_minus_second",
     "first_evaluations",
     "second_evaluations",
+    "first_max_evaluations",
+    "second_max_evaluations",
     "first_budget_exhausted",
     "second_budget_exhausted",
+    "first_over_budget",
+    "second_over_budget",
     "work_units_kind",
     "evidence_label",
 ]
@@ -384,6 +395,8 @@ _COMPARISON_SUMMARY_FIELDNAMES = [
     "mean_second_gap_to_exact_percent",
     "first_exact_match_runs",
     "second_exact_match_runs",
+    "first_over_budget_runs",
+    "second_over_budget_runs",
     "work_units_kind",
     "evidence_label",
 ]
@@ -494,6 +507,7 @@ def _heuristic_rows(
                         paper_odd_exact_cost="",
                         paper_odd_same_algorithm_cost=paper_odd_same_run,
                         states="",
+                        max_evaluations=budget,
                         evaluations=result.evaluations,
                         elapsed_s=result.elapsed_s,
                         budget_exhausted=result.budget_exhausted,
@@ -522,6 +536,7 @@ def _row(
     paper_odd_exact_cost,
     paper_odd_same_algorithm_cost,
     states,
+    max_evaluations,
     evaluations,
     elapsed_s: float,
     budget_exhausted,
@@ -553,9 +568,11 @@ def _row(
         "paper_odd_same_algorithm_cost": paper_odd_same_algorithm_cost,
         "delta_vs_paper_odd_same_algorithm": "",
         "states": states,
+        "max_evaluations": max_evaluations,
         "evaluations": evaluations,
         "elapsed_s": f"{elapsed_s:.6f}",
         "budget_exhausted": budget_exhausted,
+        "over_budget": _over_budget(evaluations, max_evaluations),
         "work_units_kind": "solution_cost_calls" if algorithm != "exact_dp" else "dp_states",
         "evidence_label": evidence_label,
         "analysis_scope": analysis_scope,
@@ -621,8 +638,12 @@ def _comparison_rows(rows: list[dict[str, object]]) -> list[dict[str, object]]:
                     "delta_gap_first_minus_second": first_gap - second_gap,
                     "first_evaluations": first["evaluations"],
                     "second_evaluations": second["evaluations"],
+                    "first_max_evaluations": first["max_evaluations"],
+                    "second_max_evaluations": second["max_evaluations"],
                     "first_budget_exhausted": first["budget_exhausted"],
                     "second_budget_exhausted": second["budget_exhausted"],
+                    "first_over_budget": first["over_budget"],
+                    "second_over_budget": second["over_budget"],
                     "work_units_kind": first["work_units_kind"],
                     "evidence_label": first["evidence_label"],
                 }
@@ -702,7 +723,9 @@ def _aggregate_instance_group(group: list[dict[str, object]]) -> dict[str, objec
         "exact_match_runs": exact_matches,
         "mean_delta_vs_paper_odd_exact": mean(deltas_exact) if deltas_exact else "",
         "mean_delta_vs_paper_odd_same_algorithm": mean(deltas_same) if deltas_same else "",
+        "max_evaluations": first["max_evaluations"],
         "budget_exhausted_runs": sum(1 for row in group if _as_bool(row["budget_exhausted"])),
+        "over_budget_runs": sum(1 for row in group if _as_bool(row["over_budget"])),
         "mean_evaluations": mean(evaluations) if evaluations else "",
         "max_observed_evaluations": max(evaluations) if evaluations else "",
         "mean_time_s": mean(elapsed) if elapsed else "",
@@ -765,7 +788,9 @@ def _aggregate_summary_group(group: list[dict[str, object]]) -> dict[str, object
         "median_run_gap_to_exact_percent": median(gaps) if gaps else "",
         "mean_delta_vs_paper_odd_exact": mean(deltas_exact) if deltas_exact else "",
         "mean_delta_vs_paper_odd_same_algorithm": mean(deltas_same) if deltas_same else "",
+        "max_evaluations": first["max_evaluations"],
         "budget_exhausted_runs": sum(1 for row in group if _as_bool(row["budget_exhausted"])),
+        "over_budget_runs": sum(1 for row in group if _as_bool(row["over_budget"])),
         "mean_evaluations": mean(evaluations) if evaluations else "",
         "max_observed_evaluations": max(evaluations) if evaluations else "",
         "work_units_kind": first["work_units_kind"],
@@ -804,6 +829,8 @@ def _aggregate_comparison_group(group: list[dict[str, object]]) -> dict[str, obj
         "second_exact_match_runs": sum(
             1 for cost, exact_cost in zip(second_costs, exact_costs) if cost == exact_cost
         ),
+        "first_over_budget_runs": sum(1 for row in group if _as_bool(row["first_over_budget"])),
+        "second_over_budget_runs": sum(1 for row in group if _as_bool(row["second_over_budget"])),
         "work_units_kind": first["work_units_kind"],
         "evidence_label": first["evidence_label"],
     }
@@ -821,6 +848,12 @@ def _as_bool(value: object) -> bool:
     if isinstance(value, bool):
         return value
     return str(value).strip().lower() in {"1", "true", "yes", "y"}
+
+
+def _over_budget(evaluations: object, max_evaluations: object) -> object:
+    if not _has_value(evaluations) or not _has_value(max_evaluations):
+        return ""
+    return _as_float(evaluations) > _as_float(max_evaluations)
 
 
 def _gap_percent(cost: float, exact_cost: float) -> float:

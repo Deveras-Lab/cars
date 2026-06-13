@@ -62,9 +62,11 @@ _FIELDNAMES = [
     "delta_vs_all_available_exact",
     "gap_vs_all_available_percent",
     "states",
+    "max_evaluations",
     "evaluations",
     "elapsed_s",
     "budget_exhausted",
+    "over_budget",
     "work_units_kind",
     "evidence_label",
     "analysis_scope",
@@ -92,7 +94,9 @@ _SUMMARY_FIELDNAMES = [
     "mean_delta_vs_all_available_exact",
     "max_delta_vs_all_available_exact",
     "mean_gap_vs_all_available_percent",
+    "max_evaluations",
     "budget_exhausted_runs",
+    "over_budget_runs",
     "mean_evaluations",
     "total_states",
     "mean_time_s",
@@ -253,6 +257,7 @@ def main() -> int:
                         cost=result.cost,
                         exact_cost=result.cost,
                         states=result.states,
+                        max_evaluations="",
                         evaluations="",
                         elapsed_s=result.elapsed_s,
                         budget_exhausted="",
@@ -540,6 +545,7 @@ def _heuristic_rows(
                         cost=cost,
                         exact_cost=exact_costs[scenario.name],
                         states="",
+                        max_evaluations=budget,
                         evaluations=evaluations,
                         elapsed_s=elapsed_s,
                         budget_exhausted=budget_exhausted,
@@ -563,6 +569,7 @@ def _row(
     cost: float,
     exact_cost,
     states: int,
+    max_evaluations,
     evaluations,
     elapsed_s: float,
     budget_exhausted,
@@ -603,9 +610,11 @@ def _row(
         "delta_vs_all_available_exact": "",
         "gap_vs_all_available_percent": "",
         "states": states,
+        "max_evaluations": max_evaluations,
         "evaluations": evaluations,
         "elapsed_s": f"{elapsed_s:.6f}",
         "budget_exhausted": budget_exhausted,
+        "over_budget": _over_budget(evaluations, max_evaluations),
         "work_units_kind": "dp_states" if algorithm == "exact_dp" else "solution_cost_calls",
         "evidence_label": evidence_label,
         "analysis_scope": analysis_scope,
@@ -674,7 +683,9 @@ def _aggregate_summary_group(group: list[dict[str, object]]) -> dict[str, object
         "mean_delta_vs_all_available_exact": mean(deltas) if deltas else "",
         "max_delta_vs_all_available_exact": max(deltas) if deltas else "",
         "mean_gap_vs_all_available_percent": mean(gaps) if gaps else "",
+        "max_evaluations": first["max_evaluations"],
         "budget_exhausted_runs": sum(1 for row in group if _as_bool(row["budget_exhausted"])),
+        "over_budget_runs": sum(1 for row in group if _as_bool(row["over_budget"])),
         "mean_evaluations": mean(evaluations) if evaluations else "",
         "total_states": sum(
             int(row["states"])
@@ -786,6 +797,12 @@ def _as_bool(value: object) -> bool:
     if isinstance(value, bool):
         return value
     return str(value).strip().lower() in {"1", "true", "yes"}
+
+
+def _over_budget(evaluations: object, max_evaluations: object) -> object:
+    if not _has_value(evaluations) or not _has_value(max_evaluations):
+        return ""
+    return _as_float(evaluations) > _as_float(max_evaluations)
 
 
 def _display_path(path: Path) -> str:

@@ -349,8 +349,15 @@ class TopologyReturnCostSmokeScriptTests(unittest.TestCase):
         self.assertTrue(
             all(row["max_evaluations"] == "80" for row in rows if row["algorithm"] == "local_search")
         )
+        self.assertTrue(
+            all(row["over_budget"] == "False" for row in rows if row["algorithm"] == "local_search")
+        )
+        self.assertTrue(all(row["over_budget"] == "" for row in rows if row["algorithm"] == "exact_dp"))
         self.assertEqual(len(summary_rows), 6)
         self.assertEqual({row["algorithm"] for row in summary_rows}, {"exact_dp", "local_search"})
+        self.assertTrue(
+            all(row["over_budget_runs"] == "0" for row in summary_rows if row["algorithm"] == "local_search")
+        )
 
     def test_runner_accepts_return_cost_ils_as_topology_aware_candidate(self) -> None:
         with TemporaryDirectory() as directory:

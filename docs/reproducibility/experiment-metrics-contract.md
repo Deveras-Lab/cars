@@ -19,6 +19,9 @@ boundary:
   conversion semantics are unresolved;
 - heuristic-only or `--skip-exact` outputs must leave exact-gap fields blank;
 - hard-budget heuristic comparisons use `solution_cost_calls`.
+- hard-budget heuristic rows must record both the configured
+  `max_evaluations` and an explicit boolean-like `over_budget` field; summary
+  tables should aggregate this as `over_budget_runs`.
 
 Legacy CSVs may keep historical names such as `best`, `mean`, `stdev`,
 `median`, `frequency`, `mean_time_s`, and `mean_evaluations`. New reports must
@@ -30,9 +33,9 @@ New experiments should produce these families when applicable:
 
 | Family | Minimum content |
 | --- | --- |
-| Raw runs | `protocol_label`, algorithm/config label, instance identity, run, seed, `best_cost`, status, `elapsed_s`, `evaluations`, budget, `work_units_kind`, evidence label, analysis scope |
+| Raw runs | `protocol_label`, algorithm/config label, instance identity, run, seed, `best_cost`, status, `elapsed_s`, `evaluations`, `max_evaluations`, `over_budget`, `work_units_kind`, evidence label, analysis scope |
 | By instance | best, mean, standard deviation, median, best-solution frequency, average time, average evaluations, exact-match count, budget/status counts, exact gap when enabled |
-| Summary | aggregate best, mean, standard deviation, median, mean/median/best/worst gap when enabled, average time, average evaluations, exact-match frequency, work-unit kind |
+| Summary | aggregate best, mean, standard deviation, median, mean/median/best/worst gap when enabled, average time, average evaluations, exact-match frequency, budget-exhausted and over-budget counts, work-unit kind |
 | Pairwise | paired-run count, first/second/tie counts, mean and median cost deltas, mean and median exact-gap deltas when enabled, time/evaluation deltas, relation by best cost |
 | Class behavior | instance class, size band, car-count band, scenario split for variations, and the same core cost/gap/time/evaluation metrics |
 | Report | hypothesis, representation or move/variant scope, validation set, exact policy, seeds/budget, output paths, metric tables, limitations, commands, validation |

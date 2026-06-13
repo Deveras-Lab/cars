@@ -74,6 +74,10 @@ class ReturnSetVariationSmokeScriptTests(unittest.TestCase):
         )
         self.assertTrue(all(row["paper_odd_exact_cost"] for row in rows))
         self.assertTrue(all(int(row["evaluations"]) <= 120 for row in heuristic_rows))
+        self.assertTrue(all(row["max_evaluations"] == "120" for row in heuristic_rows))
+        self.assertTrue(all(row["over_budget"] == "False" for row in heuristic_rows))
+        self.assertTrue(all(row["max_evaluations"] == "" for row in exact_rows))
+        self.assertTrue(all(row["over_budget"] == "" for row in exact_rows))
         self.assertTrue(all(row["paper_odd_same_algorithm_cost"] for row in heuristic_rows))
         self.assertTrue(all(row["analysis_scope"] == "return_set_variation_test_scope" for row in rows))
         self.assertTrue(
@@ -89,6 +93,8 @@ class ReturnSetVariationSmokeScriptTests(unittest.TestCase):
         ]
         self.assertEqual(len(heuristic_summary), 1)
         self.assertEqual(heuristic_summary[0]["total_runs"], "1")
+        self.assertEqual(heuristic_summary[0]["max_evaluations"], "120")
+        self.assertEqual(heuristic_summary[0]["over_budget_runs"], "0")
         self.assertNotEqual(heuristic_summary[0]["mean_run_gap_to_exact_percent"], "")
 
     def test_script_can_compare_grasp_and_ils_on_return_set_variants(self) -> None:
@@ -155,6 +161,8 @@ class ReturnSetVariationSmokeScriptTests(unittest.TestCase):
         heuristic_rows = [row for row in rows if row["algorithm"] in {"grasp_vnd", "ils"}]
         self.assertEqual(len(heuristic_rows), 10)
         self.assertTrue(all(int(row["evaluations"]) <= 160 for row in heuristic_rows))
+        self.assertTrue(all(row["max_evaluations"] == "160" for row in heuristic_rows))
+        self.assertTrue(all(row["over_budget"] == "False" for row in heuristic_rows))
         self.assertTrue(all(row["paper_odd_same_algorithm_cost"] for row in heuristic_rows))
         self.assertEqual(
             {(row["algorithm"], row["scenario"]) for row in summary_rows},
@@ -176,7 +184,13 @@ class ReturnSetVariationSmokeScriptTests(unittest.TestCase):
             {(row["first_algorithm"], row["second_algorithm"]) for row in comparison_rows},
             {("grasp_vnd", "ils")},
         )
+        self.assertTrue(all(row["first_max_evaluations"] == "160" for row in comparison_rows))
+        self.assertTrue(all(row["second_max_evaluations"] == "160" for row in comparison_rows))
+        self.assertTrue(all(row["first_over_budget"] == "False" for row in comparison_rows))
+        self.assertTrue(all(row["second_over_budget"] == "False" for row in comparison_rows))
         self.assertTrue(all(row["paired_runs"] == "1" for row in comparison_summary_rows))
+        self.assertTrue(all(row["first_over_budget_runs"] == "0" for row in comparison_summary_rows))
+        self.assertTrue(all(row["second_over_budget_runs"] == "0" for row in comparison_summary_rows))
 
 
 if __name__ == "__main__":

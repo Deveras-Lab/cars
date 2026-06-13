@@ -67,6 +67,7 @@ _FIELDNAMES = [
     "evaluations",
     "elapsed_s",
     "budget_exhausted",
+    "over_budget",
     "work_units_kind",
     "parameter_signature",
     "perturbation_operator_counts",
@@ -96,6 +97,7 @@ _SUMMARY_FIELDNAMES = [
     "max_delta_vs_base_exact",
     "mean_gap_vs_base_exact_percent",
     "budget_exhausted_runs",
+    "over_budget_runs",
     "mean_evaluations",
     "total_states",
     "mean_time_s",
@@ -549,6 +551,7 @@ def _row(
         "evaluations": evaluations,
         "elapsed_s": f"{elapsed_s:.6f}",
         "budget_exhausted": budget_exhausted,
+        "over_budget": _over_budget(evaluations, max_evaluations),
         "work_units_kind": "dp_states" if algorithm == "exact_dp" else "solution_cost_calls",
         "parameter_signature": parameter_signature,
         "perturbation_operator_counts": perturbation_operator_counts,
@@ -600,6 +603,9 @@ def _summary_rows(rows: list[dict[str, object]]) -> list[dict[str, object]]:
                 "mean_gap_vs_base_exact_percent": mean(base_gaps),
                 "budget_exhausted_runs": sum(
                     1 for row in group if str(row["budget_exhausted"]).lower() == "true"
+                ),
+                "over_budget_runs": sum(
+                    1 for row in group if str(row["over_budget"]).lower() == "true"
                 ),
                 "mean_evaluations": "" if not evaluations else mean(evaluations),
                 "total_states": "" if not states else sum(states),
@@ -657,6 +663,12 @@ def _gap_percent(value: float, reference: float) -> float:
     if reference == 0:
         return 0.0 if value == 0 else float("inf")
     return 100.0 * (value - reference) / reference
+
+
+def _over_budget(evaluations: object, max_evaluations: object) -> object:
+    if evaluations in ("", None) or max_evaluations in ("", None):
+        return ""
+    return float(evaluations) > float(max_evaluations)
 
 
 def _format_counts(counts: tuple[tuple[str, int], ...]) -> str:

@@ -488,6 +488,10 @@ class CityCarAvailabilitySmokeScriptTests(unittest.TestCase):
             all(row["evidence_label"] == "new_variant_heuristic_result" for row in heuristic_rows)
         )
         self.assertTrue(all(int(row["evaluations"]) <= 120 for row in heuristic_rows))
+        self.assertTrue(all(row["max_evaluations"] == "120" for row in heuristic_rows))
+        self.assertTrue(all(row["over_budget"] == "False" for row in heuristic_rows))
+        self.assertTrue(all(row["max_evaluations"] == "" for row in exact_rows))
+        self.assertTrue(all(row["over_budget"] == "" for row in exact_rows))
         self.assertTrue(all(row["gap_to_exact_percent"] != "" for row in rows))
         self.assertTrue(all(row["solution_segment_count"] == "" for row in exact_rows))
         self.assertTrue(all(int(row["solution_segment_count"]) >= 1 for row in heuristic_rows))
@@ -504,6 +508,8 @@ class CityCarAvailabilitySmokeScriptTests(unittest.TestCase):
             all(row["restricted_segment_start_count"] != "" for row in restricted_heuristic_rows)
         )
         heuristic_summary_rows = [row for row in summary_rows if row["algorithm"] != "exact_dp"]
+        self.assertTrue(all(row["max_evaluations"] == "120" for row in heuristic_summary_rows))
+        self.assertTrue(all(row["over_budget_runs"] == "0" for row in heuristic_summary_rows))
         self.assertTrue(
             all(row["mean_solution_segment_count"] != "" for row in heuristic_summary_rows)
         )

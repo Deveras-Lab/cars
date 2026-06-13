@@ -620,6 +620,11 @@ Completed scaffold:
     `docs/reproducibility/gvns-route-segment-order-confirmation-report.md`
     with protocol metadata in
     `experiments/protocols/gvns_route_segment_order_confirm_v1.json`.
+72. Harmonized hard-budget traceability for the main variation smoke runners.
+    `city_car_availability`, `return_set_variation`, `asymmetric_travel`, and
+    `topology_return_cost` rows now expose explicit `over_budget` flags, and
+    the first two also expose `max_evaluations` in raw and aggregate outputs.
+    This is an experiment-infrastructure change, not a new benchmark result.
 
 Next small target:
 

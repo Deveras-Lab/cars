@@ -22,6 +22,7 @@
   "metric_policy": {
     "primary_validation_basis": "Use exact-known non-Euclidean explicit-matrix instances for exact-gap claims when feasible.",
     "budget_basis": "Compare heuristics under hard solution_cost_calls budgets unless a protocol explicitly declares dp_states for exact DP rows.",
+    "budget_audit_policy": "Hard-budget heuristic rows must record configured max_evaluations and an explicit boolean-like over_budget field; aggregate tables should report over_budget_runs.",
     "time_to_best_policy": "Record time_to_best_s or evaluations_to_best for new stochastic runners when the implementation can expose it; otherwise the report must state unavailable and explain why.",
     "exact_gap_policy": "Compute gap_to_exact_percent only when an exact reference is enabled for the same semantics. Leave exact-gap fields blank when skip_exact is active, exact anchors are unavailable, or the run is heuristic-only.",
     "euclidean_policy": "Euclidean rows remain diagnostic and cannot support paper-reproduction or improvement claims while EUC_2D/VECTOR semantics are unresolved.",
@@ -45,6 +46,7 @@
         "elapsed_s",
         "evaluations",
         "max_evaluations",
+        "over_budget",
         "work_units_kind",
         "evidence_label",
         "analysis_scope"
@@ -57,7 +59,6 @@
         "time_to_best_s",
         "evaluations_to_best",
         "budget_exhausted",
-        "over_budget",
         "failure_reason"
       ]
     },
@@ -76,6 +77,7 @@
         "gap_to_exact_percent_or_blank",
         "exact_match_runs",
         "budget_exhausted_runs",
+        "over_budget_runs",
         "status_counts"
       ]
     },
@@ -98,6 +100,7 @@
         "best_solution_frequency",
         "exact_match_frequency",
         "budget_exhausted_runs",
+        "over_budget_runs",
         "work_units_kind"
       ]
     },
