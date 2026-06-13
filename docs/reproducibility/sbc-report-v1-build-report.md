@@ -14,6 +14,17 @@ Machine-readable protocol:
 
 `experiments/protocols/sbc_report_v1.json`
 
+Revision note, 2026-06-13:
+
+- the article text was expanded with a formal semantic model for the local
+  CaRS variant, including sets, parameters, objective, feasibility constraints,
+  and the relation between the base variant and modeled variations;
+- the GRASP+VND, ILS, local-search, and memetic-comparator descriptions were
+  expanded with implementation-level details tied to the workspace code;
+- bibliography metadata was expanded and corrected for GRASP, ILS, VNS,
+  CaRS/TCRP formulations, and CaRS/TCRP ILS context;
+- the rebuilt `paper/sbc_cars_report/main.pdf` has 13 A4 pages.
+
 ## Template Provenance
 
 The SBC template ZIP was downloaded from:

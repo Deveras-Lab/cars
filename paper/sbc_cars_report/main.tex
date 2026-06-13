@@ -92,19 +92,119 @@ para novos estudos sobre a variante e seus desdobramentos.
 
 \section{Variante Base do CaRS}
 
-Seja $G=(V,A)$ um grafo completo, em que $V$ representa cidades e $A$ representa
-arestas ou arcos entre cidades. Seja $C$ o conjunto de tipos de carro. Uma
-solução é representada por um ciclo Hamiltoniano e por uma atribuição de carro
-para cada aresta do ciclo. Sequências consecutivas de arestas percorridas pelo
-mesmo carro formam segmentos de locação. Cada segmento possui uma cidade de
-aluguel, uma cidade de devolução e uma taxa de retorno associada.
+O CaRS combina duas decisões que no PCV clássico aparecem separadas ou não
+existem: a ordem de visita das cidades e o veículo usado em cada trecho. Na
+variante tratada neste relatório, uma viagem é um ciclo Hamiltoniano sem cidade
+base fixa. Cada aresta do ciclo é percorrida com um carro alugado; quando duas
+ou mais arestas consecutivas usam o mesmo carro, elas pertencem ao mesmo
+segmento de locação. O segmento começa na cidade em que o carro é retirado e
+termina na cidade em que ele é devolvido. A devolução é permitida somente em
+um subconjunto de cidades autorizado.
 
-A função objetivo local usada no benchmark soma custos de percurso dependentes
-do carro e custos de retorno dos segmentos de locação. A plataforma preserva as
-hipóteses centrais da variante SBPO-inspirada: todos os carros disponíveis em
-todas as cidades no caso base, possibilidade de reutilização do mesmo tipo de
-carro e restrição de devolução em cidades autorizadas. A regra padrão de
-compatibilidade usa cidades de índice ímpar como pontos de devolução.
+Essa interpretação segue a semântica local usada pelo avaliador e pelos
+experimentos deste workspace. Ela é inspirada no artigo SBPO 2025
+\cite{lima2025cars}, mas não deve ser lida como transcrição literal do modelo
+GLPK original. O histórico de formulações e linearizações para o TCRP/CaRS
+mostra que detalhes de modelagem são relevantes \cite{goldbarg2018ip,lacroix2021efficient,rios2021corrected},
+e a extração disponível do artigo original contém ambiguidades de OCR e
+tipografia. Por isso, a formulação abaixo especifica precisamente o problema
+resolvido localmente.
+
+\subsection{Conjuntos, Parâmetros e Hipóteses}
+
+Sejam $V=\{1,\ldots,n\}$ o conjunto de cidades, $K=\{1,\ldots,m\}$ o conjunto
+de tipos de carro e $R\subseteq V$ o conjunto de cidades em que uma locação
+pode ser encerrada. O grafo é completo. Para cada carro $k\in K$ e par de
+cidades $i,j\in V$, define-se $d^k_{ij}$ como o custo de percorrer o arco
+$(i,j)$ usando o carro $k$, e $\rho^k_{ij}$ como a taxa de retorno quando o
+carro $k$ é retirado em $i$ e devolvido em $j$. No caso base usado na trilha
+principal, todos os carros estão disponíveis em todas as cidades e
+$R=\{i\in V: i\ \textrm{\'e \'{i}mpar}\}$, seguindo a convenção 1-based das
+instâncias locais. Nas variações, essa disponibilidade é representada por um
+parâmetro binário $a_{ik}$, igual a 1 se o carro $k$ pode ser retirado na
+cidade $i$.
+
+Assume-se que cada cidade deve ser visitada exatamente uma vez, que todo trecho
+do ciclo usa exatamente um carro, que o mesmo tipo de carro pode ser alugado
+novamente em outro segmento e que não há limite global de frota por tipo de
+carro. A taxa de retorno é cobrada por segmento de locação, não por aresta.
+Se um único carro percorre todo o ciclo, a representação local trata a locação
+como um segmento fechado na própria cidade inicial e não cobra taxa de retorno
+adicional.
+
+\subsection{Representação da Solução}
+
+Uma solução é um par $(\pi,\kappa)$. A permutação
+$\pi=(\pi_1,\ldots,\pi_n)$ define a ordem cíclica de visita das cidades, com
+$\pi_{n+1}=\pi_1$. O vetor $\kappa=(\kappa_1,\ldots,\kappa_n)$ define o carro
+usado no trecho $(\pi_t,\pi_{t+1})$. Assim, $\kappa_t=k$ significa que o carro
+$k$ percorre o arco que sai da cidade na posição $t$.
+
+Dado $(\pi,\kappa)$, seja $\mathcal{S}(\pi,\kappa)$ o conjunto de execuções
+cíclicas maximais de um mesmo carro. Cada segmento
+$s\in\mathcal{S}(\pi,\kappa)$ é descrito por $(p_s,q_s,c_s,E_s)$: $p_s$ é a
+cidade de retirada, $q_s$ é a cidade de devolução, $c_s$ é o carro usado e
+$E_s$ é o conjunto de posições de arestas pertencentes ao segmento. A palavra
+``maximal'' é importante: se o carro muda na cidade $q_s$, então o segmento
+anterior termina em $q_s$ e o próximo segmento começa em $q_s$.
+
+\subsection{Modelo Matemático Semântico}
+
+A variante local pode ser escrita como o seguinte problema de otimização:
+
+\begin{equation}
+\min_{\pi,\kappa}
+  \sum_{t=1}^{n} d^{\kappa_t}_{\pi_t,\pi_{t+1}}
+  +
+  \sum_{s\in\mathcal{S}(\pi,\kappa)}
+  \delta(p_s,q_s)\rho^{c_s}_{p_s,q_s},
+\end{equation}
+
+em que
+\begin{equation}
+\delta(p_s,q_s)=
+\begin{cases}
+0, & p_s=q_s,\\
+1, & p_s\neq q_s.
+\end{cases}
+\end{equation}
+
+As restrições são:
+
+\begin{align}
+& \pi \textrm{ \'{e} uma permuta\c{c}\~{a}o de } V, \label{eq:perm}\\
+& \kappa_t \in K, && t=1,\ldots,n, \label{eq:onecar}\\
+& q_s \in R, && s\in\mathcal{S}(\pi,\kappa), \label{eq:returnable}\\
+& a_{p_s,c_s}=1, && s\in\mathcal{S}(\pi,\kappa), \label{eq:pickup}\\
+& \textrm{n\~{a}o h\'{a} limite no n\'{u}mero de segmentos com o mesmo } c_s. \label{eq:reuse}
+\end{align}
+
+A restrição \eqref{eq:perm} impõe o ciclo Hamiltoniano. A restrição
+\eqref{eq:onecar} atribui exatamente um carro a cada aresta do ciclo. As
+restrições \eqref{eq:returnable} e \eqref{eq:pickup} garantem,
+respectivamente, que toda devolução ocorre em cidade autorizada e que o carro
+está disponível na cidade em que o segmento começa. A restrição
+\eqref{eq:reuse} explicita a diferença operacional em relação a versões que
+limitam o uso de cada carro: aqui o mesmo tipo de carro pode aparecer em vários
+segmentos independentes.
+
+Uma formulação inteira por arcos é possível, mas exige variáveis auxiliares
+para preservar a identidade do par retirada--devolução de cada segmento. Em
+particular, variáveis que apenas contam quantas vezes um carro é retirado ou
+devolvido não bastam quando $\rho^k_{ij}$ depende simultaneamente de $i$ e
+$j$. A implementação local evita essa ambiguidade usando a representação
+$(\pi,\kappa)$ no avaliador e uma programação dinâmica exata para reotimizar
+carros e segmentos quando a rota $\pi$ está fixa.
+
+\subsection{Relação com as Variações}
+
+As variações estudadas neste workspace modificam parâmetros do mesmo modelo.
+Conjuntos arbitrários de devolução alteram $R$. Disponibilidade cidade-carro
+altera $a_{ik}$. Custos assimétricos alteram $d^k_{ij}$ sem exigir
+$d^k_{ij}=d^k_{ji}$. Custos de retorno dependentes de topologia alteram
+$\rho^k_{ij}$ para refletir distância, caminho ou estrutura entre as cidades
+de retirada e devolução. Quando esses parâmetros retornam ao caso base, a
+semântica volta à variante SBPO-inspirada usada como referência local.
 
 \section{Framing Experimental e Evidência}
 
@@ -146,18 +246,104 @@ ILS com perturbação por reinserção de blocos baseada em regret.
 
 \section{Metaheurísticas e Buscas Locais}
 
-As metaheurísticas avaliadas usam a mesma função objetivo e o mesmo avaliador
-local. O ILS parte de soluções aleatórias ou gulosas, aplica busca local,
-perturba soluções e aceita melhorias segundo política configurada. O GRASP+VND
-usa construção gulosa-randomizada e descida por vizinhanças. O memético local
-mantém população, recombinação e busca local, mas não deve ser confundido com a
-implementação original indisponível do artigo SBPO 2025.
+A literatura de CaRS/TCRP combina formulações inteiras, correções de modelo e
+metaheurísticas especializadas \cite{goldbarg2012cars,goldbarg2018ip,dias2021ilsCars}.
+Neste relatório, as citações metodológicas explicam famílias de algoritmos,
+enquanto o desempenho reportado vem apenas dos protocolos locais. GRASP,
+ILS, VNS/VND e algoritmos meméticos são bem estabelecidos em otimização
+combinatória \cite{feo1995grasp,lourenco2010ils,hansen2001vns,blum2003metaheuristics,ong2010memetic},
+mas as implementações avaliadas aqui são implementações do workspace, não o
+código original do artigo SBPO 2025.
 
-As buscas locais atuam sobre rota, carros e segmentos. Em particular, o
-movimento \texttt{two\_opt\_segment\_reopt} aplica uma reversão de rota do tipo
-2-opt \cite{croes1958method} e reotimiza a sequência de carros e pontos de
-devolução via DP de rota fixa. Essa busca é positiva como movimento isolado,
-mas ainda não é promovida automaticamente para todos os algoritmos.
+\subsection{GRASP+VND}
+
+O GRASP, \emph{Greedy Randomized Adaptive Search Procedure}, alterna construção
+gulosa-randomizada e melhoria local \cite{feo1995grasp}. No CaRS local, uma
+iteração do GRASP+VND começa escolhendo aleatoriamente uma cidade de partida
+entre as cidades autorizadas para devolução. A rota é construída
+incrementalmente: a cada passo, cada cidade ainda não visitada recebe uma
+pontuação gulosa baseada no menor custo de deslocamento possível a partir da
+cidade corrente, considerando os carros disponíveis para retirada nessa cidade.
+As melhores candidatas formam uma lista restrita de candidatos (RCL), e a
+próxima cidade é sorteada dentro dessa lista. Na configuração principal
+\texttt{grasp\_rcl2\_lsp1}, a RCL tem tamanho 2.
+
+Após completar a permutação $\pi$, a atribuição de carros $\kappa$ não é feita
+por regra gulosa simples. A plataforma chama uma programação dinâmica de rota
+fixa, que encontra a melhor sequência de carros e segmentos para aquela rota,
+respeitando cidades de devolução e disponibilidade de retirada. Essa etapa é
+uma intensificação importante: ela separa a escolha da rota da reotimização
+exata dos segmentos para a rota construída.
+
+Em seguida, aplica-se uma descida por vizinhanças variáveis (VND), uma versão
+determinística da ideia de explorar vizinhanças em sequência até que uma
+melhoria seja encontrada \cite{hansen2001vns}. As vizinhanças usadas no
+controle GRASP+VND incluem troca de duas cidades, 2-opt, realocação de cidade
+e reotimização de carros para rota fixa. Quando uma vizinhança melhora a
+solução, a busca volta ao início da lista; quando nenhuma vizinhança melhora,
+a solução é localmente ótima em relação ao conjunto testado. O orçamento rígido
+do relatório conta tanto avaliações diretas da solução quanto chamadas de
+reotimização por DP.
+
+\subsection{Iterated Local Search}
+
+O ILS explora o espaço por uma sequência de ótimos locais: constrói uma solução
+inicial, aplica busca local, perturba a solução corrente, volta a aplicar busca
+local e decide se aceita o novo ótimo local \cite{lourenco2010ils}. Essa
+estrutura é adequada ao CaRS porque uma solução localmente boa pode ser
+alterada tanto na rota quanto nos segmentos de locação. Há também evidência
+direta na literatura de CaRS para heurísticas baseadas em ILS
+\cite{dias2021ilsCars}.
+
+A configuração principal deste relatório,
+\texttt{ils\_p2\_block\_default}, usa inicialização gulosa-randomizada com
+RCL 2, uma passagem de busca local por iteração, política de aceitação apenas
+por melhoria e perturbação \texttt{block\_reinsert}. A perturbação remove um
+bloco consecutivo curto de cidades da rota, reinserindo-o em uma posição
+avaliada por custo; depois, atribui carros de forma barata e deixa a busca
+local reparar e melhorar a solução. O parâmetro \texttt{p2} indica força de
+perturbação 2, isto é, duas aplicações do operador por iteração quando o
+orçamento permite. A política de aceitação por melhoria mantém a trajetória
+conservadora: a solução corrente só muda quando o ótimo local perturbado é
+estritamente melhor.
+
+Foram avaliadas ainda duas variações de ILS. A configuração
+\texttt{ils\_gvns\_route\_segment\_order} altera a ordem das vizinhanças para
+intercalar movimentos de rota e de segmentos, aproximando uma estratégia GVNS.
+A configuração \texttt{ils\_candidate\_route\_block\_regret} usa uma
+perturbação de destruição/reparo estilo ALNS leve: remove um bloco de rota e
+reinsere cidades com regra de regret. Essas variações testam mecanismos de
+diversificação sem alterar a função objetivo nem a representação da solução.
+
+\subsection{Busca Local e Reotimização de Segmentos}
+
+As buscas locais são divididas em movimentos de rota e movimentos de
+carro/segmento. Os movimentos de rota incluem \texttt{swap}, 2-opt
+\cite{croes1958method} e \texttt{relocate}. Os movimentos de segmento incluem
+troca do carro de um segmento inteiro e reotimização da sequência de carros
+para uma rota fixa. Todo candidato passa por reparo e validação antes de ser
+avaliado, de modo que devoluções fora de $R$ e retiradas indisponíveis não são
+aceitas como soluções finais.
+
+O movimento composto \texttt{two\_opt\_segment\_reopt} aplica uma reversão de
+subrota do tipo 2-opt e, em vez de preservar os carros originais, chama a DP de
+rota fixa para recalcular a melhor segmentação. Ele é mais caro que um 2-opt
+puro, mas modela uma característica central do CaRS: mudar a ordem de visita
+pode mudar completamente os melhores pontos de troca de carro. A confirmação
+isolada no relatório mostra ganho claro frente ao 2-opt de rota, embora com
+maior número médio de avaliações; por isso, o movimento é tratado como
+candidato de intensificação e não como componente universal automático.
+
+\subsection{Memético Local}
+
+O comparador memético local mantém uma população de soluções, aplica
+recombinação, reparo e busca local, seguindo a lógica geral de algoritmos
+meméticos \cite{ong2010memetic}. Ele é útil como controle porque o artigo SBPO
+2025 também usa um algoritmo memético \cite{lima2025cars}. Ainda assim, a
+implementação original do artigo não está disponível; logo, o rótulo
+\texttt{memetic\_p50\_lp1} identifica somente o comparador local com população
+50 e uma passagem de busca local, não uma réplica fonte-a-fonte do algoritmo
+publicado.
 
 \section{Variações do Problema}
 
@@ -203,6 +389,17 @@ descritivo dentro do protocolo, não como prova de dominância universal.
 \includegraphics[width=0.90\textwidth]{figures/exact_match_frequency.pdf}
 \caption{Frequência de obtenção do ótimo exato por run.}
 \end{figure}
+
+A leitura agregada favorece o ILS-bloco nos três orçamentos. O gap médio dessa
+configuração foi 5,71\% com 600 avaliações, 3,82\% com 1200 avaliações e
+2,93\% com 2400 avaliações. O GRASP+VND melhora de 15,68\% para 5,44\% quando
+o orçamento cresce, indicando benefício de orçamento adicional, mas permanece
+atrás do ILS-bloco neste conjunto de 17 instâncias. A configuração ILS-regret
+obteve a maior frequência de ótimo exato em nível de run nos três orçamentos
+testados, alcançando 182 ótimos em 510 runs no orçamento 2400, mas seu gap
+médio ficou acima do ILS-bloco. Esse contraste sugere que operadores de
+destruição/reparo podem aumentar a frequência de acertos exatos em instâncias
+favoráveis, sem necessariamente reduzir a média global.
 
 \begin{table}[ht]
 \centering
