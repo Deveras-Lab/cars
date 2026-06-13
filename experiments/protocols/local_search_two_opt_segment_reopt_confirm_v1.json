@@ -1,0 +1,91 @@
+{
+  "protocol_label": "local_search_two_opt_segment_reopt_confirm_v1",
+  "date": "2026-06-12",
+  "status": "executed",
+  "research_axis": "local_search",
+  "evidence_label": "diagnostic_evidence",
+  "work_units_kind": "solution_cost_calls",
+  "seed_base": 20260612,
+  "recommended_command": "PYTHONPATH=src python scripts/run_local_search_ablation.py --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car data/instances/noneuclidean/Bolivia10n.car data/instances/noneuclidean/AfricaSul11n.car data/instances/noneuclidean/Niger12n.car data/instances/noneuclidean/Mongolia13n.car data/instances/noneuclidean/Indonesia14n.car data/instances/noneuclidean/Etiopia10n.car data/instances/noneuclidean/Mali11n.car data/instances/noneuclidean/Chade12n.car data/instances/noneuclidean/Ira13n.car data/instances/noneuclidean/Mexico14n.car data/instances/noneuclidean/Arabia14n.car --passes 2 --max-evaluations 600 --protocol-label local_search_two_opt_segment_reopt_confirm_v1 --evidence-label diagnostic_evidence --analysis-scope local_search_two_opt_segment_reopt_confirm_v1 --budget-note hard_solution_cost_call_local_search_two_opt_segment_reopt_confirm_v1 --run 0 --seed 20260612 --config local_search_no_new_move_control --config two_opt_segment_reopt --output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv --instance-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_by_instance.csv --summary-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_summary.csv",
+  "recommended_pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv --pair two_opt_segment_reopt_vs_local_search_no_new_move_control:local_search:two_opt_segment_reopt:local_search:local_search_no_new_move_control --protocol-label local_search_two_opt_segment_reopt_confirm_v1_pairwise --evidence-label diagnostic_evidence --analysis-scope local_search_two_opt_segment_reopt_confirm_v1_pairwise --output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_runs.csv --instance-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_by_instance.csv --summary-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv",
+  "claim_boundary": "This is a deterministic 17-instance isolated local-search confirmation. It is not a promoted local-search default, not metaheuristic integration evidence, not an SBPO 2025 GLPK-environment reproduction, and not Euclidean evidence.",
+  "candidate": {
+    "candidate_id": "ls_two_opt_segment_reopt",
+    "algorithm": "local_search",
+    "config_label": "two_opt_segment_reopt",
+    "move_family": "composite_route_car_segment",
+    "move_description": "Apply each public 2-opt route reversal candidate and then reoptimize fixed-route car and rental-segment assignments before evaluation."
+  },
+  "controls": [
+    {
+      "algorithm": "local_search",
+      "config_label": "local_search_no_new_move_control",
+      "neighborhoods": [
+        "two_opt"
+      ]
+    }
+  ],
+  "validation_track": {
+    "class": "noneuclidean",
+    "exact_source": "experiments/runs/rust_exact_noneuclidean_upto14.csv",
+    "max_cities": 14,
+    "instances": 17,
+    "euclidean_rows": "excluded"
+  },
+  "execution": {
+    "runs_per_instance": 1,
+    "budgets": [
+      600
+    ],
+    "passes": 2,
+    "seed_base": 20260612,
+    "time_to_best_policy": "The deterministic local-search ablation runner does not expose time_to_best_s or evaluations_to_best; no time-to-best claim is made.",
+    "run_command": "PYTHONPATH=src python scripts/run_local_search_ablation.py --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car data/instances/noneuclidean/Bolivia10n.car data/instances/noneuclidean/AfricaSul11n.car data/instances/noneuclidean/Niger12n.car data/instances/noneuclidean/Mongolia13n.car data/instances/noneuclidean/Indonesia14n.car data/instances/noneuclidean/Etiopia10n.car data/instances/noneuclidean/Mali11n.car data/instances/noneuclidean/Chade12n.car data/instances/noneuclidean/Ira13n.car data/instances/noneuclidean/Mexico14n.car data/instances/noneuclidean/Arabia14n.car --passes 2 --max-evaluations 600 --protocol-label local_search_two_opt_segment_reopt_confirm_v1 --evidence-label diagnostic_evidence --analysis-scope local_search_two_opt_segment_reopt_confirm_v1 --budget-note hard_solution_cost_call_local_search_two_opt_segment_reopt_confirm_v1 --run 0 --seed 20260612 --config local_search_no_new_move_control --config two_opt_segment_reopt --output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv --instance-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_by_instance.csv --summary-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_summary.csv",
+    "pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv --pair two_opt_segment_reopt_vs_local_search_no_new_move_control:local_search:two_opt_segment_reopt:local_search:local_search_no_new_move_control --protocol-label local_search_two_opt_segment_reopt_confirm_v1_pairwise --evidence-label diagnostic_evidence --analysis-scope local_search_two_opt_segment_reopt_confirm_v1_pairwise --output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_runs.csv --instance-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_by_instance.csv --summary-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv"
+  },
+  "outputs": {
+    "raw_runs": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv",
+    "by_instance": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_by_instance.csv",
+    "summary": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_summary.csv",
+    "pairwise_runs": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_runs.csv",
+    "pairwise_by_instance": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv",
+    "report": "docs/reproducibility/local-search-two-opt-segment-reopt-confirmation-report.md"
+  },
+  "outputs_after_execution": {
+    "raw_runs": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv",
+    "by_instance": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_by_instance.csv",
+    "summary": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_summary.csv",
+    "pairwise_runs": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_runs.csv",
+    "pairwise_by_instance": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_by_instance.csv",
+    "pairwise_summary": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv"
+  },
+  "observed_counts": {
+    "raw_rows": 34,
+    "by_instance_rows": 34,
+    "summary_rows": 2,
+    "pairwise_run_rows": 17,
+    "pairwise_by_instance_rows": 17,
+    "pairwise_summary_rows": 1,
+    "over_budget_rows": 0,
+    "budget_exhausted_rows": 0
+  },
+  "summary": {
+    "decision": "Keep two_opt_segment_reopt as a positive isolated local-search candidate. Do not promote it into ILS, GRASP+VND, memetic search, or a default local-search bundle without separate integration evidence.",
+    "candidate_mean_gap_budget_600": 53.265317823529415,
+    "control_mean_gap_budget_600": 199.10824941176472,
+    "candidate_mean_cost_budget_600": 1202.4705882352941,
+    "control_mean_cost_budget_600": 2366.1176470588234,
+    "candidate_mean_evaluations": 133.2941176470588,
+    "control_mean_evaluations": 9.882352941176471,
+    "candidate_vs_control": "17 wins, 0 losses, 0 ties",
+    "two_sided_sign_test_p": 1.52587890625e-05
+  },
+  "forbidden_claims": [
+    "Do not claim Euclidean reproduction is complete.",
+    "Do not promote two_opt_segment_reopt as a default local-search bundle from this isolated confirmation.",
+    "Do not claim this deterministic local-search confirmation proves value inside ILS, GRASP+VND, or memetic search.",
+    "Do not claim the local memetic implementation is the original SBPO 2025 implementation.",
+    "Do not report exact gaps outside exact-known non-Euclidean rows from this protocol."
+  ]
+}

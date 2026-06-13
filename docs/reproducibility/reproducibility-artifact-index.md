@@ -134,6 +134,8 @@ Date: 2026-06-12
   `docs/reproducibility/gvns-route-segment-order-confirmation-report.md`
 - Local-search 2-opt segment-reoptimization smoke report:
   `docs/reproducibility/local-search-two-opt-segment-reopt-smoke-report.md`
+- Local-search 2-opt segment-reoptimization confirmation report:
+  `docs/reproducibility/local-search-two-opt-segment-reopt-confirmation-report.md`
 - Metaheuristic experiment gate:
   `docs/reproducibility/metaheuristic-experiment-gate.md`
 - Return-set variation smoke report:
@@ -356,6 +358,8 @@ Date: 2026-06-12
   `experiments/protocols/local_search_move_ablation_gate_v1.json`
 - Local-search segment-split smoke protocol:
   `experiments/protocols/local_search_segment_split_smoke_v1.json`
+- Local-search 2-opt segment-reoptimization confirmation protocol:
+  `experiments/protocols/local_search_two_opt_segment_reopt_confirm_v1.json`
 - Problem-variation formalization gate protocol:
   `experiments/protocols/problem_variation_formalization_gate_v1.json`
 - Literature-to-experiment traceability protocol:
@@ -734,6 +738,15 @@ Local-search move ablation next outputs:
 - `experiments/runs/local_search_move_ablation_next_pairwise_runs.csv`
 - `experiments/runs/local_search_move_ablation_next_pairwise_by_instance.csv`
 - `experiments/runs/local_search_move_ablation_next_pairwise_summary.csv`
+
+Local-search 2-opt segment-reoptimization confirmation outputs:
+
+- `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv`
+- `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_by_instance.csv`
+- `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_summary.csv`
+- `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_runs.csv`
+- `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_by_instance.csv`
+- `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv`
 
 ILS adaptive ALNS outputs:
 

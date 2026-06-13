@@ -314,6 +314,14 @@ is obtained:
   far from exact on `Colombia11n` and `Angola12n`. Confirm on a broader
   non-Euclidean exact-known set before integration into ILS, GRASP+VND, or
   memetic search.
+- Treat `local_search_two_opt_segment_reopt_confirm_v1` as the broader
+  isolated confirmation for `two_opt_segment_reopt`, still not as metaheuristic
+  integration evidence. On 17 exact-known non-Euclidean instances at budget
+  600, the candidate beat route-only 2-opt on all 17 paired rows and reduced
+  mean exact gap from 199.108249% to 53.265318%, with zero over-budget rows.
+  It still uses substantially more evaluations than route-only 2-opt and does
+  not prove value inside ILS, GRASP+VND, memetic search, or variation-specific
+  heuristics.
 - Treat the research-platform readiness audit as the current boundary for what
   is ready, diagnostic, and still missing across metaheuristics, local search,
   variants, and experiment hygiene.
@@ -625,6 +633,12 @@ Completed scaffold:
     `topology_return_cost` rows now expose explicit `over_budget` flags, and
     the first two also expose `max_evaluations` in raw and aggregate outputs.
     This is an experiment-infrastructure change, not a new benchmark result.
+73. Confirmed the isolated `two_opt_segment_reopt` local-search move on 17
+    exact-known non-Euclidean instances at budget 600. The confirmation has 34
+    raw rows, 17 paired rows, zero over-budget rows, and is documented in
+    `docs/reproducibility/local-search-two-opt-segment-reopt-confirmation-report.md`
+    with protocol metadata in
+    `experiments/protocols/local_search_two_opt_segment_reopt_confirm_v1.json`.
 
 Next small target:
 
@@ -656,6 +670,10 @@ Next small target:
    heuristic-only expansion.
 7. Keep the local memetic baseline labeled as a local implementation, not the
    unavailable original SBPO 2025 memetic implementation.
+8. Do not promote `two_opt_segment_reopt` directly into default local search or
+   a metaheuristic. Its isolated 17-instance confirmation is positive against
+   route-only 2-opt, but the next step must be a gated integration experiment
+   that keeps a no-new-move control in the same run set.
 
 ## Priority 1 - Adaptive ALNS Reward Tuning
 
