@@ -651,6 +651,12 @@ Completed scaffold:
     `scenario_label` breakdowns plus cost, gap, time, evaluation, frequency,
     work-unit, evidence, and analysis-scope fields; frequency values are
     bounded in `[0, 1]` when present.
+76. Added `scripts/analyze_instance_class_behavior.py` and the first generated
+    class-behavior table for
+    `local_search_two_opt_segment_reopt_confirm_v1`. The analyzer keeps
+    scenario fallback explicit, refuses mixed budget/signature/work-unit groups,
+    and writes the validator-recognized schema without changing the scientific
+    status of the underlying diagnostic local-search confirmation.
 
 Next small target:
 

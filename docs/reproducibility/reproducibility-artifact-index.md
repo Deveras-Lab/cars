@@ -461,6 +461,8 @@ Date: 2026-06-12
   `scripts/analyze_equal_budget_replication.py`
 - Generic pairwise config analyzer:
   `scripts/analyze_config_pairwise.py`
+- Instance-class behavior analyzer:
+  `scripts/analyze_instance_class_behavior.py`
 - Return-set statistical analyzer:
   `scripts/analyze_return_set_statistics.py`
 - Return-set variation smoke runner:
@@ -512,6 +514,8 @@ Date: 2026-06-12
   `tests/test_city_car_availability_smoke.py`
 - Generic config pairwise analyzer tests:
   `tests/test_config_pairwise_analysis.py`
+- Instance-class behavior analyzer tests:
+  `tests/test_instance_class_behavior_analysis.py`
 - Equal-budget pairwise analyzer tests:
   `tests/test_equal_budget_pairwise_analysis.py`
 - Evaluation-budget instrumentation tests:
@@ -747,6 +751,7 @@ Local-search 2-opt segment-reoptimization confirmation outputs:
 - `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_runs.csv`
 - `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_by_instance.csv`
 - `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv`
+- `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_instance_class_behavior.csv`
 
 ILS adaptive ALNS outputs:
 

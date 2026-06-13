@@ -77,6 +77,15 @@ PYTHONPATH=src python scripts/analyze_config_pairwise.py \
   --summary-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv
 ```
 
+Instance-class behavior:
+
+```bash
+PYTHONPATH=src python scripts/analyze_instance_class_behavior.py \
+  --input experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv \
+  --output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_instance_class_behavior.csv \
+  --protocol-label local_search_two_opt_segment_reopt_confirm_v1_class_behavior
+```
+
 ## Outputs
 
 - `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv`
@@ -85,6 +94,7 @@ PYTHONPATH=src python scripts/analyze_config_pairwise.py \
 - `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_runs.csv`
 - `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_by_instance.csv`
 - `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv`
+- `experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_instance_class_behavior.csv`
 
 Observed rows:
 
@@ -93,7 +103,8 @@ Observed rows:
 - summary rows: 2;
 - pairwise run rows: 17;
 - pairwise by-instance rows: 17;
-- pairwise summary rows: 1.
+- pairwise summary rows: 1;
+- instance-class behavior rows: 32.
 
 All raw rows have status `ok`. No `over_budget` or `budget_exhausted` row was
 reported. The largest observed evaluation count was 457 under the hard cap of
@@ -108,7 +119,9 @@ Metric-family coverage:
   `local_search_two_opt_segment_reopt_confirm_v1_summary.csv`;
 - controlled pairwise rows:
   `local_search_two_opt_segment_reopt_confirm_v1_pairwise_*.csv`;
-- instance-class behavior: all rows are `noneuclidean`;
+- instance-class behavior:
+  `local_search_two_opt_segment_reopt_confirm_v1_instance_class_behavior.csv`;
+  all rows are `noneuclidean`, with exact city-count and car-count bands;
 - exact gaps: computed only from
   `experiments/runs/rust_exact_noneuclidean_upto14.csv`;
 - time-to-best: not exposed by this deterministic runner, so no time-to-best or

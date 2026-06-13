@@ -8,6 +8,7 @@
   "seed_base": 20260612,
   "recommended_command": "PYTHONPATH=src python scripts/run_local_search_ablation.py --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car data/instances/noneuclidean/Bolivia10n.car data/instances/noneuclidean/AfricaSul11n.car data/instances/noneuclidean/Niger12n.car data/instances/noneuclidean/Mongolia13n.car data/instances/noneuclidean/Indonesia14n.car data/instances/noneuclidean/Etiopia10n.car data/instances/noneuclidean/Mali11n.car data/instances/noneuclidean/Chade12n.car data/instances/noneuclidean/Ira13n.car data/instances/noneuclidean/Mexico14n.car data/instances/noneuclidean/Arabia14n.car --passes 2 --max-evaluations 600 --protocol-label local_search_two_opt_segment_reopt_confirm_v1 --evidence-label diagnostic_evidence --analysis-scope local_search_two_opt_segment_reopt_confirm_v1 --budget-note hard_solution_cost_call_local_search_two_opt_segment_reopt_confirm_v1 --run 0 --seed 20260612 --config local_search_no_new_move_control --config two_opt_segment_reopt --output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv --instance-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_by_instance.csv --summary-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_summary.csv",
   "recommended_pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv --pair two_opt_segment_reopt_vs_local_search_no_new_move_control:local_search:two_opt_segment_reopt:local_search:local_search_no_new_move_control --protocol-label local_search_two_opt_segment_reopt_confirm_v1_pairwise --evidence-label diagnostic_evidence --analysis-scope local_search_two_opt_segment_reopt_confirm_v1_pairwise --output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_runs.csv --instance-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_by_instance.csv --summary-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv",
+  "recommended_instance_class_behavior_command": "PYTHONPATH=src python scripts/analyze_instance_class_behavior.py --input experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv --output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_instance_class_behavior.csv --protocol-label local_search_two_opt_segment_reopt_confirm_v1_class_behavior",
   "claim_boundary": "This is a deterministic 17-instance isolated local-search confirmation. It is not a promoted local-search default, not metaheuristic integration evidence, not an SBPO 2025 GLPK-environment reproduction, and not Euclidean evidence.",
   "candidate": {
     "candidate_id": "ls_two_opt_segment_reopt",
@@ -41,7 +42,8 @@
     "seed_base": 20260612,
     "time_to_best_policy": "The deterministic local-search ablation runner does not expose time_to_best_s or evaluations_to_best; no time-to-best claim is made.",
     "run_command": "PYTHONPATH=src python scripts/run_local_search_ablation.py --instances data/instances/noneuclidean/Mauritania10n.car data/instances/noneuclidean/Colombia11n.car data/instances/noneuclidean/Angola12n.car data/instances/noneuclidean/Peru13n.car data/instances/noneuclidean/Libia14n.car data/instances/noneuclidean/BrasilRJ14n.car data/instances/noneuclidean/Bolivia10n.car data/instances/noneuclidean/AfricaSul11n.car data/instances/noneuclidean/Niger12n.car data/instances/noneuclidean/Mongolia13n.car data/instances/noneuclidean/Indonesia14n.car data/instances/noneuclidean/Etiopia10n.car data/instances/noneuclidean/Mali11n.car data/instances/noneuclidean/Chade12n.car data/instances/noneuclidean/Ira13n.car data/instances/noneuclidean/Mexico14n.car data/instances/noneuclidean/Arabia14n.car --passes 2 --max-evaluations 600 --protocol-label local_search_two_opt_segment_reopt_confirm_v1 --evidence-label diagnostic_evidence --analysis-scope local_search_two_opt_segment_reopt_confirm_v1 --budget-note hard_solution_cost_call_local_search_two_opt_segment_reopt_confirm_v1 --run 0 --seed 20260612 --config local_search_no_new_move_control --config two_opt_segment_reopt --output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv --instance-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_by_instance.csv --summary-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_summary.csv",
-    "pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv --pair two_opt_segment_reopt_vs_local_search_no_new_move_control:local_search:two_opt_segment_reopt:local_search:local_search_no_new_move_control --protocol-label local_search_two_opt_segment_reopt_confirm_v1_pairwise --evidence-label diagnostic_evidence --analysis-scope local_search_two_opt_segment_reopt_confirm_v1_pairwise --output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_runs.csv --instance-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_by_instance.csv --summary-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv"
+    "pairwise_command": "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv --pair two_opt_segment_reopt_vs_local_search_no_new_move_control:local_search:two_opt_segment_reopt:local_search:local_search_no_new_move_control --protocol-label local_search_two_opt_segment_reopt_confirm_v1_pairwise --evidence-label diagnostic_evidence --analysis-scope local_search_two_opt_segment_reopt_confirm_v1_pairwise --output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_runs.csv --instance-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_by_instance.csv --summary-output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv",
+    "instance_class_behavior_command": "PYTHONPATH=src python scripts/analyze_instance_class_behavior.py --input experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv --output experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_instance_class_behavior.csv --protocol-label local_search_two_opt_segment_reopt_confirm_v1_class_behavior"
   },
   "outputs": {
     "raw_runs": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_runs.csv",
@@ -50,6 +52,7 @@
     "pairwise_runs": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_runs.csv",
     "pairwise_by_instance": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_by_instance.csv",
     "pairwise_summary": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv",
+    "instance_class_behavior": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_instance_class_behavior.csv",
     "report": "docs/reproducibility/local-search-two-opt-segment-reopt-confirmation-report.md"
   },
   "outputs_after_execution": {
@@ -58,7 +61,8 @@
     "summary": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_summary.csv",
     "pairwise_runs": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_runs.csv",
     "pairwise_by_instance": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_by_instance.csv",
-    "pairwise_summary": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv"
+    "pairwise_summary": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_pairwise_summary.csv",
+    "instance_class_behavior": "experiments/runs/local_search_two_opt_segment_reopt_confirm_v1_instance_class_behavior.csv"
   },
   "observed_counts": {
     "raw_rows": 34,
@@ -67,6 +71,7 @@
     "pairwise_run_rows": 17,
     "pairwise_by_instance_rows": 17,
     "pairwise_summary_rows": 1,
+    "instance_class_behavior_rows": 32,
     "over_budget_rows": 0,
     "budget_exhausted_rows": 0
   },
