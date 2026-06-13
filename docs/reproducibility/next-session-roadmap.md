@@ -639,6 +639,12 @@ Completed scaffold:
     `docs/reproducibility/local-search-two-opt-segment-reopt-confirmation-report.md`
     with protocol metadata in
     `experiments/protocols/local_search_two_opt_segment_reopt_confirm_v1.json`.
+74. Tightened the reproducibility hygiene validator so generic hard-budget raw
+    CSVs must expose `elapsed_s`, `max_evaluations`, and explicit
+    `over_budget` columns. Existing recognized hard-budget raw CSVs that were
+    missing `over_budget` were backfilled mechanically from
+    `evaluations > max_evaluations`; no objective, gap, seed, timing, or status
+    values were reinterpreted.
 
 Next small target:
 

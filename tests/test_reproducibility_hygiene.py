@@ -82,6 +82,65 @@ def _availability_raw_csv(overrides: dict[str, str] | None = None) -> str:
     return ",".join(columns) + "\n" + ",".join(row[column] for column in columns) + "\n"
 
 
+def _hard_budget_raw_csv(
+    overrides: dict[str, str] | None = None,
+    *,
+    omit: set[str] | None = None,
+) -> str:
+    columns = [
+        "protocol_label",
+        "algorithm",
+        "config_label",
+        "name",
+        "class",
+        "path",
+        "cities",
+        "cars",
+        "run",
+        "seed",
+        "best_cost",
+        "exact_cost",
+        "gap_to_exact_percent",
+        "elapsed_s",
+        "evaluations",
+        "max_evaluations",
+        "budget_exhausted",
+        "over_budget",
+        "work_units_kind",
+        "evidence_label",
+        "analysis_scope",
+        "status",
+    ]
+    row = {
+        "protocol_label": "hard_budget_contract_unit",
+        "algorithm": "ils",
+        "config_label": "ils_p2_block_default",
+        "name": "Mauritania10n",
+        "class": "noneuclidean",
+        "path": "data/instances/noneuclidean/Mauritania10n.car",
+        "cities": "10",
+        "cars": "2",
+        "run": "0",
+        "seed": "20260612",
+        "best_cost": "612",
+        "exact_cost": "612",
+        "gap_to_exact_percent": "0.0",
+        "elapsed_s": "0.1",
+        "evaluations": "600",
+        "max_evaluations": "600",
+        "budget_exhausted": "true",
+        "over_budget": "false",
+        "work_units_kind": "solution_cost_calls",
+        "evidence_label": "new_heuristic_result",
+        "analysis_scope": "test_scope",
+        "status": "ok",
+    }
+    row.update(overrides or {})
+    omitted = omit or set()
+    kept_columns = [column for column in columns if column not in omitted]
+    return ",".join(kept_columns) + "\n" + ",".join(row[column] for column in kept_columns) + "\n"
+
+
 def _generic_pairwise_summary_csv(overrides: dict[str, str] | None = None) -> str:
     columns = [
         "first_algorithm",
@@ -2263,6 +2322,29 @@ class ReproducibilityHygieneTests(unittest.TestCase):
             issues = hygiene.validate_result_csv_file(csv_path, Path(directory))
 
         self.assertEqual(issues, [])
+
+    def test_csv_schema_accepts_modern_hard_budget_raw(self) -> None:
+        with TemporaryDirectory() as directory:
+            csv_path = Path(directory) / "hard_budget.csv"
+            csv_path.write_text(_hard_budget_raw_csv(), encoding="utf-8")
+
+            issues = hygiene.validate_result_csv_file(csv_path, Path(directory))
+
+        self.assertEqual(issues, [])
+
+    def test_csv_schema_rejects_hard_budget_raw_missing_budget_audit_columns(self) -> None:
+        with TemporaryDirectory() as directory:
+            csv_path = Path(directory) / "hard_budget.csv"
+            csv_path.write_text(
+                _hard_budget_raw_csv(omit={"max_evaluations", "over_budget"}),
+                encoding="utf-8",
+            )
+
+            issues = hygiene.validate_result_csv_file(csv_path, Path(directory))
+
+        self.assertTrue(any("missing required columns" in issue.message for issue in issues))
+        self.assertTrue(any("max_evaluations" in issue.message for issue in issues))
+        self.assertTrue(any("over_budget" in issue.message for issue in issues))
 
     def test_csv_schema_rejects_missing_required_columns(self) -> None:
         with TemporaryDirectory() as directory:

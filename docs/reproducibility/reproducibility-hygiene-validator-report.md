@@ -114,6 +114,9 @@ For recognized CSVs, the opt-in check also validates lightweight value domains:
   `literature_source_rows` for literature-extraction planning protocols, or
   `research_hypothesis_rows` for hypothesis-registry planning protocols;
 - nonblank `budget_exhausted` and `over_budget` values must be boolean-like.
+- hard-budget raw CSVs must expose `elapsed_s`, `max_evaluations`, and
+  explicit `over_budget` columns so the minimum experiment metrics contract can
+  audit configured and consumed evaluation budgets.
 
 The same opt-in CSV path now also validates conservative numeric consistency:
 
