@@ -15,7 +15,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from graph_optimization.grasp_vnd import GRASPVNDConfig, run_grasp_vnd  # noqa: E402
-from graph_optimization.grasp_vnd_experiment import exact_noneuclidean_instance_paths  # noqa: E402
 from graph_optimization.ils import (  # noqa: E402
     ILSConfig,
     ils_acceptance_for_mode,
@@ -95,6 +94,12 @@ def main() -> int:
     parser.add_argument("--budget", action="append", type=int, default=[])
     parser.add_argument("--seed-base", type=int, default=20260612)
     parser.add_argument("--max-cities", type=int, default=14)
+    parser.add_argument(
+        "--instance-class",
+        choices=("noneuclidean", "euclidean"),
+        default="noneuclidean",
+        help="Instance class to infer from --exact-source when --instances is omitted.",
+    )
     parser.add_argument("--grasp-config", action="append", default=[])
     parser.add_argument("--ils-config", action="append", default=[])
     parser.add_argument("--memetic-config", action="append", default=[])
@@ -153,10 +158,11 @@ def main() -> int:
     ils_specs = [_parse_ils_config(text) for text in args.ils_config]
     _validate_unique_labels([spec.label for spec in grasp_specs + ils_specs + memetic_specs])
 
-    instance_paths = args.instances or exact_noneuclidean_instance_paths(
+    instance_paths = args.instances or _exact_instance_paths(
         ROOT,
         exact_source=args.exact_source,
         max_cities=args.max_cities,
+        instance_class=args.instance_class,
     )
     exact_costs = _read_exact_costs(ROOT / args.exact_source)
 
@@ -664,6 +670,27 @@ def _format_float_counts(counts: tuple[tuple[str, float], ...]) -> str:
 def _validate_unique_labels(labels: list[str]) -> None:
     if len(set(labels)) != len(labels):
         raise ValueError("algorithm config labels must be unique")
+
+
+def _exact_instance_paths(
+    root: Path,
+    *,
+    exact_source: str,
+    max_cities: int,
+    instance_class: str,
+) -> list[str]:
+    paths: list[str] = []
+    with (root / exact_source).open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            if row.get("class") != instance_class:
+                continue
+            if int(row["cities"]) > max_cities:
+                continue
+            relative_path = f"data/instances/{instance_class}/{row['name']}.car"
+            if not (root / relative_path).exists():
+                raise FileNotFoundError(relative_path)
+            paths.append(relative_path)
+    return paths
 
 
 def _seed(seed_base: int, budget_index: int, instance_index: int, run: int) -> int:

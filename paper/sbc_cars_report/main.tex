@@ -43,17 +43,18 @@ Problema do Caixeiro Alugador}
 \begin{resumo}
 Este relatório apresenta uma plataforma experimental local para a variante do
 Problema do Caixeiro Alugador (CaRS) estudada no artigo SBPO 2025 de
-Lima et al. A contribuição não é uma reprodução completa do ambiente original,
-mas um benchmark original inspirado naquele trabalho, com parser, avaliador,
-solucionador exato por programação dinâmica para instâncias pequenas,
-metaheurísticas, buscas locais, variações do problema e protocolos de
-reprodutibilidade. A trilha principal de validação utiliza instâncias não
-Euclidianas de matriz explícita com referência exata local. Os resultados
-Euclidianos permanecem diagnósticos devido à semântica ainda não resolvida da
-geração/conversão \texttt{EUC\_2D}/\texttt{VECTOR}. A suíte pesada deste
-relatório compara controles heurísticos sob orçamento rígido de chamadas de
-avaliação e consolida evidências sobre metaheurísticas, buscas locais e
-variações do CaRS.
+Lima et al. A contribuição é um benchmark original inspirado naquele trabalho,
+com parser, avaliador, solucionadores exatos por programação dinâmica para
+instâncias pequenas, metaheurísticas, buscas locais, variações do problema e
+protocolos de reprodutibilidade. A trilha não Euclidiana usa matrizes
+explícitas e referência exata local; a trilha Euclidiana é tratada como
+benchmark local válido sob a semântica \texttt{EUC\_2D}/\texttt{VECTOR}
+implementada neste workspace, sem reivindicar equivalência ao ambiente GLPK
+original. A suíte pesada compara GRASP+VND, ILS, variantes ILS/GVNS e um
+comparador memético sob orçamento rígido de chamadas de avaliação. Os
+resultados consolidam evidências sobre novas metaheurísticas, buscas locais e
+variações do CaRS, mantendo separadas reprodução, validação local e nova
+contribuição heurística.
 \end{resumo}
 
 \noindent\textbf{PALAVRAS CHAVE.} Problema do Caixeiro Alugador,
@@ -66,16 +67,18 @@ Transportes.
 \begin{abstract}
 This technical report presents a local experimental platform for the Traveling
 Car Renter Problem variant studied in the SBPO 2025 paper by Lima et al. The
-contribution is not a full reproduction of the original computational
-environment, but an original benchmark inspired by that work, including a
-parser, evaluator, exact dynamic-programming solver for small instances,
+contribution is an original benchmark inspired by that work, including a
+parser, evaluator, exact dynamic-programming solvers for small instances,
 metaheuristics, local searches, problem variations, and reproducibility
-protocols. The primary validation track uses explicit-matrix non-Euclidean
-instances with local exact references. Euclidean results remain diagnostic
-because the original \texttt{EUC\_2D}/\texttt{VECTOR} generation semantics are
-unresolved. The heavy benchmark suite compares heuristic controls under a hard
-objective-evaluation budget and consolidates evidence on metaheuristics, local
-searches, and CaRS variations.
+protocols. The non-Euclidean track uses explicit matrices and local exact
+references; the Euclidean track is treated as a valid local benchmark under the
+\texttt{EUC\_2D}/\texttt{VECTOR} semantics implemented in this workspace,
+without claiming equivalence to the original GLPK environment. The heavy
+benchmark suite compares GRASP+VND, ILS, ILS/GVNS variants, and a memetic
+comparator under a hard objective-evaluation budget. The results consolidate
+evidence on new metaheuristics, local searches, and CaRS variations while
+keeping reproduction, local validation, and new heuristic contribution
+separate.
 \end{abstract}
 
 \noindent\textbf{KEYWORDS.} Traveling Car Renter Problem, Metaheuristics,
@@ -101,12 +104,14 @@ desenvolver outras metaheurísticas, investigar outras buscas locais e criar
 algoritmos para outras variações do CaRS.
 
 Este relatório consolida uma resposta experimental a essas três direções. A
-ênfase é metodológica e reprodutível: todos os resultados novos são tratados
-como evidência de um benchmark local inspirado no SBPO 2025. O ambiente
-original de GLPK, os scripts de pré-processamento e a semântica original das
-instâncias Euclidianas não estão disponíveis. Portanto, a conclusão principal
-não é de reprodução integral, mas de construção de uma plataforma rastreável
-para novos estudos sobre a variante e seus desdobramentos.
+ênfase é metodológica e reprodutível: todos os resultados novos são evidência
+de um benchmark local inspirado no SBPO 2025. O ambiente original de GLPK e os
+scripts de pré-processamento do artigo não estão disponíveis; por isso, a
+equivalência com os números publicados é tratada como questão histórica
+separada. A contribuição aqui é outra: definir uma semântica operacional
+auditável para a variante, gerar referências exatas locais quando viável,
+avaliar novas heurísticas sob orçamento comum e documentar extensões do
+problema em um formato que possa ser rerodado.
 
 \section{Trabalhos Relacionados}
 
@@ -152,6 +157,16 @@ segmento de locação. O segmento começa na cidade em que o carro é retirado e
 termina na cidade em que ele é devolvido. A devolução é permitida somente em
 um subconjunto de cidades autorizado.
 
+Uma maneira simples de ler a variante é separar a pergunta em três camadas. A
+primeira é a camada de rota: em que ordem as cidades serão visitadas? A
+segunda é a camada de locação: em cada aresta da rota, qual carro será usado?
+A terceira é a camada de encerramento de contratos: sempre que o carro muda,
+em qual cidade o contrato anterior termina e qual taxa de retorno deve ser
+cobrada? Essas camadas são acopladas. Uma troca aparentemente pequena na rota
+pode tornar atraente outro ponto de devolução; uma troca de carro pode exigir
+que a cidade intermediária pertença ao conjunto $R$; e um segmento longo pode
+ser barato em deslocamento, mas caro em retorno.
+
 Essa interpretação segue a semântica local usada pelo avaliador e pelos
 experimentos deste workspace. Ela é inspirada no artigo SBPO 2025
 \cite{lima2025cars}, mas não deve ser lida como transcrição literal do modelo
@@ -174,6 +189,33 @@ $R=\{i\in V: i\ \textrm{\'e \'{i}mpar}\}$, seguindo a convenção 1-based das
 instâncias locais. Nas variações, essa disponibilidade é representada por um
 parâmetro binário $a_{ik}$, igual a 1 se o carro $k$ pode ser retirado na
 cidade $i$.
+
+Nas instâncias de matriz explícita, os valores $d^k_{ij}$ e $\rho^k_{ij}$ são
+lidos diretamente do arquivo. Nas instâncias Euclidianas deste benchmark
+local, a distância geométrica entre cidades $i$ e $j$ é calculada por
+\begin{equation}
+\Delta_{ij} =
+\left\lfloor
+\sqrt{(x_i-x_j)^2+(y_i-y_j)^2}+0.5
+\right\rfloor.
+\end{equation}
+Com os vetores locais de custo associados à cidade e ao carro, o custo de
+percorrer uma aresta e a taxa de retorno são instanciados como
+\begin{align}
+d^k_{ij} &=
+\begin{cases}
+0, & i=j,\\
+\left\lfloor \dfrac{2v^k_i+3v^k_j}{3} \right\rfloor + \Delta_{ij}, & i\neq j,
+\end{cases}\\
+\rho^k_{ij} &=
+\begin{cases}
+0, & i=j,\\
+\left\lfloor \dfrac{2r^k_i+3r^k_j}{3} \right\rfloor, & i\neq j.
+\end{cases}
+\end{align}
+Essas fórmulas definem a semântica Euclidiana válida para este relatório. Elas
+não são usadas para declarar equivalência ao GLPK original; são usadas para
+criar uma base Euclidiana auditável e consistente com o parser local.
 
 Assume-se que cada cidade deve ser visitada exatamente uma vez, que todo trecho
 do ciclo usa exatamente um carro, que o mesmo tipo de carro pode ser alugado
@@ -198,6 +240,16 @@ cidade de retirada, $q_s$ é a cidade de devolução, $c_s$ é o carro usado e
 $E_s$ é o conjunto de posições de arestas pertencentes ao segmento. A palavra
 ``maximal'' é importante: se o carro muda na cidade $q_s$, então o segmento
 anterior termina em $q_s$ e o próximo segmento começa em $q_s$.
+
+Por exemplo, considere a rota cíclica
+$\pi=(1,4,2,5,3)$ e o vetor de carros
+$\kappa=(A,A,B,B,A)$. As arestas $(1,4)$ e $(4,2)$ formam um segmento com o
+carro $A$, retirado na cidade 1 e devolvido na cidade 2. As arestas $(2,5)$ e
+$(5,3)$ formam um segmento com o carro $B$, retirado na cidade 2 e devolvido
+na cidade 3. A última aresta $(3,1)$ inicia novo segmento com o carro $A$,
+retirado em 3 e devolvido em 1. O fato de o carro $A$ aparecer em dois
+segmentos não significa continuidade física do mesmo contrato; significa que o
+mesmo tipo de carro foi alugado novamente.
 
 \subsection{Modelo Matemático Semântico}
 
@@ -247,6 +299,14 @@ $j$. A implementação local evita essa ambiguidade usando a representação
 $(\pi,\kappa)$ no avaliador e uma programação dinâmica exata para reotimizar
 carros e segmentos quando a rota $\pi$ está fixa.
 
+O avaliador local implementa diretamente essa semântica: percorre o ciclo,
+identifica fronteiras de troca de carro, verifica se cada fronteira de troca
+ocorre em cidade de $R$, checa disponibilidade de retirada no início de cada
+segmento, acumula custos de percurso por aresta e cobra uma taxa de retorno
+por segmento encerrado. Essa escolha torna o custo de uma solução uma função
+determinística e auditável da representação $(\pi,\kappa)$, o que é essencial
+para comparar heurísticas sob orçamento de chamadas ao avaliador.
+
 \subsection{Relação com as Variações}
 
 As variações estudadas neste workspace modificam parâmetros do mesmo modelo.
@@ -260,35 +320,81 @@ semântica volta à variante SBPO-inspirada usada como referência local.
 \section{Framing Experimental e Evidência}
 
 O workspace é tratado como benchmark original inspirado pelo artigo SBPO 2025.
-A trilha não Euclidiana de matriz explícita é a principal âncora de validação,
-pois evita a incerteza da geração Euclidiana. A trilha Euclidiana permanece
-diagnóstica até que exista evidência primária sobre a fórmula original
-\texttt{EUC\_2D}/\texttt{VECTOR}, arquivos GLPK originais ou confirmação dos
-autores.
+Há três tipos de afirmação no relatório. Afirmações de reprodução comparam a
+semântica local a valores extraídos do artigo. Afirmações de validação local
+declaram que, dentro da semântica implementada, o avaliador e o DP exato
+produzem referências consistentes. Afirmações de contribuição heurística
+comparam novos algoritmos contra essas referências ou contra o melhor baseline
+observado. Essa separação é deliberada: ela permite usar a base Euclidiana
+como benchmark válido deste trabalho sem transformar diferenças frente ao
+artigo em erro automático.
 
-As referências exatas locais vêm de uma implementação Rust por programação
-dinâmica em subconjuntos pequenos. A suíte pesada deste relatório usa 17
-instâncias não Euclidianas até 14 cidades com custo exato conhecido. As
-comparações heurísticas são feitas sob orçamento rígido em
+A trilha não Euclidiana usa matrizes explícitas e, por isso, é a ponte mais
+direta com a interpretação do artigo. A trilha Euclidiana usa as fórmulas
+\texttt{EUC\_2D}/\texttt{VECTOR} especificadas na Seção 3 e deve ser lida como
+base local própria. Nas 17 instâncias pequenas com referência exata local, o
+DP Rust encontra 11 custos iguais e 6 menores que o mínimo GLPK reportado na
+trilha não Euclidiana; na trilha Euclidiana, encontra 17 custos abaixo do
+mínimo GLPK reportado. A conclusão adequada é que os CSVs locais formam uma
+referência exata para o benchmark deste relatório, não que o ambiente original
+tenha sido reproduzido integralmente.
+
+\begin{table}[ht]
+\centering
+\caption{Comparação das referências exatas locais com os valores GLPK
+extraídos do artigo. Diferenças negativas indicam custo local menor.}
+\resizebox{\textwidth}{!}{\input{tables/exact_reference_summary.tex}}
+\end{table}
+
+As comparações heurísticas são feitas sob orçamento rígido em
 \texttt{solution\_cost\_calls}, evitando comparar algoritmos apenas por número
-de iterações internas.
+de iterações internas. Essa unidade de trabalho aproxima melhor o esforço
+real, porque GRASP, ILS e o memético consomem avaliações em momentos
+diferentes: construção, reparo, busca local, DP de rota fixa, perturbação e
+seleção populacional.
 
-\begin{pseudocodebox}{Pseudocódigo 1 -- DP exato para instâncias pequenas}
-\item Para cada cidade inicial $r\in R$ e cada carro $k\in K$, inicialize o
-estado $(\{r\},r,k,r)$ com custo zero; o último componente guarda a cidade de
-retirada do segmento corrente.
-\item Para cada estado $(M,i,k,p)$, escolha uma cidade $j\notin M$ e avalie
-continuar com o mesmo carro, adicionando $d^k_{ij}$ ao custo.
-\item Se $i\in R$, avalie também fechar o segmento atual em $i$, pagar
-$\rho^k_{p i}$ quando $p\neq i$, retirar um novo carro $h\in K$ em $i$ e
-seguir para $j$ com custo adicional $d^h_{ij}$.
-\item Atualize o melhor custo de cada estado sucessor e preserve ponteiros de
-reconstrução quando o novo custo for menor.
-\item Quando todas as cidades estiverem visitadas, feche o ciclo voltando a
-$r$ e cobre a taxa de retorno do segmento final somente se a retirada e a
-devolução forem distintas.
+\begin{pseudocodebox}{Pseudocódigo 1 -- Avaliador semântico de uma solução}
+\item \texttt{repair\_solution(instance, solution)} corrige duplicatas de
+rota, carros fora do intervalo, mudanças em cidade não autorizada e retiradas
+indisponíveis quando o reparo é possível sem alterar a semântica da instância.
+\item \texttt{validate\_solution(instance, solution)} rejeita solução cujo
+\texttt{tour} não é permutação de $V$, cujo vetor \texttt{cars} não tem
+tamanho $n$, ou cujo início de segmento viola disponibilidade cidade-carro.
+\item Inicialize \texttt{total = 0} e percorra as posições
+$t=1,\ldots,n$, somando \texttt{instance.travel(car[t], pi[t], pi[t+1])}.
+\item Construa \texttt{rental\_segments(solution)} agrupando execuções
+cíclicas maximais de um mesmo carro e registrando
+\texttt{pickup\_city}, \texttt{dropoff\_city}, \texttt{car} e
+\texttt{edge\_count}.
+\item Para cada segmento, se \texttt{pickup\_city != dropoff\_city}, exija
+\texttt{instance.can\_return(dropoff\_city)} e some
+\texttt{instance.return\_cost(car, pickup\_city, dropoff\_city)}.
+\item Retorne \texttt{total} como custo objetivo; cada chamada desse
+procedimento conta uma unidade de \texttt{solution\_cost\_calls} nos
+experimentos de orçamento rígido.
+\end{pseudocodebox}
+
+\begin{pseudocodebox}{Pseudocódigo 2 -- DP exato local para instâncias pequenas}
+\item Para cada cidade inicial $r\in R$ e carro inicial $k\in K$ com
+\texttt{can\_pickup(k,r)}, crie o estado
+\texttt{(mask=\{r\}, last=r, car=k, pickup=r)} com custo zero.
+\item Remova estados cujo custo parcial já é maior ou igual ao melhor custo
+global conhecido; essa poda é segura porque todos os custos adicionados são
+não negativos nas instâncias locais.
+\item Para cada cidade $j$ ainda não visitada, gere a transição de
+continuidade: manter \texttt{car=k}, somar \texttt{travel(k,last,j)} e
+atualizar \texttt{(mask+j, j, k, pickup)}.
+\item Se \texttt{can\_return(last)}, gere transições de troca para cada
+\texttt{h != k} com \texttt{can\_pickup(h,last)}: feche o segmento em
+\texttt{last}, some \texttt{return\_cost(k,pickup,last)} quando
+\texttt{pickup != last}, depois some \texttt{travel(h,last,j)}.
+\item Guarde predecessores apenas quando o custo sucessor melhora o melhor
+valor do estado; limite de estados e tempo são registrados no CSV exato.
+\item Em estados com todas as cidades visitadas, feche o ciclo voltando a
+\texttt{r}, some \texttt{travel(k,last,r)} e a taxa final
+\texttt{return\_cost(k,pickup,r)} quando \texttt{pickup != r}.
 \item Retorne o menor custo entre todos os inícios, carros e estados finais,
-junto com a rota e a sequência de carros reconstruídas.
+junto com contagem de estados, tempo e status da execução.
 \end{pseudocodebox}
 
 \begin{table}[ht]
@@ -313,21 +419,29 @@ mantido como controle histórico local, e \texttt{memetic\_p50\_lp1} é usado
 como comparador memético local. O relatório também inclui variantes ILS/GVNS e
 ILS com perturbação por reinserção de blocos baseada em regret.
 
-\begin{pseudocodebox}{Pseudocódigo 2 -- DP de rota fixa para segmentos}
-\item Receba uma rota cíclica fixa $\pi$ e mantenha a ordem das cidades
-inalterada durante todo o procedimento.
-\item Para cada rotação de $\pi$ iniciada em uma cidade de $R$, crie estados
-que guardam posição na rota, carro corrente e cidade de retirada do segmento.
-\item Avalie a solução de segmento único para cada carro disponível, tratando
-a locação como fechada no próprio início quando o ciclo inteiro usa o mesmo
-carro.
-\item Para soluções com múltiplos segmentos, avance posição a posição:
-continue com o mesmo carro ou, se a cidade corrente pertence a $R$, feche o
-segmento, pague a taxa de retorno e abra um novo segmento com outro carro.
-\item Escolha a melhor rotação e reconstrua o vetor $\kappa$ de carros para
-as arestas da rota original.
-\item Entregue ao algoritmo externo uma solução viável $(\pi,\kappa)$ com
-carros e pontos de troca otimizados para a rota fixa.
+\begin{pseudocodebox}{Pseudocódigo 3 -- \texttt{optimize\_cars\_for\_tour}}
+\item Valide que \texttt{tour} contém exatamente as $n$ cidades. Se
+\texttt{max\_objective\_evaluations < 1}, interrompa com erro de configuração.
+\item Liste as rotações cujo primeiro vértice pertence a $R$; cada rotação é
+um ciclo equivalente, mas facilita representar o fechamento do último
+segmento.
+\item Para cada rotação e cada carro inicial disponível, avalie primeiro a
+solução de segmento único \texttt{cars=(k,...,k)} e contabilize uma avaliação
+objetiva.
+\item Para soluções multissegmento, calcule prefixos de custo de viagem por
+carro. Um segmento entre posições \texttt{start} e \texttt{end} custa o
+prefixo de viagem mais \texttt{return\_cost(car,pickup,dropoff)} quando
+\texttt{pickup != dropoff}.
+\item Mantenha estados \texttt{dp[(position,last\_car)]}. Para cada fim de
+segmento válido, abra novo segmento com \texttt{car != last\_car}; no estado
+terminal, evite fechar o ciclo com o mesmo carro inicial quando isso duplicaria
+a representação de segmento único.
+\item Reconstrua os segmentos a partir de \texttt{pred}, preencha o vetor
+\texttt{cars} por posição de aresta e valide a solução com
+\texttt{validate\_solution}.
+\item Retorne a melhor solução entre rotações, custo, cidade inicial, número
+de segmentos, estados visitados, avaliações objetivas e indicador de orçamento
+exaurido.
 \end{pseudocodebox}
 
 \section{Metaheurísticas e Buscas Locais}
@@ -371,21 +485,50 @@ a solução é localmente ótima em relação ao conjunto testado. O orçamento 
 do relatório conta tanto avaliações diretas da solução quanto chamadas de
 reotimização por DP.
 
-\begin{pseudocodebox}{Pseudocódigo 3 -- GRASP+VND}
-\item Para cada iteração permitida pelo orçamento, sorteie uma cidade inicial
-em $R$ e inicie uma rota parcial com essa cidade.
-\item Enquanto existirem cidades não visitadas, calcule uma pontuação gulosa
-para cada candidata com base no menor custo de saída viável a partir da cidade
-corrente.
-\item Forme a RCL com as melhores candidatas e sorteie a próxima cidade dentro
-dessa lista restrita.
-\item Ao completar a rota, chame a DP de rota fixa para obter a melhor
-atribuição de carros e segmentos para a permutação construída.
-\item Aplique VND com vizinhanças de \texttt{swap}, 2-opt,
-\texttt{relocate} e reotimização de rota fixa; ao encontrar melhoria, reinicie
-a lista de vizinhanças.
-\item Atualize a melhor solução global quando a solução localmente melhorada
-tiver menor custo e interrompa quando o orçamento de avaliações for consumido.
+\begin{pseudocodebox}{Pseudocódigo 4 -- Construção \texttt{greedy\_randomized\_solution}}
+\item Receba \texttt{instance}, gerador \texttt{rng}, tamanho de RCL e perfil
+de construção: \texttt{edge}, \texttt{pickup\_lookahead} ou
+\texttt{segment\_boundary}.
+\item Sorteie \texttt{start} em
+\texttt{[city for city in V if instance.can\_return(city)]}; inicialize
+\texttt{tour=[start]} e \texttt{remaining=V-\{start\}}.
+\item Enquanto \texttt{remaining} não for vazio, tome
+\texttt{current=tour[-1]} e calcule
+\texttt{\_construction\_score(...)} para cada cidade candidata, usando a
+cidade atual, a candidata, alvos de antecipação e o perfil escolhido.
+\item No perfil \texttt{edge}, a pontuação é o menor custo de saída
+\texttt{travel(car,current,city)} entre carros disponíveis em
+\texttt{current}; no perfil \texttt{pickup\_lookahead}, soma-se uma melhor
+saída futura; no perfil \texttt{segment\_boundary}, avalia-se também a
+possibilidade de fechar segmento em \texttt{city}.
+\item Ordene candidatos por \texttt{(score, city)}, mantenha os
+\texttt{rcl\_size} melhores e sorteie a próxima cidade dentro dessa RCL.
+\item Após completar a rota, chame
+\texttt{optimize\_cars\_for\_tour(...)} com a rota construída e o orçamento
+restante para obter a sequência de carros e segmentos de menor custo.
+\end{pseudocodebox}
+
+\begin{pseudocodebox}{Pseudocódigo 5 -- \texttt{run\_grasp\_vnd}}
+\item Configure \texttt{GRASPVNDConfig}: número máximo de iterações,
+\texttt{rcl\_size}, perfil de construção, vizinhanças VND e
+\texttt{max\_evaluations}.
+\item Inicialize \texttt{best\_solution=None}, \texttt{best\_cost=inf},
+contadores de avaliações, avaliações de construção, avaliações de busca local,
+melhorias e atualizações de melhor solução.
+\item Para cada iteração, se \texttt{evaluations >= max\_evaluations}, marque
+\texttt{budget\_exhausted} e pare.
+\item Execute a construção gulosa-randomizada com DP de rota fixa, usando como
+limite o orçamento restante. Atualize \texttt{best} imediatamente se a solução
+construída já melhorar o melhor custo.
+\item Se ainda houver orçamento, chame \texttt{run\_vnd} sobre a solução
+construída. A ordem de vizinhanças pode ser fixa, aleatória, adaptativa por
+última melhoria ou ranqueada por pontuação decaída.
+\item Some as avaliações consumidas por construção e VND. Se a solução
+retornada pelo VND melhora \texttt{best\_cost}, armazene solução, custo,
+tempo até o melhor e incremente \texttt{best\_updates}.
+\item Retorne solução, custo, tempo total, \texttt{best\_elapsed\_s},
+\texttt{iterations\_completed}, contadores de avaliações e estado final da
+ordem VND.
 \end{pseudocodebox}
 
 \subsection{Iterated Local Search}
@@ -418,20 +561,54 @@ perturbação de destruição/reparo estilo ALNS leve: remove um bloco de rota e
 reinsere cidades com regra de regret. Essas variações testam mecanismos de
 diversificação sem alterar a função objetivo nem a representação da solução.
 
-\begin{pseudocodebox}{Pseudocódigo 4 -- ILS e variações configuráveis}
-\item Construa uma solução inicial por rota aleatória ou gulosa-randomizada e
-repare a sequência de carros para obter uma solução viável.
-\item Aplique busca local first-improvement com a ordem de vizinhanças
-definida pela configuração, obtendo o primeiro ótimo local da trajetória.
-\item Repita enquanto houver orçamento: perturbe a solução corrente com
-\texttt{block\_reinsert}, reinserção por regret ou outro operador configurado.
-\item Repare a solução perturbada e aplique novamente a busca local até que
-nenhuma vizinhança ativa produza melhoria.
-\item Aceite o novo ótimo local segundo a política configurada: melhoria
-estrita, não piora, limiar, aceitação probabilística ou aceitação sempre.
-\item Registre a melhor solução global encontrada; nas variantes GVNS/ALNS
-leve, altere apenas a ordem das vizinhanças ou o operador de perturbação,
-mantendo o mesmo avaliador e a mesma função objetivo.
+\begin{pseudocodebox}{Pseudocódigo 6 -- \texttt{run\_ils}}
+\item Normalize a configuração: \texttt{initialization},
+\texttt{acceptance}, \texttt{perturbation\_profile}, vizinhanças locais,
+força de perturbação e \texttt{max\_evaluations}.
+\item Construa \texttt{start\_result}. Se a inicialização é
+\texttt{greedy}, use construção gulosa-randomizada com DP de rota fixa; se é
+\texttt{random}, gere rota aleatória reparada.
+\item Com o orçamento restante, execute \texttt{run\_local\_search} e defina
+\texttt{current}, \texttt{current\_cost}, \texttt{best} e
+\texttt{best\_cost}. Registre \texttt{construction\_evaluations}.
+\item Para cada iteração, se o orçamento acabou, interrompa. Caso contrário,
+chame \texttt{\_perturb\_solution\_result} sobre \texttt{current}, registrando
+em \texttt{perturbation\_trace} os operadores aplicados.
+\item Aplique busca local ao perturbado com o orçamento restante. O resultado é
+um novo ótimo local candidato \texttt{candidate\_solution,
+candidate\_cost}.
+\item Decida aceitação por \texttt{\_accept\_candidate}: melhoria estrita,
+não piora, limiar, annealing ou aceitação sempre. Se aceito, atualize a
+solução corrente; se o custo piorou, incremente
+\texttt{worsening\_acceptances}.
+\item Atualize \texttt{best} mesmo quando o candidato não é aceito como
+solução corrente. Atualize pesos ALNS adaptativos quando o perfil usa pesos,
+registrando recompensas, penalidades e operadores que produziram melhor global.
+\item Retorne solução, custo, custo inicial, avaliações, melhorias locais,
+movimentos aceitos, atualizações de melhor, contadores de perturbação e
+\texttt{budget\_exhausted}.
+\end{pseudocodebox}
+
+\begin{pseudocodebox}{Pseudocódigo 7 -- Perturbações ILS avaliadas}
+\item \texttt{block\_reinsert}: escolha um bloco consecutivo curto da rota,
+com tamanho limitado pela força de perturbação e pelo tamanho da instância.
+\item Remova o bloco, avalie posições de reinserção por delta de custo de rota
+ou por melhor vizinhança aproximada, reinsira em uma das melhores posições e
+atribua carros baratos às arestas afetadas.
+\item Repare a solução para eliminar mudanças de carro em cidades fora de $R$,
+corrigir disponibilidade de retirada e rotacionar a rota quando um segmento
+único precisa começar em cidade autorizada.
+\item \texttt{alns\_route\_block\_regret}: remova um bloco de rota, reconstrua
+a sequência inserindo cidades por regra de regret entre as duas melhores
+posições candidatas e use aleatorização controlada para desempatar.
+\item Em ambos os perfis, retorne a solução perturbada, custo opcional quando
+o operador precisou avaliar, número de avaliações consumidas e indicador de
+orçamento.
+\item As configurações \texttt{ils\_p2\_block\_default},
+\texttt{ils\_gvns\_route\_segment\_order} e
+\texttt{ils\_candidate\_route\_block\_regret} diferem nesses perfis e/ou na
+ordem de vizinhanças, mas compartilham avaliador, reparo e política de
+aceitação por melhoria.
 \end{pseudocodebox}
 
 \subsection{Busca Local e Reotimização de Segmentos}
@@ -453,20 +630,30 @@ isolada no relatório mostra ganho claro frente ao 2-opt de rota, embora com
 maior número médio de avaliações; por isso, o movimento é tratado como
 candidato de intensificação e não como componente universal automático.
 
-\begin{pseudocodebox}{Pseudocódigo 5 -- Busca local/VND first-improvement}
-\item Receba uma solução viável, uma lista ordenada de vizinhanças e um
-orçamento de avaliações.
-\item Para a primeira vizinhança ativa, gere candidatos por movimentos de
-rota, movimentos de carro/segmento ou movimentos compostos.
-\item Para cada candidato, execute reparo de viabilidade e descarte soluções
-que violem devolução em $R$ ou disponibilidade de retirada.
-\item Avalie o custo do candidato; se houver melhoria estrita, aceite o
-candidato e volte para a primeira vizinhança da lista.
-\item No movimento \texttt{two\_opt\_segment\_reopt}, aplique 2-opt na rota e
-chame a DP de rota fixa antes da avaliação final.
-\item Encerre quando todas as vizinhanças forem examinadas sem melhoria ou
-quando o orçamento for atingido; quando usado como VND, uma melhoria reinicia
-a sequência de vizinhanças.
+\begin{pseudocodebox}{Pseudocódigo 8 -- \texttt{run\_local\_search} e VND}
+\item Receba solução, \texttt{LocalSearchConfig(neighborhoods, passes,
+max\_evaluations)} e execute \texttt{repair\_solution}. Avalie a solução
+inicial; essa é a primeira chamada objetiva.
+\item Para cada passagem, gere candidatos em \texttt{\_iter\_neighbors}.
+\texttt{segment\_reassign} troca o carro de um segmento; \texttt{swap},
+\texttt{two\_opt} e \texttt{relocate} mudam a rota; \texttt{edge\_reassign}
+altera uma aresta; \texttt{fixed\_route\_reopt} chama o DP de rota fixa.
+\item Para \texttt{two\_opt\_segment\_reopt}, gere a reversão 2-opt e chame
+\texttt{optimize\_cars\_for\_solution}; as avaliações consumidas pela DP são
+somadas antes da avaliação final do candidato.
+\item Repare cada candidato. Se \texttt{validate\_solution} ainda retornar
+erros, descarte-o sem aceitá-lo como solução final.
+\item Se ainda há orçamento, avalie o custo. Em first-improvement, aceite o
+primeiro candidato com custo estritamente menor que \texttt{best\_cost},
+incremente \texttt{improvements} e reinicie a próxima passagem a partir da
+solução aceita.
+\item Encerre quando uma passagem completa não produz melhoria ou quando o
+orçamento termina. Retorne custo inicial, custo final, avaliações e indicador
+de exaustão.
+\item No VND, chame \texttt{run\_local\_search} uma vizinhança por vez. Se uma
+vizinhança melhora a solução, volte ao índice zero; se não melhora, avance
+para a próxima. Modos adaptativos podem reordenar a lista conforme a vizinhança
+que acabou de melhorar ou conforme pontuações acumuladas.
 \end{pseudocodebox}
 
 \subsection{Memético Local}
@@ -480,19 +667,29 @@ implementação original do artigo não está disponível; logo, o rótulo
 50 e uma passagem de busca local, não uma réplica fonte-a-fonte do algoritmo
 publicado.
 
-\begin{pseudocodebox}{Pseudocódigo 6 -- Comparador memético local}
-\item Gere uma população inicial com soluções parcialmente gulosas e
-parcialmente aleatórias, reparando cada indivíduo antes da avaliação.
-\item Aplique busca local a cada indivíduo conforme o limite de passagens da
-configuração e ordene a população por custo.
-\item Preserve uma fração elite e selecione pais por torneio ou por combinação
-entre população e elite.
-\item Recombine as rotas e vetores de carros, repare inviabilidades de rota,
-devolução e retirada, e aplique busca local ao descendente.
-\item Insira descendentes e elites em uma população candidata e mantenha os
-melhores ou vencedores de torneio até restaurar o tamanho populacional.
-\item Atualize a melhor solução global e pare quando o orçamento de chamadas
-ao avaliador for atingido.
+\begin{pseudocodebox}{Pseudocódigo 9 -- \texttt{run\_memetic}}
+\item Configure \texttt{MemeticConfig}: tamanho de população, taxa de
+recombinação, taxa elite, iterações, passagens de busca local e
+\texttt{max\_evaluations}.
+\item Defina a função interna \texttt{evaluate(solution)}. Ela incrementa
+\texttt{evaluations}, chama \texttt{solution\_cost}, atualiza
+\texttt{best\_solution} e lança \texttt{\_EvaluationBudgetExhausted} se o
+orçamento já foi consumido.
+\item Gere população inicial: a primeira metade por \texttt{\_greedy\_solution}
+e a segunda por \texttt{\_random\_solution}. Cada indivíduo é reparado e
+melhorado por \texttt{\_local\_search}.
+\item Ordene a população por \texttt{evaluate}. Calcule
+\texttt{elite\_size} como fração da população e
+\texttt{offspring\_count} como fração de recombinação, ambos com mínimo 1.
+\item A cada iteração, selecione \texttt{parent\_a} da população e
+\texttt{parent\_b} da elite, aplique \texttt{\_crossover}, repare o filho e
+execute busca local nele.
+\item Forme \texttt{population + offspring}; aplique
+\texttt{\_binary\_tournament\_next} para retornar ao tamanho populacional e
+ordene novamente por custo.
+\item Pare quando o orçamento ou o limite de iterações for atingido. Retorne
+melhor solução, custo, avaliações, iterações completadas e indicador de
+orçamento.
 \end{pseudocodebox}
 
 \section{Variações do Problema}
@@ -504,7 +701,7 @@ Essas variações mantêm compatibilidade com o caso base quando seus parâmetro
 retornam à semântica SBPO-inspirada. Resultados de variações são evidência de
 novos objetivos ou novas restrições, não reprodução do artigo original.
 
-\begin{pseudocodebox}{Pseudocódigo 7 -- Protocolo algorítmico para variações}
+\begin{pseudocodebox}{Pseudocódigo 10 -- Protocolo algorítmico para variações}
 \item Escolha a variação e materialize seus parâmetros: conjunto $R$,
 disponibilidade $a_{ik}$, custos assimétricos $d^k_{ij}$ ou retornos
 $\rho^k_{ij}$ dependentes de topologia.
@@ -522,17 +719,32 @@ misturá-lo com reprodução da variante base.
 
 \section{Metodologia Experimental}
 
-A suíte pesada do relatório usa 30 sementes por instância, configuração e
-orçamento. Os orçamentos são 600, 1200 e 2400 chamadas de avaliação. As
-instâncias são as 17 não Euclidianas com referência exata local até 14 cidades.
-As métricas reportadas incluem melhor custo, gap médio e mediano ao exato,
-pior gap, frequência de ótimo exato, avaliações médias, exaustão de orçamento,
-comparações pareadas e sinal estatístico por teste exato de sinais.
+A suíte principal do relatório usa 30 sementes por instância, configuração e
+orçamento. Os orçamentos são 600, 1200 e 2400 chamadas de avaliação. Há duas
+trilhas com referência exata local: 17 instâncias não Euclidianas de matriz
+explícita até 14 cidades e 17 instâncias Euclidianas até 14 cidades sob a
+semântica \texttt{EUC\_2D}/\texttt{VECTOR} definida neste trabalho. Para
+observar comportamento em instâncias um pouco maiores, executa-se ainda uma
+extensão Euclidiana com 13 instâncias de 15 a 17 cidades e 10 sementes por
+combinação; nessa extensão não se reporta gap exato, apenas custo, tempo,
+avaliações e frequência de melhor observado.
+
+As métricas reportadas incluem custo médio, gap médio e mediano ao exato
+quando disponível, pior gap, número de instâncias em que alguma run alcançou o
+exato, frequência de ótimo exato em nível de run, avaliações médias, exaustão
+de orçamento, comparações pareadas e sinal estatístico por teste exato de
+sinais. Cada CSV registra \texttt{protocol\_label}, \texttt{evidence\_label},
+\texttt{analysis\_scope}, assinatura de parâmetros, semente, status e unidade
+de trabalho.
 
 Os testes pareados comparam algoritmos sob mesma instância, orçamento, run e
 semente. Diferenças negativas de gap favorecem o primeiro algoritmo na tabela.
 Como há múltiplas comparações, os valores de $p$ são interpretados como apoio
-descritivo dentro do protocolo, não como prova de dominância universal.
+descritivo dentro do protocolo, não como prova de dominância universal. Nas
+tabelas pareadas, ``Prim.'' e ``Seg.'' indicam quantas runs favorecem,
+respectivamente, o primeiro e o segundo algoritmo da comparação; ``Delta gap''
+é a diferença média \emph{primeiro menos segundo}. Valores negativos favorecem
+o primeiro algoritmo.
 
 \section{Resultados e Discussões}
 
@@ -582,8 +794,75 @@ favoráveis, sem necessariamente reduzir a média global.
 Os resultados devem ser lidos de forma escopada. Se uma configuração apresenta
 gap médio menor em determinado orçamento, essa evidência vale para as 17
 instâncias não Euclidianas exatas, sementes fixas e unidade de trabalho
-adotada. Ela não implica dominância em instâncias Euclidianas, variações com
+adotada. Ela não implica dominância automática em outras classes, variações com
 outro objetivo ou ambientes de execução diferentes.
+
+\subsection{Metaheurísticas na Trilha Euclidiana Local}
+
+\begin{table}[ht]
+\centering
+\caption{Resumo da suíte pesada na trilha Euclidiana local
+\texttt{EUC\_2D}/\texttt{VECTOR}.}
+\resizebox{\textwidth}{!}{\input{tables/euclidean_hard_budget_summary.tex}}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/euclidean_mean_gap_by_budget.pdf}
+\caption{Gap médio ao exato local na trilha Euclidiana por orçamento e
+configuração.}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/euclidean_exact_match_frequency.pdf}
+\caption{Frequência de obtenção do ótimo exato local na trilha Euclidiana.}
+\end{figure}
+
+Na trilha Euclidiana local, o comportamento muda de forma relevante. Com 600
+avaliações, a melhor média é do ILS-regret, com gap médio de 7,03\%, seguido
+pelo ILS-bloco com 8,30\%. Com 1200 avaliações, o ILS-bloco passa a liderar em
+gap médio, com 4,75\%. Com 2400 avaliações, o ILS-bloco mantém a menor média,
+3,72\%, enquanto o GRASP+VND fica muito próximo, com 3,99\%, e apresenta a
+maior frequência de ótimos exatos em nível de run, 165 em 510. Esse padrão
+sugere que, na semântica Euclidiana local, construção diversificada seguida de
+DP de rota fixa torna-se bastante competitiva quando o orçamento cresce.
+
+\begin{table}[ht]
+\centering
+\caption{Comparações pareadas na trilha Euclidiana local.}
+\resizebox{\textwidth}{!}{\input{tables/euclidean_hard_budget_pairwise.tex}}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/euclidean_pairwise_delta_gap.pdf}
+\caption{Diferença média de gap em comparações pareadas na trilha Euclidiana.}
+\end{figure}
+
+As comparações pareadas refinam a leitura. Em 600 avaliações, ILS-regret vence
+ILS-bloco em 291 runs contra 175 e reduz o gap médio em 1,27 ponto percentual.
+Em 1200 avaliações, a diferença entre ILS-regret e ILS-bloco deixa de ter
+direção clara no teste de sinais; em 2400 avaliações, ILS-bloco volta a ser
+mais forte que ILS-regret. A comparação entre GRASP+VND e ILS-bloco também
+muda com orçamento: GRASP é pior em média com 600 avaliações, aproxima-se em
+1200 e fica estatisticamente próximo em 2400, embora o delta médio ainda
+favoreça levemente o ILS-bloco.
+
+\begin{table}[ht]
+\centering
+\caption{Extensão Euclidiana de 15 a 17 cidades, sem referência exata local.}
+\resizebox{\textwidth}{!}{\input{tables/euclidean_medium_observed.tex}}
+\end{table}
+
+Na extensão Euclidiana de 15 a 17 cidades, os custos médios não são gaps, pois
+não há referência exata local nessa suíte. Mesmo assim, o ranking observado é
+informativo. O ILS-regret obtém o menor custo médio nos três orçamentos
+(975,55; 944,15; 941,20) e é o melhor observado em 12/13, 12/13 e 11/13
+instâncias, respectivamente. O ILS-bloco melhora de forma monotônica com o
+orçamento e fica como segundo controle mais consistente. O memético local
+permanece atrás dos métodos ILS e GRASP sob os orçamentos rígidos usados neste
+relatório.
 
 \subsection{Busca Local Isolada}
 
@@ -626,27 +905,32 @@ cenários com métricas e rótulos de evidência separados.
 \section{Ameaças à Validade}
 
 As principais ameaças são: ausência do modelo GLPK original; ausência do
-ambiente solver original; semântica Euclidiana não resolvida; uso de
-implementações locais de heurísticas, inclusive memético; cenários de algumas
-variações construídos para estresse ou diagnóstico; e limitação das referências
-exatas a instâncias pequenas. Resultados com \texttt{--skip-exact} não devem
-ser usados para gaps exatos. Testes smoke não devem ser tratados como validação
-estatística ampla.
+ambiente solver original; uso de implementações locais de heurísticas,
+inclusive o comparador memético; possíveis diferenças entre a semântica
+Euclidiana local e a semântica histórica do artigo; cenários de algumas
+variações construídos para estresse; e limitação das referências exatas a
+instâncias pequenas. A trilha Euclidiana deste relatório é válida como
+benchmark local sob as fórmulas documentadas, mas não deve ser usada para
+afirmar equivalência ao gerador ou ao GLPK do artigo original. Resultados com
+\texttt{--skip-exact} ou sem custo exato local não devem ser usados para gaps
+exatos. Testes smoke não devem ser tratados como validação estatística ampla.
 
 \section{Considerações Finais}
 
 O projeto endereça substancialmente as três frentes de trabalhos futuros
 indicadas no artigo SBPO 2025: outras metaheurísticas, outras buscas locais e
-algoritmos para variações do CaRS. Essa contribuição, contudo, é melhor
-descrita como uma plataforma experimental original, protocolada e rastreável,
-não como encerramento da agenda nem como reprodução integral do estudo
-original.
+algoritmos para variações do CaRS. A contribuição não encerra a agenda, mas
+entrega uma plataforma experimental original, protocolada e rastreável. Em
+particular, há agora uma comparação de GRASP+VND, ILS, variantes ILS/GVNS e
+memético local sob orçamento comum; há uma biblioteca de movimentos locais com
+reotimização de segmentos; e há experimentos para variações de devolução,
+disponibilidade, assimetria e retorno dependente de topologia.
 
 Trabalhos futuros imediatos incluem expandir o conjunto de instâncias com
 referências exatas, integrar movimentos locais positivos em metaheurísticas sob
 ablação, investigar seleção adaptativa por classe de instância, obter evidência
-primária sobre a semântica Euclidiana original e aprofundar análises
-estatísticas pareadas em variações com maior número de cenários.
+primária sobre a semântica histórica Euclidiana do artigo original e aprofundar
+análises estatísticas pareadas em variações com maior número de cenários.
 
 \bibliographystyle{sbc}
 \bibliography{references}

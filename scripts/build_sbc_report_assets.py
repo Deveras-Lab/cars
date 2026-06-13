@@ -31,6 +31,13 @@ class Paths:
     hard_summary: Path
     hard_by_instance: Path
     hard_pairwise_summary: Path
+    euclidean_hard_summary: Path
+    euclidean_hard_by_instance: Path
+    euclidean_hard_pairwise_summary: Path
+    euclidean_medium_summary: Path
+    euclidean_medium_by_instance: Path
+    exact_noneuclidean: Path
+    exact_euclidean: Path
     local_summary: Path
     class_behavior: Path
     return_set_stats: Path
@@ -50,6 +57,34 @@ def main() -> int:
     parser.add_argument(
         "--hard-pairwise-summary",
         default="experiments/runs/sbc_report_v1_hard_budget_pairwise_summary.csv",
+    )
+    parser.add_argument(
+        "--euclidean-hard-summary",
+        default="experiments/runs/sbc_report_v2_euclidean_hard_budget_summary.csv",
+    )
+    parser.add_argument(
+        "--euclidean-hard-by-instance",
+        default="experiments/runs/sbc_report_v2_euclidean_hard_budget_by_instance.csv",
+    )
+    parser.add_argument(
+        "--euclidean-hard-pairwise-summary",
+        default="experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_summary.csv",
+    )
+    parser.add_argument(
+        "--euclidean-medium-summary",
+        default="experiments/runs/sbc_report_v2_euclidean_medium_heuristic_summary.csv",
+    )
+    parser.add_argument(
+        "--euclidean-medium-by-instance",
+        default="experiments/runs/sbc_report_v2_euclidean_medium_heuristic_by_instance.csv",
+    )
+    parser.add_argument(
+        "--exact-noneuclidean",
+        default="experiments/runs/rust_exact_noneuclidean_upto14.csv",
+    )
+    parser.add_argument(
+        "--exact-euclidean",
+        default="experiments/runs/rust_exact_euclidean_upto14.csv",
     )
     parser.add_argument(
         "--local-summary",
@@ -85,6 +120,13 @@ def main() -> int:
         hard_summary=_resolve(args.hard_summary),
         hard_by_instance=_resolve(args.hard_by_instance),
         hard_pairwise_summary=_resolve(args.hard_pairwise_summary),
+        euclidean_hard_summary=_resolve(args.euclidean_hard_summary),
+        euclidean_hard_by_instance=_resolve(args.euclidean_hard_by_instance),
+        euclidean_hard_pairwise_summary=_resolve(args.euclidean_hard_pairwise_summary),
+        euclidean_medium_summary=_resolve(args.euclidean_medium_summary),
+        euclidean_medium_by_instance=_resolve(args.euclidean_medium_by_instance),
+        exact_noneuclidean=_resolve(args.exact_noneuclidean),
+        exact_euclidean=_resolve(args.exact_euclidean),
         local_summary=_resolve(args.local_summary),
         class_behavior=_resolve(args.class_behavior),
         return_set_stats=_resolve(args.return_set_stats),
@@ -100,45 +142,84 @@ def main() -> int:
     hard_summary = _read_required(paths.hard_summary)
     hard_by_instance = _read_required(paths.hard_by_instance)
     hard_pairwise = _read_optional(paths.hard_pairwise_summary)
+    euclidean_hard_summary = _read_optional(paths.euclidean_hard_summary)
+    euclidean_hard_by_instance = _read_optional(paths.euclidean_hard_by_instance)
+    euclidean_hard_pairwise = _read_optional(paths.euclidean_hard_pairwise_summary)
+    euclidean_medium_summary = _read_optional(paths.euclidean_medium_summary)
+    euclidean_medium_by_instance = _read_optional(paths.euclidean_medium_by_instance)
     local_summary = _read_optional(paths.local_summary)
     class_behavior = _read_optional(paths.class_behavior)
 
-    _validate_heavy_benchmark(hard_summary, hard_by_instance)
+    _validate_heavy_benchmark(hard_summary, hard_by_instance, expected_instances=17, expected_runs=30)
+    if euclidean_hard_summary and euclidean_hard_by_instance:
+        _validate_heavy_benchmark(
+            euclidean_hard_summary,
+            euclidean_hard_by_instance,
+            expected_instances=17,
+            expected_runs=30,
+        )
     _write_heavy_summary_table(hard_summary)
     _write_heavy_pairwise_table(hard_pairwise)
+    if euclidean_hard_summary:
+        _write_heavy_summary_table(
+            euclidean_hard_summary,
+            TABLE_DIR / "euclidean_hard_budget_summary.tex",
+        )
+    else:
+        _write_table(TABLE_DIR / "euclidean_hard_budget_summary.tex", ["Aviso"], [["Suite Euclidiana exata nao executada"]])
+    if euclidean_hard_pairwise:
+        _write_heavy_pairwise_table(
+            euclidean_hard_pairwise,
+            TABLE_DIR / "euclidean_hard_budget_pairwise.tex",
+        )
+    else:
+        _write_table(TABLE_DIR / "euclidean_hard_budget_pairwise.tex", ["Aviso"], [["Pairwise Euclidiano nao gerado"]])
+    _write_exact_reference_table(paths)
+    _write_euclidean_medium_table(euclidean_medium_summary, euclidean_medium_by_instance)
     _write_local_search_table(local_summary)
     _write_class_behavior_table(class_behavior)
     _write_variant_table(paths)
     _write_protocol_table()
     _write_figures(hard_summary, hard_pairwise)
+    if euclidean_hard_summary:
+        _write_figures(euclidean_hard_summary, euclidean_hard_pairwise, prefix="euclidean_")
     _write_build_metadata(paths)
     print(f"wrote report assets under {_display(REPORT_DIR)}")
     return 0
 
 
-def _validate_heavy_benchmark(summary: list[dict[str, str]], by_instance: list[dict[str, str]]) -> None:
+def _validate_heavy_benchmark(
+    summary: list[dict[str, str]],
+    by_instance: list[dict[str, str]],
+    *,
+    expected_instances: int,
+    expected_runs: int,
+) -> None:
     budgets = {int(row["max_evaluations"]) for row in summary}
     if budgets != {600, 1200, 2400}:
         raise ValueError(f"unexpected hard-budget set: {sorted(budgets)}")
     for row in summary:
         if row["work_units_kind"] != "solution_cost_calls":
             raise ValueError("hard-budget summary uses unexpected work_units_kind")
-        if int(row["instances"]) != 17:
-            raise ValueError("hard-budget summary must contain 17 instances per config")
-        if int(row["runs_per_instance"]) != 30:
-            raise ValueError("hard-budget summary must contain 30 runs per instance")
+        if int(row["instances"]) != expected_instances:
+            raise ValueError(f"hard-budget summary must contain {expected_instances} instances per config")
+        if int(row["runs_per_instance"]) != expected_runs:
+            raise ValueError(f"hard-budget summary must contain {expected_runs} runs per instance")
         if int(row["over_budget_runs"]) != 0:
             raise ValueError("hard-budget summary contains over-budget runs")
         if row["mean_run_gap_to_exact_percent"] == "":
             raise ValueError("hard-budget summary has blank exact gaps")
     for row in by_instance:
-        if int(row["runs"]) != 30:
-            raise ValueError("per-instance hard-budget rows must contain 30 runs")
+        if int(row["runs"]) != expected_runs:
+            raise ValueError(f"per-instance hard-budget rows must contain {expected_runs} runs")
         if row["exact_cost"] == "":
             raise ValueError("per-instance hard-budget row has blank exact_cost")
 
 
-def _write_heavy_summary_table(rows: list[dict[str, str]]) -> None:
+def _write_heavy_summary_table(
+    rows: list[dict[str, str]],
+    output: Path = TABLE_DIR / "hard_budget_summary.tex",
+) -> None:
     ordered = sorted(rows, key=lambda row: (int(row["max_evaluations"]), _config_order(row["config_label"])))
     body = []
     for row in ordered:
@@ -157,15 +238,18 @@ def _write_heavy_summary_table(rows: list[dict[str, str]]) -> None:
             ]
         )
     _write_table(
-        TABLE_DIR / "hard_budget_summary.tex",
+        output,
         ["Orc.", "Config.", "Gap med.", "Gap mediana", "Pior gap", "Inst. exatas", "Runs exatas", "Aval.", "Exaust."],
         body,
     )
 
 
-def _write_heavy_pairwise_table(rows: list[dict[str, str]]) -> None:
+def _write_heavy_pairwise_table(
+    rows: list[dict[str, str]],
+    output: Path = TABLE_DIR / "hard_budget_pairwise.tex",
+) -> None:
     if not rows:
-        _write_table(TABLE_DIR / "hard_budget_pairwise.tex", ["Aviso"], [["Pairwise nao gerado"]])
+        _write_table(output, ["Aviso"], [["Pairwise nao gerado"]])
         return
     body = []
     for row in sorted(rows, key=lambda item: (int(item["max_evaluations"]), item["pair_label"])):
@@ -182,8 +266,80 @@ def _write_heavy_pairwise_table(rows: list[dict[str, str]]) -> None:
             ]
         )
     _write_table(
-        TABLE_DIR / "hard_budget_pairwise.tex",
+        output,
         ["Orc.", "Comparacao", "Prim.", "Seg.", "Emp.", "Delta gap", "p"],
+        body,
+    )
+
+
+def _write_exact_reference_table(paths: Paths) -> None:
+    rows = []
+    for label, path in (
+        ("Nao Euclidiana", paths.exact_noneuclidean),
+        ("Euclidiana", paths.exact_euclidean),
+    ):
+        exact_rows = _read_optional(path)
+        if not exact_rows:
+            rows.append([label, "0", "--", "--", "--", "--", "--"])
+            continue
+        diffs = [
+            float(row["cost"]) - float(row["paper_glpk_min"])
+            for row in exact_rows
+            if row.get("status") == "ok"
+        ]
+        rel_diffs = [
+            100.0 * (float(row["cost"]) - float(row["paper_glpk_min"])) / float(row["paper_glpk_min"])
+            for row in exact_rows
+            if row.get("status") == "ok" and float(row["paper_glpk_min"]) != 0
+        ]
+        rows.append(
+            [
+                label,
+                str(len(diffs)),
+                str(sum(1 for value in diffs if value == 0)),
+                str(sum(1 for value in diffs if value < 0)),
+                _fmt(sum(diffs) / len(diffs) if diffs else ""),
+                _fmt(sum(rel_diffs) / len(rel_diffs) if rel_diffs else ""),
+                _fmt(sum(float(row["elapsed_s"]) for row in exact_rows) / len(exact_rows), digits=3),
+            ]
+        )
+    _write_table(
+        TABLE_DIR / "exact_reference_summary.tex",
+        ["Classe", "Inst.", "Iguais art.", "Abaixo art.", "Delta med.", "Delta rel. med. (%)", "Tempo med. (s)"],
+        rows,
+    )
+
+
+def _write_euclidean_medium_table(
+    summary_rows: list[dict[str, str]],
+    by_instance_rows: list[dict[str, str]],
+) -> None:
+    if not summary_rows or not by_instance_rows:
+        _write_table(TABLE_DIR / "euclidean_medium_observed.tex", ["Aviso"], [["Extensao Euclidiana media nao executada"]])
+        return
+    best_counts: dict[tuple[str, str], int] = {}
+    for row in by_instance_rows:
+        if row.get("relation_to_budget_instance_best") == "best":
+            key = (row["max_evaluations"], row["config_label"])
+            best_counts[key] = best_counts.get(key, 0) + 1
+    body = []
+    for row in sorted(summary_rows, key=lambda item: (int(item["max_evaluations"]), _config_order(item["config_label"]))):
+        key = (row["max_evaluations"], row["config_label"])
+        body.append(
+            [
+                row["max_evaluations"],
+                _config_name(row["config_label"]),
+                row["instances"],
+                row["total_runs"],
+                _fmt(row["mean_run_cost"]),
+                _fmt(row["mean_time_s"], digits=3),
+                _fmt(row["mean_evaluations"], digits=1),
+                f"{best_counts.get(key, 0)}/{row['instances']}",
+            ]
+        )
+    _write_table(
+        TABLE_DIR / "euclidean_medium_observed.tex",
+        ["Orc.", "Config.", "Inst.", "Runs", "Custo med.", "Tempo med.", "Aval.", "Melhor obs."],
         body,
     )
 
@@ -298,17 +454,23 @@ def _topology_rows(path: Path) -> list[list[str]]:
 
 def _write_protocol_table() -> None:
     rows = [
-        ["Instancias", "17 nao Euclidianas com solucao exata local ate 14 cidades"],
-        ["Sementes", "30 por instancia/configuracao/orcamento"],
+        ["Instancias principais", "17 nao Euclidianas e 17 Euclidianas com solucao exata local ate 14 cidades"],
+        ["Extensao Euclidiana", "instancias Euclidianas de 15 a 17 cidades, sem gap exato local"],
+        ["Sementes", "30 na suite principal; 10 na extensao Euclidiana media"],
         ["Orcamentos", "600, 1200 e 2400 chamadas de avaliacao"],
         ["Unidade", "solution_cost_calls"],
-        ["Exato", "Rust DP local em experiments/runs/rust_exact_noneuclidean_upto14.csv"],
-        ["Euclidiano", "diagnostico; nao usado para reivindicacao principal"],
+        ["Exato", "Rust DP local em rust_exact_noneuclidean_upto14.csv e rust_exact_euclidean_upto14.csv"],
+        ["Euclidiano", "valido para a semantica local EUC_2D/VECTOR implementada"],
     ]
     _write_table(TABLE_DIR / "protocol_summary.tex", ["Item", "Definicao"], rows)
 
 
-def _write_figures(summary: list[dict[str, str]], pairwise: list[dict[str, str]]) -> None:
+def _write_figures(
+    summary: list[dict[str, str]],
+    pairwise: list[dict[str, str]],
+    *,
+    prefix: str = "",
+) -> None:
     try:
         import matplotlib.pyplot as plt
     except ModuleNotFoundError as exc:
@@ -336,7 +498,7 @@ def _write_figures(summary: list[dict[str, str]], pairwise: list[dict[str, str]]
     plt.grid(True, axis="y", alpha=0.3)
     plt.legend(fontsize=8)
     plt.tight_layout()
-    plt.savefig(FIGURE_DIR / "mean_gap_by_budget.pdf")
+    plt.savefig(FIGURE_DIR / f"{prefix}mean_gap_by_budget.pdf")
     plt.close()
 
     plt.figure(figsize=(7.2, 4.2))
@@ -358,7 +520,7 @@ def _write_figures(summary: list[dict[str, str]], pairwise: list[dict[str, str]]
     plt.ylim(0, 1)
     plt.legend(fontsize=8)
     plt.tight_layout()
-    plt.savefig(FIGURE_DIR / "exact_match_frequency.pdf")
+    plt.savefig(FIGURE_DIR / f"{prefix}exact_match_frequency.pdf")
     plt.close()
 
     if pairwise:
@@ -372,7 +534,7 @@ def _write_figures(summary: list[dict[str, str]], pairwise: list[dict[str, str]]
         plt.yticks(range(len(values)), labels, fontsize=7)
         plt.xlabel("Delta medio de gap contra ILS-bloco (pp)")
         plt.tight_layout()
-        plt.savefig(FIGURE_DIR / "pairwise_delta_gap.pdf")
+        plt.savefig(FIGURE_DIR / f"{prefix}pairwise_delta_gap.pdf")
         plt.close()
 
 
@@ -382,6 +544,11 @@ def _write_build_metadata(paths: Paths) -> None:
         f"\\newcommand{{\\SbcReportHardSummary}}{{{_latex_escape(_display(paths.hard_summary))}}}",
         f"\\newcommand{{\\SbcReportHardByInstance}}{{{_latex_escape(_display(paths.hard_by_instance))}}}",
         f"\\newcommand{{\\SbcReportHardPairwise}}{{{_latex_escape(_display(paths.hard_pairwise_summary))}}}",
+        f"\\newcommand{{\\SbcReportEuclideanHardSummary}}{{{_latex_escape(_display(paths.euclidean_hard_summary))}}}",
+        f"\\newcommand{{\\SbcReportEuclideanHardByInstance}}{{{_latex_escape(_display(paths.euclidean_hard_by_instance))}}}",
+        f"\\newcommand{{\\SbcReportEuclideanHardPairwise}}{{{_latex_escape(_display(paths.euclidean_hard_pairwise_summary))}}}",
+        f"\\newcommand{{\\SbcReportEuclideanMediumSummary}}{{{_latex_escape(_display(paths.euclidean_medium_summary))}}}",
+        f"\\newcommand{{\\SbcReportEuclideanMediumByInstance}}{{{_latex_escape(_display(paths.euclidean_medium_by_instance))}}}",
         f"\\newcommand{{\\SbcReportLocalSummary}}{{{_latex_escape(_display(paths.local_summary))}}}",
     ]
     (TABLE_DIR / "asset_metadata.tex").write_text("\n".join(metadata) + "\n", encoding="utf-8")

@@ -1,0 +1,113 @@
+{
+  "protocol_label": "sbc_report_v2",
+  "date": "2026-06-13",
+  "status": "executed",
+  "research_axis": "reporting_and_benchmark_extension",
+  "evidence_label": "new_heuristic_result",
+  "work_units_kind": "solution_cost_calls",
+  "seed_base": 20260612,
+  "claim_boundary": "This protocol extends the SBC-template technical report with Euclidean local benchmark results. Euclidean results are valid under the documented local EUC_2D/VECTOR semantics and are not claimed to reproduce the unavailable original GLPK environment.",
+  "validation_track": {
+    "primary_track": "euclidean_exact_known_local",
+    "instance_class": "euclidean",
+    "exact_source": "experiments/runs/rust_exact_euclidean_upto14.csv",
+    "max_cities": 14,
+    "instances": 17,
+    "euclidean_status": "valid_local_benchmark_under_documented_EUC_2D_VECTOR_semantics"
+  },
+  "validation_tracks": {
+    "noneuclidean_exact_known": {
+      "instances": 17,
+      "max_cities": 14,
+      "runs_per_instance": 30,
+      "exact_source": "experiments/runs/rust_exact_noneuclidean_upto14.csv",
+      "raw": "experiments/runs/sbc_report_v1_hard_budget_runs.csv",
+      "summary": "experiments/runs/sbc_report_v1_hard_budget_summary.csv"
+    },
+    "euclidean_exact_known_local": {
+      "instances": 17,
+      "max_cities": 14,
+      "runs_per_instance": 30,
+      "exact_source": "experiments/runs/rust_exact_euclidean_upto14.csv",
+      "raw": "experiments/runs/sbc_report_v2_euclidean_hard_budget_runs.csv",
+      "by_instance": "experiments/runs/sbc_report_v2_euclidean_hard_budget_by_instance.csv",
+      "summary": "experiments/runs/sbc_report_v2_euclidean_hard_budget_summary.csv",
+      "pairwise_raw": "experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_runs.csv",
+      "pairwise_by_instance": "experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_by_instance.csv",
+      "pairwise_summary": "experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_summary.csv"
+    },
+    "euclidean_medium_heuristic_only": {
+      "instances": 13,
+      "city_range": "15-17",
+      "runs_per_instance": 10,
+      "raw": "experiments/runs/sbc_report_v2_euclidean_medium_heuristic_runs.csv",
+      "by_instance": "experiments/runs/sbc_report_v2_euclidean_medium_heuristic_by_instance.csv",
+      "summary": "experiments/runs/sbc_report_v2_euclidean_medium_heuristic_summary.csv",
+      "exact_gap_available": false
+    }
+  },
+  "budgets": [
+    600,
+    1200,
+    2400
+  ],
+  "configurations": [
+    "grasp_rcl2_lsp1",
+    "ils_p2_block_default",
+    "ils_gvns_route_segment_order",
+    "ils_candidate_route_block_regret",
+    "memetic_p50_lp1"
+  ],
+  "executed_commands": [
+    "PYTHONPATH=src python scripts/run_hard_budget_sweep.py --runs 30 --budget 600 --budget 1200 --budget 2400 --seed-base 20260612 --max-cities 14 --instance-class euclidean --protocol-label sbc_report_v2_euclidean_hard_budget --evidence-label new_heuristic_result --analysis-scope sbc_report_v2_euclidean_hard_budget --budget-note hard_solution_cost_call_sbc_report_v2_euclidean --exact-source experiments/runs/rust_exact_euclidean_upto14.csv --grasp-config grasp_rcl2_lsp1:100:2:1 --ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert --ils-config ils_gvns_route_segment_order:100:2:1:greedy:2:route_segment_order:improvement:block_reinsert --ils-config ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret --memetic-config memetic_p50_lp1:50:100:1 --output experiments/runs/sbc_report_v2_euclidean_hard_budget_runs.csv --instance-output experiments/runs/sbc_report_v2_euclidean_hard_budget_by_instance.csv --summary-output experiments/runs/sbc_report_v2_euclidean_hard_budget_summary.csv",
+    "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/sbc_report_v2_euclidean_hard_budget_runs.csv --pair grasp_vs_ils_block:grasp_vnd:grasp_rcl2_lsp1:ils:ils_p2_block_default --pair gvns_order_vs_ils_block:ils:ils_gvns_route_segment_order:ils:ils_p2_block_default --pair route_block_regret_vs_ils_block:ils:ils_candidate_route_block_regret:ils:ils_p2_block_default --pair memetic_vs_ils_block:memetic:memetic_p50_lp1:ils:ils_p2_block_default --pair gvns_order_vs_grasp:ils:ils_gvns_route_segment_order:grasp_vnd:grasp_rcl2_lsp1 --pair route_block_regret_vs_grasp:ils:ils_candidate_route_block_regret:grasp_vnd:grasp_rcl2_lsp1 --protocol-label sbc_report_v2_euclidean_hard_budget_pairwise --evidence-label new_heuristic_result --analysis-scope sbc_report_v2_euclidean_hard_budget_pairwise --output experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_runs.csv --instance-output experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_by_instance.csv --summary-output experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_summary.csv",
+    "PYTHONPATH=src python scripts/run_hard_budget_sweep.py --runs 10 --budget 600 --budget 1200 --budget 2400 --seed-base 20260612 --protocol-label sbc_report_v2_euclidean_medium_heuristic --evidence-label new_heuristic_result --analysis-scope sbc_report_v2_euclidean_medium_heuristic --budget-note hard_solution_cost_call_sbc_report_v2_euclidean_medium --exact-source experiments/runs/rust_exact_euclidean_upto14.csv --grasp-config grasp_rcl2_lsp1:100:2:1 --ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert --ils-config ils_gvns_route_segment_order:100:2:1:greedy:2:route_segment_order:improvement:block_reinsert --ils-config ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret --memetic-config memetic_p50_lp1:50:100:1 --instances data/instances/euclidean/Argelia15e.car data/instances/euclidean/Argentina16e.car data/instances/euclidean/Australia16e.car data/instances/euclidean/Brasil16e.car data/instances/euclidean/BrasilRN16e.car data/instances/euclidean/Canada17e.car data/instances/euclidean/Cazaquistao15e.car data/instances/euclidean/China17e.car data/instances/euclidean/Congo15e.car data/instances/euclidean/EUA17e.car data/instances/euclidean/India16e.car data/instances/euclidean/Russia17e.car data/instances/euclidean/Sudao15e.car --output experiments/runs/sbc_report_v2_euclidean_medium_heuristic_runs.csv --instance-output experiments/runs/sbc_report_v2_euclidean_medium_heuristic_by_instance.csv --summary-output experiments/runs/sbc_report_v2_euclidean_medium_heuristic_summary.csv",
+    "MPLCONFIGDIR=/tmp/cars_sbc_report_mplconfig paper/sbc_cars_report/.venv/bin/python scripts/build_sbc_report_assets.py",
+    "cd paper/sbc_cars_report && TEXMFHOME=/home/deveras/Master/GraphOptimization/paper/sbc_cars_report/texmf TEXMFVAR=/home/deveras/Master/GraphOptimization/paper/sbc_cars_report/texmf-var TEXMFCONFIG=/home/deveras/Master/GraphOptimization/paper/sbc_cars_report/texmf-config latexmk -pdf -g -interaction=nonstopmode main.tex"
+  ],
+  "recommended_commands": [
+    "PYTHONPATH=src python scripts/run_hard_budget_sweep.py --runs 30 --budget 600 --budget 1200 --budget 2400 --seed-base 20260612 --max-cities 14 --instance-class euclidean --protocol-label sbc_report_v2_euclidean_hard_budget --evidence-label new_heuristic_result --analysis-scope sbc_report_v2_euclidean_hard_budget --budget-note hard_solution_cost_call_sbc_report_v2_euclidean --exact-source experiments/runs/rust_exact_euclidean_upto14.csv --grasp-config grasp_rcl2_lsp1:100:2:1 --ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert --ils-config ils_gvns_route_segment_order:100:2:1:greedy:2:route_segment_order:improvement:block_reinsert --ils-config ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret --memetic-config memetic_p50_lp1:50:100:1 --output experiments/runs/sbc_report_v2_euclidean_hard_budget_runs.csv --instance-output experiments/runs/sbc_report_v2_euclidean_hard_budget_by_instance.csv --summary-output experiments/runs/sbc_report_v2_euclidean_hard_budget_summary.csv",
+    "PYTHONPATH=src python scripts/analyze_config_pairwise.py --input experiments/runs/sbc_report_v2_euclidean_hard_budget_runs.csv --pair grasp_vs_ils_block:grasp_vnd:grasp_rcl2_lsp1:ils:ils_p2_block_default --pair gvns_order_vs_ils_block:ils:ils_gvns_route_segment_order:ils:ils_p2_block_default --pair route_block_regret_vs_ils_block:ils:ils_candidate_route_block_regret:ils:ils_p2_block_default --pair memetic_vs_ils_block:memetic:memetic_p50_lp1:ils:ils_p2_block_default --pair gvns_order_vs_grasp:ils:ils_gvns_route_segment_order:grasp_vnd:grasp_rcl2_lsp1 --pair route_block_regret_vs_grasp:ils:ils_candidate_route_block_regret:grasp_vnd:grasp_rcl2_lsp1 --protocol-label sbc_report_v2_euclidean_hard_budget_pairwise --evidence-label new_heuristic_result --analysis-scope sbc_report_v2_euclidean_hard_budget_pairwise --output experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_runs.csv --instance-output experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_by_instance.csv --summary-output experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_summary.csv",
+    "PYTHONPATH=src python scripts/run_hard_budget_sweep.py --runs 10 --budget 600 --budget 1200 --budget 2400 --seed-base 20260612 --protocol-label sbc_report_v2_euclidean_medium_heuristic --evidence-label new_heuristic_result --analysis-scope sbc_report_v2_euclidean_medium_heuristic --budget-note hard_solution_cost_call_sbc_report_v2_euclidean_medium --exact-source experiments/runs/rust_exact_euclidean_upto14.csv --grasp-config grasp_rcl2_lsp1:100:2:1 --ils-config ils_p2_block_default:100:2:1:greedy:2:default:improvement:block_reinsert --ils-config ils_gvns_route_segment_order:100:2:1:greedy:2:route_segment_order:improvement:block_reinsert --ils-config ils_candidate_route_block_regret:100:2:1:greedy:2:default:improvement:alns_route_block_regret --memetic-config memetic_p50_lp1:50:100:1 --instances data/instances/euclidean/Argelia15e.car data/instances/euclidean/Argentina16e.car data/instances/euclidean/Australia16e.car data/instances/euclidean/Brasil16e.car data/instances/euclidean/BrasilRN16e.car data/instances/euclidean/Canada17e.car data/instances/euclidean/Cazaquistao15e.car data/instances/euclidean/China17e.car data/instances/euclidean/Congo15e.car data/instances/euclidean/EUA17e.car data/instances/euclidean/India16e.car data/instances/euclidean/Russia17e.car data/instances/euclidean/Sudao15e.car --output experiments/runs/sbc_report_v2_euclidean_medium_heuristic_runs.csv --instance-output experiments/runs/sbc_report_v2_euclidean_medium_heuristic_by_instance.csv --summary-output experiments/runs/sbc_report_v2_euclidean_medium_heuristic_summary.csv",
+    "MPLCONFIGDIR=/tmp/cars_sbc_report_mplconfig paper/sbc_cars_report/.venv/bin/python scripts/build_sbc_report_assets.py",
+    "cd paper/sbc_cars_report && TEXMFHOME=/home/deveras/Master/GraphOptimization/paper/sbc_cars_report/texmf TEXMFVAR=/home/deveras/Master/GraphOptimization/paper/sbc_cars_report/texmf-var TEXMFCONFIG=/home/deveras/Master/GraphOptimization/paper/sbc_cars_report/texmf-config latexmk -pdf -g -interaction=nonstopmode main.tex"
+  ],
+  "outputs_after_execution": {
+    "euclidean_hard_raw": "experiments/runs/sbc_report_v2_euclidean_hard_budget_runs.csv",
+    "euclidean_hard_by_instance": "experiments/runs/sbc_report_v2_euclidean_hard_budget_by_instance.csv",
+    "euclidean_hard_summary": "experiments/runs/sbc_report_v2_euclidean_hard_budget_summary.csv",
+    "euclidean_hard_pairwise_raw": "experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_runs.csv",
+    "euclidean_hard_pairwise_by_instance": "experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_by_instance.csv",
+    "euclidean_hard_pairwise_summary": "experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_summary.csv",
+    "euclidean_medium_raw": "experiments/runs/sbc_report_v2_euclidean_medium_heuristic_runs.csv",
+    "euclidean_medium_by_instance": "experiments/runs/sbc_report_v2_euclidean_medium_heuristic_by_instance.csv",
+    "euclidean_medium_summary": "experiments/runs/sbc_report_v2_euclidean_medium_heuristic_summary.csv",
+    "report_source": "paper/sbc_cars_report/main.tex",
+    "report_pdf": "paper/sbc_cars_report/main.pdf",
+    "asset_script": "scripts/build_sbc_report_assets.py",
+    "build_report": "docs/reproducibility/sbc-report-v2-build-report.md"
+  },
+  "observed_counts": {
+    "euclidean_hard_raw_rows": 7650,
+    "euclidean_hard_by_instance_rows": 255,
+    "euclidean_hard_summary_rows": 15,
+    "euclidean_pairwise_raw_rows": 9180,
+    "euclidean_pairwise_by_instance_rows": 306,
+    "euclidean_pairwise_summary_rows": 18,
+    "euclidean_medium_raw_rows": 1950,
+    "euclidean_medium_by_instance_rows": 195,
+    "euclidean_medium_summary_rows": 15,
+    "over_budget_rows": 0
+  },
+  "summary": {
+    "euclidean_exact_known": "ILS-regret has the lowest mean exact gap at budget 600; ILS-bloco has the lowest mean exact gap at 1200 and 2400; GRASP+VND has the highest run-level exact-match count at 2400.",
+    "euclidean_medium": "ILS-regret has the lowest mean observed cost at all three budgets and is the best observed configuration in 12/13, 12/13, and 11/13 instances for budgets 600, 1200, and 2400.",
+    "report_change": "The SBC report now treats Euclidean results as valid local benchmark evidence and includes exact-reference, Euclidean exact-known, Euclidean pairwise, and Euclidean medium-extension tables."
+  },
+  "forbidden_claims": [
+    "Do not claim the original SBPO 2025 GLPK environment was reproduced.",
+    "Do not claim the local Euclidean formula is the historical generator unless primary evidence is obtained.",
+    "Do not claim the local memetic comparator is the unavailable SBPO 2025 implementation.",
+    "Do not compute exact gaps for the Euclidean 15-17 extension without an exact local reference."
+  ]
+}

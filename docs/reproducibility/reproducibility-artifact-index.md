@@ -16,6 +16,8 @@ Date: 2026-06-13
   `docs/reproducibility/original-benchmark-framing.md`
 - SBC report v1 build report:
   `docs/reproducibility/sbc-report-v1-build-report.md`
+- SBC report v2 build report:
+  `docs/reproducibility/sbc-report-v2-build-report.md`
 - Limitations:
   `docs/reproducibility/limitations-and-threats-to-validity.md`
 - EUC_2D/VECTOR semantics sweep:
@@ -312,6 +314,8 @@ Date: 2026-06-13
   `experiments/protocols/equal_budget_replication_v1.json`
 - SBC report v1 protocol:
   `experiments/protocols/sbc_report_v1.json`
+- SBC report v2 protocol:
+  `experiments/protocols/sbc_report_v2.json`
 - Return-set variation explicit scenario protocol:
   `experiments/protocols/return_set_variation_explicit_v1.json`
 - Return-set variation dynamic scenario protocol:
@@ -1071,6 +1075,25 @@ SBC report v1 outputs:
 - `paper/sbc_cars_report/figures/mean_gap_by_budget.pdf`
 - `paper/sbc_cars_report/figures/exact_match_frequency.pdf`
 - `paper/sbc_cars_report/figures/pairwise_delta_gap.pdf`
+
+SBC report v2 Euclidean outputs:
+
+- `experiments/runs/sbc_report_v2_euclidean_hard_budget_runs.csv`
+- `experiments/runs/sbc_report_v2_euclidean_hard_budget_by_instance.csv`
+- `experiments/runs/sbc_report_v2_euclidean_hard_budget_summary.csv`
+- `experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_runs.csv`
+- `experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_by_instance.csv`
+- `experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_summary.csv`
+- `experiments/runs/sbc_report_v2_euclidean_medium_heuristic_runs.csv`
+- `experiments/runs/sbc_report_v2_euclidean_medium_heuristic_by_instance.csv`
+- `experiments/runs/sbc_report_v2_euclidean_medium_heuristic_summary.csv`
+- `paper/sbc_cars_report/tables/exact_reference_summary.tex`
+- `paper/sbc_cars_report/tables/euclidean_hard_budget_summary.tex`
+- `paper/sbc_cars_report/tables/euclidean_hard_budget_pairwise.tex`
+- `paper/sbc_cars_report/tables/euclidean_medium_observed.tex`
+- `paper/sbc_cars_report/figures/euclidean_mean_gap_by_budget.pdf`
+- `paper/sbc_cars_report/figures/euclidean_exact_match_frequency.pdf`
+- `paper/sbc_cars_report/figures/euclidean_pairwise_delta_gap.pdf`
 
 ## Reproduction Status by Evidence Type
 
