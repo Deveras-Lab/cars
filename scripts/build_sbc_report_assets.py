@@ -17,12 +17,38 @@ FIGURE_DIR = REPORT_DIR / "figures"
 
 CONFIG_LABELS = {
     "grasp_rcl2_lsp1": "GRASP+VND",
-    "ils_p2_block_default": "ILS-bloco",
-    "ils_gvns_route_segment_order": "GVNS-ordem",
+    "ils_p2_block_default": "ILS-blocos",
+    "ils_gvns_route_segment_order": "GVNS-híbrido",
     "ils_candidate_route_block_regret": "ILS-regret",
-    "memetic_p50_lp1": "Memetico",
+    "memetic_p50_lp1": "Memético local",
     "local_search_no_new_move_control": "2-opt rota",
     "two_opt_segment_reopt": "2-opt+DP",
+}
+
+ALGORITHM_LABELS = {
+    "grasp_vnd": "GRASP+VND",
+    "ils": "ILS",
+    "ils_return_cost": "ILS retorno",
+    "ils_route_return_mix": "ILS rota-retorno",
+}
+
+SCENARIO_LABELS = {
+    "all": "todas as cidades",
+    "paper_odd": "cidades ímpares",
+    "start_only": "apenas cidade inicial",
+    "paper_odd_primary_only": "ímpares com frota restrita",
+    "last_city_primary_only": "última cidade restrita",
+    "paper_matrix": "matriz base",
+    "penalize_car1_city2_to_city1": "penalidade em arco específico",
+    "penalize_first_witness_arcs": "penalidade em arcos testemunha",
+    "base_return_table": "retorno base",
+    "penalize_car1_city1_to_city2_return": "penalidade em retorno específico",
+    "penalize_smoke_witness_returns": "penalidade em retornos testemunha",
+}
+
+SUPPORT_LABELS = {
+    "supports ils lower gap": "favorece ILS",
+    "supports grasp vnd lower gap": "favorece GRASP+VND",
 }
 
 
@@ -239,7 +265,7 @@ def _write_heavy_summary_table(
         )
     _write_table(
         output,
-        ["Orc.", "Config.", "Gap med.", "Gap mediana", "Pior gap", "Inst. exatas", "Runs exatas", "Aval.", "Exaust."],
+        ["Orc.", "Config.", "Gap méd.", "Gap mediana", "Pior gap", "Inst. exatas", "Exec. exatas", "Aval.", "Exaust."],
         body,
     )
 
@@ -267,7 +293,7 @@ def _write_heavy_pairwise_table(
         )
     _write_table(
         output,
-        ["Orc.", "Comparacao", "Prim.", "Seg.", "Emp.", "Delta gap", "p"],
+        ["Orc.", "Comparação", "Prim.", "Seg.", "Emp.", "Delta gap", "p"],
         body,
     )
 
@@ -275,7 +301,7 @@ def _write_heavy_pairwise_table(
 def _write_exact_reference_table(paths: Paths) -> None:
     rows = []
     for label, path in (
-        ("Nao Euclidiana", paths.exact_noneuclidean),
+        ("Não Euclidiana", paths.exact_noneuclidean),
         ("Euclidiana", paths.exact_euclidean),
     ):
         exact_rows = _read_optional(path)
@@ -305,7 +331,7 @@ def _write_exact_reference_table(paths: Paths) -> None:
         )
     _write_table(
         TABLE_DIR / "exact_reference_summary.tex",
-        ["Classe", "Inst.", "Iguais art.", "Abaixo art.", "Delta med.", "Delta rel. med. (%)", "Tempo med. (s)"],
+        ["Classe", "Inst.", "Iguais art.", "Abaixo art.", "Delta méd.", "Delta rel. méd. (%)", "Tempo méd. (s)"],
         rows,
     )
 
@@ -339,7 +365,7 @@ def _write_euclidean_medium_table(
         )
     _write_table(
         TABLE_DIR / "euclidean_medium_observed.tex",
-        ["Orc.", "Config.", "Inst.", "Runs", "Custo med.", "Tempo med.", "Aval.", "Melhor obs."],
+        ["Orc.", "Config.", "Inst.", "Exec.", "Custo méd.", "Tempo méd.", "Aval.", "Melhor obs."],
         body,
     )
 
@@ -362,7 +388,7 @@ def _write_local_search_table(rows: list[dict[str, str]]) -> None:
         )
     _write_table(
         TABLE_DIR / "local_search_summary.tex",
-        ["Config.", "Inst.", "Custo med.", "Gap med.", "Aval.", "Over"],
+        ["Config.", "Inst.", "Custo méd.", "Gap méd.", "Aval.", "Over"],
         body,
     )
 
@@ -392,17 +418,17 @@ def _write_class_behavior_table(rows: list[dict[str, str]]) -> None:
                 _fmt(row["mean_evaluations"], digits=1),
             ]
         )
-    _write_table(TABLE_DIR / "class_behavior.tex", ["Cid.", "Car.", "Config.", "Runs", "Gap med.", "Aval."], body)
+    _write_table(TABLE_DIR / "class_behavior.tex", ["Cid.", "Car.", "Config.", "Exec.", "Gap méd.", "Aval."], body)
 
 
 def _write_variant_table(paths: Paths) -> None:
     body: list[list[str]] = []
     body.extend(_return_set_rows(paths.return_set_stats))
-    body.extend(_city_availability_rows(paths.city_availability_b1200, "disp. b1200"))
-    body.extend(_city_availability_rows(paths.city_availability_b2400, "disp. b2400"))
+    body.extend(_city_availability_rows(paths.city_availability_b1200, "Disponibilidade b=1200"))
+    body.extend(_city_availability_rows(paths.city_availability_b2400, "Disponibilidade b=2400"))
     body.extend(_asymmetric_rows(paths.asymmetric_b1200))
     body.extend(_topology_rows(paths.topology_b1200))
-    _write_table(TABLE_DIR / "variant_summary.tex", ["Variacao", "Cenario", "Evidencia", "Leitura"], body)
+    _write_table(TABLE_DIR / "variant_summary.tex", ["Variação", "Cenário", "Evidência", "Leitura"], body)
 
 
 def _return_set_rows(path: Path) -> list[list[str]]:
@@ -411,7 +437,14 @@ def _return_set_rows(path: Path) -> list[list[str]]:
     body = []
     for row in selected:
         support = row["directional_support"].replace("_", " ")
-        body.append(["devolucao", row["scenario"], _fmt(row["mean_delta_gap_first_minus_second_pp"]), support])
+        body.append(
+            [
+                "Cidades de devolução",
+                _scenario_name(row["scenario"]),
+                _fmt(row["mean_delta_gap_first_minus_second_pp"]),
+                _support_name(support),
+            ]
+        )
     return body
 
 
@@ -424,7 +457,14 @@ def _city_availability_rows(path: Path, label: str) -> list[list[str]]:
         if len(group) < 2:
             continue
         best = min(group, key=lambda row: float(row["mean_gap_to_exact_percent"]))
-        body.append([label, scenario, _fmt(best["mean_gap_to_exact_percent"]), f"menor gap: {best['algorithm']}"])
+        body.append(
+            [
+                label,
+                _scenario_name(scenario),
+                _fmt(best["mean_gap_to_exact_percent"]),
+                f"menor gap: {_algorithm_name(best['algorithm'])}",
+            ]
+        )
     return body
 
 
@@ -436,7 +476,14 @@ def _asymmetric_rows(path: Path) -> list[list[str]]:
         if len(group) < 2:
             continue
         best = min(group, key=lambda row: float(row["mean_gap_to_exact_percent"]))
-        body.append(["assimetrico", scenario, _fmt(best["mean_gap_to_exact_percent"]), f"menor gap: {best['algorithm']}"])
+        body.append(
+            [
+                "Custos assimétricos",
+                _scenario_name(scenario),
+                _fmt(best["mean_gap_to_exact_percent"]),
+                f"menor gap: {_algorithm_name(best['algorithm'])}",
+            ]
+        )
     return body
 
 
@@ -448,21 +495,28 @@ def _topology_rows(path: Path) -> list[list[str]]:
         if len(group) < 2:
             continue
         best = min(group, key=lambda row: float(row["mean_gap_to_exact_percent"]))
-        body.append(["retorno-topologia", scenario, _fmt(best["mean_gap_to_exact_percent"]), f"menor gap: {best['algorithm']}"])
+        body.append(
+            [
+                "Retorno por topologia",
+                _scenario_name(scenario),
+                _fmt(best["mean_gap_to_exact_percent"]),
+                f"menor gap: {_algorithm_name(best['algorithm'])}",
+            ]
+        )
     return body[:4]
 
 
 def _write_protocol_table() -> None:
     rows = [
-        ["Instancias principais", "17 nao Euclidianas e 17 Euclidianas com solucao exata local ate 14 cidades"],
-        ["Extensao Euclidiana", "instancias Euclidianas de 15 a 17 cidades, sem gap exato local"],
-        ["Sementes", "30 na suite principal; 10 na extensao Euclidiana media"],
-        ["Orcamentos", "600, 1200 e 2400 chamadas de avaliacao"],
-        ["Unidade", "solution_cost_calls"],
-        ["Exato", "Rust DP local em rust_exact_noneuclidean_upto14.csv e rust_exact_euclidean_upto14.csv"],
-        ["Euclidiano", "valido para a semantica local EUC_2D/VECTOR implementada"],
+        ["Instâncias principais", "17 não Euclidianas e 17 Euclidianas com solução exata local até 14 cidades"],
+        ["Extensão Euclidiana", "instâncias Euclidianas de 15 a 17 cidades, sem gap exato local"],
+        ["Sementes", "30 na suíte principal; 10 na extensão Euclidiana média"],
+        ["Orçamentos", "600, 1200 e 2400 chamadas de avaliação"],
+        ["Unidade", "chamadas ao avaliador semântico de custo"],
+        ["Exato", "programação dinâmica local para instâncias pequenas"],
+        ["Euclidiano", "semântica vetorial definida neste benchmark"],
     ]
-    _write_table(TABLE_DIR / "protocol_summary.tex", ["Item", "Definicao"], rows)
+    _write_table(TABLE_DIR / "protocol_summary.tex", ["Item", "Definição"], rows)
 
 
 def _write_figures(
@@ -493,8 +547,8 @@ def _write_figures(
         ]
         if len(values) == len(budgets):
             plt.plot(budgets, values, marker="o", linewidth=1.8, label=_config_name(config))
-    plt.xlabel("Orcamento de avaliacoes")
-    plt.ylabel("Gap medio para exato (%)")
+    plt.xlabel("Orçamento de avaliações")
+    plt.ylabel("Gap médio para exato (%)")
     plt.grid(True, axis="y", alpha=0.3)
     plt.legend(fontsize=8)
     plt.tight_layout()
@@ -515,8 +569,8 @@ def _write_figures(
         shifted = [x + (index - 2) * width for x in x_positions]
         plt.bar(shifted, values, width=width, label=_config_name(config))
     plt.xticks(x_positions, [str(budget) for budget in budgets])
-    plt.xlabel("Orcamento de avaliacoes")
-    plt.ylabel("Frequencia de otimo exato por run")
+    plt.xlabel("Orçamento de avaliações")
+    plt.ylabel("Frequência de ótimo exato por execução")
     plt.ylim(0, 1)
     plt.legend(fontsize=8)
     plt.tight_layout()
@@ -532,7 +586,7 @@ def _write_figures(
         plt.barh(range(len(values)), values, color=colors)
         plt.axvline(0, color="black", linewidth=0.8)
         plt.yticks(range(len(values)), labels, fontsize=7)
-        plt.xlabel("Delta medio de gap contra ILS-bloco (pp)")
+        plt.xlabel("Delta médio de gap contra ILS-blocos (pp)")
         plt.tight_layout()
         plt.savefig(FIGURE_DIR / f"{prefix}pairwise_delta_gap.pdf")
         plt.close()
@@ -558,13 +612,13 @@ def _write_table(path: Path, headers: list[str], rows: list[list[str]]) -> None:
     column_spec = "l" * len(headers)
     lines = [
         "\\begin{tabular}{" + column_spec + "}",
-        "\\hline",
+        "\\toprule",
         " & ".join(_latex_escape(item) for item in headers) + " \\\\",
-        "\\hline",
+        "\\midrule",
     ]
     for row in rows:
         lines.append(" & ".join(_latex_escape(str(item)) for item in row) + " \\\\")
-    lines.extend(["\\hline", "\\end{tabular}", ""])
+    lines.extend(["\\bottomrule", "\\end{tabular}", ""])
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -601,6 +655,18 @@ def _config_name(config: str) -> str:
     return CONFIG_LABELS.get(config, config.replace("_", "-"))
 
 
+def _algorithm_name(algorithm: str) -> str:
+    return ALGORITHM_LABELS.get(algorithm, algorithm.replace("_", "-"))
+
+
+def _scenario_name(scenario: str) -> str:
+    return SCENARIO_LABELS.get(scenario, scenario.replace("_", " "))
+
+
+def _support_name(support: str) -> str:
+    return SUPPORT_LABELS.get(support, support)
+
+
 def _config_order(config: str) -> int:
     order = {
         "ils_p2_block_default": 0,
@@ -615,7 +681,7 @@ def _config_order(config: str) -> int:
 
 
 def _pair_label(row: dict[str, str]) -> str:
-    return f"{_config_name(row['first_config_label'])} vs {_config_name(row['second_config_label'])}"
+    return f"{_config_name(row['first_config_label'])} x {_config_name(row['second_config_label'])}"
 
 
 def _latex_escape(text: str) -> str:
