@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 from dataclasses import dataclass
+from math import comb
 from pathlib import Path
 
 
@@ -57,9 +58,11 @@ class Paths:
     hard_summary: Path
     hard_by_instance: Path
     hard_pairwise_summary: Path
+    hard_pairwise_by_instance: Path
     euclidean_hard_summary: Path
     euclidean_hard_by_instance: Path
     euclidean_hard_pairwise_summary: Path
+    euclidean_hard_pairwise_by_instance: Path
     euclidean_medium_summary: Path
     euclidean_medium_by_instance: Path
     exact_noneuclidean: Path
@@ -85,6 +88,10 @@ def main() -> int:
         default="experiments/runs/sbc_report_v1_hard_budget_pairwise_summary.csv",
     )
     parser.add_argument(
+        "--hard-pairwise-by-instance",
+        default="experiments/runs/sbc_report_v1_hard_budget_pairwise_by_instance.csv",
+    )
+    parser.add_argument(
         "--euclidean-hard-summary",
         default="experiments/runs/sbc_report_v2_euclidean_hard_budget_summary.csv",
     )
@@ -95,6 +102,10 @@ def main() -> int:
     parser.add_argument(
         "--euclidean-hard-pairwise-summary",
         default="experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_summary.csv",
+    )
+    parser.add_argument(
+        "--euclidean-hard-pairwise-by-instance",
+        default="experiments/runs/sbc_report_v2_euclidean_hard_budget_pairwise_by_instance.csv",
     )
     parser.add_argument(
         "--euclidean-medium-summary",
@@ -146,9 +157,11 @@ def main() -> int:
         hard_summary=_resolve(args.hard_summary),
         hard_by_instance=_resolve(args.hard_by_instance),
         hard_pairwise_summary=_resolve(args.hard_pairwise_summary),
+        hard_pairwise_by_instance=_resolve(args.hard_pairwise_by_instance),
         euclidean_hard_summary=_resolve(args.euclidean_hard_summary),
         euclidean_hard_by_instance=_resolve(args.euclidean_hard_by_instance),
         euclidean_hard_pairwise_summary=_resolve(args.euclidean_hard_pairwise_summary),
+        euclidean_hard_pairwise_by_instance=_resolve(args.euclidean_hard_pairwise_by_instance),
         euclidean_medium_summary=_resolve(args.euclidean_medium_summary),
         euclidean_medium_by_instance=_resolve(args.euclidean_medium_by_instance),
         exact_noneuclidean=_resolve(args.exact_noneuclidean),
@@ -168,9 +181,11 @@ def main() -> int:
     hard_summary = _read_required(paths.hard_summary)
     hard_by_instance = _read_required(paths.hard_by_instance)
     hard_pairwise = _read_optional(paths.hard_pairwise_summary)
+    hard_pairwise_by_instance = _read_optional(paths.hard_pairwise_by_instance)
     euclidean_hard_summary = _read_optional(paths.euclidean_hard_summary)
     euclidean_hard_by_instance = _read_optional(paths.euclidean_hard_by_instance)
     euclidean_hard_pairwise = _read_optional(paths.euclidean_hard_pairwise_summary)
+    euclidean_hard_pairwise_by_instance = _read_optional(paths.euclidean_hard_pairwise_by_instance)
     euclidean_medium_summary = _read_optional(paths.euclidean_medium_summary)
     euclidean_medium_by_instance = _read_optional(paths.euclidean_medium_by_instance)
     local_summary = _read_optional(paths.local_summary)
@@ -186,6 +201,10 @@ def main() -> int:
         )
     _write_heavy_summary_table(hard_summary)
     _write_heavy_pairwise_table(hard_pairwise)
+    _write_instance_pairwise_table(
+        hard_pairwise_by_instance,
+        TABLE_DIR / "hard_budget_instance_pairwise.tex",
+    )
     if euclidean_hard_summary:
         _write_heavy_summary_table(
             euclidean_hard_summary,
@@ -198,8 +217,13 @@ def main() -> int:
             euclidean_hard_pairwise,
             TABLE_DIR / "euclidean_hard_budget_pairwise.tex",
         )
+        _write_instance_pairwise_table(
+            euclidean_hard_pairwise_by_instance,
+            TABLE_DIR / "euclidean_hard_budget_instance_pairwise.tex",
+        )
     else:
         _write_table(TABLE_DIR / "euclidean_hard_budget_pairwise.tex", ["Aviso"], [["Pairwise Euclidiano nao gerado"]])
+        _write_table(TABLE_DIR / "euclidean_hard_budget_instance_pairwise.tex", ["Aviso"], [["Pairwise por instancia Euclidiano nao gerado"]])
     _write_exact_reference_table(paths)
     _write_euclidean_medium_table(euclidean_medium_summary, euclidean_medium_by_instance)
     _write_local_search_table(local_summary)
@@ -288,12 +312,68 @@ def _write_heavy_pairwise_table(
                 row["second_better_runs"],
                 row["tie_runs"],
                 _fmt(delta_gap),
-                _fmt(row.get("two_sided_sign_test_p", ""), digits=4),
+                _fmt_p(row.get("two_sided_sign_test_p", "")),
             ]
         )
     _write_table(
         output,
         ["Orc.", "Comparação", "Prim.", "Seg.", "Emp.", "Delta gap", "p"],
+        body,
+    )
+
+
+def _write_instance_pairwise_table(rows: list[dict[str, str]], output: Path) -> None:
+    if not rows:
+        _write_table(output, ["Aviso"], [["Pairwise por instancia nao gerado"]])
+        return
+
+    summaries: list[dict[str, str | int | float]] = []
+    keys = sorted(
+        {(row["max_evaluations"], row["pair_label"]) for row in rows},
+        key=lambda key: (int(key[0]), key[1]),
+    )
+    for budget, pair_label in keys:
+        group = [row for row in rows if row["max_evaluations"] == budget and row["pair_label"] == pair_label]
+        if not group:
+            continue
+        first = sum(1 for row in group if _float(row["mean_delta_gap_first_minus_second"]) < 0.0)
+        second = sum(1 for row in group if _float(row["mean_delta_gap_first_minus_second"]) > 0.0)
+        ties = len(group) - first - second
+        p_value = "" if first + second == 0 else _two_sided_sign_test_p(first, second)
+        summaries.append(
+            {
+                "budget": budget,
+                "first_config_label": group[0]["first_config_label"],
+                "second_config_label": group[0]["second_config_label"],
+                "instances": len(group),
+                "first": first,
+                "second": second,
+                "ties": ties,
+                "mean_delta": sum(_float(row["mean_delta_gap_first_minus_second"]) for row in group) / len(group),
+                "p_value": p_value,
+                "holm_p": "",
+            }
+        )
+
+    _apply_holm(summaries)
+    body = []
+    for row in summaries:
+        body.append(
+            [
+                row["budget"],
+                f"{_config_name(str(row['first_config_label']))} x {_config_name(str(row['second_config_label']))}",
+                row["instances"],
+                row["first"],
+                row["second"],
+                row["ties"],
+                _fmt(row["mean_delta"]),
+                _fmt_p(row["p_value"]),
+                _fmt_p(row["holm_p"]),
+            ]
+        )
+    _write_table(
+        output,
+        ["Orc.", "Comparação", "Inst.", "Prim.", "Seg.", "Emp.", "Delta inst.", "p inst.", "p Holm"],
         body,
     )
 
@@ -428,7 +508,11 @@ def _write_variant_table(paths: Paths) -> None:
     body.extend(_city_availability_rows(paths.city_availability_b2400, "Disponibilidade b=2400"))
     body.extend(_asymmetric_rows(paths.asymmetric_b1200))
     body.extend(_topology_rows(paths.topology_b1200))
-    _write_table(TABLE_DIR / "variant_summary.tex", ["Variação", "Cenário", "Evidência", "Leitura"], body)
+    _write_table(
+        TABLE_DIR / "variant_summary.tex",
+        ["Variação", "Cenário", "Métrica", "Valor", "Favorecido", "Interpretação"],
+        body,
+    )
 
 
 def _return_set_rows(path: Path) -> list[list[str]]:
@@ -441,8 +525,10 @@ def _return_set_rows(path: Path) -> list[list[str]]:
             [
                 "Cidades de devolução",
                 _scenario_name(row["scenario"]),
+                "Delta gap GRASP-ILS (pp)",
                 _fmt(row["mean_delta_gap_first_minus_second_pp"]),
                 _support_name(support),
+                "Sinal positivo favorece ILS",
             ]
         )
     return body
@@ -461,8 +547,10 @@ def _city_availability_rows(path: Path, label: str) -> list[list[str]]:
             [
                 label,
                 _scenario_name(scenario),
+                "Menor gap médio (%)",
                 _fmt(best["mean_gap_to_exact_percent"]),
-                f"menor gap: {_algorithm_name(best['algorithm'])}",
+                _algorithm_name(best["algorithm"]),
+                "Ranking local do cenário",
             ]
         )
     return body
@@ -480,8 +568,10 @@ def _asymmetric_rows(path: Path) -> list[list[str]]:
             [
                 "Custos assimétricos",
                 _scenario_name(scenario),
+                "Menor gap médio (%)",
                 _fmt(best["mean_gap_to_exact_percent"]),
-                f"menor gap: {_algorithm_name(best['algorithm'])}",
+                _algorithm_name(best["algorithm"]),
+                "Ranking local do cenário",
             ]
         )
     return body
@@ -499,8 +589,10 @@ def _topology_rows(path: Path) -> list[list[str]]:
             [
                 "Retorno por topologia",
                 _scenario_name(scenario),
+                "Menor gap médio (%)",
                 _fmt(best["mean_gap_to_exact_percent"]),
-                f"menor gap: {_algorithm_name(best['algorithm'])}",
+                _algorithm_name(best["algorithm"]),
+                "Ranking local do cenário",
             ]
         )
     return body[:4]
@@ -532,21 +624,39 @@ def _write_figures(
             "matplotlib is required to build report figures; install requirements-report.txt"
         ) from exc
 
+    plt.rcParams.update(
+        {
+            "font.size": 10,
+            "axes.labelsize": 10,
+            "legend.fontsize": 8,
+            "xtick.labelsize": 9,
+            "ytick.labelsize": 9,
+            "pdf.fonttype": 42,
+        }
+    )
+    palette = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#999999"]
     configs = ["ils_p2_block_default", "grasp_rcl2_lsp1", "ils_gvns_route_segment_order", "ils_candidate_route_block_regret", "memetic_p50_lp1"]
     budgets = sorted({int(row["max_evaluations"]) for row in summary})
     by_config_budget = {
         (row["config_label"], int(row["max_evaluations"])): row for row in summary
     }
 
-    plt.figure(figsize=(7.2, 4.2))
-    for config in configs:
+    plt.figure(figsize=(7.4, 4.2))
+    for index, config in enumerate(configs):
         values = [
             float(by_config_budget[(config, budget)]["mean_run_gap_to_exact_percent"])
             for budget in budgets
             if (config, budget) in by_config_budget
         ]
         if len(values) == len(budgets):
-            plt.plot(budgets, values, marker="o", linewidth=1.8, label=_config_name(config))
+            plt.plot(
+                budgets,
+                values,
+                marker="o",
+                linewidth=1.9,
+                color=palette[index % len(palette)],
+                label=_config_name(config),
+            )
     plt.xlabel("Orçamento de avaliações")
     plt.ylabel("Gap médio para exato (%)")
     plt.grid(True, axis="y", alpha=0.3)
@@ -555,7 +665,7 @@ def _write_figures(
     plt.savefig(FIGURE_DIR / f"{prefix}mean_gap_by_budget.pdf")
     plt.close()
 
-    plt.figure(figsize=(7.2, 4.2))
+    plt.figure(figsize=(7.4, 4.2))
     width = 0.15
     x_positions = list(range(len(budgets)))
     for index, config in enumerate(configs):
@@ -567,7 +677,13 @@ def _write_figures(
                 continue
             values.append(float(row["run_level_exact_matches"]) / float(row["total_runs"]))
         shifted = [x + (index - 2) * width for x in x_positions]
-        plt.bar(shifted, values, width=width, label=_config_name(config))
+        plt.bar(
+            shifted,
+            values,
+            width=width,
+            color=palette[index % len(palette)],
+            label=_config_name(config),
+        )
     plt.xticks(x_positions, [str(budget) for budget in budgets])
     plt.xlabel("Orçamento de avaliações")
     plt.ylabel("Frequência de ótimo exato por execução")
@@ -598,9 +714,11 @@ def _write_build_metadata(paths: Paths) -> None:
         f"\\newcommand{{\\SbcReportHardSummary}}{{{_latex_escape(_display(paths.hard_summary))}}}",
         f"\\newcommand{{\\SbcReportHardByInstance}}{{{_latex_escape(_display(paths.hard_by_instance))}}}",
         f"\\newcommand{{\\SbcReportHardPairwise}}{{{_latex_escape(_display(paths.hard_pairwise_summary))}}}",
+        f"\\newcommand{{\\SbcReportHardPairwiseByInstance}}{{{_latex_escape(_display(paths.hard_pairwise_by_instance))}}}",
         f"\\newcommand{{\\SbcReportEuclideanHardSummary}}{{{_latex_escape(_display(paths.euclidean_hard_summary))}}}",
         f"\\newcommand{{\\SbcReportEuclideanHardByInstance}}{{{_latex_escape(_display(paths.euclidean_hard_by_instance))}}}",
         f"\\newcommand{{\\SbcReportEuclideanHardPairwise}}{{{_latex_escape(_display(paths.euclidean_hard_pairwise_summary))}}}",
+        f"\\newcommand{{\\SbcReportEuclideanHardPairwiseByInstance}}{{{_latex_escape(_display(paths.euclidean_hard_pairwise_by_instance))}}}",
         f"\\newcommand{{\\SbcReportEuclideanMediumSummary}}{{{_latex_escape(_display(paths.euclidean_medium_summary))}}}",
         f"\\newcommand{{\\SbcReportEuclideanMediumByInstance}}{{{_latex_escape(_display(paths.euclidean_medium_by_instance))}}}",
         f"\\newcommand{{\\SbcReportLocalSummary}}{{{_latex_escape(_display(paths.local_summary))}}}",
@@ -609,7 +727,7 @@ def _write_build_metadata(paths: Paths) -> None:
 
 
 def _write_table(path: Path, headers: list[str], rows: list[list[str]]) -> None:
-    column_spec = "l" * len(headers)
+    column_spec = "".join(_column_alignment(header) for header in headers)
     lines = [
         "\\begin{tabular}{" + column_spec + "}",
         "\\toprule",
@@ -651,6 +769,48 @@ def _fmt(value: str | float, *, digits: int = 2) -> str:
     return f"{number:.{digits}f}"
 
 
+def _float(value: str | float) -> float:
+    if value == "" or value is None:
+        return 0.0
+    return float(value)
+
+
+def _fmt_p(value: str | float) -> str:
+    if value == "" or value is None:
+        return "--"
+    try:
+        number = float(value)
+    except ValueError:
+        return str(value)
+    if number < 1e-4:
+        return "< 1e-4"
+    return f"{number:.4f}"
+
+
+def _two_sided_sign_test_p(first_better: int, second_better: int) -> float:
+    n = first_better + second_better
+    if n <= 0:
+        return 1.0
+    observed = min(first_better, second_better)
+    lower_tail = sum(comb(n, k) for k in range(observed + 1)) / (2**n)
+    return min(1.0, 2.0 * lower_tail)
+
+
+def _apply_holm(rows: list[dict[str, str | int | float]]) -> None:
+    indexed = [
+        (index, float(row["p_value"]))
+        for index, row in enumerate(rows)
+        if row["p_value"] != ""
+    ]
+    indexed.sort(key=lambda item: item[1])
+    m = len(indexed)
+    adjusted_so_far = 0.0
+    for rank, (index, p_value) in enumerate(indexed, start=1):
+        adjusted = min(1.0, (m - rank + 1) * p_value)
+        adjusted_so_far = max(adjusted_so_far, adjusted)
+        rows[index]["holm_p"] = adjusted_so_far
+
+
 def _config_name(config: str) -> str:
     return CONFIG_LABELS.get(config, config.replace("_", "-"))
 
@@ -682,6 +842,22 @@ def _config_order(config: str) -> int:
 
 def _pair_label(row: dict[str, str]) -> str:
     return f"{_config_name(row['first_config_label'])} x {_config_name(row['second_config_label'])}"
+
+
+def _column_alignment(header: str) -> str:
+    text_columns = {
+        "Classe",
+        "Config.",
+        "Comparação",
+        "Item",
+        "Definição",
+        "Variação",
+        "Cenário",
+        "Métrica",
+        "Favorecido",
+        "Interpretação",
+    }
+    return "l" if header in text_columns else "r"
 
 
 def _latex_escape(text: str) -> str:

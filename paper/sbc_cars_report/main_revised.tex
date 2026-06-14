@@ -1,0 +1,1560 @@
+\pdfoutput=1
+\documentclass[12pt]{article}
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage{array}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{booktabs}
+
+\makeatletter
+\@ifpackageloaded{caption}{\captionsetup{font=small,labelfont=bf}}{}
+\makeatother
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\emergencystretch=2em
+\sloppy
+
+\floatname{algorithm}{Pseudoc\'{o}digo}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Sa\'{i}da:}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{ent\~{a}o}}
+\algrenewcommand\algorithmicelse{\textbf{sen\~{a}o}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicforall{\textbf{para todo}}
+\algrenewcommand\algorithmicwhile{\textbf{enquanto}}
+\algrenewcommand\algorithmicdo{\textbf{fa\c{c}a}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+\algrenewcommand\algorithmicfunction{\textbf{fun\c{c}\~{a}o}}
+\algrenewcommand\algorithmicprocedure{\textbf{procedimento}}
+\algrenewcommand\algorithmicend{\textbf{fim}}
+\algnewcommand{\LineComment}[1]{\State \(\triangleright\) #1}
+\newcommand{\Best}{\mathit{melhor}}
+\newcommand{\Cost}{\mathit{custo}}
+\newcommand{\Eval}{\mathit{avaliacoes}}
+\newcommand{\RCL}{\mathit{LRC}}
+
+\title{Benchmark Reprodutível para uma Variante do Problema do Caixeiro
+Alugador: Modelo, Infraestrutura e Metaheurísticas}
+
+\author{Projeto CaRS\inst{1}}
+
+\address{Deveras Lab\\
+  Repositório: \url{https://github.com/Deveras-Lab/cars}
+}
+
+\begin{document}
+
+\input{tables/asset_metadata.tex}
+
+\maketitle
+
+\begin{resumo}
+Este relatório apresenta um benchmark reprodutível para uma variante do
+Problema do Caixeiro Alugador (CaRS), inspirada no trabalho de Lima et al. no
+SBPO 2025. Como o código, o modelo GLPK e o gerador Euclidiano originais não
+estão disponíveis, o estudo é conduzido como reconstrução semântica auditável e
+benchmark local. A plataforma define avaliador comum, referências exatas por
+programação dinâmica para instâncias pequenas, metaheurísticas, buscas locais e
+variações do problema. Compara-se GRASP+VND, ILS, GVNS, ILS-regret e um
+comparador memético sob orçamento comum de chamadas ao avaliador. Os resultados
+indicam que a vantagem relativa entre metaheurísticas depende da semântica da
+instância, do orçamento e da variação do problema, reforçando a necessidade de
+benchmarks semanticamente explícitos para o CaRS. A principal limitação é que
+os resultados não constituem reprodução fonte-a-fonte do ambiente original.
+\end{resumo}
+
+\noindent\textbf{PALAVRAS CHAVE.} Problema do Caixeiro Alugador,
+Metaheurísticas, Reprodutibilidade, Benchmark Computacional, Otimização
+Combinatória.
+
+\noindent\textbf{Tópicos.} MH -- Metaheurísticas; L\&T -- Logística e
+Transportes.
+
+\begin{abstract}
+This report presents a reproducible benchmark for a Traveling Car Renter
+Problem (CaRS) variant inspired by the SBPO 2025 work by Lima et al. Since the
+original code, GLPK model, and Euclidean generator are unavailable, the study is
+framed as an auditable semantic reconstruction and local benchmark. The
+platform defines a common evaluator, local exact dynamic-programming references
+for small instances, metaheuristics, local searches, and problem variations. We
+compare GRASP+VND, ILS, GVNS, ILS-regret, and a local memetic comparator under a
+common evaluator-call budget. The results indicate that the relative advantage
+among metaheuristics depends on instance semantics, computational budget, and
+problem variation, reinforcing the need for semantically explicit CaRS
+benchmarks. The main limitation is that the results are not a source-level
+reproduction of the original environment.
+\end{abstract}
+
+\noindent\textbf{KEYWORDS.} Traveling Car Renter Problem, Metaheuristics,
+Reproducibility, Computational Benchmark, Combinatorial Optimization.
+
+\noindent\textbf{Paper topics.} MH -- Metaheuristics; L\&T -- Logistics and
+Transport.
+
+\section{Introdução}
+
+O Problema do Caixeiro Viajante (PCV) é um dos modelos clássicos de roteamento
+Hamiltoniano: dada uma coleção de cidades, busca-se um ciclo que visite cada
+cidade exatamente uma vez e retorne ao ponto inicial com custo mínimo. O
+Problema do Caixeiro Alugador, conhecido como Traveling Car Renter Problem
+(CaRS ou TCRP), preserva essa estrutura, mas acrescenta uma decisão operacional:
+cada trecho do ciclo pode ser percorrido com um carro alugado, e o custo final
+depende da combinação entre rota, carro usado e devolução do veículo
+\cite{gutin2002tsp,goldbarg2012cars}. Como o PCV é um caso particular do CaRS,
+a dificuldade combinatória permanece; a camada de locação torna as decisões de
+rota e veículo interdependentes.
+
+A variante estudada neste relatório é inspirada no artigo SBPO 2025 de
+Lima et al. \cite{lima2025cars}. Nela, não há cidade-base fixa; cada aresta do
+ciclo é percorrida com exatamente um carro; sequências consecutivas de arestas
+com o mesmo carro formam segmentos de locação; um mesmo tipo de carro pode ser
+alugado novamente em segmentos distintos; e a devolução só pode ocorrer em
+cidades autorizadas. Assim, uma mudança de carro em cidade não autorizada torna
+a solução inviável mesmo que a rota seja um ciclo Hamiltoniano. Essa estrutura
+faz com que heurísticas puramente baseadas em rota sejam insuficientes: a
+qualidade de uma solução depende também da reorganização dos segmentos de
+locação.
+
+O artigo de referência apresentou uma formulação matemática e um algoritmo
+memético, além de sugerir três frentes de continuidade: novas metaheurísticas,
+novas buscas locais e algoritmos para variações do CaRS. Contudo, o código, o
+modelo GLPK, os scripts de pré-processamento, o gerador Euclidiano histórico e
+o ambiente completo de execução não estão disponíveis neste repositório. Por
+isso, este relatório não reivindica reprodução fonte-a-fonte. A contribuição é
+um benchmark local, autocontido e auditável, no qual a semântica da variante é
+explicitamente documentada e todos os algoritmos são avaliados pelo mesmo
+avaliador.
+
+Este relatório investiga três perguntas principais:
+
+\begin{enumerate}
+\item \textbf{Q1.} A semântica local proposta permite construir referências
+exatas auditáveis para instâncias pequenas da variante CaRS?
+\item \textbf{Q2.} Sob orçamento comum de chamadas ao avaliador, quais famílias
+heurísticas são mais competitivas na variante base?
+\item \textbf{Q3.} Como alterações de devolução, disponibilidade, assimetria e
+retorno topológico afetam a vantagem relativa entre algoritmos?
+\end{enumerate}
+
+As principais contribuições deste trabalho são:
+
+\begin{enumerate}
+\item uma formulação semântica executável da variante CaRS inspirada em
+Lima et al. \cite{lima2025cars};
+\item um avaliador comum para rotas, carros e segmentos de locação;
+\item uma programação dinâmica exata para instâncias pequenas sob a semântica
+local;
+\item uma infraestrutura de benchmark com trilhas não Euclidiana e Euclidiana;
+\item uma comparação experimental entre GRASP+VND, ILS, GVNS, ILS-regret e um
+comparador memético local;
+\item uma análise de variações do problema envolvendo devolução,
+disponibilidade, assimetria e retorno topológico;
+\item um protocolo reprodutível com scripts, instâncias, resultados e ameaças
+à validade documentadas.
+\end{enumerate}
+
+O restante do relatório está organizado da seguinte forma. A Seção 2 revisa os
+trabalhos relacionados. A Seção 3 define a variante, a notação e as propriedades
+teóricas usadas no benchmark. As Seções 4 e 5 descrevem o enquadramento de
+evidência e a infraestrutura. As Seções 6 e 7 apresentam algoritmos e variações.
+A Seção 8 formaliza a metodologia experimental. A Seção 9 discute os resultados.
+As Seções 10 e 11 apresentam ameaças à validade e conclusões.
+
+\section{Trabalhos Relacionados}
+
+O CaRS herda sua estrutura combinatória do PCV. A literatura clássica sobre o
+PCV descreve a dificuldade do roteamento Hamiltoniano e fornece movimentos
+locais que ainda são úteis em variantes enriquecidas, como troca de cidades,
+realocação e 2-opt \cite{gutin2002tsp}. O movimento 2-opt, introduzido em um
+dos trabalhos clássicos de melhoria de tours \cite{croes1958method}, reverte
+uma subrota e troca duas conexões do ciclo. No CaRS, porém, a mesma alteração
+também muda os arcos percorridos por cada carro e pode alterar a viabilidade de
+devoluções. A herança do PCV é, portanto, estrutural, mas a avaliação de cada
+movimento precisa incorporar locações.
+
+O CaRS/TCRP foi estudado diretamente por Goldbarg, Asconavieta e Goldbarg
+\cite{goldbarg2012cars}, que investigaram um algoritmo memético para o
+problema. Essa referência é importante por combinar uma população de soluções
+com intensificação local, estratégia natural quando uma solução contém rota e
+atributos de veículo. Trabalhos posteriores trataram formulações inteiras,
+linearizações e variantes de quota \cite{goldbarg2018ip,lacroix2021efficient}.
+Rios et al. \cite{rios2021corrected} discutem correções em formulações para o
+TCRP, reforçando que detalhes aparentemente pequenos de modelagem podem mudar a
+semântica do custo quando a taxa de retorno depende simultaneamente da cidade
+de retirada, da cidade de devolução e do tipo de carro.
+
+Lima et al. \cite{lima2025cars} propuseram a variante SBPO 2025 que inspira o
+benchmark deste relatório. O papel dessa referência é duplo. Primeiro, ela
+define o problema motivador: ausência de base fixa, reutilização de tipos de
+carro e devolução apenas em cidades autorizadas. Segundo, ela fornece valores
+publicados que servem como âncoras históricas de comparação. O presente
+relatório, contudo, não usa o código nem o modelo GLPK original; por isso,
+trata os algoritmos aqui implementados como reconstruções locais e os
+resultados como evidência do benchmark formalizado neste texto.
+
+As famílias metaheurísticas usadas no relatório vêm de arcabouços bem
+estabelecidos. GRASP constrói soluções por listas restritas de candidatos e
+aplica busca local em cada iteração \cite{feo1995grasp}. No CaRS, a lista pode
+considerar custos de deslocamento e consequências de retirada/devolução. A
+busca local iterada alterna ótimos locais e perturbações \cite{lourenco2010ils}
+e já foi aplicada ao CaRS em estudos anteriores \cite{dias2021ilsCars}. VNS e
+VND exploram sequências de vizinhanças \cite{hansen2001vns}, o que é
+particularmente útil quando movimentos de rota e de locação têm custos e
+efeitos diferentes. Algoritmos meméticos combinam recombinação populacional e
+melhoria local \cite{ong2010memetic}; neste relatório, essa família aparece
+como comparador local por sua relação com o estudo de Lima et al.
+
+A revisão conceitual de Blum e Roli \cite{blum2003metaheuristics} ajuda a
+posicionar essas famílias em termos de intensificação e diversificação. A lacuna
+que este relatório preenche não é propor uma nova taxonomia de metaheurísticas,
+mas fornecer um benchmark reprodutível, semanticamente explícito e
+estatisticamente cauteloso para comparar essas famílias em uma variante CaRS
+inspirada na literatura.
+
+\section{Variante Base do CaRS}
+
+O CaRS combina duas decisões que no PCV clássico aparecem separadas ou não
+existem: a ordem de visita das cidades e o veículo usado em cada trecho. Na
+variante tratada neste relatório, uma viagem é um ciclo Hamiltoniano sem cidade
+base fixa. Cada aresta do ciclo é percorrida com um carro alugado; quando duas
+ou mais arestas consecutivas usam o mesmo carro, elas pertencem ao mesmo
+segmento de locação. O segmento começa na cidade em que o carro é retirado e
+termina na cidade em que ele é devolvido. A devolução é permitida somente em
+um subconjunto de cidades autorizado.
+
+Uma maneira simples de ler a variante é separar a pergunta em três camadas. A
+primeira é a camada de rota: em que ordem as cidades serão visitadas? A
+segunda é a camada de locação: em cada aresta da rota, qual carro será usado?
+A terceira é a camada de encerramento de contratos: sempre que o carro muda,
+em qual cidade o contrato anterior termina e qual taxa de retorno deve ser
+cobrada? Essas camadas são acopladas. Uma troca aparentemente pequena na rota
+pode tornar atraente outro ponto de devolução; uma troca de carro pode exigir
+que a cidade intermediária pertença ao conjunto $R$; e um segmento longo pode
+ser barato em deslocamento, mas caro em retorno.
+
+Essa interpretação define a semântica computacional do benchmark. Ela é
+inspirada no artigo SBPO 2025 \cite{lima2025cars}, mas não depende da
+formulação GLPK histórica para ser executada ou auditada. O histórico de
+formulações e linearizações para o TCRP/CaRS mostra que detalhes de modelagem
+são relevantes \cite{goldbarg2018ip,lacroix2021efficient,rios2021corrected},
+especialmente quando a taxa de retorno depende ao mesmo tempo da cidade de
+retirada, da cidade de devolução e do carro escolhido. Por isso, a formulação
+abaixo especifica precisamente o problema resolvido neste relatório.
+
+\subsection{Conjuntos, Parâmetros e Hipóteses}
+
+Sejam $V=\{1,\ldots,n\}$ o conjunto de cidades, $K=\{1,\ldots,m\}$ o conjunto
+de tipos de carro e $R\subseteq V$ o conjunto de cidades em que uma locação
+pode ser encerrada. O grafo é completo: qualquer cidade pode ser sucedida por
+qualquer outra cidade no ciclo, exceto pelo fato de a solução final não poder
+repetir cidades. Para cada carro $k\in K$ e par de cidades $i,j\in V$,
+define-se $d^k_{ij}$ como o custo de percorrer o arco $(i,j)$ usando o carro
+$k$. Define-se também $\rho^k_{ij}$ como a taxa de retorno cobrada quando o
+carro $k$ é retirado em $i$ e devolvido em $j$. No caso base, todos os carros
+estão disponíveis em todas as cidades e $R=\{i\in V: i\ \textrm{\'e \'{i}mpar}\}$,
+seguindo a convenção de indexação das instâncias. Nas variações com
+disponibilidade restrita, usa-se um parâmetro binário $a_{ik}$, igual a 1 se o
+carro $k$ pode ser retirado na cidade $i$.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Notação usada na formulação semântica da variante CaRS.}
+\label{tab:notation}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}
+                >{\raggedright\arraybackslash}p{0.68\textwidth}}
+\toprule
+Símbolo & Significado \\
+\midrule
+$V$; $n$ & conjunto de cidades; número de cidades \\
+$K$; $m$ & conjunto de tipos de carro; número de tipos de carro \\
+$R$ & conjunto de cidades onde uma locação pode ser encerrada \\
+$d^k_{ij}$ & custo de percorrer o arco $(i,j)$ usando o carro $k$ \\
+$\rho^k_{ij}$ & taxa de retorno do carro $k$ retirado em $i$ e devolvido em $j$ \\
+$a_{ik}$ & disponibilidade do carro $k$ para retirada na cidade $i$ \\
+$\pi$ & permutação cíclica das cidades, isto é, a rota Hamiltoniana \\
+$\kappa$ & vetor de carros, com um carro por aresta do ciclo \\
+$\mathcal{S}(\pi,\kappa)$ & decomposição de $(\pi,\kappa)$ em segmentos máximos de locação \\
+$p_s,q_s,c_s,E_s$ & retirada, devolução, carro e posições de arestas do segmento $s$ \\
+$\delta(p_s,q_s)$ & indicador de retorno cobrado no segmento $s$ \\
+$\Delta_{ij}$ & distância geométrica arredondada entre cidades Euclidianas \\
+$v_i^k,r_i^k$ & vetores locais de custo de percurso e retorno usados na trilha Euclidiana \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nas instâncias de matriz explícita, os valores $d^k_{ij}$ e $\rho^k_{ij}$ são
+lidos diretamente dos dados. Nas instâncias Euclidianas deste benchmark, a
+distância geométrica entre cidades $i$ e $j$ é calculada por
+\begin{equation}
+\Delta_{ij} =
+\left\lfloor
+\sqrt{(x_i-x_j)^2+(y_i-y_j)^2}+0.5
+\right\rfloor.
+\end{equation}
+Com os vetores locais de custo associados à cidade e ao carro, o custo de
+percorrer uma aresta e a taxa de retorno são instanciados como
+\begin{align}
+d^k_{ij} &=
+\begin{cases}
+0, & i=j,\\
+\left\lfloor \dfrac{2v^k_i+3v^k_j}{3} \right\rfloor + \Delta_{ij}, & i\neq j,
+\end{cases}\\
+\rho^k_{ij} &=
+\begin{cases}
+0, & i=j,\\
+\left\lfloor \dfrac{2r^k_i+3r^k_j}{3} \right\rfloor, & i\neq j.
+\end{cases}
+\end{align}
+Essas fórmulas definem a semântica Euclidiana vetorial adotada neste
+relatório. O ponto importante é que a distância geométrica $\Delta_{ij}$ não
+substitui os efeitos do carro: ela é combinada com vetores de custo de
+percurso e de retorno associados às cidades e aos carros. Assim, duas arestas
+com a mesma distância geométrica podem ter custos distintos se forem
+percorridas com carros diferentes ou em direção diferente.
+
+Assume-se que cada cidade deve ser visitada exatamente uma vez, que todo trecho
+do ciclo usa exatamente um carro, que o mesmo tipo de carro pode ser alugado
+novamente em outro segmento e que não há limite global de frota por tipo de
+carro. A taxa de retorno é cobrada por segmento de locação, não por aresta.
+Para evitar que a escrita da permutação determine artificialmente a cidade de
+retirada, soluções são interpretadas em rotação canônica quando há apenas um
+segmento: escolhe-se uma cidade autorizada em que o carro esteja disponível e
+o segmento é fechado nessa mesma cidade, sem taxa de retorno adicional. A
+programação dinâmica exata implementa a mesma convenção ao enumerar cidades
+iniciais $s_0\in R$.
+
+\noindent\textbf{Proposição 1.} A versão geral da variante CaRS com custos
+explícitos é NP-difícil.
+
+\noindent\textit{Demonstração.}
+Considere uma instância arbitrária do PCV e construa uma instância CaRS com um
+único tipo de carro, disponibilidade em todas as cidades, $R=V$, custo de
+percurso $d^1_{ij}$ igual ao custo do arco do PCV e taxa de retorno
+$\rho^1_{ij}=0$ para todo par de cidades. Toda solução viável do CaRS usa o
+único carro em todo o ciclo e tem exatamente o custo do ciclo Hamiltoniano
+correspondente no PCV; reciprocamente, todo ciclo Hamiltoniano do PCV define
+uma solução CaRS de mesmo custo. Portanto, resolver essa instância CaRS resolve
+o PCV. Como o PCV é NP-difícil \cite{gutin2002tsp}, a variante CaRS geral
+também é NP-difícil. A proposição vale para a variante de custos explícitos; a
+trilha Euclidiana vetorial é uma família específica dentro do benchmark local.
+
+\subsection{Representação da Solução}
+
+Uma solução é um par $(\pi,\kappa)$. A permutação
+$\pi=(\pi_1,\ldots,\pi_n)$ define a ordem cíclica de visita das cidades, com
+$\pi_{n+1}=\pi_1$. O vetor $\kappa=(\kappa_1,\ldots,\kappa_n)$ define o carro
+usado no trecho $(\pi_t,\pi_{t+1})$. Assim, $\kappa_t=k$ significa que o carro
+$k$ percorre o arco que sai da cidade na posição $t$.
+
+Dado $(\pi,\kappa)$, seja $\mathcal{S}(\pi,\kappa)$ o conjunto de execuções
+cíclicas maximais de um mesmo carro. Cada segmento
+$s\in\mathcal{S}(\pi,\kappa)$ é descrito por $(p_s,q_s,c_s,E_s)$: $p_s$ é a
+cidade de retirada, $q_s$ é a cidade de devolução, $c_s$ é o carro usado e
+$E_s$ é o conjunto de posições de arestas pertencentes ao segmento. A palavra
+``maximal'' é importante: se o carro muda na cidade $q_s$, então o segmento
+anterior termina em $q_s$ e o próximo segmento começa em $q_s$.
+
+Por exemplo, considere a rota cíclica
+$\pi=(1,4,2,5,3)$ e o vetor de carros
+$\kappa=(A,A,B,B,A)$. Como o ciclo não possui origem física fixa, os trechos
+com carro $A$ no fim e no início da representação pertencem ao mesmo segmento
+cíclico: o carro $A$ é retirado na cidade 3, percorre $(3,1)$, $(1,4)$ e
+$(4,2)$, e é devolvido na cidade 2. O carro $B$ forma outro segmento,
+retirado na cidade 2, usado em $(2,5)$ e $(5,3)$, e devolvido na cidade 3.
+Se a devolução na cidade 2 não for autorizada, essa combinação de rota e
+carros é inviável, embora a rota continue sendo Hamiltoniana. O exemplo mostra
+por que a segmentação deve ser tratada de modo cíclico e por que a viabilidade
+depende dos pontos de troca, não apenas das arestas percorridas.
+
+\subsection{Modelo Matemático Semântico}
+
+A variante base pode ser escrita como o seguinte problema de otimização:
+
+\begin{equation}
+\min_{\pi,\kappa}
+  \sum_{t=1}^{n} d^{\kappa_t}_{\pi_t,\pi_{t+1}}
+  +
+  \sum_{s\in\mathcal{S}(\pi,\kappa)}
+  \delta(p_s,q_s)\rho^{c_s}_{p_s,q_s},
+\label{eq:objective}
+\end{equation}
+
+em que
+\begin{equation}
+\delta(p_s,q_s)=
+\begin{cases}
+0, & p_s=q_s,\\
+1, & p_s\neq q_s.
+\end{cases}
+\label{eq:return-indicator}
+\end{equation}
+
+O primeiro somatório em \eqref{eq:objective} é o custo de deslocamento: para
+cada posição da rota, cobra-se o custo do arco percorrido com o carro
+atribuído àquela posição. O segundo somatório é o custo de fechamento das
+locações: para cada segmento maximal, cobra-se a taxa de retorno entre a
+cidade de retirada e a cidade de devolução, exceto quando o segmento começa e
+termina na mesma cidade. O indicador \eqref{eq:return-indicator} apenas evita
+cobrar uma taxa artificial no caso de segmento fechado na própria origem.
+
+As restrições são:
+
+\begin{align}
+& \pi \textrm{ \'{e} uma permuta\c{c}\~{a}o de } V, \label{eq:perm}\\
+& \kappa_t \in K, && t=1,\ldots,n, \label{eq:onecar}\\
+& q_s \in R, && s\in\mathcal{S}(\pi,\kappa), \label{eq:returnable}\\
+& a_{p_s,c_s}=1, && s\in\mathcal{S}(\pi,\kappa), \label{eq:pickup}\\
+& \textrm{n\~{a}o h\'{a} limite no n\'{u}mero de segmentos com o mesmo } c_s. \label{eq:reuse}
+\end{align}
+
+A restrição \eqref{eq:perm} impõe o ciclo Hamiltoniano. A restrição
+\eqref{eq:onecar} atribui exatamente um carro a cada aresta do ciclo. As
+restrições \eqref{eq:returnable} e \eqref{eq:pickup} garantem,
+respectivamente, que toda devolução ocorre em cidade autorizada e que o carro
+está disponível na cidade em que o segmento começa. A restrição
+\eqref{eq:reuse} explicita a diferença operacional em relação a versões que
+limitam o uso de cada carro: aqui o mesmo tipo de carro pode aparecer em vários
+segmentos independentes.
+
+Uma formulação inteira por arcos é possível, mas exige variáveis auxiliares
+para preservar a identidade do par retirada--devolução de cada segmento. Em
+particular, variáveis que apenas contam quantas vezes um carro é retirado ou
+devolvido não bastam quando $\rho^k_{ij}$ depende simultaneamente de $i$ e
+$j$. A representação por rota e vetor de carros evita essa ambiguidade no
+avaliador semântico e permite usar programação dinâmica exata para reotimizar
+carros e segmentos quando a rota $\pi$ está fixa.
+
+O avaliador percorre o ciclo, identifica fronteiras de troca de carro, verifica
+se cada fronteira de troca ocorre em cidade de $R$, checa disponibilidade de
+retirada no início de cada segmento, acumula custos de percurso por aresta e
+cobra uma taxa de retorno por segmento encerrado. Essa escolha torna o custo
+de uma solução uma função determinística e auditável da representação
+$(\pi,\kappa)$, o que é essencial para comparar heurísticas sob orçamento comum
+de chamadas ao avaliador.
+
+\noindent\textbf{Lema 1.} Dada uma instância $I$ e uma solução $(\pi,\kappa)$,
+o avaliador semântico retorna inviabilidade se alguma restrição
+\eqref{eq:perm}--\eqref{eq:pickup} falha; caso contrário, retorna exatamente o
+valor da função objetivo \eqref{eq:objective}.
+
+\noindent\textit{Demonstração.}
+O avaliador primeiro verifica se $\pi$ é uma permutação de $V$ e se há um carro
+atribuído a cada aresta, cobrindo \eqref{eq:perm} e \eqref{eq:onecar}. Em
+seguida, a sequência cíclica de carros é decomposta de maneira única em
+segmentos maximais, salvo o caso de segmento único, resolvido pela rotação
+canônica descrita acima. Para cada segmento, o avaliador testa se a devolução
+pertence a $R$ e se o carro está disponível na cidade de retirada, cobrindo
+\eqref{eq:returnable} e \eqref{eq:pickup}. Se todos os testes passam, cada
+aresta contribui uma vez com $d^{\kappa_t}_{\pi_t,\pi_{t+1}}$ e cada segmento
+contribui uma vez com $\delta(p_s,q_s)\rho^{c_s}_{p_s,q_s}$. Esses termos são
+precisamente os dois somatórios de \eqref{eq:objective}.
+
+\subsection{Relação com as Variações}
+
+As variações estudadas modificam parâmetros do mesmo modelo, preservando a
+interpretação por rota e segmentos. Conjuntos arbitrários de devolução alteram
+$R$. Disponibilidade cidade-carro altera $a_{ik}$. Custos assimétricos alteram
+$d^k_{ij}$ sem exigir $d^k_{ij}=d^k_{ji}$. Custos de retorno dependentes de
+topologia alteram $\rho^k_{ij}$ para refletir distância, caminho ou estrutura
+entre as cidades de retirada e devolução. Quando esses parâmetros retornam ao
+caso base, a semântica volta à variante definida nesta seção.
+
+\section{Enquadramento Experimental e Evidência}
+
+Este relatório trata a plataforma CaRS como benchmark original inspirado pelo
+artigo SBPO 2025. Há três tipos de afirmação. Afirmações de reprodução
+comparam valores locais com valores extraídos do artigo. Afirmações de
+validação local dizem respeito à consistência interna do avaliador semântico e
+das referências exatas geradas por programação dinâmica. Afirmações de
+contribuição heurística comparam algoritmos novos ou adaptados dentro desse
+benchmark. Essa separação é deliberada: ela permite usar a base Euclidiana
+como benchmark válido deste trabalho sem declarar equivalência ao ambiente
+histórico do artigo.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Níveis de evidência usados no relatório.}
+\label{tab:evidence-levels}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}
+                >{\raggedright\arraybackslash}p{0.25\textwidth}
+                >{\raggedright\arraybackslash}p{0.25\textwidth}
+                >{\raggedright\arraybackslash}p{0.22\textwidth}}
+\toprule
+Nível & Fonte de evidência & Pode concluir & Não pode concluir \\
+\midrule
+Reprodução histórica & comparação com valores publicados e tabelas extraídas &
+compatibilidade parcial e pontos de divergência & equivalência fonte-a-fonte
+com o ambiente GLPK original \\
+Validação local & avaliador semântico, testes e programação dinâmica exata &
+exatidão sob a semântica formalizada neste benchmark & identidade com o
+gerador ou solver histórico \\
+Contribuição heurística & orçamento comum de chamadas ao avaliador, sementes e
+instâncias documentadas & desempenho relativo dentro do protocolo local &
+dominância universal de uma metaheurística \\
+Variações do problema & cenários com alteração explícita de parâmetros &
+efeitos locais de devolução, disponibilidade, assimetria e retorno & resultados
+da variante base ou reprodução do artigo original \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+A trilha não Euclidiana usa matrizes explícitas e é a ponte mais direta com as
+tabelas publicadas. A trilha Euclidiana usa a semântica vetorial definida na
+Seção 3 e é lida como base própria deste relatório. Nas 17 instâncias pequenas
+com referência exata local, a programação dinâmica encontra 11 custos iguais e
+6 menores que o mínimo GLPK reportado na trilha não Euclidiana; na trilha
+Euclidiana, encontra 17 custos abaixo do mínimo GLPK reportado. A conclusão
+adequada é que as referências locais são exatas para o benchmark deste
+relatório, não que o ambiente original tenha sido reproduzido integralmente.
+
+A Tabela~\ref{tab:exact-reference} resume essa fronteira de evidência. A
+coluna de instâncias indica quantos casos pequenos foram resolvidos
+exatamente; as colunas de igualdade e melhoria mostram a relação com os
+valores do artigo; e as diferenças médias quantificam a distância entre as
+semânticas quando ela aparece. Diferenças negativas não são tratadas como erro
+automático, mas como evidência de que a referência local resolve uma base
+formalizada neste relatório.
+
+\begin{table}[H]
+\centering
+\caption{Comparação das referências exatas locais com os valores GLPK
+extraídos do artigo. Diferenças negativas indicam custo local menor.}
+\label{tab:exact-reference}
+\resizebox{\textwidth}{!}{\input{tables/exact_reference_summary.tex}}
+\end{table}
+
+As comparações heurísticas usam um orçamento rígido de chamadas ao avaliador
+semântico de custo. Essa unidade evita comparar algoritmos apenas pelo número
+de iterações internas, pois GRASP, ILS e o comparador memético consomem
+avaliações em momentos diferentes: construção, reparo, busca local,
+reotimização de rota fixa, perturbação e seleção populacional.
+
+O Pseudocódigo~\ref{alg:evaluator} é a rotina conceitual que dá significado a
+todos os resultados do relatório. Ele recebe uma rota e uma atribuição de
+carros, identifica segmentos maximais de locação e cobra exatamente uma taxa
+de retorno por segmento encerrado. Essa explicação é separada da implementação
+para deixar claro que o custo é uma consequência da semântica matemática da
+Seção 3.
+
+\begin{algorithm}[H]
+\caption{Avaliador semântico de uma solução}
+\label{alg:evaluator}
+\begin{algorithmic}[1]
+\Require Instância \(I=(V,K,R,d,\rho,a)\) e solução \((\pi,\kappa)\)
+\Ensure Custo objetivo ou indicação de inviabilidade
+\Function{AvaliarSolucao}{$I,(\pi,\kappa)$}
+  \If{\(\pi\) não é uma permutação de \(V\) ou \(|\kappa|\neq |V|\)}
+    \State \Return inviável
+  \EndIf
+  \State $\Cost \gets 0$
+  \For{\(t \gets 1\) até \(n\)}
+    \State $\Cost \gets \Cost + d^{\kappa_t}_{\pi_t,\pi_{t+1}}$
+  \EndFor
+  \State $\mathcal{S}\gets$ segmentos cíclicos maximais induzidos por $(\pi,\kappa)$
+  \ForAll{\(s=(p_s,q_s,c_s,E_s)\in\mathcal{S}\)}
+    \If{\(q_s\notin R\) ou \(a_{p_s,c_s}=0\)}
+      \State \Return inviável
+    \EndIf
+    \If{\(p_s\neq q_s\)}
+      \State $\Cost \gets \Cost+\rho^{c_s}_{p_s,q_s}$
+    \EndIf
+  \EndFor
+  \State \Return $\Cost$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+O avaliador também serve como unidade de orçamento: cada vez que um algoritmo
+solicita o custo completo de uma solução, uma chamada é consumida. Por isso,
+algoritmos com estruturas internas diferentes podem ser comparados de forma
+mais justa do que por número bruto de iterações.
+
+O Pseudocódigo~\ref{alg:exact-dp} descreve a referência exata usada em
+instâncias pequenas. O estado guarda cinco informações: o conjunto de cidades
+já visitadas, a cidade inicial canônica do ciclo, a última cidade da rota
+parcial, o carro atualmente em uso e a cidade em que o segmento atual começou.
+A última componente é necessária porque a taxa de retorno depende do par
+retirada--devolução.
+
+\begin{algorithm}[H]
+\caption{Programação dinâmica exata para instâncias pequenas}
+\label{alg:exact-dp}
+\begin{algorithmic}[1]
+\Require Instância \(I=(V,K,R,d,\rho,a)\)
+\Ensure Melhor custo exato, melhor solução e estatísticas da busca
+\Function{ResolverExato}{$I$}
+  \State $\Best \gets +\infty$
+  \ForAll{\(s_0\in R\)}
+    \ForAll{\(k\in K\) tal que \(a_{s_0,k}=1\)}
+      \State insira o estado $(\{s_0\},s_0,s_0,k,s_0)$ com custo $0$
+    \EndFor
+  \EndFor
+  \While{existem estados não expandidos}
+    \State remova um estado \((M,s_0,i,k,p)\) de menor custo conhecido \(C\)
+    \If{\(C\geq\Best\)}
+      \State descarte o estado
+    \ElsIf{\(M=V\)}
+      \State $C' \gets C+d^k_{i,s_0}+\delta(p,s_0)\rho^k_{p,s_0}$
+      \State atualize $\Best$ se $C'$ melhora o melhor ciclo completo
+    \Else
+      \ForAll{\(j\in V\setminus M\)}
+        \State relaxe a continuidade $(M\cup\{j\},s_0,j,k,p)$ com custo $C+d^k_{i,j}$
+        \If{\(i\in R\)}
+          \ForAll{\(h\in K\), \(h\neq k\), tal que \(a_{i,h}=1\)}
+            \State $C' \gets C+\delta(p,i)\rho^k_{p,i}+d^h_{i,j}$
+            \State relaxe a troca $(M\cup\{j\},s_0,j,h,i)$ com custo $C'$
+          \EndFor
+        \EndIf
+      \EndFor
+    \EndIf
+  \EndWhile
+  \State \Return melhor ciclo reconstruído, $\Best$ e estatísticas da execução
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Esse algoritmo é exponencial no número de cidades, mas elimina ambiguidade nas
+instâncias pequenas. Ele é usado como âncora de validação local: quando há
+referência exata, os gaps heurísticos são calculados contra esse valor, não
+contra um melhor resultado heurístico observado.
+
+\noindent\textbf{Proposição 2.} A programação dinâmica do
+Pseudocódigo~\ref{alg:exact-dp} encontra o melhor ciclo viável sob a semântica
+local, para instâncias pequenas em que seus estados podem ser enumerados.
+
+\noindent\textit{Demonstração.}
+Considere o invariante de estado $(M,s_0,i,k,p)$: ele armazena o menor custo de
+um caminho parcial que começa em $s_0$, visita exatamente as cidades de $M$,
+termina em $i$, usa o carro $k$ no segmento atualmente aberto e retirou esse
+carro em $p$. A inicialização é correta porque todo ciclo canônico começa em
+alguma cidade autorizada $s_0\in R$ com um carro disponível. Cada transição
+cobre uma de duas possibilidades exaustivas: continuar o mesmo segmento até uma
+cidade ainda não visitada, ou fechar o segmento em $i\in R$ e abrir outro carro
+disponível em $i$. Ao visitar todas as cidades, a transição terminal retorna a
+$s_0$ e fecha o último segmento. Por indução no tamanho de $M$, o menor custo
+guardado em cada estado é ótimo entre todos os prefixos com aquela descrição;
+logo, o melhor estado terminal é o melhor ciclo viável sob a decomposição em
+segmentos.
+
+No pior caso, o número de estados é limitado por
+$O(2^n |R|^2 n |K|)$: há subconjuntos de cidades, uma cidade inicial em $R$,
+uma cidade de retirada em $R$, uma cidade corrente e um carro atual. Cada
+estado pode tentar até $O(n|K|)$ transições, produzindo uma cota conservadora
+de $O(2^n |R|^2 n^2 |K|^2)$ transições e memória
+$O(2^n |R|^2 n |K|)$. Por isso, a referência exata local é restrita a
+instâncias pequenas. A poda por custo só é usada com custos não negativos,
+hipótese satisfeita pelos dados do benchmark.
+
+O protocolo experimental principal está resumido na Tabela~\ref{tab:protocol}.
+Ela informa quais instâncias entram na suíte principal, quantas sementes são
+usadas e qual é a unidade de trabalho comum. A tabela também deixa explícito
+que as referências exatas são locais e que a trilha Euclidiana segue a
+semântica vetorial definida neste relatório.
+
+\begin{table}[H]
+\centering
+\caption{Protocolo experimental principal.}
+\label{tab:protocol}
+\resizebox{\textwidth}{!}{\input{tables/protocol_summary.tex}}
+\end{table}
+
+\FloatBarrier
+
+\section{Infraestrutura de Benchmark}
+
+A infraestrutura do benchmark contém leitura de instâncias, avaliador
+semântico, checagens de viabilidade, programação dinâmica exata para casos
+pequenos, metaheurísticas e rotinas de análise. Cada execução registra
+sementes, orçamento, status, rótulo de evidência e métricas agregadas. O papel
+dessa infraestrutura é manter uma separação rígida entre o algoritmo que gera
+uma solução e o avaliador que atribui custo a ela.
+
+Um componente central é a reotimização de locações para uma rota fixa. Em vez
+de exigir que uma construção heurística escolha simultaneamente a rota e todos
+os carros, o benchmark permite fixar a permutação $\pi$ e resolver exatamente a
+melhor sequência de carros e segmentos para essa rota. Essa intensificação é
+usada tanto no GRASP quanto em movimentos locais compostos.
+
+\begin{algorithm}[H]
+\caption{Reotimização de locações para uma rota fixa}
+\label{alg:fixed-route}
+\begin{algorithmic}[1]
+\Require Instância \(I\), rota Hamiltoniana \(\pi\) e orçamento restante \(B\)
+\Ensure Melhor vetor de carros para \(\pi\) ou indicação de orçamento esgotado
+\Function{ReotimizarLocacoes}{$I,\pi,B$}
+  \If{\(\pi\) não contém exatamente as cidades de \(V\) ou \(B<1\)}
+    \State \Return erro de configuração
+  \EndIf
+  \State $\Best \gets +\infty$
+  \ForAll{rotações de \(\pi\) iniciadas em cidades de \(R\)}
+    \ForAll{\(k\in K\) disponível na cidade inicial}
+      \State avalie a solução de segmento único com carro $k$
+      \State atualize $\Best$ se a solução melhora o melhor custo conhecido
+    \EndFor
+    \State calcule prefixos de custo de viagem por carro na rotação
+    \State inicialize estados por posição, carro do segmento e cidade de retirada
+    \ForAll{fins de segmento válidos na rotação}
+      \State feche o segmento anterior somente em cidade de $R$
+      \State abra novo segmento com carro diferente e retirada viável
+      \State relaxe o estado sucessor pelo custo de viagem e retorno acumulado
+    \EndFor
+    \State reconstrua o melhor vetor $\kappa$ a partir dos predecessores
+  \EndFor
+  \State \Return melhor solução $(\pi,\kappa)$, custo, segmentos e consumo de orçamento
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+O Pseudocódigo~\ref{alg:fixed-route} mostra por que a reotimização de rota
+fixa é mais forte que uma simples troca gulosa de carros: ela considera todos
+os pontos de término de segmento compatíveis com a rota. O custo adicional é o
+consumo de avaliações e estados dinâmicos, razão pela qual essa etapa é usada
+com orçamento explícito.
+
+\FloatBarrier
+
+\section{Metaheurísticas e Buscas Locais}
+
+A literatura de CaRS/TCRP combina formulações inteiras, correções de modelo e
+metaheurísticas especializadas \cite{goldbarg2012cars,goldbarg2018ip,dias2021ilsCars}.
+Neste relatório, as citações metodológicas explicam famílias de algoritmos,
+enquanto o desempenho reportado vem apenas dos protocolos locais. GRASP,
+ILS, VNS/VND e algoritmos meméticos são bem estabelecidos em otimização
+combinatória \cite{feo1995grasp,lourenco2010ils,hansen2001vns,blum2003metaheuristics,ong2010memetic},
+mas os algoritmos avaliados aqui são variantes locais, não o código original
+do artigo SBPO 2025.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Resumo dos algoritmos avaliados na suíte principal.}
+\label{tab:algorithm-parameters}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.17\textwidth}
+                >{\raggedright\arraybackslash}p{0.18\textwidth}
+                >{\raggedright\arraybackslash}p{0.17\textwidth}
+                >{\raggedright\arraybackslash}p{0.18\textwidth}
+                >{\raggedright\arraybackslash}p{0.20\textwidth}}
+\toprule
+Algoritmo & Construção inicial & Busca local & Perturbação ou recombinação & Parâmetros principais \\
+\midrule
+GRASP+VND & rota gulosa-randomizada com lista restrita & VND com movimentos
+de rota e reotimização de locações & nova construção a cada iteração &
+tamanho da lista restrita 2; uma passagem local; orçamento 600--2400 \\
+ILS-blocos & solução gulosa-randomizada com locações reotimizadas & busca
+local de rota e segmentos & reinserção de blocos curtos & força 2; aceitação
+por melhoria; orçamento 600--2400 \\
+GVNS-híbrido & mesma inicialização do ILS & ordem alternada de vizinhanças de
+rota e segmento & reinserção de blocos & força 2; aceitação por melhoria;
+perfil de vizinhanças variáveis \\
+ILS-regret & solução gulosa-randomizada & busca local de rota e segmentos &
+destruição e reparação por regret & força 2; aceitação por melhoria; orçamento
+600--2400 \\
+Memético local & população inicial mista & busca local por indivíduo &
+recombinação de blocos e seleção elitista & população 50; elite local; mesmo
+orçamento de chamadas ao avaliador \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{GRASP+VND}
+
+O GRASP, \emph{Greedy Randomized Adaptive Search Procedure}, alterna construção
+gulosa-randomizada e melhoria local \cite{feo1995grasp}. No CaRS local, uma
+iteração do GRASP+VND começa escolhendo aleatoriamente uma cidade de partida
+entre as cidades autorizadas para devolução. A rota é construída
+incrementalmente: a cada passo, cada cidade ainda não visitada recebe uma
+pontuação gulosa baseada no menor custo de deslocamento possível a partir da
+cidade corrente, considerando os carros disponíveis para retirada nessa cidade.
+As melhores candidatas formam uma lista restrita de candidatos (RCL), e a
+próxima cidade é sorteada dentro dessa lista. Na configuração principal, a
+lista restrita tem tamanho 2, o que mantém a construção próxima do critério
+guloso sem torná-la determinística.
+
+Após completar a permutação $\pi$, a atribuição de carros $\kappa$ não é feita
+por regra gulosa simples. A plataforma chama uma programação dinâmica de rota
+fixa, que encontra a melhor sequência de carros e segmentos para aquela rota,
+respeitando cidades de devolução e disponibilidade de retirada. Essa etapa é
+uma intensificação importante: ela separa a escolha da rota da reotimização
+exata dos segmentos para a rota construída.
+
+Em seguida, aplica-se uma descida por vizinhanças variáveis (VND), uma versão
+determinística da ideia de explorar vizinhanças em sequência até que uma
+melhoria seja encontrada \cite{hansen2001vns}. As vizinhanças usadas no
+controle GRASP+VND incluem troca de duas cidades, 2-opt, realocação de cidade
+e reotimização de carros para rota fixa. Quando uma vizinhança melhora a
+solução, a busca volta ao início da lista; quando nenhuma vizinhança melhora,
+a solução é localmente ótima em relação ao conjunto testado. O orçamento rígido
+do relatório conta tanto avaliações diretas da solução quanto chamadas de
+reotimização por programação dinâmica.
+
+O Pseudocódigo~\ref{alg:grasp-construction} detalha a construção. A pontuação
+gulosa não tenta resolver todo o problema no momento da inserção; ela estima o
+atrativo de visitar uma cidade a seguir. A escolha final dentro da lista
+restrita preserva diversidade entre sementes.
+
+\begin{algorithm}[H]
+\caption{Construção gulosa-randomizada para o CaRS}
+\label{alg:grasp-construction}
+\begin{algorithmic}[1]
+\Require Instância \(I\), tamanho da lista restrita \(q\) e gerador aleatório
+\Ensure Solução inicial viável ou indicação de falha
+\Function{ConstruirGRASP}{$I,q$}
+  \State escolha aleatoriamente uma cidade inicial $r\in R$
+  \State $\pi\gets(r)$; $U\gets V\setminus\{r\}$
+  \While{\(U\neq\emptyset\)}
+    \State $i\gets$ última cidade de $\pi$
+    \ForAll{\(j\in U\)}
+      \State $g(j)\gets$ menor custo de saída de $i$ para $j$ entre carros viáveis
+      \State refine $g(j)$ com antecipação de retirada ou fechamento de segmento
+    \EndFor
+    \State $\RCL\gets$ as $q$ cidades de menor pontuação $g(j)$
+    \State escolha $j^\star$ uniformemente em $\RCL$
+    \State acrescente $j^\star$ ao fim de $\pi$ e remova $j^\star$ de $U$
+  \EndWhile
+  \State \Return \Call{ReotimizarLocacoes}{$I,\pi,B$}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Depois da construção, o GRASP aplica VND. O Pseudocódigo~\ref{alg:grasp-vnd}
+mostra o ciclo completo: construir, intensificar e atualizar o melhor
+resultado. A cada melhoria local, a sequência de vizinhanças é reiniciada para
+dar prioridade às vizinhanças mais simples antes de movimentos mais caros.
+
+\begin{algorithm}[H]
+\caption{GRASP com descida por vizinhanças variáveis}
+\label{alg:grasp-vnd}
+\begin{algorithmic}[1]
+\Require Instância \(I\), orçamento \(B\), tamanho de lista \(q\) e lista de vizinhanças \(\mathcal{N}\)
+\Ensure Melhor solução encontrada
+\Function{GRASP-VND}{$I,B,q,\mathcal{N}$}
+  \State $\Best\gets$ vazio; $\Eval\gets 0$
+  \While{\(\Eval < B\)}
+    \State $x\gets$ \Call{ConstruirGRASP}{$I,q$}
+    \State atualize $\Best$ se $x$ melhora o melhor custo conhecido
+    \State $h\gets 1$
+    \While{\(h\leq |\mathcal{N}|\) e \(\Eval<B\)}
+      \State $y\gets$ melhor melhoria encontrada em $\mathcal{N}_h(x)$
+      \If{\(y\) melhora \(x\)}
+        \State $x\gets y$; $h\gets 1$
+      \Else
+        \State $h\gets h+1$
+      \EndIf
+    \EndWhile
+    \State atualize $\Best$ se a solução intensificada melhora o melhor custo
+  \EndWhile
+  \State \Return $\Best$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Esses dois pseudocódigos explicam por que o GRASP+VND é competitivo no
+benchmark: a construção gera rotas diversas, a reotimização de locações evita
+atribuições de carros ingênuas e o VND explora vizinhanças de rota e locação
+antes de iniciar nova construção.
+
+\subsection{Iterated Local Search}
+
+O ILS explora o espaço por uma sequência de ótimos locais: constrói uma solução
+inicial, aplica busca local, perturba a solução corrente, volta a aplicar busca
+local e decide se aceita o novo ótimo local \cite{lourenco2010ils}. Essa
+estrutura é adequada ao CaRS porque uma solução localmente boa pode ser
+alterada tanto na rota quanto nos segmentos de locação. Há também evidência
+direta na literatura de CaRS para heurísticas baseadas em ILS
+\cite{dias2021ilsCars}.
+
+A configuração principal de ILS usa inicialização gulosa-randomizada, uma
+passagem de busca local por iteração, política de aceitação apenas por melhoria
+e perturbação por reinserção de blocos. A perturbação remove um bloco
+consecutivo curto de cidades da rota, reinsere esse bloco em uma posição
+avaliada por custo e deixa a busca local reparar e melhorar a sequência de
+locações. A força de perturbação principal aplica duas reinserções por
+iteração quando o orçamento permite. Essa escolha mantém a trajetória
+conservadora: a solução corrente só muda quando o ótimo local perturbado é
+estritamente melhor.
+
+Foram avaliadas ainda duas variações. A primeira altera a ordem de vizinhanças
+para intercalar movimentos de rota e de segmentos, aproximando uma estratégia
+GVNS. A segunda usa uma perturbação de destruição e reparação por regret,
+removendo um bloco de rota e reinserindo cidades com base na diferença entre
+as melhores posições candidatas. Essas variações testam diversificação sem
+alterar a função objetivo nem a representação da solução.
+
+O Pseudocódigo~\ref{alg:ils} mostra o ciclo completo da busca local iterada.
+O algoritmo mantém duas soluções: a corrente, que define de onde a próxima
+perturbação parte, e a melhor global, que registra a melhor evidência
+encontrada durante a execução.
+
+\begin{algorithm}[H]
+\caption{Busca local iterada para a variante CaRS}
+\label{alg:ils}
+\begin{algorithmic}[1]
+\Require Instância \(I\), orçamento \(B\), vizinhanças \(\mathcal{N}\) e força de perturbação \(p\)
+\Ensure Melhor solução encontrada
+\Function{ILS}{$I,B,\mathcal{N},p$}
+  \State $x\gets$ solução inicial gulosa-randomizada com locações reotimizadas
+  \State $x\gets$ \Call{BuscaLocal}{$I,x,\mathcal{N},B$}
+  \State $\Best\gets x$
+  \While{há orçamento disponível}
+    \State $x'\gets$ \Call{Perturbar}{$I,x,p$}
+    \State $y\gets$ \Call{BuscaLocal}{$I,x',\mathcal{N},B$}
+    \If{\(y\) melhora \(x\)}
+      \State $x\gets y$
+    \EndIf
+    \If{\(y\) melhora \(\Best\)}
+      \State $\Best\gets y$
+    \EndIf
+  \EndWhile
+  \State \Return $\Best$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+O Pseudocódigo~\ref{alg:ils-perturb} detalha as perturbações usadas nos
+experimentos. A reinserção de blocos é simples e barata; a versão por regret é
+mais informada, pois prefere reinserções cuja segunda melhor alternativa é
+bem pior que a primeira. Em ambos os casos, a solução perturbada ainda passa
+por reparo e busca local antes de ser aceita.
+
+\begin{algorithm}[H]
+\caption{Perturbações avaliadas na busca local iterada}
+\label{alg:ils-perturb}
+\begin{algorithmic}[1]
+\Require Instância \(I\), solução \(x=(\pi,\kappa)\), força \(p\) e perfil de perturbação
+\Ensure Solução perturbada reparada
+\Function{Perturbar}{$I,x,p$}
+  \State $x'\gets x$
+  \For{\(h\gets 1\) até \(p\)}
+    \If{o perfil é reinserção de blocos}
+      \State remova um bloco consecutivo curto da rota de $x'$
+      \State reinsira o bloco em uma das melhores posições candidatas
+    \Else
+      \State remova um bloco e calcule o regret de reinserção de cada cidade
+      \State reinsira primeiro as cidades com maior regret
+    \EndIf
+    \State atribua carros provisórios às arestas alteradas
+    \State repare mudanças de carro em cidades não autorizadas
+  \EndFor
+  \State \Return solução perturbada e viável
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Esses pseudocódigos deixam explícito que a força do ILS não vem apenas da
+perturbação, mas da alternância entre diversificação e retorno a um ótimo
+local. Essa característica explica sua estabilidade nas comparações sob
+orçamento comum.
+
+\subsection{Busca Local e Reotimização de Segmentos}
+
+As buscas locais são divididas em movimentos de rota e movimentos de
+carro/segmento. Os movimentos de rota incluem troca de duas cidades, 2-opt
+\cite{croes1958method} e realocação de uma cidade. Os movimentos de segmento incluem
+troca do carro de um segmento inteiro e reotimização da sequência de carros
+para uma rota fixa. Todo candidato passa por reparo e validação antes de ser
+avaliado, de modo que devoluções fora de $R$ e retiradas indisponíveis não são
+aceitas como soluções finais.
+
+O movimento composto 2-opt com reotimização de segmentos aplica uma reversão
+de subrota e, em vez de preservar os carros originais, recalcula a melhor
+segmentação para a nova rota. Ele é mais caro que um 2-opt puro, mas modela
+uma característica central do CaRS: mudar a ordem de visita pode mudar
+completamente os melhores pontos de troca de carro. A confirmação isolada no
+relatório mostra ganho frente ao 2-opt de rota, embora com maior número médio
+de avaliações; por isso, o movimento é tratado como candidato de
+intensificação e não como componente universal automático.
+
+O Pseudocódigo~\ref{alg:local-search} mostra a busca local em modo
+first-improvement e sua extensão para VND. Cada vizinhança gera candidatos,
+repara inviabilidades simples e só aceita uma solução depois de avaliação
+semântica completa.
+
+\begin{algorithm}[H]
+\caption{Busca local e VND com movimentos de rota e locação}
+\label{alg:local-search}
+\begin{algorithmic}[1]
+\Require Instância \(I\), solução \(x\), lista de vizinhanças \(\mathcal{N}\) e orçamento \(B\)
+\Ensure Solução localmente melhorada
+\Function{BuscaLocal}{$I,x,\mathcal{N},B$}
+  \State $x\gets$ solução reparada; avalie $x$
+  \Repeat
+    \State $\mathit{melhorou}\gets$ falso
+    \ForAll{\(N\in\mathcal{N}\)}
+      \ForAll{\(y\in N(x)\)}
+        \State repare $y$ e descarte se permanecer inviável
+        \If{\(N\) é 2-opt com reotimização de segmentos}
+          \State $y\gets$ \Call{ReotimizarLocacoes}{$I,\pi_y,B$}
+        \EndIf
+        \If{\(y\) melhora \(x\)}
+          \State $x\gets y$; $\mathit{melhorou}\gets$ verdadeiro
+          \State reinicie a varredura de vizinhanças
+        \EndIf
+      \EndFor
+    \EndFor
+  \Until{não houve melhoria ou o orçamento terminou}
+  \State \Return $x$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Esse pseudocódigo explica a função da busca local nas metaheurísticas: ela não
+é apenas um pós-processamento, mas o mecanismo que transforma rotas
+perturbadas ou construídas em soluções coerentes com a camada de locação.
+
+\subsection{Memético Local}
+
+O comparador memético local mantém uma população de soluções, aplica
+recombinação, reparo e busca local, seguindo a lógica geral de algoritmos
+meméticos \cite{ong2010memetic}. Ele é útil como controle porque o artigo SBPO
+2025 também usa um algoritmo memético \cite{lima2025cars}. Ainda assim, a
+implementação original do artigo não está disponível; logo, o comparador
+memético deve ser lido como baseline local, não como réplica fonte-a-fonte do
+algoritmo publicado.
+
+O Pseudocódigo~\ref{alg:memetic} resume esse baseline. A população fornece
+diversidade, a elite guia a recombinação e a busca local intensifica cada
+filho antes da seleção. Como todos os indivíduos são avaliados pelo mesmo
+avaliador semântico, o método pode ser comparado diretamente com GRASP e ILS.
+
+\begin{algorithm}[H]
+\caption{Comparador memético local}
+\label{alg:memetic}
+\begin{algorithmic}[1]
+\Require Instância \(I\), orçamento \(B\), tamanho de população \(P\) e taxa de elite \(\alpha\)
+\Ensure Melhor solução encontrada
+\Function{Memetico}{$I,B,P,\alpha$}
+  \State gere parte da população por construção gulosa e parte por construção aleatória
+  \ForAll{indivíduo \(x\) da população inicial}
+    \State repare $x$, aplique busca local e avalie o custo
+  \EndFor
+  \While{há orçamento disponível}
+    \State selecione um pai da população e outro da elite
+    \State gere um filho por recombinação de blocos de rota e carros
+    \State repare o filho e aplique busca local
+    \State una população e filhos, preservando elite e diversidade por torneio
+    \State atualize a melhor solução global
+  \EndWhile
+  \State \Return melhor solução global
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+O papel desse pseudocódigo é delimitar o comparador: ele representa a família
+memética em termos operacionais, mas não reivindica reproduzir os operadores
+exatos do artigo SBPO 2025.
+
+\section{Variações do Problema}
+
+Além da variante base, a plataforma formaliza e executa experimentos para:
+conjunto arbitrário de cidades de devolução, disponibilidade cidade-carro,
+custos de retorno dependentes de topologia e custos assimétricos de viagem.
+Essas variações mantêm compatibilidade com o caso base quando seus parâmetros
+retornam à semântica SBPO-inspirada. Resultados de variações são evidência de
+novos objetivos ou novas restrições, não reprodução do artigo original.
+
+Na variação de \emph{cidades de devolução}, altera-se o conjunto $R$. A
+motivação é avaliar quanto a restrição de encerrar locações apenas em certas
+cidades molda a vantagem relativa entre construção gulosa-randomizada e busca
+local iterada. A hipótese operacional é que conjuntos de devolução mais
+flexíveis favorecem métodos capazes de reorganizar segmentos, enquanto
+conjuntos muito restritos podem valorizar construções que evitem trocas
+inviáveis desde o início.
+
+Na variação de \emph{disponibilidade cidade-carro}, o parâmetro $a_{ik}$ deixa
+de ser igual a 1 para todo par cidade--carro. A mudança aproxima o problema de
+situações em que nem todo veículo pode ser retirado em toda cidade. A hipótese
+é que a disponibilidade restrita aumenta o valor de reparos e escolhas
+antecipadas de retirada, podendo alterar o desempenho relativo de GRASP+VND e
+ILS.
+
+Nas variações de \emph{custos assimétricos} e \emph{retorno topológico},
+alteram-se respectivamente $d^k_{ij}$ e $\rho^k_{ij}$. A primeira permite que o
+custo de viajar de $i$ para $j$ difira do custo de $j$ para $i$. A segunda faz
+com que o custo de retorno carregue informação da estrutura entre cidades, e
+não apenas uma tabela independente da topologia. Em ambos os casos, a métrica
+principal continua sendo gap contra referência exata quando ela existe; quando
+não existe, a análise é descrita como exploratória.
+
+O Pseudocódigo~\ref{alg:variation-protocol} define o protocolo comum para
+essas extensões. A ideia é alterar apenas o componente de dados ou viabilidade
+necessário, preservando avaliador, métricas e disciplina de evidência. Isso
+permite comparar cenários sem misturar mudanças de problema com mudanças de
+metodologia experimental.
+
+\begin{algorithm}[H]
+\caption{Protocolo algorítmico para variações do CaRS}
+\label{alg:variation-protocol}
+\begin{algorithmic}[1]
+\Require Variação escolhida, instâncias base, sementes e orçamentos
+\Ensure Tabelas de evidência específicas da variação
+\Function{AvaliarVariacao}{$\mathcal{V}$}
+  \State materialize os parâmetros modificados da variação
+  \State atualize $R$, $a_{ik}$, $d^k_{ij}$ ou $\rho^k_{ij}$ conforme o caso
+  \State verifique que o caso base é recuperado quando a modificação é removida
+  \If{a instância é pequena o suficiente}
+    \State resolva a variação por programação dinâmica exata
+  \EndIf
+  \ForAll{algoritmo selecionado e semente planejada}
+    \State execute o algoritmo sob o orçamento definido
+    \State registre custo, tempo, avaliações, status e rótulo de evidência
+  \EndFor
+  \State agregue métricas por instância e por cenário
+  \State interprete a variação separadamente da reprodução da variante base
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Esse protocolo torna as variações comparáveis entre si. Quando há referência
+exata, reporta-se gap; quando não há, reportam-se custo, tempo e frequência de
+melhor observado, sem converter esses números em afirmações de otimalidade.
+
+\FloatBarrier
+
+\section{Metodologia Experimental}
+
+A suíte principal usa duas trilhas com referência exata local: 17 instâncias
+não Euclidianas de matriz explícita até 14 cidades e 17 instâncias Euclidianas
+até 14 cidades sob a semântica vetorial definida neste relatório. Para cada
+instância, algoritmo e orçamento, são executadas 30 sementes. Os orçamentos são
+600, 1200 e 2400 chamadas ao avaliador semântico de custo. Uma extensão
+Euclidiana de 15 a 17 cidades usa 13 instâncias e 10 sementes por combinação;
+nessa extensão não há referência exata local, portanto não se reporta gap.
+
+A unidade operacional de execução é o par instância--semente--algoritmo sob um
+orçamento fixo. A unidade mais cautelosa para generalização sobre o conjunto de
+benchmark é a instância. Por isso, o relatório apresenta tanto comparações em
+nível de execução quanto uma tabela complementar por instância. As execuções
+pareadas usam a mesma instância, orçamento e semente para os dois algoritmos.
+Empates são excluídos do teste de sinais e reportados separadamente.
+
+Para uma solução de custo $c$ e uma referência exata local $c^\star$, o gap é
+definido por
+\begin{equation}
+\mathrm{Gap}(\%) =
+100\cdot\frac{c-c^\star}{|c^\star|}.
+\label{eq:gap}
+\end{equation}
+Nas instâncias deste benchmark, $c^\star>0$. Se a referência exata local não
+está disponível, como na extensão Euclidiana de 15 a 17 cidades, o relatório
+usa custo observado e frequência de melhor observado, sem converter esses
+valores em afirmações de otimalidade.
+
+As métricas reportadas incluem custo médio, gap médio e mediano ao exato
+quando disponível, pior gap, número de instâncias em que alguma execução
+alcançou o exato, frequência de ótimo exato em nível de execução, avaliações
+médias, exaustão de orçamento e comparações pareadas. Nas tabelas pareadas,
+``Prim.'' e ``Seg.'' indicam quantas unidades favorecem o primeiro e o segundo
+algoritmo; ``Delta gap'' é a diferença média primeiro menos segundo. Valores
+negativos favorecem o primeiro algoritmo. A coluna $p$ nas tabelas em nível de
+execução é um teste exato de sinais descritivo; como várias sementes pertencem
+à mesma instância, ela não deve ser lida como teste independente em nível de
+instância. As tabelas por instância usam o sinal do delta médio por instância e
+incluem ajuste de Holm para a família de comparações exibida. Ausência de
+rejeição não é interpretada como equivalência entre algoritmos.
+
+\subsection{Artefatos e Reprodutibilidade}
+
+Os principais artefatos de entrada e saída são:
+
+\begin{itemize}
+\item instâncias: \path{data/instances/};
+\item referências e resultados brutos/agregados: \path{experiments/runs/};
+\item protocolos executáveis: \path{experiments/protocols/sbc_report_v1.json}
+e \path{experiments/protocols/sbc_report_v2.json};
+\item gerador de tabelas e figuras:
+\path{scripts/build_sbc_report_assets.py};
+\item tabelas derivadas: \path{paper/sbc_cars_report/tables/};
+\item figuras vetoriais: \path{paper/sbc_cars_report/figures/};
+\item relatório e bibliografia: \path{paper/sbc_cars_report/main_revised.tex}
+e \path{paper/sbc_cars_report/references.bib}.
+\end{itemize}
+
+O arquivo \path{paper/sbc_cars_report/tables/asset_metadata.tex} registra as
+fontes tabulares usadas para gerar as tabelas do relatório. Os comandos
+completos das suítes pesadas estão registrados nos protocolos JSON e nos
+relatórios de construção v1/v2. Para regenerar tabelas e figuras a partir dos
+arquivos existentes, usa-se:
+
+\begin{verbatim}
+MPLCONFIGDIR=/tmp/cars_sbc_report_mplconfig \
+paper/sbc_cars_report/.venv/bin/python \
+scripts/build_sbc_report_assets.py
+\end{verbatim}
+
+Para compilar a versão revisada:
+
+\begin{verbatim}
+cd paper/sbc_cars_report
+latexmk -pdf -interaction=nonstopmode main_revised.tex
+\end{verbatim}
+
+O ambiente observado nesta revisão usa Python 3.14.5, rustc 1.93.1 e cargo
+1.93.1. O commit base observado antes das edições desta revisão foi
+\texttt{5973321}. O pacote final deve ser versionado em Git para registrar o
+hash definitivo da entrega.
+
+\section{Resultados e Discussões}
+
+Os principais achados do benchmark são:
+
+\begin{enumerate}
+\item Na trilha não Euclidiana com referência exata local, ILS-blocos obteve o
+menor gap médio nos três orçamentos da suíte principal.
+\item ILS-regret aumentou a frequência de ótimos exatos em algumas configurações,
+mas isso não se traduziu sempre no menor gap médio.
+\item Na trilha Euclidiana local, o ranking mudou com o orçamento: ILS-regret
+liderou em gap médio com 600 avaliações, enquanto ILS-blocos liderou em 1200 e
+2400 avaliações.
+\item GRASP+VND aproximou-se dos melhores resultados quando o orçamento cresceu,
+especialmente na trilha Euclidiana local.
+\item As variações de devolução, disponibilidade, assimetria e retorno
+topológico alteraram o algoritmo favorecido, o que reforça que não há
+dominância universal de uma família heurística.
+\end{enumerate}
+
+\subsection{Metaheurísticas na Variante Base}
+
+O primeiro bloco de resultados usa as 17 instâncias não Euclidianas pequenas
+com referência exata local. A Tabela~\ref{tab:noneuclidean-summary} deve ser
+lida por orçamento: para cada orçamento, ela mostra gap médio, gap mediano,
+pior gap, quantidade de instâncias em que algum algoritmo alcançou o exato,
+frequência de ótimos em nível de execução e consumo médio de avaliações. As
+Figuras~\ref{fig:noneuclidean-gap} e~\ref{fig:noneuclidean-exact-frequency}
+transformam as duas métricas principais em curvas visuais: redução média de
+gap e frequência de obtenção do ótimo.
+
+\begin{table}[H]
+\centering
+\caption{Resumo da suíte pesada na trilha não Euclidiana exata-conhecida.}
+\label{tab:noneuclidean-summary}
+\resizebox{\textwidth}{!}{\input{tables/hard_budget_summary.tex}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/mean_gap_by_budget.pdf}
+\caption{Gap médio ao exato por orçamento e configuração.}
+\label{fig:noneuclidean-gap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/exact_match_frequency.pdf}
+\caption{Frequência de obtenção do ótimo exato por execução.}
+\label{fig:noneuclidean-exact-frequency}
+\end{figure}
+
+A leitura agregada favorece o método ILS-blocos nos três orçamentos. O gap médio dessa
+configuração foi 5,71\% com 600 avaliações, 3,82\% com 1200 avaliações e
+2,93\% com 2400 avaliações. O GRASP+VND melhora de 15,68\% para 5,44\% quando
+o orçamento cresce, indicando benefício de orçamento adicional, mas permanece
+atrás do método ILS-blocos neste conjunto de 17 instâncias. A configuração ILS-regret
+obteve a maior frequência de ótimo exato em nível de execução nos três
+orçamentos testados, alcançando 182 ótimos em 510 execuções no orçamento 2400,
+mas seu gap médio ficou acima do método ILS-blocos. Esse contraste sugere que operadores de
+destruição/reparo podem aumentar a frequência de acertos exatos em instâncias
+favoráveis, sem necessariamente reduzir a média global.
+
+A Tabela~\ref{tab:noneuclidean-pairwise} e a
+Figura~\ref{fig:noneuclidean-pairwise} analisam comparações pareadas. Elas
+devem ser lidas pelo sinal do delta: valores negativos favorecem o primeiro
+algoritmo da comparação; valores positivos favorecem o segundo. A
+Tabela~\ref{tab:noneuclidean-instance-pairwise} agrega a mesma evidência por
+instância, usando o delta médio de cada instância como unidade antes do teste
+de sinais. Essa leitura é mais conservadora para generalizar sobre o conjunto
+de benchmark.
+
+\begin{table}[H]
+\centering
+\caption{Comparações pareadas da suíte pesada.}
+\label{tab:noneuclidean-pairwise}
+\resizebox{\textwidth}{!}{\input{tables/hard_budget_pairwise.tex}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Comparações pareadas por instância na trilha não Euclidiana. O ajuste
+de Holm é aplicado às comparações exibidas nesta tabela.}
+\label{tab:noneuclidean-instance-pairwise}
+\resizebox{\textwidth}{!}{\input{tables/hard_budget_instance_pairwise.tex}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/pairwise_delta_gap.pdf}
+\caption{Diferença média de gap em comparações pareadas contra controles.}
+\label{fig:noneuclidean-pairwise}
+\end{figure}
+
+Os resultados devem ser lidos de forma escopada. Se uma configuração apresenta
+gap médio menor em determinado orçamento, essa evidência vale para as 17
+instâncias não Euclidianas exatas, sementes fixas e unidade de trabalho
+adotada. Ela não implica dominância automática em outras classes, variações com
+outro objetivo ou ambientes de execução diferentes. A tabela por instância
+mostra que algumas diferenças fortes em nível de execução enfraquecem quando a
+unidade é a instância, especialmente em comparações entre variantes de ILS.
+
+\FloatBarrier
+
+\subsection{Metaheurísticas na Trilha Euclidiana Local}
+
+O segundo bloco repete a análise na trilha Euclidiana do benchmark. A
+Tabela~\ref{tab:euclidean-summary} resume gaps contra a referência exata local
+nas 17 instâncias pequenas. As Figuras~\ref{fig:euclidean-gap}
+e~\ref{fig:euclidean-exact-frequency} mostram se o aumento de orçamento reduz
+o gap médio e se ele aumenta a frequência de ótimo exato. Essa leitura é
+válida para a semântica Euclidiana vetorial definida neste trabalho.
+
+\begin{table}[H]
+\centering
+\caption{Resumo da suíte pesada na trilha Euclidiana local.}
+\label{tab:euclidean-summary}
+\resizebox{\textwidth}{!}{\input{tables/euclidean_hard_budget_summary.tex}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/euclidean_mean_gap_by_budget.pdf}
+\caption{Gap médio ao exato local na trilha Euclidiana por orçamento e
+configuração.}
+\label{fig:euclidean-gap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/euclidean_exact_match_frequency.pdf}
+\caption{Frequência de obtenção do ótimo exato local na trilha Euclidiana.}
+\label{fig:euclidean-exact-frequency}
+\end{figure}
+
+Na trilha Euclidiana local, o comportamento muda de forma relevante. Com 600
+avaliações, a melhor média é do ILS-regret, com gap médio de 7,03\%, seguido
+pelo método ILS-blocos com 8,30\%. Com 1200 avaliações, o método ILS-blocos passa a liderar em
+gap médio, com 4,75\%. Com 2400 avaliações, o método ILS-blocos mantém a menor média,
+3,72\%, enquanto o GRASP+VND fica muito próximo, com 3,99\%, e apresenta a
+maior frequência de ótimos exatos em nível de execução, 165 em 510. Esse padrão
+sugere que, na semântica Euclidiana local, construção diversificada seguida de
+DP de rota fixa torna-se bastante competitiva quando o orçamento cresce.
+
+As comparações pareadas da Tabela~\ref{tab:euclidean-pairwise} e da
+Figura~\ref{fig:euclidean-pairwise} refinam a leitura. A tabela mostra vitórias
+pareadas, empates, delta médio de gap e teste de sinais em nível de execução;
+a Figura~\ref{fig:euclidean-pairwise} resume a direção média desses deltas.
+A Tabela~\ref{tab:euclidean-instance-pairwise} repete a leitura em nível de
+instância. Como antes, o sinal negativo favorece o primeiro algoritmo da
+comparação.
+
+\begin{table}[H]
+\centering
+\caption{Comparações pareadas na trilha Euclidiana local.}
+\label{tab:euclidean-pairwise}
+\resizebox{\textwidth}{!}{\input{tables/euclidean_hard_budget_pairwise.tex}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Comparações pareadas por instância na trilha Euclidiana local. O
+ajuste de Holm é aplicado às comparações exibidas nesta tabela.}
+\label{tab:euclidean-instance-pairwise}
+\resizebox{\textwidth}{!}{\input{tables/euclidean_hard_budget_instance_pairwise.tex}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/euclidean_pairwise_delta_gap.pdf}
+\caption{Diferença média de gap em comparações pareadas na trilha Euclidiana.}
+\label{fig:euclidean-pairwise}
+\end{figure}
+
+As comparações pareadas refinam a leitura. Em 600 avaliações, ILS-regret vence
+o método ILS-blocos em 291 execuções contra 175 e reduz o gap médio em 1,27 ponto percentual.
+Em 1200 avaliações, a diferença entre ILS-regret e o método ILS-blocos deixa de ter
+direção clara no teste de sinais; em 2400 avaliações, o método ILS-blocos volta a ser
+mais forte que ILS-regret. A comparação entre GRASP+VND e o método ILS-blocos também
+muda com orçamento: GRASP é pior em média com 600 avaliações, aproxima-se em
+1200 e, em 2400 avaliações, não há evidência suficiente nesse teste descritivo
+para separar GRASP+VND e ILS-blocos; o delta médio ainda favorece levemente o
+método ILS-blocos. Em nível de instância, algumas diferenças com p-valores
+pequenos em nível de execução deixam de sustentar uma separação clara após o
+ajuste de Holm, o que reforça a cautela estatística adotada.
+
+Por fim, a Tabela~\ref{tab:euclidean-medium} estende a trilha Euclidiana para
+instâncias de 15 a 17 cidades. Ela não reporta gap, porque não há referência
+exata local nessa faixa; por isso, a coluna mais importante é o melhor
+observado por instância dentro do próprio protocolo.
+
+\begin{table}[H]
+\centering
+\caption{Extensão Euclidiana de 15 a 17 cidades, sem referência exata local.}
+\label{tab:euclidean-medium}
+\resizebox{\textwidth}{!}{\input{tables/euclidean_medium_observed.tex}}
+\end{table}
+
+Na extensão Euclidiana de 15 a 17 cidades, os custos médios não são gaps, pois
+não há referência exata local nessa suíte. Mesmo assim, o ranking observado é
+informativo. O ILS-regret obtém o menor custo médio nos três orçamentos
+(975,55; 944,15; 941,20) e é o melhor observado em 12/13, 12/13 e 11/13
+instâncias, respectivamente. O método ILS-blocos melhora de forma monotônica com o
+orçamento e fica como segundo controle mais consistente. O memético local
+permanece atrás dos métodos ILS e GRASP sob os orçamentos rígidos usados neste
+relatório.
+
+\FloatBarrier
+
+\subsection{Busca Local Isolada}
+
+A Tabela~\ref{tab:local-search} isola o efeito do movimento 2-opt com
+reotimização de segmentos. Ela compara esse movimento composto com um controle
+que altera apenas a rota. A leitura correta é de trade-off: menor custo médio
+indica melhor qualidade, enquanto maior número médio de avaliações indica
+maior custo computacional.
+
+\begin{table}[H]
+\centering
+\caption{Confirmação da busca local composta 2-opt com reotimização de segmentos.}
+\label{tab:local-search}
+\resizebox{0.85\textwidth}{!}{\input{tables/local_search_summary.tex}}
+\end{table}
+
+A busca local composta reduz custo frente ao 2-opt de rota na confirmação
+isolada, mas usa mais avaliações. Por isso, ela é mantida como candidata para
+integração controlada, não como componente padrão universal.
+
+\FloatBarrier
+
+\subsection{Comportamento por Classe de Instância}
+
+A Tabela~\ref{tab:class-behavior} agrupa resultados por número de cidades e de
+carros. O objetivo não é substituir a análise pareada, mas mostrar se médias
+globais escondem heterogeneidade por classe de instância. Quando o gap muda
+com tamanho ou quantidade de carros, há indício de que operadores adaptativos
+podem ser úteis.
+
+\begin{table}[H]
+\centering
+\caption{Recorte de comportamento por tamanho e número de carros.}
+\label{tab:class-behavior}
+\resizebox{\textwidth}{!}{\input{tables/class_behavior.tex}}
+\end{table}
+
+Esse recorte evita que a leitura dependa apenas de médias globais. Diferenças
+por número de cidades e carros indicam heterogeneidade relevante para estudos
+futuros de seleção adaptativa de operadores.
+
+\FloatBarrier
+
+\subsection{Variações do CaRS}
+
+A Tabela~\ref{tab:variant-summary} resume evidências de variações do problema.
+Cada linha altera uma dimensão da variante base, como conjunto de cidades de
+devolução, disponibilidade de carros, assimetria de percurso ou retorno
+dependente da topologia. A coluna ``Métrica'' evita misturar leituras: nas
+linhas de devolução, o valor é delta pareado de gap entre GRASP+VND e ILS; nas
+demais linhas, é o menor gap médio observado entre os algoritmos comparados no
+cenário. A coluna ``Favorecido'' indica a direção da evidência dentro daquele
+protocolo, não uma conclusão universal.
+
+\begin{table}[H]
+\centering
+\caption{Síntese de evidências em variações do CaRS.}
+\label{tab:variant-summary}
+\resizebox{\textwidth}{!}{\input{tables/variant_summary.tex}}
+\end{table}
+
+As variações mostram que o melhor algoritmo depende do cenário. Em conjuntos de
+devolução mais flexíveis, em disponibilidade cidade-carro e em custos
+assimétricos, a direção de vantagem entre ILS e GRASP+VND pode mudar. Portanto,
+o resultado mais robusto é metodológico: a plataforma permite comparar
+cenários com métricas e rótulos de evidência separados. Parte desses cenários
+tem amostras menores que a suíte principal; por isso, eles são interpretados
+como evidência local de sensibilidade do problema, não como ranking definitivo
+das metaheurísticas.
+
+\FloatBarrier
+
+\section{Ameaças à Validade}
+
+\textbf{Validade de construção.} A principal ameaça é a diferença entre o
+ambiente histórico do artigo SBPO 2025 e a semântica local formalizada neste
+relatório. O modelo GLPK original, os scripts de pré-processamento e o gerador
+Euclidiano histórico não estão disponíveis. Assim, ``exato'' significa exato
+para a semântica local, não para um ambiente original indisponível. Também há
+risco de ambiguidades vindas de extração textual do artigo, especialmente em
+trechos de formulação matemática.
+
+\textbf{Validade interna.} O avaliador e a programação dinâmica reduzem o risco
+de inconsistência interna, mas os algoritmos heurísticos são implementações
+locais. O comparador memético não é a implementação original de Lima et al.
+\cite{lima2025cars}. Além disso, movimentos de reparo podem influenciar o
+desempenho observado; por isso, todos os algoritmos são comparados pelo mesmo
+avaliador e pela mesma unidade de orçamento.
+
+\textbf{Validade externa.} As conclusões principais valem para as instâncias,
+orçamentos e variações executadas. A suíte exata local é limitada a instâncias
+pequenas; a extensão Euclidiana de 15 a 17 cidades não tem referência exata
+local; e alguns cenários de variação foram construídos para estressar a
+semântica, não para representar uma distribuição operacional ampla.
+
+\textbf{Validade estatística.} Os testes de sinais em nível de execução usam
+pares por instância, orçamento e semente, mas múltiplas sementes da mesma
+instância não são observações independentes para generalizar sobre instâncias.
+Por isso, os p-valores em nível de execução são descritivos. As tabelas por
+instância e o ajuste de Holm fornecem leitura mais cautelosa, mas ainda não
+substituem intervalos de confiança ou experimentos com conjuntos maiores de
+instâncias. Ausência de rejeição não é interpretada como equivalência.
+
+\textbf{Reprodutibilidade.} Os comandos, protocolos e resultados estão
+registrados no repositório, mas o ambiente LaTeX e bibliotecas locais podem
+exigir instalação de pacotes. A árvore Git deve registrar o PDF revisado, as
+tabelas, as figuras e o pacote fonte para que a versão final seja recuperável.
+
+\section{Considerações Finais}
+
+Este relatório apresentou uma reconstrução semântica auditável e um benchmark
+local para uma variante do CaRS inspirada em Lima et al. \cite{lima2025cars}.
+Em relação à Q1, a semântica proposta permitiu construir referências exatas
+locais para instâncias pequenas, com avaliador e programação dinâmica alinhados
+à decomposição por segmentos de locação. Essas referências validam o benchmark
+local, sem reivindicar reprodução fonte-a-fonte do ambiente histórico.
+
+Em relação à Q2, os resultados mostram que ILS-blocos foi o método de menor gap
+médio na trilha não Euclidiana exata-conhecida e também liderou a trilha
+Euclidiana local nos orçamentos 1200 e 2400. ILS-regret aumentou a frequência
+de ótimos exatos em alguns orçamentos, e GRASP+VND aproximou-se dos melhores
+com orçamento maior, especialmente na trilha Euclidiana. Essas conclusões são
+locais ao protocolo e não estabelecem dominância universal.
+
+Em relação à Q3, as variações confirmam que devolução, disponibilidade,
+assimetria e retorno topológico podem alterar a vantagem relativa entre
+algoritmos. O resultado central é que, no CaRS, a qualidade de uma
+metaheurística depende não apenas da busca sobre rotas, mas também da
+capacidade de reorganizar segmentos de locação sob restrições de devolução.
+Assim, benchmarks semanticamente explícitos são essenciais para comparar
+algoritmos de forma justa.
+
+Trabalhos futuros incluem expandir o conjunto de instâncias com referências
+exatas, adicionar intervalos de confiança bootstrap para a suíte principal,
+integrar movimentos locais positivos em metaheurísticas sob ablação, investigar
+seleção adaptativa por classe de instância e obter evidência primária sobre a
+semântica histórica Euclidiana do artigo original.
+
+\bibliographystyle{sbc}
+\bibliography{references}
+
+\end{document}

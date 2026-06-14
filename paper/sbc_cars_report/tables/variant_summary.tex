@@ -1,20 +1,20 @@
-\begin{tabular}{llll}
+\begin{tabular}{lllrll}
 \toprule
-Variação & Cenário & Evidência & Leitura \\
+Variação & Cenário & Métrica & Valor & Favorecido & Interpretação \\
 \midrule
-Cidades de devolução & todas as cidades & 5.74 & favorece ILS \\
-Cidades de devolução & cidades ímpares & 5.91 & favorece ILS \\
-Cidades de devolução & apenas cidade inicial & -4.11 & favorece GRASP+VND \\
-Disponibilidade b=1200 & todas as cidades & 0.56 & menor gap: ILS \\
-Disponibilidade b=1200 & última cidade restrita & 2.58 & menor gap: ILS \\
-Disponibilidade b=1200 & ímpares com frota restrita & 0.33 & menor gap: GRASP+VND \\
-Disponibilidade b=2400 & todas as cidades & 0.29 & menor gap: ILS \\
-Disponibilidade b=2400 & última cidade restrita & 1.13 & menor gap: GRASP+VND \\
-Custos assimétricos & matriz base & 3.07 & menor gap: GRASP+VND \\
-Custos assimétricos & penalidade em arco específico & 3.38 & menor gap: GRASP+VND \\
-Custos assimétricos & penalidade em arcos testemunha & 3.08 & menor gap: GRASP+VND \\
-Retorno por topologia & retorno base & 0.84 & menor gap: ILS retorno \\
-Retorno por topologia & penalidade em retorno específico & 0.84 & menor gap: ILS retorno \\
-Retorno por topologia & penalidade em retornos testemunha & 2.66 & menor gap: ILS rota-retorno \\
+Cidades de devolução & todas as cidades & Delta gap GRASP-ILS (pp) & 5.74 & favorece ILS & Sinal positivo favorece ILS \\
+Cidades de devolução & cidades ímpares & Delta gap GRASP-ILS (pp) & 5.91 & favorece ILS & Sinal positivo favorece ILS \\
+Cidades de devolução & apenas cidade inicial & Delta gap GRASP-ILS (pp) & -4.11 & favorece GRASP+VND & Sinal positivo favorece ILS \\
+Disponibilidade b=1200 & todas as cidades & Menor gap médio (\%) & 0.56 & ILS & Ranking local do cenário \\
+Disponibilidade b=1200 & última cidade restrita & Menor gap médio (\%) & 2.58 & ILS & Ranking local do cenário \\
+Disponibilidade b=1200 & ímpares com frota restrita & Menor gap médio (\%) & 0.33 & GRASP+VND & Ranking local do cenário \\
+Disponibilidade b=2400 & todas as cidades & Menor gap médio (\%) & 0.29 & ILS & Ranking local do cenário \\
+Disponibilidade b=2400 & última cidade restrita & Menor gap médio (\%) & 1.13 & GRASP+VND & Ranking local do cenário \\
+Custos assimétricos & matriz base & Menor gap médio (\%) & 3.07 & GRASP+VND & Ranking local do cenário \\
+Custos assimétricos & penalidade em arco específico & Menor gap médio (\%) & 3.38 & GRASP+VND & Ranking local do cenário \\
+Custos assimétricos & penalidade em arcos testemunha & Menor gap médio (\%) & 3.08 & GRASP+VND & Ranking local do cenário \\
+Retorno por topologia & retorno base & Menor gap médio (\%) & 0.84 & ILS retorno & Ranking local do cenário \\
+Retorno por topologia & penalidade em retorno específico & Menor gap médio (\%) & 0.84 & ILS retorno & Ranking local do cenário \\
+Retorno por topologia & penalidade em retornos testemunha & Menor gap médio (\%) & 2.66 & ILS rota-retorno & Ranking local do cenário \\
 \bottomrule
 \end{tabular}
