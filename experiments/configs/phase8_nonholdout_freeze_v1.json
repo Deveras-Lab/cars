@@ -1,0 +1,655 @@
+{
+  "artifact_checksums": {
+    "phase8_benchmark_protocols": {
+      "path": "experiments/protocols/phase8_benchmark_protocols_v1.json",
+      "sha256": "09c826c1e9e7d4e295fb4509433c934873a3de2c9411492545435a21f7341632"
+    },
+    "phase8_config_manifest": {
+      "path": "experiments/configs/phase8_config_manifest_v1.json",
+      "sha256": "29f1f401f97be9798aa4e88ed5b7a5dc0e38bb00d1648a916b7ef0c54f213efa"
+    },
+    "phase8_corrected_heuristic_benchmark_by_instance": {
+      "path": "experiments/runs/phase8_corrected_heuristic_benchmark_by_instance.csv",
+      "sha256": "0e52046bd77c341eaf448a9277355fdd89c4d7d620700ecfddc765d73bf64e13"
+    },
+    "phase8_corrected_heuristic_benchmark_runs": {
+      "path": "experiments/runs/phase8_corrected_heuristic_benchmark_runs.csv",
+      "sha256": "73b7cafbab3b7c500949f846785572aaacd73fe50baf20dd9a913f42feb3f3d2"
+    },
+    "phase8_corrected_heuristic_benchmark_statistics": {
+      "path": "experiments/runs/phase8_corrected_heuristic_benchmark_statistics.json",
+      "sha256": "9b8150180c00e646f973c864a974bb82366589ea093fafb382c443789b016cdd"
+    },
+    "phase8_corrected_heuristic_benchmark_summary": {
+      "path": "experiments/runs/phase8_corrected_heuristic_benchmark_summary.csv",
+      "sha256": "f06e8466da515ef9550e4fb3002249ae9810edd3b8238e8c4a2623dbcb4e50e6"
+    },
+    "phase8_instance_split_manifest": {
+      "path": "experiments/configs/phase8_instance_split_manifest_v1.json",
+      "sha256": "b6d58e771094148284deff8280e9f5e312df54221de81ee1b4254907a72148df"
+    },
+    "phase8_variant_benchmark_by_instance": {
+      "path": "experiments/runs/phase8_variant_benchmark_by_instance.csv",
+      "sha256": "3d0f219b949450fe431fe881f266f02988f205144617f46682a0786d6c5a9351"
+    },
+    "phase8_variant_benchmark_runs": {
+      "path": "experiments/runs/phase8_variant_benchmark_runs.csv",
+      "sha256": "05097d2797d6a38241aa94fc36c16332caa2afb9534009507af8c94e0cd66ff7"
+    },
+    "phase8_variant_benchmark_statistics": {
+      "path": "experiments/runs/phase8_variant_benchmark_statistics.json",
+      "sha256": "032f85177e3d0b5dabaad4c68656dae6742c7a2d8096759b25d3763ead5af114"
+    },
+    "phase8_variant_benchmark_summary": {
+      "path": "experiments/runs/phase8_variant_benchmark_summary.csv",
+      "sha256": "6c450fce37b57686b7eee75db6ed6923f042bda96a07227486c63349746fac7a"
+    }
+  },
+  "claim_boundaries": [
+    "Non-holdout train/validation evidence only.",
+    "Final holdout remains locked and uninspected.",
+    "Historical euclidean reproduction remains closed under SD-12 Path C.",
+    "Synthetic euclidean rows are variant evidence, not historical euclidean reproduction.",
+    "Rows without exact references must not report exact gaps.",
+    "GLPK TIME_LIMIT or ERROR incumbents are not optimality certificates.",
+    "This snapshot is not a final algorithm-selection claim for the locked holdout."
+  ],
+  "code_snapshot": {
+    "git_head": "554ba09bfd3304957b9065a2dbceff6b4f1f06f0",
+    "snapshot_policy": "Checksum snapshot for Phase 9 reproducibility. A clean commit/tag remains required before any final-holdout execution approval.",
+    "source_files": {
+      "scripts/build_phase8_nonholdout_report.py": {
+        "exists": true,
+        "sha256": "50dce7f7c0dd13e9a7c1a5b4ac141f0b7f52f8e0396ac5a4e637814a15c2f536"
+      },
+      "scripts/run_phase8_nonholdout_benchmark.py": {
+        "exists": true,
+        "sha256": "0d2123235ee352ef73cd0b172dcf9b89adc4049ebc7a4cd8df1ff44b7332e5fa"
+      },
+      "scripts/validate_phase8_benchmark_protocols.py": {
+        "exists": true,
+        "sha256": "4b2dad5955ef1da8124d1c6a55d735da099e5489fdf12fcbb42bcce6230cd296"
+      },
+      "scripts/validate_phase8_nonholdout_freeze.py": {
+        "exists": true,
+        "sha256": "72cce139104c370008f76dec4936681a5ba04c1e504119438567810281fd52d8"
+      },
+      "scripts/validate_phase8_nonholdout_results.py": {
+        "exists": true,
+        "sha256": "396a43720bc82389fb0892a8f169725990ca9b456b7f50a0266c23a906715232"
+      },
+      "src/graph_optimization/cars.py": {
+        "exists": true,
+        "sha256": "696a990db1d74937166fee47990552d592a8ac0b0d761f4f1fbcaea349f1c233"
+      },
+      "src/graph_optimization/exact.py": {
+        "exists": true,
+        "sha256": "bfb202c7ef274e108c75770d326047fa75ea5f478c4fa59a06af28140e8e5c2f"
+      },
+      "src/graph_optimization/fixed_route.py": {
+        "exists": true,
+        "sha256": "012efb97dc6c8dc92290f2e0a213b62c4feed0990b29e97c991efd1892cae8d4"
+      },
+      "src/graph_optimization/grasp_vnd.py": {
+        "exists": true,
+        "sha256": "e0ade6f78d69d6b49648c4f169688fc3a3f5bfae5eda6a7d06e3cb4a414d942f"
+      },
+      "src/graph_optimization/ils.py": {
+        "exists": true,
+        "sha256": "dde791ea515779899bc3309dc7ff5f3e85f3487bfd29e74845673719f8dd8be1"
+      },
+      "src/graph_optimization/local_search.py": {
+        "exists": true,
+        "sha256": "29b229c9a5133f5ff0791720f9b6d8d4ef055351b8e594db0bf16069db1885c2"
+      },
+      "src/graph_optimization/memetic.py": {
+        "exists": true,
+        "sha256": "87af52d173d326c82cc85707f8ddbe8edd979a8cb476e76143958950f13f91c0"
+      }
+    },
+    "worktree_dirty": true,
+    "worktree_status_line_count": 180,
+    "worktree_status_sha256": "646da1dfa9a47872c731f29f387a76be83a8caae928cc681b5074023fea9cc70"
+  },
+  "config_freeze": {
+    "config_count": 8,
+    "config_ids": [
+      "phase8_alns_lns_segment_dp",
+      "phase8_grasp_vnd_control",
+      "phase8_gvns_rvnd_hybrid_control",
+      "phase8_ils_block_control",
+      "phase8_ils_regret_control",
+      "phase8_memetic_corrected_profile_default",
+      "phase8_rvnd_vns_ils_2018",
+      "phase8_rvnd_vns_ils_2018_source_mapped"
+    ],
+    "config_sha256_by_id": {
+      "phase8_alns_lns_segment_dp": "7adf64cdfed960580f35fe04dd5e6a061e1b795179fc52a0d433c249140a9fb6",
+      "phase8_grasp_vnd_control": "018fccf4adcc2fa726399dfbde28891f27b1275a9473e16b415e7acec2ad747e",
+      "phase8_gvns_rvnd_hybrid_control": "da448be29835cab12c56db45e21c41c24a926299ec501e4b5c79dc535be61a93",
+      "phase8_ils_block_control": "7cb567c7cde752a501a0d2220a56a9b9f7d0dcd08f5614bcd302a4d886d437b6",
+      "phase8_ils_regret_control": "632562e5f6a393a8636622237cf1fb26b424075e65395c7d7cf3ee5f3a26fa97",
+      "phase8_memetic_corrected_profile_default": "845ede39a445ee47511d45645ddb3a4e7b6286eb5d285b847a1b6985acb8f684",
+      "phase8_rvnd_vns_ils_2018": "300f60c800db1754cae02a4bee02c118e3032975094eb2ac2ced98ed354d80e5",
+      "phase8_rvnd_vns_ils_2018_source_mapped": "f979e44c1c794251d043f61a39a1767d7cc2443c6e401928498bbfb9c2ba39fc"
+    },
+    "configuration_manifest_status": "checksum_manifest_created_final_selection_not_yet_frozen",
+    "final_holdout_configs_frozen": false,
+    "status": "phase8_nonholdout_candidate_configs_snapshotted"
+  },
+  "family_summaries": {
+    "heuristics": {
+      "analysis_scope": "phase8_nonholdout_statistics",
+      "benchmark_tracks": [
+        "historical_noneuclidean"
+      ],
+      "best_exact_gap_config_at_max_budget": "phase8_ils_regret_control",
+      "best_exact_gap_mean_at_max_budget": 0.5477064666666667,
+      "budgets": [
+        600,
+        1200,
+        2400
+      ],
+      "configs": [
+        "phase8_alns_lns_segment_dp",
+        "phase8_grasp_vnd_control",
+        "phase8_gvns_rvnd_hybrid_control",
+        "phase8_ils_block_control",
+        "phase8_ils_regret_control",
+        "phase8_memetic_corrected_profile_default",
+        "phase8_rvnd_vns_ils_2018",
+        "phase8_rvnd_vns_ils_2018_source_mapped"
+      ],
+      "exact_gap_rows": 2880,
+      "family": "heuristics",
+      "max_budget_reported": 2400,
+      "ok_row_count": 15840,
+      "rank_rows_at_max_budget": [
+        {
+          "all_track_instances": 22,
+          "budget_exhausted_runs": 382,
+          "ci95_high": 1.71493875,
+          "ci95_low": 0.0,
+          "config_id": "phase8_ils_regret_control",
+          "exact_reference_instances": 4,
+          "mean_gap_to_exact_percent": 0.5477064666666667,
+          "performance_profile_points": 660,
+          "rank_by_exact_subset_mean_gap": 1,
+          "tau_1_00": 0.2636363636363636,
+          "tau_1_05": 0.7515151515151515,
+          "tau_1_10": 0.8848484848484849,
+          "total_runs": 660
+        },
+        {
+          "all_track_instances": 22,
+          "budget_exhausted_runs": 660,
+          "ci95_high": 1.8272195,
+          "ci95_low": 0.07215,
+          "config_id": "phase8_alns_lns_segment_dp",
+          "exact_reference_instances": 4,
+          "mean_gap_to_exact_percent": 0.8374203416666667,
+          "performance_profile_points": 660,
+          "rank_by_exact_subset_mean_gap": 2,
+          "tau_1_00": 0.10606060606060606,
+          "tau_1_05": 0.7606060606060606,
+          "tau_1_10": 0.8939393939393939,
+          "total_runs": 660
+        },
+        {
+          "all_track_instances": 22,
+          "budget_exhausted_runs": 660,
+          "ci95_high": 4.8142575,
+          "ci95_low": 0.0,
+          "config_id": "phase8_grasp_vnd_control",
+          "exact_reference_instances": 4,
+          "mean_gap_to_exact_percent": 0.9738814166666666,
+          "performance_profile_points": 660,
+          "rank_by_exact_subset_mean_gap": 3,
+          "tau_1_00": 0.11666666666666667,
+          "tau_1_05": 0.5893939393939394,
+          "tau_1_10": 0.7227272727272728,
+          "total_runs": 660
+        },
+        {
+          "all_track_instances": 22,
+          "budget_exhausted_runs": 1,
+          "ci95_high": 2.209498,
+          "ci95_low": 0.1313485,
+          "config_id": "phase8_ils_block_control",
+          "exact_reference_instances": 4,
+          "mean_gap_to_exact_percent": 0.9881439916666667,
+          "performance_profile_points": 660,
+          "rank_by_exact_subset_mean_gap": 4,
+          "tau_1_00": 0.0893939393939394,
+          "tau_1_05": 0.6484848484848484,
+          "tau_1_10": 0.8121212121212121,
+          "total_runs": 660
+        },
+        {
+          "all_track_instances": 22,
+          "budget_exhausted_runs": 78,
+          "ci95_high": 2.310012,
+          "ci95_low": 0.07215,
+          "config_id": "phase8_gvns_rvnd_hybrid_control",
+          "exact_reference_instances": 4,
+          "mean_gap_to_exact_percent": 1.0604498916666667,
+          "performance_profile_points": 660,
+          "rank_by_exact_subset_mean_gap": 5,
+          "tau_1_00": 0.08484848484848485,
+          "tau_1_05": 0.6454545454545455,
+          "tau_1_10": 0.7893939393939394,
+          "total_runs": 660
+        },
+        {
+          "all_track_instances": 22,
+          "budget_exhausted_runs": 497,
+          "ci95_high": 3.0201737499999997,
+          "ci95_low": 0.3399185,
+          "config_id": "phase8_rvnd_vns_ils_2018",
+          "exact_reference_instances": 4,
+          "mean_gap_to_exact_percent": 1.4012990333333333,
+          "performance_profile_points": 660,
+          "rank_by_exact_subset_mean_gap": 6,
+          "tau_1_00": 0.03333333333333333,
+          "tau_1_05": 0.5651515151515152,
+          "tau_1_10": 0.7606060606060606,
+          "total_runs": 660
+        },
+        {
+          "all_track_instances": 22,
+          "budget_exhausted_runs": 660,
+          "ci95_high": 2.6414192499999998,
+          "ci95_low": 0.6610465,
+          "config_id": "phase8_memetic_corrected_profile_default",
+          "exact_reference_instances": 4,
+          "mean_gap_to_exact_percent": 1.6280061916666666,
+          "performance_profile_points": 660,
+          "rank_by_exact_subset_mean_gap": 7,
+          "tau_1_00": 0.012121212121212121,
+          "tau_1_05": 0.44545454545454544,
+          "tau_1_10": 0.7242424242424242,
+          "total_runs": 660
+        },
+        {
+          "all_track_instances": 22,
+          "budget_exhausted_runs": 0,
+          "ci95_high": 105.51501999999999,
+          "ci95_low": 41.09672125,
+          "config_id": "phase8_rvnd_vns_ils_2018_source_mapped",
+          "exact_reference_instances": 4,
+          "mean_gap_to_exact_percent": 70.2220344,
+          "performance_profile_points": 660,
+          "rank_by_exact_subset_mean_gap": 8,
+          "tau_1_00": 0.0,
+          "tau_1_05": 0.0,
+          "tau_1_10": 0.004545454545454545,
+          "total_runs": 660
+        }
+      ],
+      "raw_output": "experiments/runs/phase8_corrected_heuristic_benchmark_runs.csv",
+      "raw_output_sha256": "73b7cafbab3b7c500949f846785572aaacd73fe50baf20dd9a913f42feb3f3d2",
+      "row_count": 15840,
+      "splits": [
+        "train",
+        "validation"
+      ],
+      "top_pairwise_tests_at_max_budget": [
+        {
+          "best_better_instances": 22,
+          "holm_adjusted_p": 4.00543212890625e-05,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": -31.86515151515154,
+          "other_better_instances": 0,
+          "other_config_id": "phase8_rvnd_vns_ils_2018",
+          "tie_instances": 0
+        },
+        {
+          "best_better_instances": 22,
+          "holm_adjusted_p": 4.00543212890625e-05,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": -831.1060606060606,
+          "other_better_instances": 0,
+          "other_config_id": "phase8_rvnd_vns_ils_2018_source_mapped",
+          "tie_instances": 0
+        },
+        {
+          "best_better_instances": 21,
+          "holm_adjusted_p": 0.00052642822265625,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": -24.40757575757574,
+          "other_better_instances": 1,
+          "other_config_id": "phase8_gvns_rvnd_hybrid_control",
+          "tie_instances": 0
+        },
+        {
+          "best_better_instances": 21,
+          "holm_adjusted_p": 0.00052642822265625,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": -19.727272727272716,
+          "other_better_instances": 1,
+          "other_config_id": "phase8_ils_block_control",
+          "tie_instances": 0
+        },
+        {
+          "best_better_instances": 21,
+          "holm_adjusted_p": 0.00052642822265625,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": -37.29696969696968,
+          "other_better_instances": 1,
+          "other_config_id": "phase8_memetic_corrected_profile_default",
+          "tie_instances": 0
+        },
+        {
+          "best_better_instances": 19,
+          "holm_adjusted_p": 0.007080078125,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": -37.854545454545445,
+          "other_better_instances": 2,
+          "other_config_id": "phase8_grasp_vnd_control",
+          "tie_instances": 1
+        },
+        {
+          "best_better_instances": 17,
+          "holm_adjusted_p": 0.32111024856567383,
+          "holm_reject_0p05": false,
+          "mean_delta_best_minus_other": -1.8196969696969527,
+          "other_better_instances": 5,
+          "other_config_id": "phase8_alns_lns_segment_dp",
+          "tie_instances": 0
+        }
+      ],
+      "wilcoxon_status": "not_computed_without_scipy; paired exact sign tests, Holm correction, and paired mean-delta effect sizes are reported"
+    },
+    "variants": {
+      "analysis_scope": "phase8_nonholdout_statistics",
+      "benchmark_tracks": [
+        "synthetic_euclidean_variant"
+      ],
+      "best_exact_gap_config_at_max_budget": "phase8_alns_lns_segment_dp",
+      "best_exact_gap_mean_at_max_budget": 2.323948696491228,
+      "budgets": [
+        600,
+        1200,
+        2400
+      ],
+      "configs": [
+        "phase8_alns_lns_segment_dp",
+        "phase8_grasp_vnd_control",
+        "phase8_gvns_rvnd_hybrid_control",
+        "phase8_ils_block_control",
+        "phase8_ils_regret_control",
+        "phase8_memetic_corrected_profile_default",
+        "phase8_rvnd_vns_ils_2018",
+        "phase8_rvnd_vns_ils_2018_source_mapped"
+      ],
+      "exact_gap_rows": 13680,
+      "family": "variants",
+      "max_budget_reported": 2400,
+      "ok_row_count": 27360,
+      "rank_rows_at_max_budget": [
+        {
+          "all_track_instances": 38,
+          "budget_exhausted_runs": 1140,
+          "ci95_high": 3.624364263157895,
+          "ci95_low": 1.1989917894736841,
+          "config_id": "phase8_alns_lns_segment_dp",
+          "exact_reference_instances": 19,
+          "mean_gap_to_exact_percent": 2.323948696491228,
+          "performance_profile_points": 1140,
+          "rank_by_exact_subset_mean_gap": 1,
+          "tau_1_00": 0.19649122807017544,
+          "tau_1_05": 0.5973684210526315,
+          "tau_1_10": 0.7517543859649123,
+          "total_runs": 1140
+        },
+        {
+          "all_track_instances": 38,
+          "budget_exhausted_runs": 1140,
+          "ci95_high": 5.518501210526316,
+          "ci95_low": 1.6402672105263159,
+          "config_id": "phase8_grasp_vnd_control",
+          "exact_reference_instances": 19,
+          "mean_gap_to_exact_percent": 3.456339612280702,
+          "performance_profile_points": 1140,
+          "rank_by_exact_subset_mean_gap": 2,
+          "tau_1_00": 0.17192982456140352,
+          "tau_1_05": 0.4543859649122807,
+          "tau_1_10": 0.5868421052631579,
+          "total_runs": 1140
+        },
+        {
+          "all_track_instances": 38,
+          "budget_exhausted_runs": 77,
+          "ci95_high": 16.298062157894737,
+          "ci95_low": 10.88881847368421,
+          "config_id": "phase8_ils_regret_control",
+          "exact_reference_instances": 19,
+          "mean_gap_to_exact_percent": 13.593950287719299,
+          "performance_profile_points": 1140,
+          "rank_by_exact_subset_mean_gap": 3,
+          "tau_1_00": 0.0017543859649122807,
+          "tau_1_05": 0.06666666666666667,
+          "tau_1_10": 0.24298245614035088,
+          "total_runs": 1140
+        },
+        {
+          "all_track_instances": 38,
+          "budget_exhausted_runs": 1140,
+          "ci95_high": 20.644320684210527,
+          "ci95_low": 13.090494105263158,
+          "config_id": "phase8_memetic_corrected_profile_default",
+          "exact_reference_instances": 19,
+          "mean_gap_to_exact_percent": 16.793898789473683,
+          "performance_profile_points": 1140,
+          "rank_by_exact_subset_mean_gap": 4,
+          "tau_1_00": 0.0043859649122807015,
+          "tau_1_05": 0.042105263157894736,
+          "tau_1_10": 0.11403508771929824,
+          "total_runs": 1140
+        },
+        {
+          "all_track_instances": 38,
+          "budget_exhausted_runs": 629,
+          "ci95_high": 22.43959405263158,
+          "ci95_low": 14.965950894736842,
+          "config_id": "phase8_rvnd_vns_ils_2018",
+          "exact_reference_instances": 19,
+          "mean_gap_to_exact_percent": 18.36947797017544,
+          "performance_profile_points": 1140,
+          "rank_by_exact_subset_mean_gap": 5,
+          "tau_1_00": 0.0061403508771929825,
+          "tau_1_05": 0.042105263157894736,
+          "tau_1_10": 0.12280701754385964,
+          "total_runs": 1140
+        },
+        {
+          "all_track_instances": 38,
+          "budget_exhausted_runs": 343,
+          "ci95_high": 24.519627052631577,
+          "ci95_low": 15.164845210526316,
+          "config_id": "phase8_gvns_rvnd_hybrid_control",
+          "exact_reference_instances": 19,
+          "mean_gap_to_exact_percent": 20.029137650877193,
+          "performance_profile_points": 1140,
+          "rank_by_exact_subset_mean_gap": 6,
+          "tau_1_00": 0.0,
+          "tau_1_05": 0.027192982456140352,
+          "tau_1_10": 0.11491228070175438,
+          "total_runs": 1140
+        },
+        {
+          "all_track_instances": 38,
+          "budget_exhausted_runs": 50,
+          "ci95_high": 27.51319310526316,
+          "ci95_low": 18.29412094736842,
+          "config_id": "phase8_ils_block_control",
+          "exact_reference_instances": 19,
+          "mean_gap_to_exact_percent": 22.965446554385966,
+          "performance_profile_points": 1140,
+          "rank_by_exact_subset_mean_gap": 7,
+          "tau_1_00": 0.0,
+          "tau_1_05": 0.009649122807017544,
+          "tau_1_10": 0.060526315789473685,
+          "total_runs": 1140
+        },
+        {
+          "all_track_instances": 38,
+          "budget_exhausted_runs": 30,
+          "ci95_high": 65.67629852631579,
+          "ci95_low": 48.46580142105263,
+          "config_id": "phase8_rvnd_vns_ils_2018_source_mapped",
+          "exact_reference_instances": 19,
+          "mean_gap_to_exact_percent": 56.58602312982456,
+          "performance_profile_points": 1140,
+          "rank_by_exact_subset_mean_gap": 8,
+          "tau_1_00": 0.0,
+          "tau_1_05": 0.0,
+          "tau_1_10": 0.0035087719298245615,
+          "total_runs": 1140
+        }
+      ],
+      "raw_output": "experiments/runs/phase8_variant_benchmark_runs.csv",
+      "raw_output_sha256": "05097d2797d6a38241aa94fc36c16332caa2afb9534009507af8c94e0cd66ff7",
+      "row_count": 27360,
+      "splits": [
+        "train",
+        "validation"
+      ],
+      "top_pairwise_tests_at_max_budget": [
+        {
+          "best_better_instances": 38,
+          "holm_adjusted_p": 6.111804395914078e-10,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": -236.15964912280705,
+          "other_better_instances": 0,
+          "other_config_id": "phase8_ils_block_control",
+          "tie_instances": 0
+        },
+        {
+          "best_better_instances": 38,
+          "holm_adjusted_p": 6.111804395914078e-10,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": -422.45701754385954,
+          "other_better_instances": 0,
+          "other_config_id": "phase8_memetic_corrected_profile_default",
+          "tie_instances": 0
+        },
+        {
+          "best_better_instances": 38,
+          "holm_adjusted_p": 6.111804395914078e-10,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": -416.0350877192983,
+          "other_better_instances": 0,
+          "other_config_id": "phase8_rvnd_vns_ils_2018",
+          "tie_instances": 0
+        },
+        {
+          "best_better_instances": 38,
+          "holm_adjusted_p": 6.111804395914078e-10,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": -5231.781578947368,
+          "other_better_instances": 0,
+          "other_config_id": "phase8_rvnd_vns_ils_2018_source_mapped",
+          "tie_instances": 0
+        },
+        {
+          "best_better_instances": 37,
+          "holm_adjusted_p": 1.6174453776329756e-08,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": -277.62543859649134,
+          "other_better_instances": 1,
+          "other_config_id": "phase8_gvns_rvnd_hybrid_control",
+          "tie_instances": 0
+        },
+        {
+          "best_better_instances": 36,
+          "holm_adjusted_p": 2.64539266936481e-07,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": 76.91052631578941,
+          "other_better_instances": 2,
+          "other_config_id": "phase8_ils_regret_control",
+          "tie_instances": 0
+        },
+        {
+          "best_better_instances": 32,
+          "holm_adjusted_p": 0.00020054331980645657,
+          "holm_reject_0p05": true,
+          "mean_delta_best_minus_other": -294.03157894736864,
+          "other_better_instances": 5,
+          "other_config_id": "phase8_grasp_vnd_control",
+          "tie_instances": 1
+        }
+      ],
+      "wilcoxon_status": "not_computed_without_scipy; paired exact sign tests, Holm correction, and paired mean-delta effect sizes are reported"
+    }
+  },
+  "final_holdout_execution_allowed": false,
+  "final_holdout_performance_inspection_allowed": false,
+  "final_holdout_unlocked": false,
+  "freeze_sha256_without_self": "9886b175851a79655ca0def9652bf93aca253418a3cf3aef52381e439f51242d",
+  "generated_on": "2026-06-29",
+  "metric_freeze": {
+    "blocking_rule": "Do not inspect or report final_holdout results until code, configs, metrics, and seed policy are frozen.",
+    "primary_metric": "mean_per_instance_normalized_gap_auc_over_time",
+    "required_methods": [
+      "hierarchical_bootstrap_intervals",
+      "paired_sign_test",
+      "wilcoxon_signed_rank_when_assumptions_allow",
+      "holm_multiple_comparison_correction",
+      "paired_effect_size",
+      "performance_profiles",
+      "anytime_curves"
+    ],
+    "secondary_metrics": [
+      "final_gap_to_exact_percent",
+      "median_gap_to_exact_percent",
+      "success_rate_to_target",
+      "time_to_target",
+      "solution_cost_calls_to_target"
+    ],
+    "status": "phase8_metrics_snapshotted_for_phase9"
+  },
+  "phase9_gate_status": "ready_for_train_validation_improvement_cycle",
+  "phase9_implications": [
+    "Historical non-euclidean exact-subset leader at the largest budget: `phase8_ils_regret_control`.",
+    "Synthetic euclidean variant exact-subset leader at the largest budget: `phase8_alns_lns_segment_dp`.",
+    "The GRASP/ILS top-2 aspiration is not yet uniformly achieved across both non-holdout tracks; Phase 9 remains an improvement and ablation phase, not a holdout-reporting phase.",
+    "Use train for tuning and validation for selection; keep final_holdout_locked rows out of all Phase 9 performance inspection.",
+    "Preserve the current Phase 8 raw outputs as append-only baseline evidence."
+  ],
+  "purpose": "Freeze Phase 8 non-holdout benchmark evidence, claim boundaries, and reproducibility inputs for Phase 9. This artifact does not unlock final holdout execution.",
+  "required_report_sections": [
+    "Scope and Anti-Claims",
+    "Coverage",
+    "Freeze Snapshot",
+    "Historical Non-Euclidean Findings",
+    "Synthetic Euclidean Variant Findings",
+    "Phase 9 Implications",
+    "Validation Evidence",
+    "Limitations"
+  ],
+  "schema_version": "phase8_nonholdout_freeze_v1",
+  "seed_freeze": {
+    "budget_grid": [
+      600,
+      1200,
+      2400
+    ],
+    "paired_seed_policy": "same_seeds_per_instance_config_pair",
+    "runs_per_instance_final": 30,
+    "seed_base": 20260627,
+    "seed_policy": "All stochastic Phase 8 benchmark families use deterministic per-instance/per-run seeds derived from seed_base; paired comparisons reuse the same seed set for every algorithm/config pair.",
+    "status": "phase8_seed_policy_snapshotted_for_phase9"
+  },
+  "status": "nonholdout_analysis_frozen_holdout_locked",
+  "validation_summary": {
+    "final_holdout_rows": 0,
+    "nonholdout_gate_status": "nonholdout_results_validated_holdout_locked",
+    "phase8_execution_status": "complete_nonholdout_execution",
+    "protocol_gate_status": "readiness_manifests_ready_holdout_locked",
+    "total_covered_rows": 43200,
+    "total_ok_rows": 43200,
+    "total_pending_rows": 0,
+    "total_planned_rows": 43200
+  }
+}

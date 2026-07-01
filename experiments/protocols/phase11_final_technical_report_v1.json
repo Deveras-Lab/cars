@@ -1,0 +1,516 @@
+{
+  "anti_claims": [
+    "This package is not final-holdout execution approval.",
+    "Do not report final-holdout performance.",
+    "Do not claim historical euclidean reproduction; it remains SD-12 Path C.",
+    "Do not treat synthetic euclidean or generated variation rows as SBPO historical reproduction evidence.",
+    "Do not report exact gaps for capped Phase 10 exact-anchor rows.",
+    "Do not describe the Phase 9 selected candidate as a uniform stochastic dominator.",
+    "Local reference-PDF substitutes are not claimed byte-identical to the exact requested filenames."
+  ],
+  "artifact_checksums": {
+    "downloads_manifest": {
+      "exists": true,
+      "path": "data/manifests/downloads.csv",
+      "sha256": "3b2d969cae6c8f188598a5aeadf78cf86d15cbb491d34c32d333f3530d50882b"
+    },
+    "historical_manifest": {
+      "exists": true,
+      "path": "data/manifests/historical_58_instances.csv",
+      "sha256": "98e32036b687f83a4eef7a9601379c66fbc98bfd4ff826365a806d2ba90d680b"
+    },
+    "literature_true_optima": {
+      "exists": true,
+      "path": "data/published/literature_true_optima.csv",
+      "sha256": "c7e4383f62a4cb80bc3be1602e568386e5e91f20d465e8f3bb598c3cb25a1886"
+    },
+    "model_audit": {
+      "exists": true,
+      "path": "docs/MODEL_AUDIT.md",
+      "sha256": "e017b171b7f72547819da35aab0f5f753d0ec847c982765a2fbf6fe668ccf920"
+    },
+    "model_audit_tests": {
+      "exists": true,
+      "path": "tests/test_model_audit.py",
+      "sha256": "e9edb9c05bb01f2f6318eccc52218c67113b1f9798200fb967c44efaf5c762c5"
+    },
+    "paper_extracted_text": {
+      "exists": true,
+      "path": "paper/extracted/paper.txt",
+      "sha256": "05bb1c74384d4b13ff0466cb5aa3ab4cf7247716326eaef45011ed65a66d6b40"
+    },
+    "phase10_exact_anchors": {
+      "exists": true,
+      "path": "docs/PHASE10_EXACT_ANCHORS.md",
+      "sha256": "e56d8c369ca56ee016525b65000ac8fec42b71a1f3adc7013abf6094cbe3e4bf"
+    },
+    "phase10_exact_summary": {
+      "exists": true,
+      "path": "experiments/runs/phase10_exact_anchor_summary.json",
+      "sha256": "e8aa10ab60dee806f54f42733142867e686b1d9eb269dd89f3ffb027e65fa721"
+    },
+    "phase10_exact_witnesses": {
+      "exists": true,
+      "path": "data/generated/phase10_variations/phase10_exact_witnesses.json",
+      "sha256": "7e118810cec0e66b82aa3c74f0f67a019af6397df7d05d76f79b08ef08de560b"
+    },
+    "phase10_generated_variations": {
+      "exists": true,
+      "path": "docs/PHASE10_GENERATED_VARIATIONS.md",
+      "sha256": "3349868a227fce1d888f9983c9cb1128dda5da2250310eac068c032a45623398"
+    },
+    "phase10_variation_scenarios": {
+      "exists": true,
+      "path": "experiments/configs/phase10_variation_scenarios_v1.json",
+      "sha256": "71fcdf61502682bdf390ad90ad0284d01e57b108956846fa8e8d20aeb82b3455"
+    },
+    "phase11_package": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_reproducibility_package_v1.json",
+      "sha256": "bdc03396b7f690ae709846f5748a2b79668c4474ebc1977abdde14d5a6a10729"
+    },
+    "phase11_package_report": {
+      "exists": true,
+      "path": "docs/PHASE11_REPRODUCIBILITY_PACKAGE.md",
+      "sha256": "bf114dcc52c593956a99e7e7b56930b671198c321b5e7d65e404ee11f2e4a261"
+    },
+    "phase4_dp_validation": {
+      "exists": true,
+      "path": "experiments/runs/phase4_literature_true_optima_dp_validation.csv",
+      "sha256": "e65824f0c42575ef73f7f41d0615734711eb5070beaf49b8bcb9bbc2f41dec20"
+    },
+    "phase4_path_c_grid": {
+      "exists": true,
+      "path": "experiments/runs/phase4_path_c_published_comparison_grid.csv",
+      "sha256": "705d71a564952b6bd9d3112968a2673c13e503ae0e3ea407e27ecafe3e28dd1c"
+    },
+    "phase4_report": {
+      "exists": true,
+      "path": "docs/PHASE4_REPRODUCTION_REPORT.md",
+      "sha256": "0378cd95a3c5fe66f2571e276d1dcf61e23e70d94f09885a797abebc4fdff8ae"
+    },
+    "phase7_2018_source_audit": {
+      "exists": true,
+      "path": "docs/PHASE7_RVND_VNS_ILS_2018_SOURCE_AUDIT.md",
+      "sha256": "1bd4b80334f971fcf65af821ed9bf460797548663bf2c3b8a3e10c905664347d"
+    },
+    "phase7_source_review": {
+      "exists": true,
+      "path": "docs/PHASE7_SOURCE_REVIEW.md",
+      "sha256": "d28d763e82529e9ffe712c01d464729eeb5a0e486a4a5e40156d477bb52907c6"
+    },
+    "phase8_freeze": {
+      "exists": true,
+      "path": "experiments/configs/phase8_nonholdout_freeze_v1.json",
+      "sha256": "74e2d7a4a4e0cb76b9aea869a134435134d647040e5a10fc8d2e3de49de2d26c"
+    },
+    "phase8_report": {
+      "exists": true,
+      "path": "docs/PHASE8_NONHOLDOUT_REPORT.md",
+      "sha256": "107080dff07ac2d289a769278c5ef1b4d54d21838991dd5d247cd07310a3a9d7"
+    },
+    "phase9_freeze": {
+      "exists": true,
+      "path": "experiments/configs/phase9_nonholdout_freeze_v1.json",
+      "sha256": "c97514bc120a19297214303a0980b63ce14ae50449dda569ef6a44f3d3df5f09"
+    },
+    "phase9_freeze_report": {
+      "exists": true,
+      "path": "docs/PHASE9_NONHOLDOUT_FREEZE.md",
+      "sha256": "5c8fe54e8f8a8361c56d85902c0e6bee03b313207e80d5e99fad9dd9f45a98b9"
+    },
+    "phase9_selection_closeout": {
+      "exists": true,
+      "path": "docs/PHASE9_SELECTION_CLOSEOUT.md",
+      "sha256": "f1a00a7e04f1f61282aeb7fb30484aa69b27d42e1b5f0e55530a89f53fa0eb82"
+    },
+    "project_spec_fallback": {
+      "exists": true,
+      "path": "PROJECT_SPEC_CARS.md",
+      "sha256": "ccc5e4bc70dd4a2a2cb4af3740884e97333fe2ab68426c598696e4253341e8b3"
+    },
+    "reference_pdf_main_revised_local": {
+      "exists": true,
+      "path": "paper/sbc_cars_report/main_revised.pdf",
+      "sha256": "48e290cee59811ddb9c684abc673641d6b643c58042479c708745731a492fb13"
+    },
+    "reference_pdf_tema11_local": {
+      "exists": true,
+      "path": "paper/source/Tema11-1---87f1b3c3-7173-4d5b-9bf2-8fdfe3ec5a74.pdf",
+      "sha256": "84e4e67296e5a852d1e5f582e122a9c8e547c670b76fddcdcf2de579f1d5f729"
+    },
+    "sd12_euclidean_resolution": {
+      "exists": true,
+      "path": "docs/SD12_EUCLIDEAN_RESOLUTION.md",
+      "sha256": "f21642da64979fd1a3825011a8f414f26ce1301f9dfa1f8c62d98d59489a8b8d"
+    },
+    "semantic_decisions": {
+      "exists": true,
+      "path": "docs/SEMANTIC_DECISIONS.md",
+      "sha256": "4c53da41522db3f43911e911ce2e920bd60b7a66eab862fb1505808c659b61b2"
+    }
+  },
+  "claim_inventory": [
+    {
+      "claim_id": "historical_noneuclidean_reproduction",
+      "evidence": [
+        "docs/PHASE4_REPRODUCTION_REPORT.md",
+        "data/published/literature_true_optima.csv"
+      ],
+      "limitation": "historical euclidean is excluded under SD-12 Path C",
+      "status": "supported"
+    },
+    {
+      "claim_id": "historical_euclidean_path_c",
+      "evidence": [
+        "docs/SD12_EUCLIDEAN_RESOLUTION.md",
+        "docs/SYNTHETIC_EUCLIDEAN_VARIANT.md"
+      ],
+      "limitation": "lost per-edge random multipliers make historical euclidean optima unrecoverable from `.car` files",
+      "status": "limitation_documented"
+    },
+    {
+      "claim_id": "phase8_nonholdout_benchmark",
+      "evidence": [
+        "docs/PHASE8_NONHOLDOUT_REPORT.md",
+        "experiments/configs/phase8_nonholdout_freeze_v1.json"
+      ],
+      "limitation": "train/validation evidence only; no final-holdout claim",
+      "status": "supported_nonholdout_only"
+    },
+    {
+      "claim_id": "phase9_selected_candidate",
+      "evidence": [
+        "docs/PHASE9_NONHOLDOUT_FREEZE.md",
+        "experiments/configs/phase9_nonholdout_freeze_v1.json"
+      ],
+      "limitation": "phase9_ils_regret_i60_nonworsening is not a uniform stochastic dominator",
+      "status": "selected_nonholdout_candidate"
+    },
+    {
+      "claim_id": "phase10_generated_variation_exact_anchors",
+      "evidence": [
+        "docs/PHASE10_EXACT_ANCHORS.md",
+        "experiments/runs/phase10_exact_anchor_summary.json"
+      ],
+      "limitation": "all required tiny/small generated-variation exact-anchor rows are certified",
+      "status": "complete_tiny_small_exact_anchor_ledger"
+    },
+    {
+      "claim_id": "source_provenance_inputs",
+      "evidence": [
+        "PROJECT_SPEC_CARS.md",
+        "ESPECIFICACAO_PROJETO_CARS.md",
+        "paper/source/Tema11-1---87f1b3c3-7173-4d5b-9bf2-8fdfe3ec5a74.pdf",
+        "paper/sbc_cars_report/main_revised.pdf",
+        "paper/extracted/paper.txt",
+        "SD-13",
+        "project_local_canonical_copy_used"
+      ],
+      "limitation": "project-local spec and local PDF/text evidence are present and used, but the exact named task fallback spec `ESPECIFICACAO_PROJETO_CARS.md` and exact requested PDF filenames Tema11-3.pdf and main_revised-1.pdf remain absent",
+      "status": "residual_provenance_gap"
+    }
+  ],
+  "claim_scope": "reviewed final technical report; no final-holdout execution or inspection",
+  "date": "2026-06-30",
+  "evidence_label": "validated_compatibility",
+  "evidence_summary": {
+    "phase10": {
+      "error_rows": 0,
+      "error_type_counts": {},
+      "error_types": [],
+      "missing_rows": 0,
+      "ok_rows": 134,
+      "raw_rows": 134,
+      "status": "tiny_and_small_exact_anchors_complete",
+      "total_dp_states": 260925944
+    },
+    "phase4": {
+      "all_matches_true": 4,
+      "dp_validated_rows": 4,
+      "literature_true_optima_rows": 18,
+      "odd_matches_sbpo": 4,
+      "path_c_grid_rows": 290
+    },
+    "phase8": {
+      "final_holdout_rows": 0,
+      "heuristic_best_config": "phase8_ils_regret_control",
+      "heuristic_best_mean_gap": 0.5477064666666667,
+      "heuristic_rows": 15840,
+      "total_covered_rows": 43200,
+      "total_ok_rows": 43200,
+      "total_planned_rows": 43200,
+      "variant_best_config": "phase8_alns_lns_segment_dp",
+      "variant_best_mean_gap": 2.323948696491228,
+      "variant_rows": 27360
+    },
+    "phase9": {
+      "ranking_rows": [
+        {
+          "budget": 600,
+          "runner_up_config": "phase8_ils_regret_control",
+          "runner_up_mean_cost": 3508.579012345679,
+          "selected_mean_cost": 3497.3765432098767,
+          "selected_rank": 1
+        },
+        {
+          "budget": 1200,
+          "runner_up_config": "phase8_ils_regret_control",
+          "runner_up_mean_cost": 3206.7876543209877,
+          "selected_mean_cost": 3178.2728395061727,
+          "selected_rank": 1
+        },
+        {
+          "budget": 2400,
+          "runner_up_config": "phase8_ils_regret_control",
+          "runner_up_mean_cost": 3162.382716049383,
+          "selected_mean_cost": 3111.1012345679014,
+          "selected_rank": 1
+        }
+      ],
+      "selected_candidate": {
+        "algorithm": "ils",
+        "config": "phase9_ils_regret_i60_nonworsening:60:2:1:greedy:2:default:non_worsening:alns_route_block_regret",
+        "config_sha256": "75a42da2ba855fdaab90cd2d69a71c5c0603d467dc0f7d162cd55cd2e41912e1",
+        "label": "phase9_ils_regret_i60_nonworsening",
+        "parameter_signature": "max_evaluations=600;iterations=60;perturbation_strength=2;local_search_passes=1;initialization=greedy;rcl_size=2;neighborhood_profile=default;acceptance=non_worsening;perturbation_profile=alns_route_block_regret;local_search_order_policy=fixed_vnd_order",
+        "selection_metric": "validation mean run cost",
+        "selection_rule": "Retain the candidate because it ranked first by validation mean run cost at budgets 600, 1200, and 2400 against all frozen Phase 8 controls.",
+        "source_protocol": "experiments/protocols/phase9_cycle03_ils_regret_parameter_race_v1.json"
+      },
+      "statistical_caveats": [
+        "At budget 1200, `phase8_alns_lns_segment_dp` wins more paired runs (421 vs 360) despite the candidate's lower mean cost delta (-266.823).",
+        "At budget 1200, `phase8_alns_lns_segment_dp` has more exact-match runs (50 vs 31).",
+        "At budget 1200, `phase8_grasp_vnd_control` has more exact-match runs (38 vs 31).",
+        "At budget 1200, `phase8_ils_regret_control` has more exact-match runs (33 vs 31).",
+        "At budget 2400, `phase8_alns_lns_segment_dp` wins more paired runs (477 vs 296) despite the candidate's lower mean cost delta (-259.812).",
+        "At budget 2400, `phase8_alns_lns_segment_dp` has more exact-match runs (87 vs 37).",
+        "At budget 2400, `phase8_grasp_vnd_control` wins more paired runs (408 vs 367) despite the candidate's lower mean cost delta (-617.777).",
+        "At budget 2400, `phase8_grasp_vnd_control` has more exact-match runs (85 vs 37).",
+        "At budget 2400, `phase8_ils_regret_control` has more exact-match runs (38 vs 37)."
+      ],
+      "validation_instances": 27,
+      "validation_raw_rows": 21870
+    }
+  },
+  "final_holdout_policy": {
+    "execution_allowed": false,
+    "locked": true,
+    "performance_inspection_allowed": false,
+    "status": "locked_unexecuted_uninspected",
+    "unlock_allowed_by_this_report": false
+  },
+  "final_report_status": "final_reviewed_holdout_locked",
+  "outputs_after_execution": {
+    "protocol": "experiments/protocols/phase11_final_technical_report_v1.json",
+    "report": "docs/PHASE11_FINAL_TECHNICAL_REPORT.md"
+  },
+  "phase": 11,
+  "phase11_final_report_sha256_without_self": "6ba699d4db47cfe63ee63c48b6d13099d55967649fcc4d3c247ebf696b8be141",
+  "protocol_label": "phase11_final_technical_report_v1",
+  "purpose": "Create a reviewed final technical report grounded in the validated Phase 11 reproducibility package.",
+  "recommended_commands": [
+    "python scripts/reproduce_phase11_outputs.py --generated-on 2026-06-30",
+    "python scripts/build_phase11_final_report.py --generated-on 2026-06-30",
+    "python scripts/validate_phase11_final_report.py --json",
+    "python scripts/validate_reproducibility_hygiene.py --include-csv --json"
+  ],
+  "report": "docs/PHASE11_FINAL_TECHNICAL_REPORT.md",
+  "report_sections": [
+    "Executive Summary",
+    "Research Context and Objectives",
+    "Evidence Base",
+    "Literature Synthesis",
+    "Model or Algorithm Design",
+    "Implementation Path",
+    "Experiments and Validation",
+    "Results or Current Findings",
+    "Assumptions, Limitations, and Threats to Validity",
+    "Reproducibility Checklist",
+    "Next Steps"
+  ],
+  "report_sha256": "1331b059f233d0e07f8caed0fe54b7af21472954ed5e978be28ae845b477fc2e",
+  "required_phases": [
+    {
+      "minimum_evidence": [
+        "Phase 11 package validates",
+        "final report contains all required technical report sections",
+        "holdout lock and anti-claims are preserved",
+        "source artifact checksums match current files"
+      ],
+      "name": "final_report_validation",
+      "required": true
+    }
+  ],
+  "research_question_answers": [
+    {
+      "answer": "The printed model, intended model, and verbal problem are not equivalent; C1, C2, and C3 microinstances expose the defects, and the corrected evaluator plus DP are the canonical local semantics.",
+      "evidence": [
+        "docs/MODEL_AUDIT.md",
+        "docs/SEMANTIC_DECISIONS.md",
+        "tests/test_model_audit.py"
+      ],
+      "limitation": "This is a local semantic correction, not a claim that the printed formulation is valid.",
+      "rq_id": "RQ0"
+    },
+    {
+      "answer": "The 58 historical files are preserved and normalized as 29 non-euclidean and 29 euclidean files; non-euclidean explicit matrices are usable, while historical euclidean per-edge multipliers are unavailable.",
+      "evidence": [
+        "data/manifests/historical_58_instances.csv",
+        "data/manifests/downloads.csv",
+        "docs/SD12_EUCLIDEAN_RESOLUTION.md"
+      ],
+      "limitation": "Historical euclidean reproduction remains SD-12 Path C.",
+      "rq_id": "RQ1"
+    },
+    {
+      "answer": "Corrected non-euclidean parsing plus the odd-return restriction reproduces the SBPO anchors; unrestricted corrected DP matches the literature true optima on DP-feasible rows.",
+      "evidence": [
+        "docs/PHASE4_REPRODUCTION_REPORT.md",
+        "experiments/runs/phase4_literature_true_optima_dp_validation.csv",
+        "experiments/runs/phase4_path_c_published_comparison_grid.csv"
+      ],
+      "limitation": "The claim is limited to compatible historical non-euclidean rows.",
+      "rq_id": "RQ2"
+    },
+    {
+      "answer": "The exact base now includes microinstance, brute-force, DP-feasible historical, synthetic euclidean, and Phase 10 generated-variation anchors.",
+      "evidence": [
+        "tests/test_exact_bruteforce.py",
+        "data/processed/phase5_corrected_reference_optima.csv",
+        "experiments/runs/phase10_exact_anchor_summary.json"
+      ],
+      "limitation": "No capped Phase 10 rows remain in the required tiny/small exact-anchor suites.",
+      "rq_id": "RQ3"
+    },
+    {
+      "answer": "Memetic, GRASP, ILS, and related variants were compared on common non-holdout budgets; Phase 9 selected ILS-regret by validation mean run cost.",
+      "evidence": [
+        "docs/PHASE8_NONHOLDOUT_REPORT.md",
+        "docs/PHASE9_SELECTION_CLOSEOUT.md",
+        "docs/PHASE9_NONHOLDOUT_FREEZE.md"
+      ],
+      "limitation": "No final-holdout execution or stochastic-dominance claim is made.",
+      "rq_id": "RQ4"
+    },
+    {
+      "answer": "The source-mapped 2018 RVND-VNS-ILS family and additional ALNS/LNS-style candidates are represented; the frozen candidate is selected only under the declared non-holdout rule.",
+      "evidence": [
+        "docs/PHASE7_RVND_VNS_ILS_2018_SOURCE_AUDIT.md",
+        "docs/PHASE7_SOURCE_REVIEW.md",
+        "docs/PHASE9_NONHOLDOUT_FREEZE.md"
+      ],
+      "limitation": "This is not a full current-literature benchmark sweep.",
+      "rq_id": "RQ5"
+    },
+    {
+      "answer": "The odd-city historical return rule is not representative enough by itself; Phase 10 adds suites varying return sets, pickup availability, asymmetry, topology, and reuse pressure.",
+      "evidence": [
+        "docs/PHASE10_GENERATED_VARIATIONS.md",
+        "experiments/configs/phase10_variation_scenarios_v1.json",
+        "data/generated/phase10_variations/phase10_exact_witnesses.json"
+      ],
+      "limitation": "Generated suites are local benchmark evidence, not historical reproduction evidence.",
+      "rq_id": "RQ6"
+    },
+    {
+      "answer": "Ranking sensitivity is visible across tracks, budgets, exact-match rates, and paired-win signals; the generated axes provide a path for broader generalization tests.",
+      "evidence": [
+        "docs/PHASE8_NONHOLDOUT_REPORT.md",
+        "docs/PHASE9_NONHOLDOUT_FREEZE.md",
+        "docs/PHASE10_GENERATED_VARIATIONS.md"
+      ],
+      "limitation": "No final-holdout or broad external-generalization claim is made.",
+      "rq_id": "RQ7"
+    }
+  ],
+  "schema_version": "phase11_final_technical_report_v1",
+  "source_availability_audit": {
+    "extracted_paper_text": {
+      "blocks_full_goal_completion": false,
+      "exists": true,
+      "note": "extracted paper text used for model-audit and table-extraction evidence",
+      "provenance_risk": false,
+      "requested_path": "paper/extracted/paper.txt",
+      "sha256": "05bb1c74384d4b13ff0466cb5aa3ab4cf7247716326eaef45011ed65a66d6b40",
+      "status": "present_used",
+      "used_for_current_audit": true
+    },
+    "fallback_project_spec": {
+      "blocks_full_goal_completion": false,
+      "exists": true,
+      "note": "project-local fallback specification used by audits and reports",
+      "provenance_residuals": [
+        "exact preferred path missing: docs/PROJECT_SPEC_CARS.md",
+        "exact named task fallback missing: ESPECIFICACAO_PROJETO_CARS.md",
+        "project-local spec copy used: PROJECT_SPEC_CARS.md"
+      ],
+      "provenance_risk": false,
+      "requested_path": "PROJECT_SPEC_CARS.md",
+      "sha256": "ccc5e4bc70dd4a2a2cb4af3740884e97333fe2ab68426c598696e4253341e8b3",
+      "source_mode": "project_local_canonical_copy_used",
+      "status": "present_used",
+      "used_for_current_audit": true
+    },
+    "named_task_fallback_project_spec": {
+      "blocks_full_goal_completion": false,
+      "exists": false,
+      "note": "exact named task fallback is absent; project-local spec copy remains present and used",
+      "project_local_exists": true,
+      "project_local_path": "PROJECT_SPEC_CARS.md",
+      "provenance_risk": true,
+      "requested_path": "ESPECIFICACAO_PROJETO_CARS.md",
+      "status": "missing_project_local_copy_used",
+      "used_for_current_audit": false
+    },
+    "preferred_project_spec": {
+      "blocks_full_goal_completion": false,
+      "exists": false,
+      "fallback_exists": true,
+      "fallback_path": "PROJECT_SPEC_CARS.md",
+      "named_task_fallback_exists": false,
+      "named_task_fallback_path": "ESPECIFICACAO_PROJETO_CARS.md",
+      "note": "preferred docs path is absent; the project-local spec copy is used while the named task fallback path is also absent",
+      "provenance_risk": false,
+      "requested_path": "docs/PROJECT_SPEC_CARS.md",
+      "status": "missing_allowed_by_fallback",
+      "used_for_current_audit": false
+    },
+    "requested_pdf_main_revised_1": {
+      "blocks_full_goal_completion": true,
+      "exact_name_matches": [],
+      "local_substitute_exists": true,
+      "local_substitute_path": "paper/sbc_cars_report/main_revised.pdf",
+      "local_substitute_sha256": "48e290cee59811ddb9c684abc673641d6b643c58042479c708745731a492fb13",
+      "note": "exact requested filename is absent; local main_revised PDF is documented as a substitute",
+      "provenance_risk": true,
+      "requested_path": "main_revised-1.pdf",
+      "semantic_decision": "SD-13",
+      "status": "exact_filename_missing_local_substitute_present",
+      "used_for_current_audit": true
+    },
+    "requested_pdf_tema11_3": {
+      "blocks_full_goal_completion": true,
+      "exact_name_matches": [],
+      "local_substitute_exists": true,
+      "local_substitute_path": "paper/source/Tema11-1---87f1b3c3-7173-4d5b-9bf2-8fdfe3ec5a74.pdf",
+      "local_substitute_sha256": "84e4e67296e5a852d1e5f582e122a9c8e547c670b76fddcdcf2de579f1d5f729",
+      "note": "exact requested filename is absent; local Tema11 source PDF is documented as a substitute",
+      "provenance_risk": true,
+      "requested_path": "Tema11-3.pdf",
+      "semantic_decision": "SD-13",
+      "status": "exact_filename_missing_local_substitute_present",
+      "used_for_current_audit": true
+    }
+  },
+  "source_gate_count": 5,
+  "source_package": "experiments/protocols/phase11_reproducibility_package_v1.json",
+  "source_package_status": "reproducibility_package_ready_holdout_locked",
+  "status": "executed",
+  "validation_track": {
+    "euclidean_status": "historical euclidean excluded/unresolved under SD-12 Path C; synthetic euclidean is diagnostic variant evidence only",
+    "instance_class": "historical_noneuclidean_plus_synthetic_euclidean_and_generated_variations",
+    "primary_track": "phase11_final_report_from_validated_reproducibility_package"
+  },
+  "work_units_kind": "research_hypothesis_rows"
+}

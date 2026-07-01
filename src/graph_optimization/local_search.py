@@ -18,6 +18,9 @@ SEGMENT_REASSIGN = "segment_reassign"
 SEGMENT_SPLIT_REASSIGN = "segment_split_reassign"
 EDGE_REASSIGN = "edge_reassign"
 FIXED_ROUTE_REOPT = "fixed_route_reopt"
+CARS2018_CITY_ORDER_SWAP = "cars2018_city_order_swap"
+CARS2018_CAR_COUNT_SHIFT = "cars2018_car_count_shift"
+CARS2018_CAR_BLOCK_ORDER_SWAP = "cars2018_car_block_order_swap"
 
 DEFAULT_NEIGHBORHOODS = (SEGMENT_REASSIGN, SWAP, TWO_OPT, RELOCATE)
 ALL_NEIGHBORHOODS = DEFAULT_NEIGHBORHOODS + (
@@ -25,6 +28,9 @@ ALL_NEIGHBORHOODS = DEFAULT_NEIGHBORHOODS + (
     SEGMENT_SPLIT_REASSIGN,
     EDGE_REASSIGN,
     FIXED_ROUTE_REOPT,
+    CARS2018_CITY_ORDER_SWAP,
+    CARS2018_CAR_COUNT_SHIFT,
+    CARS2018_CAR_BLOCK_ORDER_SWAP,
 )
 
 
@@ -36,6 +42,11 @@ class MoveCandidate:
     solution: Solution
     objective_evaluations: int = 0
     budget_exhausted: bool = False
+    fixed_route_dp_calls: int = 0
+    fixed_route_dp_states: int = 0
+    fixed_route_dp_wall_s: float = 0.0
+    fixed_route_dp_cpu_s: float = 0.0
+    fixed_route_dp_objective_evaluations: int = 0
 
 
 @dataclass(frozen=True)
@@ -45,6 +56,7 @@ class LocalSearchConfig:
     neighborhoods: tuple[str, ...] = DEFAULT_NEIGHBORHOODS
     passes: int = 1
     max_evaluations: int | None = None
+    max_wall_time_s: float | None = None
 
 
 @dataclass(frozen=True)
@@ -59,6 +71,12 @@ class LocalSearchResult:
     improvements: int
     neighborhoods: tuple[str, ...]
     budget_exhausted: bool = False
+    complete_evaluations: int = 0
+    fixed_route_dp_calls: int = 0
+    fixed_route_dp_states: int = 0
+    fixed_route_dp_wall_s: float = 0.0
+    fixed_route_dp_cpu_s: float = 0.0
+    fixed_route_dp_objective_evaluations: int = 0
 
 
 def sequential_solution(instance: CarsInstance, *, car: int = 1) -> Solution:
@@ -124,17 +142,22 @@ def iter_neighbors(
     neighborhoods: Iterable[str] = DEFAULT_NEIGHBORHOODS,
     *,
     fixed_route_max_objective_evaluations: int | None = None,
+    fixed_route_max_wall_time_s: float | None = None,
 ) -> Iterable[MoveCandidate]:
     """Yield repaired move candidates for the selected neighborhoods."""
 
     def fixed_route_budget() -> int | None:
         return fixed_route_max_objective_evaluations
 
+    def fixed_route_wall_time() -> float | None:
+        return fixed_route_max_wall_time_s
+
     yield from _iter_neighbors(
         instance,
         solution,
         neighborhoods,
         fixed_route_budget=fixed_route_budget,
+        fixed_route_wall_time=fixed_route_wall_time,
     )
 
 
@@ -144,6 +167,7 @@ def _iter_neighbors(
     neighborhoods: Iterable[str],
     *,
     fixed_route_budget: Callable[[], int | None],
+    fixed_route_wall_time: Callable[[], float | None],
 ) -> Iterable[MoveCandidate]:
     """Yield candidates, asking for expensive-neighborhood budget lazily."""
 
@@ -170,6 +194,7 @@ def _iter_neighbors(
                 instance,
                 base,
                 fixed_route_budget=fixed_route_budget,
+                fixed_route_wall_time=fixed_route_wall_time,
             )
         elif neighborhood == RELOCATE:
             yield from _relocate_neighbors(instance, base)
@@ -183,13 +208,25 @@ def _iter_neighbors(
                 instance,
                 base,
                 max_objective_evaluations=budget,
+                max_wall_time_s=fixed_route_wall_time(),
             )
             yield MoveCandidate(
                 FIXED_ROUTE_REOPT,
                 result.solution,
                 result.objective_evaluations,
                 result.budget_exhausted,
+                fixed_route_dp_calls=1,
+                fixed_route_dp_states=result.states,
+                fixed_route_dp_wall_s=result.elapsed_s,
+                fixed_route_dp_cpu_s=result.cpu_s,
+                fixed_route_dp_objective_evaluations=result.objective_evaluations,
             )
+        elif neighborhood == CARS2018_CITY_ORDER_SWAP:
+            yield from _cars2018_city_order_swap_neighbors(instance, base)
+        elif neighborhood == CARS2018_CAR_COUNT_SHIFT:
+            yield from _cars2018_car_count_shift_neighbors(instance, base)
+        elif neighborhood == CARS2018_CAR_BLOCK_ORDER_SWAP:
+            yield from _cars2018_car_block_order_swap_neighbors(instance, base)
 
 
 def run_local_search(
@@ -202,6 +239,8 @@ def run_local_search(
     config = config or LocalSearchConfig()
     if config.max_evaluations is not None and config.max_evaluations < 1:
         raise ValueError("local search requires at least one objective evaluation")
+    if config.max_wall_time_s is not None and config.max_wall_time_s < 0:
+        raise ValueError("local search max_wall_time_s must be non-negative")
     started = perf_counter()
     best = repair_solution(instance, solution)
     errors = validate_solution(instance, best)
@@ -211,8 +250,17 @@ def run_local_search(
     initial_cost = solution_cost(instance, best)
     best_cost = initial_cost
     evaluations = 1
+    complete_evaluations = 1
+    fixed_route_dp_calls = 0
+    fixed_route_dp_states = 0
+    fixed_route_dp_wall_s = 0.0
+    fixed_route_dp_cpu_s = 0.0
+    fixed_route_dp_objective_evaluations = 0
     improvements = 0
-    budget_exhausted = _budget_exhausted(evaluations, config.max_evaluations)
+    budget_exhausted = _budget_exhausted(evaluations, config.max_evaluations) or _wall_time_exhausted(
+        started,
+        config.max_wall_time_s,
+    )
 
     for _pass in range(config.passes):
         if budget_exhausted:
@@ -223,10 +271,19 @@ def run_local_search(
             best,
             config.neighborhoods,
             fixed_route_budget=lambda: _fixed_route_budget(evaluations, config.max_evaluations),
+            fixed_route_wall_time=lambda: _remaining_wall_time(started, config.max_wall_time_s),
         ):
             evaluations += candidate.objective_evaluations
+            fixed_route_dp_calls += candidate.fixed_route_dp_calls
+            fixed_route_dp_states += candidate.fixed_route_dp_states
+            fixed_route_dp_wall_s += candidate.fixed_route_dp_wall_s
+            fixed_route_dp_cpu_s += candidate.fixed_route_dp_cpu_s
+            fixed_route_dp_objective_evaluations += candidate.fixed_route_dp_objective_evaluations
             if candidate.budget_exhausted:
                 budget_exhausted = True
+            if _wall_time_exhausted(started, config.max_wall_time_s):
+                budget_exhausted = True
+                break
             repaired = repair_solution(instance, candidate.solution)
             if validate_solution(instance, repaired):
                 continue
@@ -234,6 +291,7 @@ def run_local_search(
                 budget_exhausted = True
                 break
             evaluations += 1
+            complete_evaluations += 1
             cost = solution_cost(instance, repaired)
             if cost < best_cost:
                 best = repaired
@@ -255,6 +313,12 @@ def run_local_search(
         improvements=improvements,
         neighborhoods=tuple(config.neighborhoods),
         budget_exhausted=budget_exhausted,
+        complete_evaluations=complete_evaluations,
+        fixed_route_dp_calls=fixed_route_dp_calls,
+        fixed_route_dp_states=fixed_route_dp_states,
+        fixed_route_dp_wall_s=fixed_route_dp_wall_s,
+        fixed_route_dp_cpu_s=fixed_route_dp_cpu_s,
+        fixed_route_dp_objective_evaluations=fixed_route_dp_objective_evaluations,
     )
 
 
@@ -308,6 +372,18 @@ def _swap_neighbors(instance: CarsInstance, solution: Solution) -> Iterable[Move
             yield MoveCandidate(SWAP, Solution(tuple(changed), cars))
 
 
+def _cars2018_city_order_swap_neighbors(instance: CarsInstance, solution: Solution) -> Iterable[MoveCandidate]:
+    """C++ 2018 `funcBucaLocalTrocaOrdemDePercurso`: swap two route cities."""
+
+    tour = list(solution.tour)
+    cars = tuple(solution.cars)
+    for i in range(instance.n_cities - 1):
+        for j in range(i + 1, instance.n_cities):
+            changed = tour[:]
+            changed[i], changed[j] = changed[j], changed[i]
+            yield MoveCandidate(CARS2018_CITY_ORDER_SWAP, Solution(tuple(changed), cars))
+
+
 def _two_opt_neighbors(instance: CarsInstance, solution: Solution) -> Iterable[MoveCandidate]:
     tour = list(solution.tour)
     cars = tuple(solution.cars)
@@ -322,6 +398,7 @@ def _two_opt_segment_reopt_neighbors(
     solution: Solution,
     *,
     fixed_route_budget: Callable[[], int | None],
+    fixed_route_wall_time: Callable[[], float | None],
 ) -> Iterable[MoveCandidate]:
     for candidate in _two_opt_neighbors(instance, solution):
         budget = fixed_route_budget()
@@ -331,12 +408,18 @@ def _two_opt_segment_reopt_neighbors(
             instance,
             candidate.solution,
             max_objective_evaluations=budget,
+            max_wall_time_s=fixed_route_wall_time(),
         )
         yield MoveCandidate(
             TWO_OPT_SEGMENT_REOPT,
             result.solution,
             result.objective_evaluations,
             result.budget_exhausted,
+            fixed_route_dp_calls=1,
+            fixed_route_dp_states=result.states,
+            fixed_route_dp_wall_s=result.elapsed_s,
+            fixed_route_dp_cpu_s=result.cpu_s,
+            fixed_route_dp_objective_evaluations=result.objective_evaluations,
         )
 
 
@@ -368,6 +451,83 @@ def _edge_reassign_neighbors(instance: CarsInstance, solution: Solution) -> Iter
             yield MoveCandidate(EDGE_REASSIGN, Solution(tour, tuple(changed)))
 
 
+def _cars2018_car_count_shift_neighbors(instance: CarsInstance, solution: Solution) -> Iterable[MoveCandidate]:
+    """C++ 2018 `funcBuscaTrocaCarros`: shift one edge between car blocks."""
+
+    tour, linear_indices, car_order, counts = _cars2018_segment_layout(solution)
+    if len(counts) < 2:
+        return
+    for source in range(len(counts) - 1):
+        if counts[source] <= 1:
+            continue
+        for target in range(source + 1, len(counts)):
+            changed_counts = counts[:]
+            changed_counts[source] -= 1
+            changed_counts[target] += 1
+            yield MoveCandidate(
+                CARS2018_CAR_COUNT_SHIFT,
+                _cars2018_solution_from_layout(
+                    tour,
+                    linear_indices,
+                    car_order,
+                    changed_counts,
+                ),
+            )
+
+
+def _cars2018_car_block_order_swap_neighbors(instance: CarsInstance, solution: Solution) -> Iterable[MoveCandidate]:
+    """C++ 2018 `funcBuscaTrocaOrdemDosCarros`: swap car ids between blocks."""
+
+    tour, linear_indices, car_order, counts = _cars2018_segment_layout(solution)
+    if len(car_order) < 2:
+        return
+    for i in range(len(car_order) - 1):
+        for j in range(i + 1, len(car_order)):
+            changed_order = car_order[:]
+            changed_order[i], changed_order[j] = changed_order[j], changed_order[i]
+            yield MoveCandidate(
+                CARS2018_CAR_BLOCK_ORDER_SWAP,
+                _cars2018_solution_from_layout(
+                    tour,
+                    linear_indices,
+                    changed_order,
+                    counts,
+                ),
+            )
+
+
+def _cars2018_segment_layout(solution: Solution) -> tuple[list[int], list[int], list[int], list[int]]:
+    tour = list(solution.tour)
+    segments = rental_segments(solution)
+    if not segments:
+        return tour, [], [], []
+    start_index = tour.index(segments[0].pickup_city)
+    linear_indices = [(start_index + offset) % len(tour) for offset in range(len(tour))]
+    return (
+        tour,
+        linear_indices,
+        [segment.car for segment in segments],
+        [segment.edge_count for segment in segments],
+    )
+
+
+def _cars2018_solution_from_layout(
+    tour: list[int],
+    linear_indices: list[int],
+    car_order: list[int],
+    counts: list[int],
+) -> Solution:
+    cars: list[int | None] = [None for _city in tour]
+    cursor = 0
+    for car, count in zip(car_order, counts):
+        for _offset in range(count):
+            cars[linear_indices[cursor]] = car
+            cursor += 1
+    if cursor != len(linear_indices) or any(car is None for car in cars):
+        raise ValueError("invalid CARS2018 segment layout")
+    return Solution(tuple(tour), tuple(int(car) for car in cars))
+
+
 def _budget_exhausted(evaluations: int, max_evaluations: int | None) -> bool:
     return max_evaluations is not None and evaluations >= max_evaluations
 
@@ -377,6 +537,16 @@ def _fixed_route_budget(evaluations: int, max_evaluations: int | None) -> int | 
         return None
     # Keep one evaluation available for the local-search candidate comparison.
     return max(0, max_evaluations - evaluations - 1)
+
+
+def _wall_time_exhausted(started: float, max_wall_time_s: float | None) -> bool:
+    return max_wall_time_s is not None and perf_counter() - started >= max_wall_time_s
+
+
+def _remaining_wall_time(started: float, max_wall_time_s: float | None) -> float | None:
+    if max_wall_time_s is None:
+        return None
+    return max(0.0, max_wall_time_s - (perf_counter() - started))
 
 
 def _repair_single_segment_start(

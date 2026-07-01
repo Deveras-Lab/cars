@@ -1,0 +1,297 @@
+{
+  "anti_claims": [
+    "This environment snapshot does not execute or inspect the final holdout.",
+    "This environment snapshot is not final-holdout execution approval.",
+    "This environment snapshot does not verify the historical GLPK 4.55 source tarball hash.",
+    "This environment snapshot does not prove that the host-specific Python lock installs on every machine."
+  ],
+  "artifact_checksums": {
+    "cargo_lock": {
+      "exists": true,
+      "path": "Cargo.lock",
+      "sha256": "f88830d32e9bbf0e308384ecbd2b2326c8cea8838bd0f1019fc494fe6b3ce32d"
+    },
+    "environment_builder": {
+      "exists": true,
+      "path": "scripts/build_phase11_environment_snapshot.py",
+      "sha256": "def16073955292ba6f18df4bf6467dbfa5f918e6b1767030e7d9f77383d02fc3"
+    },
+    "environment_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_environment_snapshot.py",
+      "sha256": "2ba70e6e21e89d4f7ad49e929f152ea36feba8bf060a1af10b732dc154fc3ac8"
+    },
+    "glpk_455_container": {
+      "exists": true,
+      "path": "containers/glpk-4.55/Dockerfile",
+      "sha256": "677776da794443d4b43018c29f2e7ed6b35d81de6b1ae13417e33045d824316e"
+    },
+    "phase11_container": {
+      "exists": true,
+      "path": "containers/phase11-reproducibility/Dockerfile",
+      "sha256": "c382d8082235c4a6a4c0e81a352b999fe2ad3725d8b122f620b251599df3cab9"
+    },
+    "phase11_container_readme": {
+      "exists": true,
+      "path": "containers/phase11-reproducibility/README.md",
+      "sha256": "5e72bea0ff9cceb28e609cd43ab692546f1aeb0648c8b5e038f9f327082cbed0"
+    },
+    "pyproject": {
+      "exists": true,
+      "path": "pyproject.toml",
+      "sha256": "1262514a661f33d5cf9565696b11df24eacf539902013650015ae5144dcf1bca"
+    },
+    "requirements_report": {
+      "exists": true,
+      "path": "requirements-report.txt",
+      "sha256": "be962eeeecd348b8916cfba280d12d5aea2fe8fd2b01df6f4a2aa8af748d6c46"
+    }
+  },
+  "claim_scope": "current-host environment snapshot and lockfile evidence only; no final-holdout execution or approval",
+  "container_artifacts": {
+    "container_build_validated_by_this_snapshot": false,
+    "historical_glpk_tarball_sha_verified_by_this_snapshot": false,
+    "legacy_glpk_455_container": "containers/glpk-4.55/Dockerfile",
+    "note": "Container specifications are versioned evidence. This snapshot does not build images or verify the GLPK 4.55 tarball hash.",
+    "phase11_reproducibility_container": "containers/phase11-reproducibility/Dockerfile"
+  },
+  "cpu_fingerprint": {
+    "fingerprint_sha256": "48907d20c6f39dbbded524a8f23e12f66651a7a66ff1521e86c33df6d40f0717",
+    "flags_sha256": "fbd51b3204ec197813936638efd80ca4f077de86de23fd371c6002117a860779",
+    "machine": "x86_64",
+    "model_name": "Intel(R) Core(TM) 7 240H",
+    "os_cpu_count": 16,
+    "processor": "",
+    "vendor_id": "GenuineIntel"
+  },
+  "date": "2026-06-30",
+  "evidence_label": "validated_compatibility",
+  "final_holdout_policy": {
+    "execution_allowed": false,
+    "locked": true,
+    "performance_inspection_allowed": false,
+    "status": "locked_unexecuted_uninspected",
+    "unlock_allowed_by_this_snapshot": false
+  },
+  "operating_system": {
+    "machine": "x86_64",
+    "os_release": {
+      "ANSI_COLOR": "32;1;24;144;200",
+      "BUG_REPORT_URL": "https://manjaro.org/help/",
+      "BUILD_ID": "rolling",
+      "DOCUMENTATION_URL": "https://wiki.manjaro.org/",
+      "HOME_URL": "https://manjaro.org/",
+      "ID": "manjaro",
+      "ID_LIKE": "arch",
+      "LOGO": "manjarolinux",
+      "NAME": "Manjaro Linux",
+      "PRETTY_NAME": "Manjaro Linux",
+      "PRIVACY_POLICY_URL": "https://manjaro.org/privacy-policy/",
+      "SUPPORT_URL": "https://forum.manjaro.org/"
+    },
+    "platform": "Linux-6.18.36-1-lts-x86_64-with-glibc2.43",
+    "release": "6.18.36-1-lts",
+    "system": "Linux",
+    "version": "#1 SMP PREEMPT_DYNAMIC Fri, 19 Jun 2026 12:22:16 +0000"
+  },
+  "outputs_after_execution": {
+    "lockfile": "requirements-phase11-lock.txt",
+    "protocol": "experiments/protocols/phase11_environment_snapshot_v1.json",
+    "report": "docs/PHASE11_ENVIRONMENT_SNAPSHOT.md"
+  },
+  "phase": 11,
+  "phase11_environment_sha256_without_self": "06e7ddd6cd5488fe8440b01365c8048fb638cefc35d80381aa56ff3cbf4858c8",
+  "phase11_environment_status": "phase11_environment_snapshot_validated_holdout_locked",
+  "protocol_label": "phase11_environment_snapshot_v1",
+  "purpose": "Record the current-host Python, OS, CPU, solver/tool, container-spec, and lockfile evidence needed to make Phase 11 reproduction more auditable while keeping the final holdout locked.",
+  "python_lockfile": {
+    "generator": "python -m pip freeze --all",
+    "lines": [
+      "appdirs==1.4.4",
+      "argcomplete==3.6.3",
+      "attrs==26.1.0",
+      "autocommand==2.2.2",
+      "beautifulsoup4==4.15.0",
+      "btrfsutil==7.0",
+      "CacheControl==0.14.4",
+      "certifi==2026.6.17",
+      "cffi==2.0.0",
+      "chardet==6.0.0.post1",
+      "charset-normalizer==3.4.7",
+      "contourpy==1.3.3",
+      "cryptography==48.0.1",
+      "cssselect==1.4.0",
+      "cycler==0.12.1",
+      "dbus-python==1.4.0",
+      "distlib==0.4.3",
+      "filelock==3.29.3",
+      "fonttools==4.63.0",
+      "highspy==1.14.0",
+      "idna==3.18",
+      "ImageIO==2.37.3",
+      "jaraco.collections==5.1.0",
+      "jaraco.context==6.1.3.dev0+g098f39c91.d20260403",
+      "jaraco.functools==4.1.0",
+      "jaraco.text==4.0.0",
+      "Jinja2==3.1.6",
+      "kiwisolver==1.5.0",
+      "lensfun==0.3.4",
+      "libtorrent==2.0.13",
+      "lit==22.1.6.dev0",
+      "lockfile==0.12.2",
+      "lxml==6.1.1",
+      "MarkupSafe==3.0.3",
+      "matplotlib==3.11.0",
+      "more-itertools==11.1.0",
+      "msgpack==1.1.2",
+      "nanobind==2.13.0",
+      "nftables==0.1",
+      "numpy==2.4.6",
+      "OpenTimelineIO==0.18.1",
+      "packaging==26.2",
+      "pandas==2.3.3",
+      "patsy==1.0.2",
+      "pillow==12.2.0",
+      "pip==26.1.2",
+      "pkg_resources==81.0.0",
+      "platformdirs==4.10.0",
+      "pooch==1.9.0",
+      "pwquality==1.4.5",
+      "pyaaf2==1.7.1",
+      "pybind11==3.0.4",
+      "pycairo==1.29.0",
+      "pycparser==3.0",
+      "PyGObject==3.56.3",
+      "PyOpenGL==3.1.10",
+      "pyparsing==3.3.2",
+      "PySCIPOpt==6.2.1",
+      "pyserial==3.5",
+      "PySide6==6.11.1",
+      "python-dateutil==2.9.0",
+      "python-discovery==1.4.2",
+      "pytz==2026.1",
+      "requests==2.34.2",
+      "scipy==1.17.1",
+      "scour==0.38.2",
+      "seaborn==0.13.2",
+      "setuptools==82.0.1",
+      "shiboken6==6.11.1",
+      "shiboken6-generator==6.11.1",
+      "six==1.17.0",
+      "soupsieve==2.8.4",
+      "statsmodels==0.14.7.dev0+g40e6a84d2.d20251220",
+      "tabulate==0.10.0",
+      "TBB @ file:///build/onetbb/src/build/python/python_build",
+      "tinycss2==1.5.1",
+      "typing_extensions==4.15.0",
+      "urllib3==2.7.0",
+      "VapourSynth==77",
+      "virtualenv==21.5.0",
+      "webencodings==0.5.1",
+      "wheel==0.47.0",
+      "zstandard==0.25.0"
+    ],
+    "non_portable_entries": [
+      "TBB @ file:///build/onetbb/src/build/python/python_build"
+    ],
+    "non_portable_entry_count": 1,
+    "package_count": 83,
+    "path": "requirements-phase11-lock.txt",
+    "pip_freeze_return_code": 0,
+    "pip_freeze_stderr_tail": "WARNING: The directory '/home/deveras/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.\n",
+    "sha256": "d79599381828cecdd09b625136943d112089d1bda3a5fc81f529873713f81f9f",
+    "status": "complete_current_environment_freeze"
+  },
+  "python_runtime": {
+    "build": [
+      "main",
+      "May 10 2026 18:26:20"
+    ],
+    "compiler": "GCC 16.1.1 20260430",
+    "executable": "/usr/bin/python",
+    "implementation": "CPython",
+    "version": "3.14.5 (main, May 10 2026, 18:26:20) [GCC 16.1.1 20260430]",
+    "version_command": {
+      "argv": [
+        "/usr/bin/python",
+        "--version"
+      ],
+      "return_code": 0,
+      "stderr": "",
+      "stdout": "Python 3.14.5\n"
+    }
+  },
+  "recommended_commands": [
+    "python scripts/build_phase11_environment_snapshot.py --generated-on 2026-06-30",
+    "python scripts/validate_phase11_environment_snapshot.py --json",
+    "python scripts/validate_reproducibility_hygiene.py --include-csv --json"
+  ],
+  "report_sha256": "3ee34c479cb4d1cb00c414c064479a32a1f08479a0ba370b048de056dc2c5eaa",
+  "schema_version": "phase11_environment_snapshot_v1",
+  "status": "executed",
+  "tool_versions": {
+    "cargo": {
+      "argv": [
+        "/home/deveras/.cargo/bin/cargo",
+        "--version"
+      ],
+      "available": true,
+      "path": "/home/deveras/.cargo/bin/cargo",
+      "return_code": 0,
+      "stderr": "",
+      "stdout": "cargo 1.93.1 (083ac5135 2025-12-15)\n"
+    },
+    "docker": {
+      "argv": [
+        "/usr/bin/docker",
+        "--version"
+      ],
+      "available": true,
+      "path": "/usr/bin/docker",
+      "return_code": 0,
+      "stderr": "",
+      "stdout": "Docker version 29.5.2, build 79eb04c7d8\n"
+    },
+    "glpsol": {
+      "argv": [
+        "/usr/bin/glpsol",
+        "--version"
+      ],
+      "available": true,
+      "path": "/usr/bin/glpsol",
+      "return_code": 0,
+      "stderr": "",
+      "stdout": "GLPSOL--GLPK LP/MIP Solver 5.0\nCopyright (C) 2000-2020 Free Software Foundation, Inc.\n\nThis program has ABSOLUTELY NO WARRANTY.\n\nThis program is free software; you may re-distribute it under the terms\nof the GNU General Public License version 3 or later.\n"
+    },
+    "pip": {
+      "argv": [
+        "/usr/bin/python",
+        "-m",
+        "pip",
+        "--version"
+      ],
+      "available": true,
+      "path": "/usr/bin/python",
+      "return_code": 0,
+      "stderr": "",
+      "stdout": "pip 26.1.2 from /usr/lib/python3.14/site-packages/pip (python 3.14)\n"
+    },
+    "rustc": {
+      "argv": [
+        "/home/deveras/.cargo/bin/rustc",
+        "--version"
+      ],
+      "available": true,
+      "path": "/home/deveras/.cargo/bin/rustc",
+      "return_code": 0,
+      "stderr": "",
+      "stdout": "rustc 1.93.1 (01f6ddf75 2026-02-11)\n"
+    }
+  },
+  "validation_track": {
+    "euclidean_status": "not applicable; no benchmark instance execution occurs in this snapshot",
+    "instance_class": "environment_metadata_and_dependency_lock",
+    "primary_track": "phase11_current_host_environment_snapshot"
+  },
+  "work_units_kind": "research_hypothesis_rows"
+}

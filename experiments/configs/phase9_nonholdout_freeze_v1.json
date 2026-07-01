@@ -1,0 +1,743 @@
+{
+  "artifact_checksums": {
+    "phase8_nonholdout_freeze": {
+      "path": "experiments/configs/phase8_nonholdout_freeze_v1.json",
+      "sha256": "74e2d7a4a4e0cb76b9aea869a134435134d647040e5a10fc8d2e3de49de2d26c"
+    },
+    "phase9_iterative_protocol": {
+      "path": "experiments/protocols/phase9_iterative_improvement_v1.json",
+      "sha256": "631698a5f265dd7b9860ecd839dd477ffc4b553a71ccee04332ee151e362e852"
+    },
+    "phase9_selection_closeout_by_instance": {
+      "path": "experiments/runs/phase9_selection_closeout_validation_by_instance.csv",
+      "sha256": "b330ff667699d7e2de5f0ca466212b8312c091f07e4f08d27e4ab0ee9b9fd098"
+    },
+    "phase9_selection_closeout_pairwise_by_instance": {
+      "path": "experiments/runs/phase9_selection_closeout_validation_pairwise_by_instance.csv",
+      "sha256": "0467136818276f93337b59a865080b30c727d42d2bbfba45c4c4704479350887"
+    },
+    "phase9_selection_closeout_pairwise_runs": {
+      "path": "experiments/runs/phase9_selection_closeout_validation_pairwise_runs.csv",
+      "sha256": "d2b02515369eb736d9847f5fcc30d0f5e0de1dd89fd0840e65cc2f95e4d45bb0"
+    },
+    "phase9_selection_closeout_pairwise_summary": {
+      "path": "experiments/runs/phase9_selection_closeout_validation_pairwise_summary.csv",
+      "sha256": "4797bf47eb17f2e52e3005a1cab145d679a818d2a9d5c1bee5683c1932e28b94"
+    },
+    "phase9_selection_closeout_protocol": {
+      "path": "experiments/protocols/phase9_selection_closeout_v1.json",
+      "sha256": "975c2f2c63840085dbdeeee91593be110b88233b3099970535a14610c2c07b5e"
+    },
+    "phase9_selection_closeout_report": {
+      "path": "docs/PHASE9_SELECTION_CLOSEOUT.md",
+      "sha256": "f1a00a7e04f1f61282aeb7fb30484aa69b27d42e1b5f0e55530a89f53fa0eb82"
+    },
+    "phase9_selection_closeout_runs": {
+      "path": "experiments/runs/phase9_selection_closeout_validation_runs.csv",
+      "sha256": "50c32f9bac272eb2451ac28c97a4de4a3d48be47f3c5e02b2d75107d9760f0e1"
+    },
+    "phase9_selection_closeout_summary": {
+      "path": "experiments/runs/phase9_selection_closeout_validation_summary.csv",
+      "sha256": "7a32db62521f034930d3a0e64a879a40f187b07b32fcc4914ba2dbe1e66d7d49"
+    }
+  },
+  "claim_boundaries": [
+    "Non-holdout validation selection evidence only.",
+    "Final holdout remains locked, unexecuted, and uninspected.",
+    "This freeze does not authorize final-holdout execution or performance inspection.",
+    "The selected candidate is not a uniform stochastic dominator.",
+    "ALNS and GRASP exact-match advantages at longer budgets must be reported as caveats.",
+    "Synthetic euclidean rows are variant evidence, not historical euclidean reproduction.",
+    "Exact gaps are limited to compatible exact-reference rows.",
+    "No final top-2 or final-holdout performance claim is made by this artifact."
+  ],
+  "code_snapshot": {
+    "git_head": "554ba09bfd3304957b9065a2dbceff6b4f1f06f0",
+    "snapshot_policy": "Checksum snapshot for selected Phase 9 non-holdout candidate. A clean commit/tag remains required before any final-holdout execution approval.",
+    "source_files": {
+      "scripts/analyze_config_pairwise.py": {
+        "exists": true,
+        "sha256": "cb98498f5b31d6c60af108115625ae0a1cd4e6f4761aec2bfcf3529dc53c68aa"
+      },
+      "scripts/build_phase9_nonholdout_freeze.py": {
+        "exists": true,
+        "sha256": "da3d7ba4ce74cf3b1e28cec5b4f14a201693d4638f4f96ee65b4a741d63330c0"
+      },
+      "scripts/run_hard_budget_sweep.py": {
+        "exists": true,
+        "sha256": "cfd1433ce6e7e87399e94ed0aaf618f62f01910e8df66397a56aeecb4770f00c"
+      },
+      "scripts/validate_phase9_nonholdout_freeze.py": {
+        "exists": true,
+        "sha256": "c45e5f7f5b4ebe5cc585fb21c4d97f9e39ba0adfdf03e786a58f3269ce77ec98"
+      },
+      "scripts/validate_phase9_readiness.py": {
+        "exists": true,
+        "sha256": "1a30d7c4d01cbd3c23f82e894e51d3c227d55c8264154ec25c3bf6a0522f1bf4"
+      },
+      "src/graph_optimization/cars.py": {
+        "exists": true,
+        "sha256": "696a990db1d74937166fee47990552d592a8ac0b0d761f4f1fbcaea349f1c233"
+      },
+      "src/graph_optimization/fixed_route.py": {
+        "exists": true,
+        "sha256": "012efb97dc6c8dc92290f2e0a213b62c4feed0990b29e97c991efd1892cae8d4"
+      },
+      "src/graph_optimization/grasp_vnd.py": {
+        "exists": true,
+        "sha256": "fb628048da5365b0a50258694b489bd15f47c335e4481179f6d5e89eb9763e8f"
+      },
+      "src/graph_optimization/ils.py": {
+        "exists": true,
+        "sha256": "dde791ea515779899bc3309dc7ff5f3e85f3487bfd29e74845673719f8dd8be1"
+      },
+      "src/graph_optimization/local_search.py": {
+        "exists": true,
+        "sha256": "29b229c9a5133f5ff0791720f9b6d8d4ef055351b8e594db0bf16069db1885c2"
+      }
+    },
+    "worktree_dirty": true,
+    "worktree_status_sha256": "991e3368fbee025937401bfffe952e012b90ff24b3e87773d3b2636cbf3143b2"
+  },
+  "final_holdout_execution_allowed": false,
+  "final_holdout_gate_status": "locked_requires_separate_unlock_after_code_config_metric_seed_freeze",
+  "final_holdout_performance_inspection_allowed": false,
+  "final_holdout_unlock_allowed_by_this_freeze": false,
+  "final_holdout_unlocked": false,
+  "freeze_sha256_without_self": "83c14331d998f7e09cb6edac0ecc42d46557cc6a1cb6e8f46de66264ed94fcc3",
+  "generated_on": "2026-06-29",
+  "phase": 9,
+  "phase10_gate_status": "ready_for_generated_instances_and_variations",
+  "phase11_gate_status": "ready_for_reproducibility_and_final_report_preparation",
+  "purpose": "Freeze the Phase 9 selected non-holdout candidate after validation closeout. This artifact does not unlock final holdout execution.",
+  "required_report_sections": [
+    "Scope and Anti-Claims",
+    "Selected Candidate",
+    "Validation Mean-Cost Ranking",
+    "Pairwise Caveats",
+    "Freeze Snapshot",
+    "Next Gates",
+    "Validation Evidence",
+    "Limitations"
+  ],
+  "schema_version": "phase9_nonholdout_freeze_v1",
+  "selected_candidate": {
+    "algorithm": "ils",
+    "config": "phase9_ils_regret_i60_nonworsening:60:2:1:greedy:2:default:non_worsening:alns_route_block_regret",
+    "config_sha256": "75a42da2ba855fdaab90cd2d69a71c5c0603d467dc0f7d162cd55cd2e41912e1",
+    "label": "phase9_ils_regret_i60_nonworsening",
+    "parameter_signature": "max_evaluations=600;iterations=60;perturbation_strength=2;local_search_passes=1;initialization=greedy;rcl_size=2;neighborhood_profile=default;acceptance=non_worsening;perturbation_profile=alns_route_block_regret;local_search_order_policy=fixed_vnd_order",
+    "selection_metric": "validation mean run cost",
+    "selection_rule": "Retain the candidate because it ranked first by validation mean run cost at budgets 600, 1200, and 2400 against all frozen Phase 8 controls.",
+    "source_protocol": "experiments/protocols/phase9_cycle03_ils_regret_parameter_race_v1.json"
+  },
+  "source_closeout_protocol": "experiments/protocols/phase9_selection_closeout_v1.json",
+  "source_closeout_report": "docs/PHASE9_SELECTION_CLOSEOUT.md",
+  "source_phase8_freeze": "experiments/configs/phase8_nonholdout_freeze_v1.json",
+  "source_phase9_protocol": "experiments/protocols/phase9_iterative_improvement_v1.json",
+  "statistical_caveats": [
+    "At budget 1200, `phase8_alns_lns_segment_dp` wins more paired runs (421 vs 360) despite the candidate's lower mean cost delta (-266.823).",
+    "At budget 1200, `phase8_alns_lns_segment_dp` has more exact-match runs (50 vs 31).",
+    "At budget 1200, `phase8_grasp_vnd_control` has more exact-match runs (38 vs 31).",
+    "At budget 1200, `phase8_ils_regret_control` has more exact-match runs (33 vs 31).",
+    "At budget 2400, `phase8_alns_lns_segment_dp` wins more paired runs (477 vs 296) despite the candidate's lower mean cost delta (-259.812).",
+    "At budget 2400, `phase8_alns_lns_segment_dp` has more exact-match runs (87 vs 37).",
+    "At budget 2400, `phase8_grasp_vnd_control` wins more paired runs (408 vs 367) despite the candidate's lower mean cost delta (-617.777).",
+    "At budget 2400, `phase8_grasp_vnd_control` has more exact-match runs (85 vs 37).",
+    "At budget 2400, `phase8_ils_regret_control` has more exact-match runs (38 vs 37)."
+  ],
+  "status": "phase9_selected_candidate_frozen_holdout_locked",
+  "validation_freeze": {
+    "budgets": [
+      600,
+      1200,
+      2400
+    ],
+    "candidate_count": 1,
+    "config_count": 9,
+    "frozen_control_count": 8,
+    "pairwise_by_budget": [
+      {
+        "budget": 600,
+        "pairs": [
+          {
+            "control_config_label": "phase8_alns_lns_segment_dp",
+            "first_better_runs": 452,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -369.779012345679,
+            "pair_label": "candidate_vs_alns_lns_segment_dp",
+            "second_better_runs": 298,
+            "second_exact_match_runs": 24,
+            "tie_runs": 60,
+            "two_sided_sign_test_p": 2.0728068566549737e-08
+          },
+          {
+            "control_config_label": "phase8_grasp_vnd_control",
+            "first_better_runs": 551,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -340.8925925925926,
+            "pair_label": "candidate_vs_grasp_control",
+            "second_better_runs": 182,
+            "second_exact_match_runs": 20,
+            "tie_runs": 77,
+            "two_sided_sign_test_p": 5.825717323026768e-44
+          },
+          {
+            "control_config_label": "phase8_gvns_rvnd_hybrid_control",
+            "first_better_runs": 601,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -268.84197530864196,
+            "pair_label": "candidate_vs_gvns_rvnd_hybrid",
+            "second_better_runs": 78,
+            "second_exact_match_runs": 12,
+            "tie_runs": 131,
+            "two_sided_sign_test_p": 6.241936590708057e-101
+          },
+          {
+            "control_config_label": "phase8_ils_block_control",
+            "first_better_runs": 585,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -207.17654320987654,
+            "pair_label": "candidate_vs_ils_block",
+            "second_better_runs": 87,
+            "second_exact_match_runs": 12,
+            "tie_runs": 138,
+            "two_sided_sign_test_p": 1.6111095539901008e-91
+          },
+          {
+            "control_config_label": "phase8_ils_regret_control",
+            "first_better_runs": 186,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -11.202469135802469,
+            "pair_label": "candidate_vs_ils_regret",
+            "second_better_runs": 38,
+            "second_exact_match_runs": 29,
+            "tie_runs": 586,
+            "two_sided_sign_test_p": 1.2967887385588014e-24
+          },
+          {
+            "control_config_label": "phase8_memetic_corrected_profile_default",
+            "first_better_runs": 735,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -451.94814814814816,
+            "pair_label": "candidate_vs_memetic_control",
+            "second_better_runs": 73,
+            "second_exact_match_runs": 1,
+            "tie_runs": 2,
+            "two_sided_sign_test_p": 1.7701328251902122e-138
+          },
+          {
+            "control_config_label": "phase8_rvnd_vns_ils_2018",
+            "first_better_runs": 683,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -387.81851851851854,
+            "pair_label": "candidate_vs_rvnd_vns_ils_2018",
+            "second_better_runs": 66,
+            "second_exact_match_runs": 4,
+            "tie_runs": 61,
+            "two_sided_sign_test_p": 3.730832798473e-130
+          },
+          {
+            "control_config_label": "phase8_rvnd_vns_ils_2018_source_mapped",
+            "first_better_runs": 810,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -5853.933333333333,
+            "pair_label": "candidate_vs_rvnd_vns_ils_2018_source_mapped",
+            "second_better_runs": 0,
+            "second_exact_match_runs": 0,
+            "tie_runs": 0,
+            "two_sided_sign_test_p": 2.9290953396399042e-244
+          }
+        ]
+      },
+      {
+        "budget": 1200,
+        "pairs": [
+          {
+            "control_config_label": "phase8_alns_lns_segment_dp",
+            "first_better_runs": 360,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -266.82345679012343,
+            "pair_label": "candidate_vs_alns_lns_segment_dp",
+            "second_better_runs": 421,
+            "second_exact_match_runs": 50,
+            "tie_runs": 29,
+            "two_sided_sign_test_p": 0.03172987158522852
+          },
+          {
+            "control_config_label": "phase8_grasp_vnd_control",
+            "first_better_runs": 477,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -512.9543209876543,
+            "pair_label": "candidate_vs_grasp_control",
+            "second_better_runs": 293,
+            "second_exact_match_runs": 38,
+            "tie_runs": 40,
+            "two_sided_sign_test_p": 3.4531102263728656e-11
+          },
+          {
+            "control_config_label": "phase8_gvns_rvnd_hybrid_control",
+            "first_better_runs": 597,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -445.9555555555556,
+            "pair_label": "candidate_vs_gvns_rvnd_hybrid",
+            "second_better_runs": 82,
+            "second_exact_match_runs": 12,
+            "tie_runs": 131,
+            "two_sided_sign_test_p": 1.9374513168602313e-97
+          },
+          {
+            "control_config_label": "phase8_ils_block_control",
+            "first_better_runs": 587,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -340.35925925925926,
+            "pair_label": "candidate_vs_ils_block",
+            "second_better_runs": 88,
+            "second_exact_match_runs": 14,
+            "tie_runs": 135,
+            "two_sided_sign_test_p": 2.0398780837821502e-91
+          },
+          {
+            "control_config_label": "phase8_ils_regret_control",
+            "first_better_runs": 233,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -28.514814814814816,
+            "pair_label": "candidate_vs_ils_regret",
+            "second_better_runs": 52,
+            "second_exact_match_runs": 33,
+            "tie_runs": 525,
+            "two_sided_sign_test_p": 1.6085056200500746e-28
+          },
+          {
+            "control_config_label": "phase8_memetic_corrected_profile_default",
+            "first_better_runs": 700,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -694.0,
+            "pair_label": "candidate_vs_memetic_control",
+            "second_better_runs": 103,
+            "second_exact_match_runs": 1,
+            "tie_runs": 7,
+            "two_sided_sign_test_p": 7.285857717289371e-110
+          },
+          {
+            "control_config_label": "phase8_rvnd_vns_ils_2018",
+            "first_better_runs": 693,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -566.337037037037,
+            "pair_label": "candidate_vs_rvnd_vns_ils_2018",
+            "second_better_runs": 89,
+            "second_exact_match_runs": 4,
+            "tie_runs": 28,
+            "two_sided_sign_test_p": 9.352700633849266e-117
+          },
+          {
+            "control_config_label": "phase8_rvnd_vns_ils_2018_source_mapped",
+            "first_better_runs": 810,
+            "first_exact_match_runs": 31,
+            "mean_delta_cost_first_minus_second": -6386.4358024691355,
+            "pair_label": "candidate_vs_rvnd_vns_ils_2018_source_mapped",
+            "second_better_runs": 0,
+            "second_exact_match_runs": 0,
+            "tie_runs": 0,
+            "two_sided_sign_test_p": 2.9290953396399042e-244
+          }
+        ]
+      },
+      {
+        "budget": 2400,
+        "pairs": [
+          {
+            "control_config_label": "phase8_alns_lns_segment_dp",
+            "first_better_runs": 296,
+            "first_exact_match_runs": 37,
+            "mean_delta_cost_first_minus_second": -259.81234567901237,
+            "pair_label": "candidate_vs_alns_lns_segment_dp",
+            "second_better_runs": 477,
+            "second_exact_match_runs": 87,
+            "tie_runs": 37,
+            "two_sided_sign_test_p": 7.858700449752523e-11
+          },
+          {
+            "control_config_label": "phase8_grasp_vnd_control",
+            "first_better_runs": 367,
+            "first_exact_match_runs": 37,
+            "mean_delta_cost_first_minus_second": -617.7765432098765,
+            "pair_label": "candidate_vs_grasp_control",
+            "second_better_runs": 408,
+            "second_exact_match_runs": 85,
+            "tie_runs": 35,
+            "two_sided_sign_test_p": 0.15071605937250088
+          },
+          {
+            "control_config_label": "phase8_gvns_rvnd_hybrid_control",
+            "first_better_runs": 617,
+            "first_exact_match_runs": 37,
+            "mean_delta_cost_first_minus_second": -513.1753086419753,
+            "pair_label": "candidate_vs_gvns_rvnd_hybrid",
+            "second_better_runs": 80,
+            "second_exact_match_runs": 12,
+            "tie_runs": 113,
+            "two_sided_sign_test_p": 1.2550918747198685e-103
+          },
+          {
+            "control_config_label": "phase8_ils_block_control",
+            "first_better_runs": 618,
+            "first_exact_match_runs": 37,
+            "mean_delta_cost_first_minus_second": -382.5308641975309,
+            "pair_label": "candidate_vs_ils_block",
+            "second_better_runs": 74,
+            "second_exact_match_runs": 12,
+            "tie_runs": 118,
+            "two_sided_sign_test_p": 8.574267258526021e-108
+          },
+          {
+            "control_config_label": "phase8_ils_regret_control",
+            "first_better_runs": 277,
+            "first_exact_match_runs": 37,
+            "mean_delta_cost_first_minus_second": -51.28148148148148,
+            "pair_label": "candidate_vs_ils_regret",
+            "second_better_runs": 39,
+            "second_exact_match_runs": 38,
+            "tie_runs": 494,
+            "two_sided_sign_test_p": 2.2730303939774244e-45
+          },
+          {
+            "control_config_label": "phase8_memetic_corrected_profile_default",
+            "first_better_runs": 693,
+            "first_exact_match_runs": 37,
+            "mean_delta_cost_first_minus_second": -670.0135802469135,
+            "pair_label": "candidate_vs_memetic_control",
+            "second_better_runs": 113,
+            "second_exact_match_runs": 2,
+            "tie_runs": 4,
+            "two_sided_sign_test_p": 1.7169635977493138e-102
+          },
+          {
+            "control_config_label": "phase8_rvnd_vns_ils_2018",
+            "first_better_runs": 646,
+            "first_exact_match_runs": 37,
+            "mean_delta_cost_first_minus_second": -644.8037037037037,
+            "pair_label": "candidate_vs_rvnd_vns_ils_2018",
+            "second_better_runs": 133,
+            "second_exact_match_runs": 12,
+            "tie_runs": 31,
+            "two_sided_sign_test_p": 1.2673684059915072e-81
+          },
+          {
+            "control_config_label": "phase8_rvnd_vns_ils_2018_source_mapped",
+            "first_better_runs": 810,
+            "first_exact_match_runs": 37,
+            "mean_delta_cost_first_minus_second": -6191.9086419753085,
+            "pair_label": "candidate_vs_rvnd_vns_ils_2018_source_mapped",
+            "second_better_runs": 0,
+            "second_exact_match_runs": 0,
+            "tie_runs": 0,
+            "two_sided_sign_test_p": 2.9290953396399042e-244
+          }
+        ]
+      }
+    ],
+    "pairwise_protocol_label": "phase9_selection_closeout_validation_pairwise_v1",
+    "protocol_label": "phase9_selection_closeout_validation_v1",
+    "rankings_by_budget": [
+      {
+        "budget": 600,
+        "ranking": [
+          {
+            "algorithm": "ils",
+            "config_label": "phase9_ils_regret_i60_nonworsening",
+            "mean_run_cost": 3497.3765432098767,
+            "mean_run_gap_to_exact_percent": 9.392535426666667,
+            "rank": 1,
+            "run_level_exact_matches": 31,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "ils",
+            "config_label": "phase8_ils_regret_control",
+            "mean_run_cost": 3508.579012345679,
+            "mean_run_gap_to_exact_percent": 10.828317666666667,
+            "rank": 2,
+            "run_level_exact_matches": 29,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "ils",
+            "config_label": "phase8_ils_block_control",
+            "mean_run_cost": 3704.553086419753,
+            "mean_run_gap_to_exact_percent": 17.785684623333335,
+            "rank": 3,
+            "run_level_exact_matches": 12,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "ils",
+            "config_label": "phase8_gvns_rvnd_hybrid_control",
+            "mean_run_cost": 3766.2185185185185,
+            "mean_run_gap_to_exact_percent": 19.189021853333333,
+            "rank": 4,
+            "run_level_exact_matches": 12,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "grasp_vnd",
+            "config_label": "phase8_grasp_vnd_control",
+            "mean_run_cost": 3838.269135802469,
+            "mean_run_gap_to_exact_percent": 11.641079433333333,
+            "rank": 5,
+            "run_level_exact_matches": 20,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "alns_lns",
+            "config_label": "phase8_alns_lns_segment_dp",
+            "mean_run_cost": 3867.1555555555556,
+            "mean_run_gap_to_exact_percent": 6.615238936666667,
+            "rank": 6,
+            "run_level_exact_matches": 24,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "rvnd_vns_ils",
+            "config_label": "phase8_rvnd_vns_ils_2018",
+            "mean_run_cost": 3885.195061728395,
+            "mean_run_gap_to_exact_percent": 22.139912956666667,
+            "rank": 7,
+            "run_level_exact_matches": 4,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "memetic",
+            "config_label": "phase8_memetic_corrected_profile_default",
+            "mean_run_cost": 3949.3246913580247,
+            "mean_run_gap_to_exact_percent": 19.74063988,
+            "rank": 8,
+            "run_level_exact_matches": 1,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "rvnd_vns_ils",
+            "config_label": "phase8_rvnd_vns_ils_2018_source_mapped",
+            "mean_run_cost": 9351.30987654321,
+            "mean_run_gap_to_exact_percent": 60.53655870666667,
+            "rank": 9,
+            "run_level_exact_matches": 0,
+            "total_runs": 810
+          }
+        ],
+        "selected": {
+          "algorithm": "ils",
+          "config_label": "phase9_ils_regret_i60_nonworsening",
+          "mean_run_cost": 3497.3765432098767,
+          "mean_run_gap_to_exact_percent": 9.392535426666667,
+          "rank": 1,
+          "run_level_exact_matches": 31,
+          "total_runs": 810
+        }
+      },
+      {
+        "budget": 1200,
+        "ranking": [
+          {
+            "algorithm": "ils",
+            "config_label": "phase9_ils_regret_i60_nonworsening",
+            "mean_run_cost": 3178.2728395061727,
+            "mean_run_gap_to_exact_percent": 9.587332096666668,
+            "rank": 1,
+            "run_level_exact_matches": 31,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "ils",
+            "config_label": "phase8_ils_regret_control",
+            "mean_run_cost": 3206.7876543209877,
+            "mean_run_gap_to_exact_percent": 10.95476364,
+            "rank": 2,
+            "run_level_exact_matches": 33,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "alns_lns",
+            "config_label": "phase8_alns_lns_segment_dp",
+            "mean_run_cost": 3445.0962962962963,
+            "mean_run_gap_to_exact_percent": 3.8311244233333333,
+            "rank": 3,
+            "run_level_exact_matches": 50,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "ils",
+            "config_label": "phase8_ils_block_control",
+            "mean_run_cost": 3518.632098765432,
+            "mean_run_gap_to_exact_percent": 18.16515428,
+            "rank": 4,
+            "run_level_exact_matches": 14,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "ils",
+            "config_label": "phase8_gvns_rvnd_hybrid_control",
+            "mean_run_cost": 3624.2283950617284,
+            "mean_run_gap_to_exact_percent": 17.338552623333335,
+            "rank": 5,
+            "run_level_exact_matches": 12,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "grasp_vnd",
+            "config_label": "phase8_grasp_vnd_control",
+            "mean_run_cost": 3691.2271604938273,
+            "mean_run_gap_to_exact_percent": 6.773639766666666,
+            "rank": 6,
+            "run_level_exact_matches": 38,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "rvnd_vns_ils",
+            "config_label": "phase8_rvnd_vns_ils_2018",
+            "mean_run_cost": 3744.60987654321,
+            "mean_run_gap_to_exact_percent": 18.020617656666666,
+            "rank": 7,
+            "run_level_exact_matches": 4,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "memetic",
+            "config_label": "phase8_memetic_corrected_profile_default",
+            "mean_run_cost": 3872.2728395061727,
+            "mean_run_gap_to_exact_percent": 15.54334259,
+            "rank": 8,
+            "run_level_exact_matches": 1,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "rvnd_vns_ils",
+            "config_label": "phase8_rvnd_vns_ils_2018_source_mapped",
+            "mean_run_cost": 9564.708641975309,
+            "mean_run_gap_to_exact_percent": 62.95697188333333,
+            "rank": 9,
+            "run_level_exact_matches": 0,
+            "total_runs": 810
+          }
+        ],
+        "selected": {
+          "algorithm": "ils",
+          "config_label": "phase9_ils_regret_i60_nonworsening",
+          "mean_run_cost": 3178.2728395061727,
+          "mean_run_gap_to_exact_percent": 9.587332096666668,
+          "rank": 1,
+          "run_level_exact_matches": 31,
+          "total_runs": 810
+        }
+      },
+      {
+        "budget": 2400,
+        "ranking": [
+          {
+            "algorithm": "ils",
+            "config_label": "phase9_ils_regret_i60_nonworsening",
+            "mean_run_cost": 3111.1012345679014,
+            "mean_run_gap_to_exact_percent": 9.66798862,
+            "rank": 1,
+            "run_level_exact_matches": 37,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "ils",
+            "config_label": "phase8_ils_regret_control",
+            "mean_run_cost": 3162.382716049383,
+            "mean_run_gap_to_exact_percent": 10.865029436666667,
+            "rank": 2,
+            "run_level_exact_matches": 38,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "alns_lns",
+            "config_label": "phase8_alns_lns_segment_dp",
+            "mean_run_cost": 3370.9135802469136,
+            "mean_run_gap_to_exact_percent": 1.86860355,
+            "rank": 3,
+            "run_level_exact_matches": 87,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "ils",
+            "config_label": "phase8_ils_block_control",
+            "mean_run_cost": 3493.632098765432,
+            "mean_run_gap_to_exact_percent": 18.553559896666666,
+            "rank": 4,
+            "run_level_exact_matches": 12,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "ils",
+            "config_label": "phase8_gvns_rvnd_hybrid_control",
+            "mean_run_cost": 3624.2765432098768,
+            "mean_run_gap_to_exact_percent": 16.468826136666667,
+            "rank": 5,
+            "run_level_exact_matches": 12,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "grasp_vnd",
+            "config_label": "phase8_grasp_vnd_control",
+            "mean_run_cost": 3728.8777777777777,
+            "mean_run_gap_to_exact_percent": 3.3494288966666668,
+            "rank": 6,
+            "run_level_exact_matches": 85,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "rvnd_vns_ils",
+            "config_label": "phase8_rvnd_vns_ils_2018",
+            "mean_run_cost": 3755.904938271605,
+            "mean_run_gap_to_exact_percent": 14.716432416666667,
+            "rank": 7,
+            "run_level_exact_matches": 12,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "memetic",
+            "config_label": "phase8_memetic_corrected_profile_default",
+            "mean_run_cost": 3781.114814814815,
+            "mean_run_gap_to_exact_percent": 13.7951689,
+            "rank": 8,
+            "run_level_exact_matches": 2,
+            "total_runs": 810
+          },
+          {
+            "algorithm": "rvnd_vns_ils",
+            "config_label": "phase8_rvnd_vns_ils_2018_source_mapped",
+            "mean_run_cost": 9303.00987654321,
+            "mean_run_gap_to_exact_percent": 62.13898476666667,
+            "rank": 9,
+            "run_level_exact_matches": 0,
+            "total_runs": 810
+          }
+        ],
+        "selected": {
+          "algorithm": "ils",
+          "config_label": "phase9_ils_regret_i60_nonworsening",
+          "mean_run_cost": 3111.1012345679014,
+          "mean_run_gap_to_exact_percent": 9.66798862,
+          "rank": 1,
+          "run_level_exact_matches": 37,
+          "total_runs": 810
+        }
+      }
+    ],
+    "returnable_rule": "all",
+    "row_counts": {
+      "pairwise_by_instance_rows": 648,
+      "pairwise_run_rows": 19440,
+      "pairwise_summary_rows": 24,
+      "validation_by_instance_rows": 729,
+      "validation_raw_rows": 21870,
+      "validation_summary_rows": 27
+    },
+    "runs_per_config_instance_budget": 30,
+    "semantic_profile": "intended_corrected",
+    "validation_instances": 27,
+    "work_units_kind": "solution_cost_calls"
+  }
+}

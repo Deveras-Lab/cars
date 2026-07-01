@@ -10,13 +10,18 @@ from time import perf_counter
 from .cars import CarsInstance, RentalSegment, Solution, rental_segments, validate_solution
 from .fixed_route import optimize_cars_for_tour
 from .local_search import (
+    CARS2018_CAR_BLOCK_ORDER_SWAP,
+    CARS2018_CAR_COUNT_SHIFT,
+    CARS2018_CITY_ORDER_SWAP,
     DEFAULT_NEIGHBORHOODS,
     FIXED_ROUTE_REOPT,
     RELOCATE,
     SEGMENT_REASSIGN,
     SWAP,
     TWO_OPT,
+    TWO_OPT_SEGMENT_REOPT,
     LocalSearchConfig,
+    iter_neighbors,
     repair_solution,
     run_local_search,
 )
@@ -24,6 +29,21 @@ from .local_search import (
 
 ILS_ROUTE_DP_NEIGHBORHOODS = (FIXED_ROUTE_REOPT, SEGMENT_REASSIGN, SWAP, TWO_OPT, RELOCATE)
 ILS_GVNS_ROUTE_SEGMENT_NEIGHBORHOODS = (SWAP, TWO_OPT, RELOCATE, FIXED_ROUTE_REOPT, SEGMENT_REASSIGN)
+ILS_PHASE6_ROUTE_SEGMENT_DP_NEIGHBORHOODS = (
+    SWAP,
+    RELOCATE,
+    TWO_OPT,
+    SEGMENT_REASSIGN,
+    TWO_OPT_SEGMENT_REOPT,
+    FIXED_ROUTE_REOPT,
+)
+ILS_PHASE7_RVND_VNS_ILS_2018_NEIGHBORHOODS = ILS_PHASE6_ROUTE_SEGMENT_DP_NEIGHBORHOODS
+ILS_PHASE7_RVND_VNS_ILS_2018_SOURCE_MAPPED_NEIGHBORHOODS = (
+    CARS2018_CITY_ORDER_SWAP,
+    CARS2018_CAR_COUNT_SHIFT,
+    CARS2018_CAR_BLOCK_ORDER_SWAP,
+)
+CARS2018_VNS_PERTURBATION_PROFILE = "cars2018_vns"
 ALNS_LIGHT_POLICIES = {
     "alns_route_block_best": ("route_block", "block_best"),
     "alns_route_block_regret": ("route_block", "regret"),
@@ -73,6 +93,8 @@ class ILSConfig:
     acceptance_threshold_percent: float = 0.0
     acceptance_decay: float = 0.95
     perturbation_profile: str = "default"
+    max_wall_time_s: float | None = None
+    randomize_neighborhood_order: bool = False
     adaptive_alns_reward: float = 1.0
     adaptive_alns_decay: float = 0.9
     adaptive_alns_min_weight: float = 0.1
@@ -106,6 +128,12 @@ class ILSResult:
     adaptive_alns_final_weights: tuple[tuple[str, float], ...]
     iterations_completed: int
     budget_exhausted: bool = False
+    complete_evaluations: int = 0
+    fixed_route_dp_calls: int = 0
+    fixed_route_dp_states: int = 0
+    fixed_route_dp_wall_s: float = 0.0
+    fixed_route_dp_cpu_s: float = 0.0
+    fixed_route_dp_objective_evaluations: int = 0
 
 
 @dataclass(frozen=True)
@@ -116,6 +144,11 @@ class ILSStartResult:
     cost: float | None = None
     evaluations: int = 0
     budget_exhausted: bool = False
+    fixed_route_dp_calls: int = 0
+    fixed_route_dp_states: int = 0
+    fixed_route_dp_wall_s: float = 0.0
+    fixed_route_dp_cpu_s: float = 0.0
+    fixed_route_dp_objective_evaluations: int = 0
 
 
 @dataclass(frozen=True)
@@ -126,6 +159,11 @@ class ILSPerturbationResult:
     cost: float | None = None
     evaluations: int = 0
     budget_exhausted: bool = False
+    fixed_route_dp_calls: int = 0
+    fixed_route_dp_states: int = 0
+    fixed_route_dp_wall_s: float = 0.0
+    fixed_route_dp_cpu_s: float = 0.0
+    fixed_route_dp_objective_evaluations: int = 0
 
 
 def ils_neighborhoods_for_profile(profile: str) -> tuple[str, ...]:
@@ -144,9 +182,59 @@ def ils_neighborhoods_for_profile(profile: str) -> tuple[str, ...]:
         "mh_gvns_route_segment_order",
     }:
         return ILS_GVNS_ROUTE_SEGMENT_NEIGHBORHOODS
+    if normalized in {
+        "phase6_route_segment_dp",
+        "phase6-route-segment-dp",
+        "rvnd_route_segment_dp",
+        "rvnd-route-segment-dp",
+        "gvns_route_segment_dp",
+        "gvns-route-segment-dp",
+    }:
+        return ILS_PHASE6_ROUTE_SEGMENT_DP_NEIGHBORHOODS
+    if normalized in {
+        "phase7_rvnd_vns_ils_2018",
+        "phase7-rvnd-vns-ils-2018",
+        "rvnd_vns_ils_2018",
+        "rvnd-vns-ils-2018",
+        "rvnd_vns_ils",
+        "rvnd-vns-ils",
+    }:
+        return ILS_PHASE7_RVND_VNS_ILS_2018_NEIGHBORHOODS
+    if normalized in {
+        "phase7_rvnd_vns_ils_2018_source_mapped",
+        "phase7-rvnd-vns-ils-2018-source-mapped",
+        "rvnd_vns_ils_2018_source_mapped",
+        "rvnd-vns-ils-2018-source-mapped",
+        "cars2018_rvnd_vns_ils",
+        "cars2018-rvnd-vns-ils",
+    }:
+        return ILS_PHASE7_RVND_VNS_ILS_2018_SOURCE_MAPPED_NEIGHBORHOODS
     raise ValueError(
-        "ILS neighborhood profile must be 'default', 'route_dp', or 'gvns_route_segment_order'"
+        "ILS neighborhood profile must be 'default', 'route_dp', "
+        "'gvns_route_segment_order', 'phase6_route_segment_dp', "
+        "'phase7_rvnd_vns_ils_2018', or "
+        "'phase7_rvnd_vns_ils_2018_source_mapped'"
     )
+
+
+def ils_randomizes_neighborhood_order_for_profile(profile: str) -> bool:
+    """Return whether a named ILS profile uses RVND-style shuffled local-search order."""
+
+    normalized = profile.strip().lower()
+    return normalized in {
+        "phase7_rvnd_vns_ils_2018",
+        "phase7-rvnd-vns-ils-2018",
+        "rvnd_vns_ils_2018",
+        "rvnd-vns-ils-2018",
+        "rvnd_vns_ils",
+        "rvnd-vns-ils",
+        "phase7_rvnd_vns_ils_2018_source_mapped",
+        "phase7-rvnd-vns-ils-2018-source-mapped",
+        "rvnd_vns_ils_2018_source_mapped",
+        "rvnd-vns-ils-2018-source-mapped",
+        "cars2018_rvnd_vns_ils",
+        "cars2018-rvnd-vns-ils",
+    }
 
 
 def ils_acceptance_for_mode(mode: str) -> str:
@@ -293,10 +381,19 @@ def ils_perturbation_profile_for_mode(profile: str) -> str:
         "expensive-segment-rebuild-dp",
     }:
         return ALNS_SEGMENT_REBUILD_DP_PROFILE
+    if normalized in {
+        "cars2018_vns",
+        "cars2018-vns",
+        "source_2018_vns",
+        "source-2018-vns",
+        "rvnd_vns_ils_2018_vns",
+        "rvnd-vns-ils-2018-vns",
+    }:
+        return CARS2018_VNS_PERTURBATION_PROFILE
     raise ValueError(
         "ILS perturbation profile must be 'default', 'block_reinsert', 'alns_light', "
         "'alns_adaptive', a fixed ALNS profile, 'alns_route_return_mix', "
-        "or 'alns_segment_rebuild_dp'"
+        "'alns_segment_rebuild_dp', or 'cars2018_vns'"
     )
 
 
@@ -312,6 +409,8 @@ def run_ils(
     config = config or ILSConfig()
     if config.max_evaluations is not None and config.max_evaluations < 1:
         raise ValueError("ILS requires at least one objective evaluation")
+    if config.max_wall_time_s is not None and config.max_wall_time_s < 0:
+        raise ValueError("ILS max_wall_time_s must be non-negative")
     initialization = _normal_initialization(config.initialization)
     acceptance = ils_acceptance_for_mode(config.acceptance)
     perturbation_profile = ils_perturbation_profile_for_mode(config.perturbation_profile)
@@ -338,9 +437,19 @@ def run_ils(
     )
     evaluations = start_result.evaluations
     construction_evaluations = start_result.evaluations
+    complete_evaluations = 0
+    fixed_route_dp_calls = start_result.fixed_route_dp_calls
+    fixed_route_dp_states = start_result.fixed_route_dp_states
+    fixed_route_dp_wall_s = start_result.fixed_route_dp_wall_s
+    fixed_route_dp_cpu_s = start_result.fixed_route_dp_cpu_s
+    fixed_route_dp_objective_evaluations = start_result.fixed_route_dp_objective_evaluations
     remaining = _remaining_budget(evaluations, config.max_evaluations)
 
-    if start_result.budget_exhausted or (remaining is not None and remaining < 1):
+    if (
+        start_result.budget_exhausted
+        or (remaining is not None and remaining < 1)
+        or _wall_time_exhausted(started, config.max_wall_time_s)
+    ):
         if start_result.cost is None:
             raise ValueError("ILS construction exhausted the budget before producing a cost")
         current = start_result.solution
@@ -356,9 +465,10 @@ def run_ils(
             instance,
             start_result.solution,
             LocalSearchConfig(
-                neighborhoods=config.neighborhoods,
+                neighborhoods=_local_search_neighborhoods(config, rng),
                 passes=config.local_search_passes,
                 max_evaluations=remaining,
+                max_wall_time_s=_remaining_wall_time(started, config.max_wall_time_s),
             ),
         )
         initial_cost = current_result.initial_cost
@@ -368,6 +478,12 @@ def run_ils(
         best_cost = current_cost
         best_elapsed_s = perf_counter() - started
         evaluations += current_result.evaluations
+        complete_evaluations += current_result.complete_evaluations
+        fixed_route_dp_calls += current_result.fixed_route_dp_calls
+        fixed_route_dp_states += current_result.fixed_route_dp_states
+        fixed_route_dp_wall_s += current_result.fixed_route_dp_wall_s
+        fixed_route_dp_cpu_s += current_result.fixed_route_dp_cpu_s
+        fixed_route_dp_objective_evaluations += current_result.fixed_route_dp_objective_evaluations
         local_improvements = current_result.improvements
         budget_exhausted = current_result.budget_exhausted
 
@@ -387,6 +503,9 @@ def run_ils(
     for _iteration in range(config.iterations):
         if budget_exhausted:
             break
+        if _wall_time_exhausted(started, config.max_wall_time_s):
+            budget_exhausted = True
+            break
         remaining = _remaining_budget(evaluations, config.max_evaluations)
         if remaining is not None and remaining < 1:
             budget_exhausted = True
@@ -401,12 +520,21 @@ def run_ils(
             trace=perturbation_trace,
             adaptive_weights=adaptive_alns_weights,
             max_evaluations=remaining,
+            max_wall_time_s=_remaining_wall_time(started, config.max_wall_time_s),
         )
         evaluations += perturbation_result.evaluations
+        fixed_route_dp_calls += perturbation_result.fixed_route_dp_calls
+        fixed_route_dp_states += perturbation_result.fixed_route_dp_states
+        fixed_route_dp_wall_s += perturbation_result.fixed_route_dp_wall_s
+        fixed_route_dp_cpu_s += perturbation_result.fixed_route_dp_cpu_s
+        fixed_route_dp_objective_evaluations += perturbation_result.fixed_route_dp_objective_evaluations
         for operator in perturbation_trace:
             _increment_count(perturbation_operator_counts, operator)
         remaining = _remaining_budget(evaluations, config.max_evaluations)
-        if remaining is not None and remaining < 1:
+        time_exhausted = _wall_time_exhausted(started, config.max_wall_time_s)
+        if time_exhausted:
+            budget_exhausted = True
+        if time_exhausted or (remaining is not None and remaining < 1):
             if perturbation_result.cost is None:
                 budget_exhausted = True
                 break
@@ -419,12 +547,19 @@ def run_ils(
                 instance,
                 perturbation_result.solution,
                 LocalSearchConfig(
-                    neighborhoods=config.neighborhoods,
+                    neighborhoods=_local_search_neighborhoods(config, rng),
                     passes=config.local_search_passes,
                     max_evaluations=remaining,
+                    max_wall_time_s=_remaining_wall_time(started, config.max_wall_time_s),
                 ),
             )
             evaluations += candidate_result.evaluations
+            complete_evaluations += candidate_result.complete_evaluations
+            fixed_route_dp_calls += candidate_result.fixed_route_dp_calls
+            fixed_route_dp_states += candidate_result.fixed_route_dp_states
+            fixed_route_dp_wall_s += candidate_result.fixed_route_dp_wall_s
+            fixed_route_dp_cpu_s += candidate_result.fixed_route_dp_cpu_s
+            fixed_route_dp_objective_evaluations += candidate_result.fixed_route_dp_objective_evaluations
             candidate_solution = candidate_result.solution
             candidate_cost = candidate_result.cost
             candidate_budget_exhausted = candidate_result.budget_exhausted
@@ -519,7 +654,23 @@ def run_ils(
         adaptive_alns_final_weights=_sorted_float_counts(adaptive_alns_weights or {}),
         iterations_completed=iterations_completed,
         budget_exhausted=budget_exhausted,
+        complete_evaluations=complete_evaluations,
+        fixed_route_dp_calls=fixed_route_dp_calls,
+        fixed_route_dp_states=fixed_route_dp_states,
+        fixed_route_dp_wall_s=fixed_route_dp_wall_s,
+        fixed_route_dp_cpu_s=fixed_route_dp_cpu_s,
+        fixed_route_dp_objective_evaluations=fixed_route_dp_objective_evaluations,
     )
+
+
+def _local_search_neighborhoods(config: ILSConfig, rng: random.Random) -> tuple[str, ...]:
+    """Return the local-search neighborhood order for one VND/RVND call."""
+
+    if not config.randomize_neighborhood_order:
+        return config.neighborhoods
+    neighborhoods = list(config.neighborhoods)
+    rng.shuffle(neighborhoods)
+    return tuple(neighborhoods)
 
 
 def _validate_adaptive_alns_parameters(config: ILSConfig) -> None:
@@ -572,6 +723,7 @@ def _initial_solution(
         rng,
         rcl_size=config.rcl_size,
         max_objective_evaluations=config.max_evaluations,
+        max_wall_time_s=config.max_wall_time_s,
     )
 
 
@@ -650,6 +802,16 @@ def _remaining_budget(evaluations: int, max_evaluations: int | None) -> int | No
     return max(0, max_evaluations - evaluations)
 
 
+def _wall_time_exhausted(started: float, max_wall_time_s: float | None) -> bool:
+    return max_wall_time_s is not None and perf_counter() - started >= max_wall_time_s
+
+
+def _remaining_wall_time(started: float, max_wall_time_s: float | None) -> float | None:
+    if max_wall_time_s is None:
+        return None
+    return max(0.0, max_wall_time_s - (perf_counter() - started))
+
+
 def random_solution(instance: CarsInstance, rng: random.Random) -> Solution:
     """Create a repaired random tour and random edge-car assignment."""
 
@@ -668,6 +830,7 @@ def greedy_randomized_start(
     *,
     rcl_size: int = 2,
     max_objective_evaluations: int | None = None,
+    max_wall_time_s: float | None = None,
 ) -> ILSStartResult:
     """Build a car-aware greedy-randomized tour and optimize its cars by DP."""
 
@@ -678,12 +841,18 @@ def greedy_randomized_start(
         instance,
         tour,
         max_objective_evaluations=max_objective_evaluations,
+        max_wall_time_s=max_wall_time_s,
     )
     return ILSStartResult(
         result.solution,
         cost=result.cost,
         evaluations=result.objective_evaluations,
         budget_exhausted=result.budget_exhausted,
+        fixed_route_dp_calls=1,
+        fixed_route_dp_states=result.states,
+        fixed_route_dp_wall_s=result.elapsed_s,
+        fixed_route_dp_cpu_s=result.cpu_s,
+        fixed_route_dp_objective_evaluations=result.objective_evaluations,
     )
 
 
@@ -749,15 +918,25 @@ def _perturb_solution_result(
     trace: list[str] | None = None,
     adaptive_weights: dict[str, float] | None = None,
     max_evaluations: int | None = None,
+    max_wall_time_s: float | None = None,
 ) -> ILSPerturbationResult:
     """Apply perturbations and account for profiles that evaluate objectives."""
 
     perturbation_profile = ils_perturbation_profile_for_mode(profile)
+    started = perf_counter()
     perturbed = repair_solution(instance, solution)
     cost: float | None = None
     evaluations = 0
+    fixed_route_dp_calls = 0
+    fixed_route_dp_states = 0
+    fixed_route_dp_wall_s = 0.0
+    fixed_route_dp_cpu_s = 0.0
+    fixed_route_dp_objective_evaluations = 0
     budget_exhausted = False
     for step in range(max(1, strength)):
+        if _wall_time_exhausted(started, max_wall_time_s):
+            budget_exhausted = True
+            break
         if perturbation_profile == "block_reinsert":
             move = "block_reinsert"
         elif (
@@ -769,6 +948,12 @@ def _perturb_solution_result(
             move = "alns_light"
         elif perturbation_profile == ALNS_SEGMENT_REBUILD_DP_PROFILE:
             move = ALNS_SEGMENT_REBUILD_DP_PROFILE
+        elif perturbation_profile == CARS2018_VNS_PERTURBATION_PROFILE:
+            move = (
+                CARS2018_CITY_ORDER_SWAP,
+                CARS2018_CAR_BLOCK_ORDER_SWAP,
+                CARS2018_CAR_COUNT_SHIFT,
+            )[step % 3]
         else:
             move = rng.choice(("swap", "relocate", "two_opt", "edge_car", "segment_car"))
         operator_label = move
@@ -789,6 +974,14 @@ def _perturb_solution_result(
             cost = None
         elif move == "block_reinsert":
             perturbed = _perturb_block_reinsert(instance, perturbed, rng)
+            cost = None
+        elif move in ILS_PHASE7_RVND_VNS_ILS_2018_SOURCE_MAPPED_NEIGHBORHOODS:
+            perturbed = _perturb_from_source_mapped_neighborhood(
+                instance,
+                perturbed,
+                rng,
+                move,
+            )
             cost = None
         elif move == "alns_light":
             selected_profile = perturbation_profile
@@ -818,10 +1011,16 @@ def _perturb_solution_result(
                 perturbed,
                 rng,
                 max_objective_evaluations=remaining,
+                max_wall_time_s=_remaining_wall_time(started, max_wall_time_s),
             )
             perturbed = result.solution
             cost = result.cost
             evaluations += result.evaluations
+            fixed_route_dp_calls += result.fixed_route_dp_calls
+            fixed_route_dp_states += result.fixed_route_dp_states
+            fixed_route_dp_wall_s += result.fixed_route_dp_wall_s
+            fixed_route_dp_cpu_s += result.fixed_route_dp_cpu_s
+            fixed_route_dp_objective_evaluations += result.fixed_route_dp_objective_evaluations
             budget_exhausted = budget_exhausted or result.budget_exhausted
             operator_label = ALNS_SEGMENT_REBUILD_DP_OPERATOR
         if trace is not None:
@@ -837,6 +1036,11 @@ def _perturb_solution_result(
         cost=cost,
         evaluations=evaluations,
         budget_exhausted=budget_exhausted,
+        fixed_route_dp_calls=fixed_route_dp_calls,
+        fixed_route_dp_states=fixed_route_dp_states,
+        fixed_route_dp_wall_s=fixed_route_dp_wall_s,
+        fixed_route_dp_cpu_s=fixed_route_dp_cpu_s,
+        fixed_route_dp_objective_evaluations=fixed_route_dp_objective_evaluations,
     )
 
 
@@ -929,6 +1133,21 @@ def _perturb_block_reinsert(instance: CarsInstance, solution: Solution, rng: ran
     return Solution(tuple(changed_tour), _cheapest_edge_cars(instance, changed_tour))
 
 
+def _perturb_from_source_mapped_neighborhood(
+    instance: CarsInstance,
+    solution: Solution,
+    rng: random.Random,
+    neighborhood: str,
+) -> Solution:
+    candidates = [
+        candidate.solution
+        for candidate in iter_neighbors(instance, solution, neighborhoods=(neighborhood,))
+    ]
+    if not candidates:
+        return solution
+    return rng.choice(candidates)
+
+
 def _perturb_alns_light(instance: CarsInstance, solution: Solution, rng: random.Random) -> Solution:
     """Apply a small destroy/repair perturbation family for ILS experiments."""
 
@@ -990,6 +1209,7 @@ def _perturb_segment_rebuild_dp(
     rng: random.Random,
     *,
     max_objective_evaluations: int | None = None,
+    max_wall_time_s: float | None = None,
 ) -> ILSPerturbationResult:
     """Remove an expensive rental segment region and repair cars by fixed-route DP."""
 
@@ -1011,12 +1231,18 @@ def _perturb_segment_rebuild_dp(
         instance,
         tuple(changed_tour),
         max_objective_evaluations=max_objective_evaluations,
+        max_wall_time_s=max_wall_time_s,
     )
     return ILSPerturbationResult(
         result.solution,
         cost=result.cost,
         evaluations=result.objective_evaluations,
         budget_exhausted=result.budget_exhausted,
+        fixed_route_dp_calls=1,
+        fixed_route_dp_states=result.states,
+        fixed_route_dp_wall_s=result.elapsed_s,
+        fixed_route_dp_cpu_s=result.cpu_s,
+        fixed_route_dp_objective_evaluations=result.objective_evaluations,
     )
 
 

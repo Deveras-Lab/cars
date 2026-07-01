@@ -1,6 +1,20 @@
 """Utilities for the GraphOptimization CaRS reproduction workspace."""
 
-from .cars import CarsInstance, RentalSegment, Solution, rental_segments, solution_cost, validate_solution
+from .cars import (
+    INTENDED_CORRECTED,
+    PAPER_GAMMA_REVERSED,
+    PAPER_LITERAL,
+    PAPER_ODD_RETURNS,
+    PAPER_SINGLE_CAR_ALLOWED,
+    CarsInstance,
+    RentalSegment,
+    Solution,
+    canonicalize_solution,
+    rental_segments,
+    rotate_solution,
+    solution_cost,
+    validate_solution,
+)
 from .experiment_analysis import (
     build_grasp_i40_memetic_comparison,
     build_grasp_i40_memetic_r10_comparison,
@@ -26,8 +40,10 @@ from .grasp_vnd_experiment import (
     write_grasp_vnd_sensitivity,
 )
 from .ils import (
+    CARS2018_VNS_PERTURBATION_PROFILE,
     ILSConfig,
     ILSResult,
+    ILS_PHASE7_RVND_VNS_ILS_2018_SOURCE_MAPPED_NEIGHBORHOODS,
     ILS_ROUTE_DP_NEIGHBORHOODS,
     greedy_randomized_start,
     ils_acceptance_for_mode,
@@ -37,6 +53,16 @@ from .ils import (
     random_solution,
     run_ils,
 )
+from .memetic import (
+    MEMETIC_CORRECTED,
+    MEMETIC_PAPER_FAITHFUL,
+    MEMETIC_PROFILES,
+    MemeticConfig,
+    MemeticProfile,
+    MemeticResult,
+    memetic_profile,
+    run_memetic,
+)
 from .memetic_experiment import (
     MemeticExperimentConfig,
     run_memetic_experiment,
@@ -44,6 +70,9 @@ from .memetic_experiment import (
     write_memetic_experiment,
 )
 from .local_search import (
+    CARS2018_CAR_BLOCK_ORDER_SWAP,
+    CARS2018_CAR_COUNT_SHIFT,
+    CARS2018_CITY_ORDER_SWAP,
     DEFAULT_NEIGHBORHOODS,
     FIXED_ROUTE_REOPT,
     LocalSearchConfig,
@@ -80,6 +109,10 @@ from .variants import (
 
 __all__ = [
     "BenchmarkRow",
+    "CARS2018_CAR_BLOCK_ORDER_SWAP",
+    "CARS2018_CAR_COUNT_SHIFT",
+    "CARS2018_CITY_ORDER_SWAP",
+    "CARS2018_VNS_PERTURBATION_PROFILE",
     "CarsInstance",
     "CityCarAvailabilityScenario",
     "DEFAULT_NEIGHBORHOODS",
@@ -90,12 +123,24 @@ __all__ = [
     "GRASPVNDResult",
     "GRASPVNDSensitivityCase",
     "ILSConfig",
+    "ILS_PHASE7_RVND_VNS_ILS_2018_SOURCE_MAPPED_NEIGHBORHOODS",
     "ILSResult",
     "ILS_ROUTE_DP_NEIGHBORHOODS",
+    "INTENDED_CORRECTED",
     "LocalSearchConfig",
     "LocalSearchResult",
+    "MEMETIC_CORRECTED",
+    "MEMETIC_PAPER_FAITHFUL",
+    "MEMETIC_PROFILES",
+    "MemeticConfig",
     "MemeticExperimentConfig",
+    "MemeticProfile",
+    "MemeticResult",
     "MoveCandidate",
+    "PAPER_GAMMA_REVERSED",
+    "PAPER_LITERAL",
+    "PAPER_ODD_RETURNS",
+    "PAPER_SINGLE_CAR_ALLOWED",
     "ParsedCarsFile",
     "RentalSegment",
     "ReturnSetScenario",
@@ -110,6 +155,7 @@ __all__ = [
     "build_grasp_i40_memetic_comparison",
     "build_grasp_i40_memetic_r10_comparison",
     "build_smoke_algorithm_comparison",
+    "canonicalize_solution",
     "city_car_availability_scenario",
     "city_car_availability_scenario_from_mapping",
     "default_arabia14n_sensitivity_cases",
@@ -132,11 +178,14 @@ __all__ = [
     "repair_solution",
     "return_set_scenario",
     "return_set_scenario_from_mapping",
+    "rotate_solution",
     "topology_return_cost_scenario_from_mapping",
     "rental_segments",
+    "memetic_profile",
     "run_grasp_vnd_experiment",
     "run_grasp_vnd_sensitivity",
     "run_local_search",
+    "run_memetic",
     "run_memetic_experiment",
     "run_ils",
     "run_grasp_vnd",

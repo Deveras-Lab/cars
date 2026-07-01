@@ -97,6 +97,16 @@ pub fn validate_solution(instance: &CarsInstance, solution: &Solution) -> Result
         }
     }
 
+    if solution.cars.iter().all(|&car| car == solution.cars[0]) {
+        if solution.tour.iter().any(|&city| instance.can_return(city)) {
+            return Ok(());
+        }
+        return Err(format!(
+            "car {} cannot start a single-car cycle at any returnable city",
+            solution.cars[0]
+        ));
+    }
+
     for segment in rental_segments(solution) {
         if !instance.can_return(segment.dropoff_city) {
             return Err(format!(
@@ -190,5 +200,29 @@ mod tests {
         assert_eq!(segments[1].car, 0);
         assert_eq!(segments[1].pickup_city, 3);
         assert_eq!(segments[1].dropoff_city, 1);
+    }
+
+    #[test]
+    fn single_car_cycle_can_be_rooted_at_returnable_city_after_rotation() {
+        let instance = CarsInstance {
+            name: "toy".to_string(),
+            n_cities: 4,
+            n_cars: 1,
+            travel_cost: vec![vec![
+                vec![0, 1, 1, 1],
+                vec![1, 0, 1, 1],
+                vec![1, 1, 0, 1],
+                vec![1, 1, 1, 0],
+            ]],
+            return_fee: vec![vec![vec![0; 4]; 4]],
+            returnable: vec![true, false, true, false],
+        };
+        let solution = Solution {
+            tour: vec![1, 2, 3, 0],
+            cars: vec![0, 0, 0, 0],
+        };
+
+        assert_eq!(validate_solution(&instance, &solution), Ok(()));
+        assert_eq!(solution_cost(&instance, &solution), Ok(4));
     }
 }

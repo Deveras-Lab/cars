@@ -1,0 +1,273 @@
+{
+  "budget_grid": [
+    600,
+    1200,
+    2400
+  ],
+  "configuration_freeze_status": "checksum_manifest_created_final_selection_not_yet_frozen",
+  "configurations": [
+    {
+      "algorithm": "memetic",
+      "budget_grid": [
+        600,
+        1200,
+        2400
+      ],
+      "config_id": "phase8_memetic_corrected_profile_default",
+      "config_label": "memetic_corrected",
+      "config_sha256": "845ede39a445ee47511d45645ddb3a4e7b6286eb5d285b847a1b6985acb8f684",
+      "config_spec": {
+        "elite_rate": 0.3,
+        "iterations": 100,
+        "local_passes": 2,
+        "max_evaluations": "phase8_budget_grid",
+        "memetic_profile": "memetic_corrected",
+        "population_size": 150,
+        "recombination_rate": 0.4
+      },
+      "frozen_for_final_holdout": false,
+      "phase8_candidate_group": "memetic_corrected",
+      "returnable_rule": "all",
+      "runner": "scripts/run_memetic_exact_subset.py",
+      "runs_per_instance_final": 30,
+      "semantic_profile": "intended_corrected",
+      "source_protocols": [
+        "experiments/protocols/phase5_memetic_historical_anchor_30run_v1.json"
+      ]
+    },
+    {
+      "algorithm": "grasp_vnd",
+      "budget_grid": [
+        600,
+        1200,
+        2400
+      ],
+      "config_id": "phase8_grasp_vnd_control",
+      "config_label": "phase7_grasp_vnd_control",
+      "config_sha256": "018fccf4adcc2fa726399dfbde28891f27b1275a9473e16b415e7acec2ad747e",
+      "config_spec": {
+        "cli_config": "phase7_grasp_vnd_control:30:2:1",
+        "iterations": 30,
+        "local_passes": 1,
+        "rcl_size": 2
+      },
+      "frozen_for_final_holdout": false,
+      "phase8_candidate_group": "grasp_vnd",
+      "returnable_rule": "all",
+      "runner": "scripts/run_hard_budget_sweep.py",
+      "runs_per_instance_final": 30,
+      "semantic_profile": "intended_corrected",
+      "source_protocols": [
+        "experiments/protocols/phase7_additional_algorithms_smoke_v1.json"
+      ]
+    },
+    {
+      "algorithm": "ils",
+      "budget_grid": [
+        600,
+        1200,
+        2400
+      ],
+      "config_id": "phase8_ils_block_control",
+      "config_label": "phase7_ils_block_control",
+      "config_sha256": "7cb567c7cde752a501a0d2220a56a9b9f7d0dcd08f5614bcd302a4d886d437b6",
+      "config_spec": {
+        "acceptance": "improvement",
+        "cli_config": "phase7_ils_block_control:30:2:1:greedy:2:default:improvement:block_reinsert",
+        "initialization": "greedy",
+        "iterations": 30,
+        "local_passes": 1,
+        "neighborhood_profile": "default",
+        "perturbation_profile": "block_reinsert",
+        "perturbation_size": 2
+      },
+      "frozen_for_final_holdout": false,
+      "phase8_candidate_group": "ils_block",
+      "returnable_rule": "all",
+      "runner": "scripts/run_hard_budget_sweep.py",
+      "runs_per_instance_final": 30,
+      "semantic_profile": "intended_corrected",
+      "source_protocols": [
+        "experiments/protocols/phase7_additional_algorithms_smoke_v1.json"
+      ]
+    },
+    {
+      "algorithm": "ils",
+      "budget_grid": [
+        600,
+        1200,
+        2400
+      ],
+      "config_id": "phase8_ils_regret_control",
+      "config_label": "phase6_ils_regret",
+      "config_sha256": "632562e5f6a393a8636622237cf1fb26b424075e65395c7d7cf3ee5f3a26fa97",
+      "config_spec": {
+        "acceptance": "improvement",
+        "cli_config": "phase6_ils_regret:30:2:1:greedy:2:default:improvement:alns_route_block_regret",
+        "initialization": "greedy",
+        "iterations": 30,
+        "local_passes": 1,
+        "neighborhood_profile": "default",
+        "perturbation_profile": "alns_route_block_regret",
+        "perturbation_size": 2
+      },
+      "frozen_for_final_holdout": false,
+      "phase8_candidate_group": "ils_regret",
+      "returnable_rule": "all",
+      "runner": "scripts/run_hard_budget_sweep.py",
+      "runs_per_instance_final": 30,
+      "semantic_profile": "intended_corrected",
+      "source_protocols": [
+        "experiments/protocols/phase6_grasp_ils_telemetry_smoke_v1.json"
+      ]
+    },
+    {
+      "algorithm": "ils",
+      "budget_grid": [
+        600,
+        1200,
+        2400
+      ],
+      "config_id": "phase8_gvns_rvnd_hybrid_control",
+      "config_label": "phase6_ils_route_segment_dp",
+      "config_sha256": "da448be29835cab12c56db45e21c41c24a926299ec501e4b5c79dc535be61a93",
+      "config_spec": {
+        "acceptance": "improvement",
+        "cli_config": "phase6_ils_route_segment_dp:30:2:1:greedy:2:phase6_route_segment_dp:improvement:block_reinsert",
+        "initialization": "greedy",
+        "iterations": 30,
+        "local_passes": 1,
+        "neighborhood_profile": "phase6_route_segment_dp",
+        "perturbation_profile": "block_reinsert",
+        "perturbation_size": 2
+      },
+      "frozen_for_final_holdout": false,
+      "phase8_candidate_group": "gvns_rvnd_hybrid",
+      "returnable_rule": "all",
+      "runner": "scripts/run_hard_budget_sweep.py",
+      "runs_per_instance_final": 30,
+      "semantic_profile": "intended_corrected",
+      "source_protocols": [
+        "experiments/protocols/phase6_grasp_ils_telemetry_smoke_v1.json"
+      ]
+    },
+    {
+      "algorithm": "rvnd_vns_ils",
+      "budget_grid": [
+        600,
+        1200,
+        2400
+      ],
+      "config_id": "phase8_rvnd_vns_ils_2018",
+      "config_label": "phase7_rvnd_vns_ils_2018",
+      "config_sha256": "300f60c800db1754cae02a4bee02c118e3032975094eb2ac2ced98ed354d80e5",
+      "config_spec": {
+        "acceptance": "improvement",
+        "cli_config": "phase7_rvnd_vns_ils_2018:30:2:1:greedy:2:phase7_rvnd_vns_ils_2018:improvement:block_reinsert",
+        "initialization": "greedy",
+        "iterations": 30,
+        "local_passes": 1,
+        "neighborhood_profile": "phase7_rvnd_vns_ils_2018",
+        "perturbation_profile": "block_reinsert",
+        "perturbation_size": 2
+      },
+      "frozen_for_final_holdout": false,
+      "phase8_candidate_group": "phase7_rvnd_vns_ils_2018",
+      "returnable_rule": "all",
+      "runner": "scripts/run_hard_budget_sweep.py",
+      "runs_per_instance_final": 30,
+      "semantic_profile": "intended_corrected",
+      "source_protocols": [
+        "experiments/protocols/phase7_additional_algorithms_smoke_v1.json"
+      ]
+    },
+    {
+      "algorithm": "rvnd_vns_ils",
+      "budget_grid": [
+        600,
+        1200,
+        2400
+      ],
+      "config_id": "phase8_rvnd_vns_ils_2018_source_mapped",
+      "config_label": "phase7_rvnd_vns_ils_2018_source_mapped",
+      "config_sha256": "f979e44c1c794251d043f61a39a1767d7cc2443c6e401928498bbfb9c2ba39fc",
+      "config_spec": {
+        "acceptance": "non_worsening",
+        "cli_config": "phase7_rvnd_vns_ils_2018_source_mapped:30:3:1:random:2:phase7_rvnd_vns_ils_2018_source_mapped:non_worsening:cars2018_vns",
+        "initialization": "random",
+        "iterations": 30,
+        "local_passes": 1,
+        "neighborhood_profile": "phase7_rvnd_vns_ils_2018_source_mapped",
+        "perturbation_profile": "cars2018_vns",
+        "perturbation_size": 2
+      },
+      "frozen_for_final_holdout": false,
+      "phase8_candidate_group": "phase7_rvnd_vns_ils_2018_source_mapped",
+      "returnable_rule": "all",
+      "runner": "scripts/run_hard_budget_sweep.py",
+      "runs_per_instance_final": 30,
+      "semantic_profile": "intended_corrected",
+      "source_protocols": [
+        "experiments/protocols/phase7_rvnd_vns_ils_2018_source_mapped_smoke_v1.json"
+      ]
+    },
+    {
+      "algorithm": "alns_lns",
+      "budget_grid": [
+        600,
+        1200,
+        2400
+      ],
+      "config_id": "phase8_alns_lns_segment_dp",
+      "config_label": "phase7_alns_lns_segment_dp",
+      "config_sha256": "7adf64cdfed960580f35fe04dd5e6a061e1b795179fc52a0d433c249140a9fb6",
+      "config_spec": {
+        "acceptance": "threshold:1.5",
+        "cli_config": "phase7_alns_lns_segment_dp:30:2:1:greedy:2:route_dp:threshold:1.5:alns_segment_rebuild_dp",
+        "initialization": "greedy",
+        "iterations": 30,
+        "local_passes": 1,
+        "neighborhood_profile": "route_dp",
+        "perturbation_profile": "alns_segment_rebuild_dp",
+        "perturbation_size": 2
+      },
+      "frozen_for_final_holdout": false,
+      "phase8_candidate_group": "phase7_alns_lns_segment_dp",
+      "returnable_rule": "all",
+      "runner": "scripts/run_hard_budget_sweep.py",
+      "runs_per_instance_final": 30,
+      "semantic_profile": "intended_corrected",
+      "source_protocols": [
+        "experiments/protocols/phase7_additional_algorithms_smoke_v1.json"
+      ]
+    }
+  ],
+  "date": "2026-06-27",
+  "final_holdout_policy": {
+    "configs_frozen_for_final_holdout": false,
+    "locked": true,
+    "reason": "The manifest creates reproducible config checksums for Phase 8 readiness, but final-holdout execution still requires explicit code/config/metric freeze."
+  },
+  "forbidden_claims": [
+    "Do not treat this manifest as final-holdout execution approval.",
+    "Do not compare configs under unequal work_units_kind.",
+    "Do not change a config after reporting its config_sha256 without creating a new config_id or manifest version."
+  ],
+  "paired_seed_policy": "same_seeds_per_instance_config_pair",
+  "protocol_label": "phase8_config_manifest_v1",
+  "row_contract": [
+    "config_id",
+    "phase8_candidate_group",
+    "algorithm",
+    "config_label",
+    "semantic_profile",
+    "returnable_rule",
+    "config_spec",
+    "config_sha256",
+    "source_protocols"
+  ],
+  "runs_per_instance_final": 30,
+  "seed_base": 20260627,
+  "status": "active",
+  "work_units_kind": "solution_cost_calls"
+}

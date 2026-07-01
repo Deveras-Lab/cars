@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import inf
-from time import perf_counter
+from time import perf_counter, process_time
 
 from .cars import CarsInstance, Solution, rental_segments, solution_cost, validate_solution
 
@@ -21,6 +21,7 @@ class FixedRouteCarDPResult:
     segments: int
     objective_evaluations: int
     budget_exhausted: bool = False
+    cpu_s: float = 0.0
 
 
 def optimize_cars_for_solution(
@@ -28,6 +29,7 @@ def optimize_cars_for_solution(
     solution: Solution,
     *,
     max_objective_evaluations: int | None = None,
+    max_wall_time_s: float | None = None,
 ) -> FixedRouteCarDPResult:
     """Optimize car and segment choices while preserving the cyclic tour."""
 
@@ -35,6 +37,7 @@ def optimize_cars_for_solution(
         instance,
         solution.tour,
         max_objective_evaluations=max_objective_evaluations,
+        max_wall_time_s=max_wall_time_s,
     )
 
 
@@ -43,6 +46,7 @@ def optimize_cars_for_tour(
     tour: tuple[int, ...],
     *,
     max_objective_evaluations: int | None = None,
+    max_wall_time_s: float | None = None,
 ) -> FixedRouteCarDPResult:
     """Find the best car assignment for a fixed cyclic tour.
 
@@ -52,8 +56,12 @@ def optimize_cars_for_tour(
 
     if max_objective_evaluations is not None and max_objective_evaluations < 1:
         raise ValueError("fixed-route optimization requires at least one objective evaluation")
+    if max_wall_time_s is not None and max_wall_time_s < 0:
+        raise ValueError("fixed-route optimization max_wall_time_s must be non-negative")
     _validate_tour(instance, tour)
     started = perf_counter()
+    cpu_started = process_time()
+    deadline = None if max_wall_time_s is None else started + max_wall_time_s
     returnable_starts = [index for index, city in enumerate(tour) if instance.can_return(city)]
     if not returnable_starts:
         raise ValueError("fixed-route optimization requires at least one returnable city")
@@ -66,11 +74,16 @@ def optimize_cars_for_tour(
     budget_exhausted = False
 
     for start_index in returnable_starts:
+        if _deadline_exhausted(deadline) and best_solution is not None:
+            budget_exhausted = True
+            break
         linear_tour = _rotate(tour, start_index)
         for car in range(1, instance.n_cars + 1):
             if not instance.can_pickup(car, linear_tour[0]):
                 continue
-            if _budget_exhausted(objective_evaluations, max_objective_evaluations):
+            if _budget_exhausted(objective_evaluations, max_objective_evaluations) or (
+                _deadline_exhausted(deadline) and best_solution is not None
+            ):
                 budget_exhausted = True
                 break
             solution = Solution(linear_tour, tuple(car for _ in range(instance.n_cities)))
@@ -86,14 +99,27 @@ def optimize_cars_for_tour(
         for first_car in range(1, instance.n_cars + 1):
             if not instance.can_pickup(first_car, linear_tour[0]):
                 continue
-            if _budget_exhausted(objective_evaluations, max_objective_evaluations):
+            if _budget_exhausted(objective_evaluations, max_objective_evaluations) or (
+                _deadline_exhausted(deadline) and best_solution is not None
+            ):
                 budget_exhausted = True
                 break
-            candidate, states = _optimize_multisegment_from_start(instance, linear_tour, first_car)
+            candidate, states, time_exhausted = _optimize_multisegment_from_start(
+                instance,
+                linear_tour,
+                first_car,
+                deadline=deadline,
+            )
             best_states += states
+            if time_exhausted:
+                budget_exhausted = True
             if candidate is None:
+                if time_exhausted:
+                    break
                 continue
-            if _budget_exhausted(objective_evaluations, max_objective_evaluations):
+            if _budget_exhausted(objective_evaluations, max_objective_evaluations) or (
+                _deadline_exhausted(deadline) and best_solution is not None
+            ):
                 budget_exhausted = True
                 break
             objective_evaluations += 1
@@ -121,6 +147,7 @@ def optimize_cars_for_tour(
         segments=len(rental_segments(best_solution)),
         objective_evaluations=objective_evaluations,
         budget_exhausted=budget_exhausted,
+        cpu_s=process_time() - cpu_started,
     )
 
 
@@ -128,15 +155,17 @@ def _optimize_multisegment_from_start(
     instance: CarsInstance,
     linear_tour: tuple[int, ...],
     first_car: int,
-) -> tuple[Solution | None, int]:
+    *,
+    deadline: float | None = None,
+) -> tuple[Solution | None, int, bool]:
     n = instance.n_cities
     cities = linear_tour + (linear_tour[0],)
     if not instance.can_pickup(first_car, cities[0]):
-        return None, 0
+        return None, 0, False
     valid_ends = [position for position in range(1, n + 1) if position == n or instance.can_return(cities[position])]
     intermediate_ends = [position for position in valid_ends if position < n]
     if not intermediate_ends:
-        return None, 0
+        return None, 0, False
 
     prefixes = _travel_prefixes(instance, cities)
     dp: dict[tuple[int, int], float] = {}
@@ -144,6 +173,8 @@ def _optimize_multisegment_from_start(
     states = 0
 
     for end in intermediate_ends:
+        if _deadline_exhausted(deadline):
+            return None, states, True
         state = (end, first_car)
         segment_cost = _segment_cost(instance, prefixes, cities, 0, end, first_car)
         if segment_cost >= inf:
@@ -153,14 +184,20 @@ def _optimize_multisegment_from_start(
         states += 1
 
     for start in range(1, n):
+        if _deadline_exhausted(deadline):
+            return None, states, True
         current_states = [(last_car, cost) for (position, last_car), cost in dp.items() if position == start]
         if not current_states:
             continue
         for last_car, cost in current_states:
+            if _deadline_exhausted(deadline):
+                return None, states, True
             for end in valid_ends:
                 if end <= start:
                     continue
                 for car in range(1, instance.n_cars + 1):
+                    if _deadline_exhausted(deadline):
+                        return None, states, True
                     if car == last_car:
                         continue
                     if end == n and car == first_car:
@@ -176,7 +213,7 @@ def _optimize_multisegment_from_start(
 
     terminal_states = [(state, cost) for state, cost in dp.items() if state[0] == n]
     if not terminal_states:
-        return None, states
+        return None, states, False
 
     (end, last_car), _cost = min(terminal_states, key=lambda item: item[1])
     segments: list[tuple[int, int, int]] = []
@@ -196,7 +233,7 @@ def _optimize_multisegment_from_start(
             cars[index] = car
 
     solution = Solution(linear_tour, tuple(cars))
-    return solution, states
+    return solution, states, False
 
 
 def _travel_prefixes(instance: CarsInstance, cities: tuple[int, ...]) -> dict[int, list[float]]:
@@ -241,3 +278,7 @@ def _validate_tour(instance: CarsInstance, tour: tuple[int, ...]) -> None:
 
 def _budget_exhausted(evaluations: int, max_objective_evaluations: int | None) -> bool:
     return max_objective_evaluations is not None and evaluations >= max_objective_evaluations
+
+
+def _deadline_exhausted(deadline: float | None) -> bool:
+    return deadline is not None and perf_counter() >= deadline

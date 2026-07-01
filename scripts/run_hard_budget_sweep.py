@@ -14,12 +14,19 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from graph_optimization.grasp_vnd import GRASPVNDConfig, run_grasp_vnd  # noqa: E402
+from graph_optimization.cars import PAPER_ODD_RETURNS, SEMANTIC_PROFILES  # noqa: E402
+from graph_optimization.grasp_vnd import (  # noqa: E402
+    CONSTRUCTION_PROFILES,
+    DEFAULT_CONSTRUCTION_PROFILE,
+    GRASPVNDConfig,
+    run_grasp_vnd,
+)
 from graph_optimization.ils import (  # noqa: E402
     ILSConfig,
     ils_acceptance_for_mode,
     ils_neighborhoods_for_profile,
     ils_perturbation_profile_for_mode,
+    ils_randomizes_neighborhood_order_for_profile,
     run_ils,
 )
 from graph_optimization.memetic import MemeticConfig, run_memetic  # noqa: E402
@@ -32,6 +39,7 @@ class GraspConfigSpec:
     iterations: int
     rcl_size: int
     local_search_passes: int
+    construction_profile: str = DEFAULT_CONSTRUCTION_PROFILE
     randomize_vnd_order: bool = False
     adaptive_vnd_order: bool = False
     scored_vnd_order: bool = False
@@ -75,6 +83,9 @@ class RunMetadata:
     evidence_label: str
     analysis_scope: str
     budget_note: str
+    semantic_profile: str
+    returnable_rule: str
+    exact_semantic_profile: str
 
 
 DEFAULT_BUDGETS = (300, 600, 1200)
@@ -96,7 +107,7 @@ def main() -> int:
     parser.add_argument("--max-cities", type=int, default=14)
     parser.add_argument(
         "--instance-class",
-        choices=("noneuclidean", "euclidean"),
+        choices=("noneuclidean", "euclidean", "synthetic_euclidean"),
         default="noneuclidean",
         help="Instance class to infer from --exact-source when --instances is omitted.",
     )
@@ -108,9 +119,26 @@ def main() -> int:
     parser.add_argument("--analysis-scope", default=ANALYSIS_SCOPE)
     parser.add_argument("--budget-note", default=BUDGET_NOTE)
     parser.add_argument(
+        "--semantic-profile",
+        choices=sorted(SEMANTIC_PROFILES),
+        default=PAPER_ODD_RETURNS,
+        help="Semantic profile written to all output rows.",
+    )
+    parser.add_argument(
+        "--returnable-rule",
+        choices=("paper_odd", "source_odd", "all"),
+        default="paper_odd",
+        help="Return-set rule used when parsing .car instances.",
+    )
+    parser.add_argument(
         "--exact-source",
         default="experiments/runs/rust_exact_noneuclidean_upto14.csv",
         help="Exact-reference CSV path relative to the repository root.",
+    )
+    parser.add_argument(
+        "--exact-semantic-profile",
+        default=PAPER_ODD_RETURNS,
+        help="Semantic profile of --exact-source; mismatches leave exact gaps blank.",
     )
     parser.add_argument(
         "--output",
@@ -141,6 +169,9 @@ def main() -> int:
         args.evidence_label,
         args.analysis_scope,
         args.budget_note,
+        args.semantic_profile,
+        args.returnable_rule,
+        args.exact_semantic_profile,
     )
     budgets = tuple(args.budget) if args.budget else DEFAULT_BUDGETS
     for budget in budgets:
@@ -164,17 +195,22 @@ def main() -> int:
         max_cities=args.max_cities,
         instance_class=args.instance_class,
     )
-    exact_costs = _read_exact_costs(ROOT / args.exact_source)
+    exact_costs = (
+        _read_exact_costs(ROOT / args.exact_source, semantic_profile=args.semantic_profile)
+        if args.exact_semantic_profile == args.semantic_profile
+        else {}
+    )
 
     rows: list[dict[str, Any]] = []
     for budget_index, budget in enumerate(budgets):
         for instance_index, relative_path in enumerate(instance_paths):
-            instance = read_car_file(ROOT / relative_path).instance
+            instance = read_car_file(ROOT / relative_path, returnable_rule=args.returnable_rule).instance
             exact_cost = exact_costs.get(instance.name)
             for spec in grasp_specs:
                 algorithm_config = GRASPVNDConfig(
                     iterations=spec.iterations,
                     rcl_size=spec.rcl_size,
+                    construction_profile=spec.construction_profile,
                     local_search_passes=spec.local_search_passes,
                     randomize_vnd_order=spec.randomize_vnd_order,
                     adaptive_vnd_order=spec.adaptive_vnd_order,
@@ -201,6 +237,7 @@ def main() -> int:
                             (
                                 f"max_evaluations={budget};iterations={spec.iterations};"
                                 f"rcl_size={spec.rcl_size};local_search_passes={spec.local_search_passes};"
+                                f"construction_profile={spec.construction_profile};"
                                 f"randomize_vnd_order={spec.randomize_vnd_order};"
                                 f"adaptive_vnd_order={spec.adaptive_vnd_order};"
                                 f"scored_vnd_order={spec.scored_vnd_order};"
@@ -212,6 +249,14 @@ def main() -> int:
                             local_search_evaluations=result.local_search_evaluations,
                             iterations_completed=result.iterations_completed,
                             budget_exhausted=result.budget_exhausted,
+                            complete_evaluations=result.complete_evaluations,
+                            fixed_route_dp_calls=result.fixed_route_dp_calls,
+                            fixed_route_dp_states=result.fixed_route_dp_states,
+                            fixed_route_dp_wall_s=result.fixed_route_dp_wall_s,
+                            fixed_route_dp_cpu_s=result.fixed_route_dp_cpu_s,
+                            fixed_route_dp_objective_evaluations=(
+                                result.fixed_route_dp_objective_evaluations
+                            ),
                             vnd_order_updates=result.vnd_order_updates,
                             final_vnd_neighborhoods=">".join(result.final_vnd_neighborhoods),
                             final_vnd_scores=_format_vnd_scores(result.final_vnd_scores),
@@ -219,6 +264,7 @@ def main() -> int:
                     )
 
             for spec in ils_specs:
+                local_search_order_policy = _ils_local_search_order_policy(spec)
                 algorithm_config = ILSConfig(
                     iterations=spec.iterations,
                     perturbation_strength=spec.perturbation_strength,
@@ -240,6 +286,9 @@ def main() -> int:
                     adaptive_alns_penalty_threshold_percent=(
                         spec.adaptive_alns_penalty_threshold_percent
                     ),
+                    randomize_neighborhood_order=(
+                        local_search_order_policy == "rvnd_seeded_shuffle"
+                    ),
                     max_evaluations=budget,
                 )
                 for run in range(args.runs):
@@ -251,7 +300,7 @@ def main() -> int:
                             relative_path,
                             run,
                             seed,
-                            "ils",
+                            _algorithm_family_for_ils_spec(spec),
                             spec.label,
                             result.cost,
                             result.elapsed_s,
@@ -267,14 +316,24 @@ def main() -> int:
                                 f"acceptance={spec.acceptance}"
                                 f"{_ils_acceptance_parameter_signature(spec)}"
                                 f";perturbation_profile={spec.perturbation_profile}"
+                                f";local_search_order_policy={local_search_order_policy}"
                                 f"{_ils_adaptive_alns_parameter_signature(spec)}"
                             ),
                             metadata=metadata,
+                            local_search_order_policy=local_search_order_policy,
                             best_elapsed_s=result.best_elapsed_s,
                             construction_evaluations=result.construction_evaluations,
                             local_search_evaluations=result.evaluations - result.construction_evaluations,
                             iterations_completed=result.iterations_completed,
                             budget_exhausted=result.budget_exhausted,
+                            complete_evaluations=result.complete_evaluations,
+                            fixed_route_dp_calls=result.fixed_route_dp_calls,
+                            fixed_route_dp_states=result.fixed_route_dp_states,
+                            fixed_route_dp_wall_s=result.fixed_route_dp_wall_s,
+                            fixed_route_dp_cpu_s=result.fixed_route_dp_cpu_s,
+                            fixed_route_dp_objective_evaluations=(
+                                result.fixed_route_dp_objective_evaluations
+                            ),
                             accepted_moves=result.accepted_moves,
                             worsening_acceptances=result.worsening_acceptances,
                             best_updates=result.best_updates,
@@ -324,6 +383,12 @@ def main() -> int:
                             metadata=metadata,
                             iterations_completed=result.iterations_completed,
                             budget_exhausted=result.budget_exhausted,
+                            complete_evaluations=result.evaluations,
+                            fixed_route_dp_calls=0,
+                            fixed_route_dp_states=0,
+                            fixed_route_dp_wall_s=0.0,
+                            fixed_route_dp_cpu_s=0.0,
+                            fixed_route_dp_objective_evaluations=0,
                         )
                     )
 
@@ -347,18 +412,21 @@ def main() -> int:
 
 def _parse_grasp_config(text: str) -> GraspConfigSpec:
     parts = text.split(":")
-    if len(parts) not in (4, 5, 6):
+    if len(parts) < 4 or len(parts) > 7:
         raise ValueError(
             "GRASP config format must be "
-            "label:iterations:rcl_size:local_search_passes[:randomize_vnd_order|adaptive|scored][:adaptive_vnd_order]"
+            "label:iterations:rcl_size:local_search_passes"
+            "[:profile=<construction_profile>|construction_profile]"
+            "[:randomize_vnd_order|adaptive|scored][:adaptive_vnd_order|vnd_score_decay]"
         )
     randomize_vnd_order = False
     adaptive_vnd_order = False
     scored_vnd_order = False
     vnd_score_decay = 0.75
-    if len(parts) >= 5:
+    construction_profile, order_fields = _parse_grasp_trailing_fields(parts[4:])
+    if order_fields:
         randomize_vnd_order, adaptive_vnd_order, scored_vnd_order, vnd_score_decay = (
-            _parse_grasp_vnd_order_fields(parts[4:])
+            _parse_grasp_vnd_order_fields(order_fields)
         )
     if sum(1 for value in (randomize_vnd_order, adaptive_vnd_order, scored_vnd_order) if value) > 1:
         raise ValueError("GRASP config VND order modes are mutually exclusive")
@@ -369,6 +437,7 @@ def _parse_grasp_config(text: str) -> GraspConfigSpec:
         int(parts[1]),
         int(parts[2]),
         int(parts[3]),
+        construction_profile,
         randomize_vnd_order,
         adaptive_vnd_order,
         scored_vnd_order,
@@ -620,7 +689,56 @@ def _parse_ils_neighborhood_profile(text: str) -> str:
         "mh_gvns_route_segment_order",
     }:
         return "gvns_route_segment_order"
-    raise ValueError("ILS neighborhood profile must be default, route_dp, or gvns_route_segment_order")
+    if normalized in {
+        "phase6_route_segment_dp",
+        "phase6-route-segment-dp",
+        "rvnd_route_segment_dp",
+        "rvnd-route-segment-dp",
+        "gvns_route_segment_dp",
+        "gvns-route-segment-dp",
+    }:
+        return "phase6_route_segment_dp"
+    if normalized in {
+        "phase7_rvnd_vns_ils_2018",
+        "phase7-rvnd-vns-ils-2018",
+        "rvnd_vns_ils_2018",
+        "rvnd-vns-ils-2018",
+        "rvnd_vns_ils",
+        "rvnd-vns-ils",
+    }:
+        return "phase7_rvnd_vns_ils_2018"
+    if normalized in {
+        "phase7_rvnd_vns_ils_2018_source_mapped",
+        "phase7-rvnd-vns-ils-2018-source-mapped",
+        "rvnd_vns_ils_2018_source_mapped",
+        "rvnd-vns-ils-2018-source-mapped",
+        "cars2018_rvnd_vns_ils",
+        "cars2018-rvnd-vns-ils",
+    }:
+        return "phase7_rvnd_vns_ils_2018_source_mapped"
+    raise ValueError(
+        "ILS neighborhood profile must be default, route_dp, "
+        "gvns_route_segment_order, phase6_route_segment_dp, "
+        "phase7_rvnd_vns_ils_2018, or "
+        "phase7_rvnd_vns_ils_2018_source_mapped"
+    )
+
+
+def _algorithm_family_for_ils_spec(spec: ILSConfigSpec) -> str:
+    if spec.neighborhood_profile in {
+        "phase7_rvnd_vns_ils_2018",
+        "phase7_rvnd_vns_ils_2018_source_mapped",
+    }:
+        return "rvnd_vns_ils"
+    if spec.perturbation_profile == "alns_segment_rebuild_dp":
+        return "alns_lns"
+    return "ils"
+
+
+def _ils_local_search_order_policy(spec: ILSConfigSpec) -> str:
+    if ils_randomizes_neighborhood_order_for_profile(spec.neighborhood_profile):
+        return "rvnd_seeded_shuffle"
+    return "fixed_vnd_order"
 
 
 def _parse_bool(text: str) -> bool:
@@ -630,6 +748,57 @@ def _parse_bool(text: str) -> bool:
     if normalized in {"0", "false", "no", "n"}:
         return False
     raise ValueError(f"invalid boolean value: {text}")
+
+
+def _parse_grasp_trailing_fields(fields: list[str]) -> tuple[str, list[str]]:
+    construction_profile = DEFAULT_CONSTRUCTION_PROFILE
+    profile_set = False
+    order_fields: list[str] = []
+    profile_aliases = {
+        "default",
+        "edge_only",
+        "edge-only",
+        "pickup-lookahead",
+        "segment-boundary",
+        "car-aware",
+    }
+    for field in fields:
+        normalized = field.strip().lower()
+        if normalized.startswith(("profile=", "construction_profile=")):
+            _key, value = normalized.split("=", 1)
+            if profile_set:
+                raise ValueError("GRASP config construction profile specified more than once")
+            construction_profile = _parse_grasp_construction_profile(value)
+            profile_set = True
+        elif normalized in CONSTRUCTION_PROFILES or normalized in profile_aliases:
+            if profile_set:
+                raise ValueError("GRASP config construction profile specified more than once")
+            construction_profile = _parse_grasp_construction_profile(normalized)
+            profile_set = True
+        else:
+            order_fields.append(field)
+    if len(order_fields) > 2:
+        raise ValueError("GRASP config accepts at most two VND order fields")
+    return construction_profile, order_fields
+
+
+def _parse_grasp_construction_profile(text: str) -> str:
+    normalized = text.strip().lower()
+    aliases = {
+        "default": DEFAULT_CONSTRUCTION_PROFILE,
+        "edge_only": DEFAULT_CONSTRUCTION_PROFILE,
+        "edge-only": DEFAULT_CONSTRUCTION_PROFILE,
+        "pickup-lookahead": "pickup_lookahead",
+        "segment-boundary": "segment_boundary",
+        "car-aware": "car_aware",
+    }
+    normalized = aliases.get(normalized, normalized)
+    if normalized not in CONSTRUCTION_PROFILES:
+        raise ValueError(
+            "GRASP construction profile must be one of "
+            + ", ".join(CONSTRUCTION_PROFILES)
+        )
+    return normalized
 
 
 def _parse_grasp_vnd_order_fields(fields: list[str]) -> tuple[bool, bool, bool, float]:
@@ -684,9 +853,10 @@ def _exact_instance_paths(
         for row in csv.DictReader(handle):
             if row.get("class") != instance_class:
                 continue
-            if int(row["cities"]) > max_cities:
+            n_cities = int(row.get("cities") or row.get("n_cities") or "0")
+            if n_cities > max_cities:
                 continue
-            relative_path = f"data/instances/{instance_class}/{row['name']}.car"
+            relative_path = row.get("path") or f"data/instances/{instance_class}/{row['name']}.car"
             if not (root / relative_path).exists():
                 raise FileNotFoundError(relative_path)
             paths.append(relative_path)
@@ -717,6 +887,12 @@ def _row(
     local_search_evaluations: int | str = "",
     iterations_completed: int,
     budget_exhausted: bool,
+    complete_evaluations: int | str = "",
+    fixed_route_dp_calls: int | str = "",
+    fixed_route_dp_states: int | str = "",
+    fixed_route_dp_wall_s: float | str = "",
+    fixed_route_dp_cpu_s: float | str = "",
+    fixed_route_dp_objective_evaluations: int | str = "",
     vnd_order_updates: int | str = "",
     final_vnd_neighborhoods: str = "",
     final_vnd_scores: str = "",
@@ -728,14 +904,17 @@ def _row(
     adaptive_alns_penalty_counts: str = "",
     adaptive_alns_final_weights: str = "",
     adaptive_alns_reward_mode: str = "",
+    local_search_order_policy: str = "",
 ) -> dict[str, Any]:
     gap = "" if exact_cost is None else _gap(cost, exact_cost)
     return {
         "protocol_label": metadata.protocol_label,
         "algorithm": algorithm,
         "config_label": config_label,
+        "semantic_profile": metadata.semantic_profile,
+        "returnable_rule": metadata.returnable_rule,
         "name": instance.name,
-        "class": "noneuclidean" if instance.name.endswith("n") else "euclidean",
+        "class": _instance_class_label(instance.name),
         "path": relative_path,
         "cities": instance.n_cities,
         "cars": instance.n_cars,
@@ -744,8 +923,19 @@ def _row(
         "best_cost": cost,
         "exact_cost": "" if exact_cost is None else exact_cost,
         "gap_to_exact_percent": "" if gap == "" else f"{gap:.6f}",
+        "exact_semantic_profile": metadata.exact_semantic_profile,
         "max_evaluations": budget,
         "evaluations": evaluations,
+        "complete_evaluations": complete_evaluations,
+        "fixed_route_dp_calls": fixed_route_dp_calls,
+        "fixed_route_dp_states": fixed_route_dp_states,
+        "fixed_route_dp_wall_s": (
+            "" if fixed_route_dp_wall_s == "" else f"{float(fixed_route_dp_wall_s):.6f}"
+        ),
+        "fixed_route_dp_cpu_s": (
+            "" if fixed_route_dp_cpu_s == "" else f"{float(fixed_route_dp_cpu_s):.6f}"
+        ),
+        "fixed_route_dp_objective_evaluations": fixed_route_dp_objective_evaluations,
         "over_budget": evaluations > budget,
         "construction_evaluations": construction_evaluations,
         "local_search_evaluations": local_search_evaluations,
@@ -761,6 +951,7 @@ def _row(
         "adaptive_alns_penalty_counts": adaptive_alns_penalty_counts,
         "adaptive_alns_final_weights": adaptive_alns_final_weights,
         "adaptive_alns_reward_mode": adaptive_alns_reward_mode,
+        "local_search_order_policy": local_search_order_policy,
         "budget_exhausted": budget_exhausted,
         "best_elapsed_s": "" if best_elapsed_s == "" else f"{float(best_elapsed_s):.6f}",
         "work_units_kind": "solution_cost_calls",
@@ -774,15 +965,22 @@ def _row(
 
 
 def _instance_rows(rows: list[dict[str, Any]], metadata: RunMetadata) -> list[dict[str, Any]]:
-    grouped: dict[tuple[int, str, str, str], list[dict[str, Any]]] = {}
+    grouped: dict[tuple[int, str, str, str, str, str], list[dict[str, Any]]] = {}
     for row in rows:
         grouped.setdefault(
-            (int(row["max_evaluations"]), row["algorithm"], row["config_label"], row["name"]),
+            (
+                int(row["max_evaluations"]),
+                row["algorithm"],
+                row["config_label"],
+                row["semantic_profile"],
+                row["returnable_rule"],
+                row["name"],
+            ),
             [],
         ).append(row)
 
     per_instance: list[dict[str, Any]] = []
-    for (budget, algorithm, config_label, name), group in sorted(grouped.items()):
+    for (budget, algorithm, config_label, semantic_profile, returnable_rule, name), group in sorted(grouped.items()):
         first = group[0]
         costs = [float(row["best_cost"]) for row in group]
         gaps = _present_gaps(group)
@@ -790,12 +988,22 @@ def _instance_rows(rows: list[dict[str, Any]], metadata: RunMetadata) -> list[di
         best_cost = min(costs)
         best_gap = "" if exact_cost is None else _gap(best_cost, exact_cost)
         evaluations = [float(row["evaluations"]) for row in group]
+        complete_evaluations = [_numeric(row, "complete_evaluations") for row in group]
+        fixed_route_dp_calls = [_numeric(row, "fixed_route_dp_calls") for row in group]
+        fixed_route_dp_states = [_numeric(row, "fixed_route_dp_states") for row in group]
+        fixed_route_dp_wall_s = [_numeric(row, "fixed_route_dp_wall_s") for row in group]
+        fixed_route_dp_cpu_s = [_numeric(row, "fixed_route_dp_cpu_s") for row in group]
+        fixed_route_dp_objective_evaluations = [
+            _numeric(row, "fixed_route_dp_objective_evaluations") for row in group
+        ]
         per_instance.append(
             {
                 "protocol_label": metadata.protocol_label,
                 "max_evaluations": budget,
                 "algorithm": algorithm,
                 "config_label": config_label,
+                "semantic_profile": semantic_profile,
+                "returnable_rule": returnable_rule,
                 "name": name,
                 "class": first["class"],
                 "path": first["path"],
@@ -803,6 +1011,7 @@ def _instance_rows(rows: list[dict[str, Any]], metadata: RunMetadata) -> list[di
                 "cars": first["cars"],
                 "runs": len(group),
                 "exact_cost": "" if exact_cost is None else exact_cost,
+                "exact_semantic_profile": first["exact_semantic_profile"],
                 "best_cost": best_cost,
                 "mean_cost": mean(costs),
                 "median_cost": median(costs),
@@ -811,6 +1020,14 @@ def _instance_rows(rows: list[dict[str, Any]], metadata: RunMetadata) -> list[di
                 "median_gap_to_exact_percent": "" if not gaps else median(gaps),
                 "exact_match_runs": _exact_match_runs(group),
                 "mean_evaluations": mean(evaluations),
+                "mean_complete_evaluations": mean(complete_evaluations),
+                "mean_fixed_route_dp_calls": mean(fixed_route_dp_calls),
+                "mean_fixed_route_dp_states": mean(fixed_route_dp_states),
+                "mean_fixed_route_dp_wall_s": mean(fixed_route_dp_wall_s),
+                "mean_fixed_route_dp_cpu_s": mean(fixed_route_dp_cpu_s),
+                "mean_fixed_route_dp_objective_evaluations": mean(
+                    fixed_route_dp_objective_evaluations
+                ),
                 "max_observed_evaluations": max(evaluations),
                 "over_budget_runs": _count_true(group, "over_budget"),
                 "budget_exhausted_runs": _count_true(group, "budget_exhausted"),
@@ -828,6 +1045,7 @@ def _instance_rows(rows: list[dict[str, Any]], metadata: RunMetadata) -> list[di
                 ),
                 "adaptive_alns_final_weights": _aggregate_weight_field(group, "adaptive_alns_final_weights"),
                 "adaptive_alns_reward_mode": first["adaptive_alns_reward_mode"],
+                "local_search_order_policy": first["local_search_order_policy"],
                 "evidence_label": metadata.evidence_label,
                 "analysis_scope": metadata.analysis_scope,
                 "budget_note": metadata.budget_note,
@@ -839,9 +1057,17 @@ def _instance_rows(rows: list[dict[str, Any]], metadata: RunMetadata) -> list[di
 
 
 def _add_instance_ranks(rows: list[dict[str, Any]]) -> None:
-    by_budget_instance: dict[tuple[int, str], list[dict[str, Any]]] = {}
+    by_budget_instance: dict[tuple[int, str, str, str], list[dict[str, Any]]] = {}
     for row in rows:
-        by_budget_instance.setdefault((int(row["max_evaluations"]), row["name"]), []).append(row)
+        by_budget_instance.setdefault(
+            (
+                int(row["max_evaluations"]),
+                row["semantic_profile"],
+                row["returnable_rule"],
+                row["name"],
+            ),
+            [],
+        ).append(row)
     for group in by_budget_instance.values():
         best = min(float(row["best_cost"]) for row in group)
         sorted_costs = sorted({float(row["best_cost"]) for row in group})
@@ -852,26 +1078,46 @@ def _add_instance_ranks(rows: list[dict[str, Any]]) -> None:
 
 
 def _summary_rows(rows: list[dict[str, Any]], metadata: RunMetadata) -> list[dict[str, Any]]:
-    grouped: dict[tuple[int, str, str], list[dict[str, Any]]] = {}
+    grouped: dict[tuple[int, str, str, str, str], list[dict[str, Any]]] = {}
     for row in rows:
-        grouped.setdefault((int(row["max_evaluations"]), row["algorithm"], row["config_label"]), []).append(row)
+        grouped.setdefault(
+            (
+                int(row["max_evaluations"]),
+                row["algorithm"],
+                row["config_label"],
+                row["semantic_profile"],
+                row["returnable_rule"],
+            ),
+            [],
+        ).append(row)
 
     summaries = []
-    for (budget, algorithm, config_label), group in sorted(grouped.items()):
+    for (budget, algorithm, config_label, semantic_profile, returnable_rule), group in sorted(grouped.items()):
         costs = [float(row["best_cost"]) for row in group]
         gaps = _present_gaps(group)
         times = [float(row["elapsed_s"]) for row in group]
         evaluations = [float(row["evaluations"]) for row in group]
+        complete_evaluations = [_numeric(row, "complete_evaluations") for row in group]
+        fixed_route_dp_calls = [_numeric(row, "fixed_route_dp_calls") for row in group]
+        fixed_route_dp_states = [_numeric(row, "fixed_route_dp_states") for row in group]
+        fixed_route_dp_wall_s = [_numeric(row, "fixed_route_dp_wall_s") for row in group]
+        fixed_route_dp_cpu_s = [_numeric(row, "fixed_route_dp_cpu_s") for row in group]
+        fixed_route_dp_objective_evaluations = [
+            _numeric(row, "fixed_route_dp_objective_evaluations") for row in group
+        ]
         summaries.append(
             {
                 "protocol_label": metadata.protocol_label,
                 "max_evaluations": budget,
                 "algorithm": algorithm,
                 "config_label": config_label,
+                "semantic_profile": semantic_profile,
+                "returnable_rule": returnable_rule,
                 "instances": len({row["name"] for row in group}),
                 "runs_per_instance": _runs_per_instance(group),
                 "total_runs": len(group),
                 "exact_best_instances": _exact_best_instances(group),
+                "exact_semantic_profile": group[0]["exact_semantic_profile"],
                 "run_level_exact_matches": _exact_match_runs(group),
                 "budget_exhausted_runs": _count_true(group, "budget_exhausted"),
                 "over_budget_runs": _count_true(group, "over_budget"),
@@ -881,6 +1127,14 @@ def _summary_rows(rows: list[dict[str, Any]], metadata: RunMetadata) -> list[dic
                 "worst_run_gap_to_exact_percent": "" if not gaps else max(gaps),
                 "mean_time_s": mean(times),
                 "mean_evaluations": mean(evaluations),
+                "mean_complete_evaluations": mean(complete_evaluations),
+                "mean_fixed_route_dp_calls": mean(fixed_route_dp_calls),
+                "mean_fixed_route_dp_states": mean(fixed_route_dp_states),
+                "mean_fixed_route_dp_wall_s": mean(fixed_route_dp_wall_s),
+                "mean_fixed_route_dp_cpu_s": mean(fixed_route_dp_cpu_s),
+                "mean_fixed_route_dp_objective_evaluations": mean(
+                    fixed_route_dp_objective_evaluations
+                ),
                 "median_evaluations": median(evaluations),
                 "stdev_evaluations": stdev(evaluations) if len(evaluations) > 1 else 0.0,
                 "max_observed_evaluations": max(evaluations),
@@ -897,6 +1151,7 @@ def _summary_rows(rows: list[dict[str, Any]], metadata: RunMetadata) -> list[dic
                 ),
                 "adaptive_alns_final_weights": _aggregate_weight_field(group, "adaptive_alns_final_weights"),
                 "adaptive_alns_reward_mode": group[0]["adaptive_alns_reward_mode"],
+                "local_search_order_policy": group[0]["local_search_order_policy"],
                 "evidence_label": metadata.evidence_label,
                 "analysis_scope": metadata.analysis_scope,
                 "budget_note": metadata.budget_note,
@@ -975,7 +1230,24 @@ def _count_true(group: list[dict[str, Any]], key: str) -> int:
     return sum(1 for row in group if row[key] is True)
 
 
-def _read_exact_costs(path: Path) -> dict[str, float]:
+def _numeric(row: dict[str, Any], key: str) -> float:
+    value = row.get(key, "")
+    if value == "" or value is None:
+        return 0.0
+    return float(value)
+
+
+def _instance_class_label(name: str) -> str:
+    if name.endswith("e_synth"):
+        return "synthetic_euclidean"
+    if name.endswith("n_synth"):
+        return "synthetic_noneuclidean"
+    if name.endswith("n"):
+        return "noneuclidean"
+    return "euclidean"
+
+
+def _read_exact_costs(path: Path, *, semantic_profile: str) -> dict[str, float]:
     if not path.exists():
         return {}
     with path.open(newline="", encoding="utf-8") as handle:
@@ -983,6 +1255,7 @@ def _read_exact_costs(path: Path) -> dict[str, float]:
             row["name"]: float(row["cost"])
             for row in csv.DictReader(handle)
             if row.get("status") == "ok"
+            and (not row.get("semantic_profile") or row.get("semantic_profile") == semantic_profile)
         }
 
 

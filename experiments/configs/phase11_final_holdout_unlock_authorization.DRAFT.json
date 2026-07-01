@@ -1,0 +1,20 @@
+{
+  "schema_version": "phase11_final_holdout_unlock_authorization_v1",
+  "authorization_id": "cars-phase11-final-holdout-unlock-20260630-001",
+  "authorized_by": "Carlos Veras (carlos_veras@id.uff.br)",
+  "authorized_on_utc": "2026-06-30T00:00:00Z",
+  "scope": "phase11_final_holdout_evaluation_only",
+  "purpose": "Execute the locked 20-instance final holdout exactly once to validate the frozen Phase 9 selected candidate phase9_ils_regret_i60_nonworsening against the frozen Phase 8 controls under the declared validation mean-cost protocol.",
+  "holdout_manifest_path": "experiments/configs/phase8_instance_split_manifest_v1.json",
+  "holdout_manifest_sha256": "b6d58e771094148284deff8280e9f5e312df54221de81ee1b4254907a72148df",
+  "phase11_gate_protocol_path": "experiments/protocols/phase11_holdout_unlock_gate_v1.json",
+  "phase11_gate_protocol_sha256": "a366dfc364d7f6797e3f8f86ffdfc088766554f9a714faffbb86d734b8d9b9d0",
+  "authorize_final_holdout_execution": true,
+  "authorize_performance_inspection_after_execution": true,
+  "code_config_metric_seed_split_freeze_attested": true,
+  "technical_prerequisites_attested": true,
+  "non_tuning_acknowledgement": true,
+  "one_time_use": true,
+  "changes_allowed_after_authorization": false,
+  "template_only": false
+}

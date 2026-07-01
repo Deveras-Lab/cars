@@ -1,0 +1,637 @@
+{
+  "anti_claims": [
+    "This closeout audit is not a goal-completion claim.",
+    "This closeout audit is not final-holdout execution approval.",
+    "Do not report final-holdout performance from this artifact.",
+    "Do not claim historical euclidean reproduction; it remains SD-12 Path C.",
+    "Do not report exact gaps for capped Phase 10 exact-anchor rows.",
+    "Do not describe the Phase 9 selected candidate as a uniform stochastic dominator.",
+    "Local reference-PDF substitutes are not claimed byte-identical to the exact requested filenames."
+  ],
+  "artifact_checksums": {
+    "cargo_lock": {
+      "exists": true,
+      "path": "Cargo.lock",
+      "sha256": "f88830d32e9bbf0e308384ecbd2b2326c8cea8838bd0f1019fc494fe6b3ce32d"
+    },
+    "closeout_builder": {
+      "exists": true,
+      "path": "scripts/build_phase11_closeout_audit.py",
+      "sha256": "02ab6d9c993ad8f6360db38cfef970c23a9a07fde47ff4b154686024c669369c"
+    },
+    "closeout_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_closeout_audit.py",
+      "sha256": "09161c2c12d0b09d27c107b3c48771ec61051497666ae968ae3ee13f733a1a22"
+    },
+    "glpk_455_container": {
+      "exists": true,
+      "path": "containers/glpk-4.55/Dockerfile",
+      "sha256": "677776da794443d4b43018c29f2e7ed6b35d81de6b1ae13417e33045d824316e"
+    },
+    "goal_objective": {
+      "exists": true,
+      "path": "docs/GOAL_OBJECTIVE.md",
+      "sha256": "2e33246ef164db3495fd6a567655a164eab22b54523ae5ff613219adbe4268a3"
+    },
+    "next_steps_plan": {
+      "exists": true,
+      "path": "docs/NEXT_STEPS_PLAN.md",
+      "sha256": "f785d721ee2ccadfc2c1164c0825a0994c44ea32cfac56fca808c3bbe0388d6c"
+    },
+    "paper_extracted_text": {
+      "exists": true,
+      "path": "paper/extracted/paper.txt",
+      "sha256": "05bb1c74384d4b13ff0466cb5aa3ab4cf7247716326eaef45011ed65a66d6b40"
+    },
+    "phase10_exact_anchor_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase10_exact_anchor_execution_v1.json",
+      "sha256": "23d8b1c7247520f0bc4f869c9464e0b3e231126a46e88534b1180c9d6937a2c8"
+    },
+    "phase10_exact_anchor_report": {
+      "exists": true,
+      "path": "docs/PHASE10_EXACT_ANCHORS.md",
+      "sha256": "e56d8c369ca56ee016525b65000ac8fec42b71a1f3adc7013abf6094cbe3e4bf"
+    },
+    "phase10_exact_anchor_results": {
+      "exists": true,
+      "path": "experiments/runs/phase10_exact_anchor_results.csv",
+      "sha256": "67bd7c8308f29bdde3f84dcc0edb0afbefaa8cd9226dc04261df9801d6b22422"
+    },
+    "phase10_exact_anchor_summary": {
+      "exists": true,
+      "path": "experiments/runs/phase10_exact_anchor_summary.json",
+      "sha256": "e8aa10ab60dee806f54f42733142867e686b1d9eb269dd89f3ffb027e65fa721"
+    },
+    "phase10_generated_variations_report": {
+      "exists": true,
+      "path": "docs/PHASE10_GENERATED_VARIATIONS.md",
+      "sha256": "3349868a227fce1d888f9983c9cb1128dda5da2250310eac068c032a45623398"
+    },
+    "phase10_variation_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase10_generated_variation_suite_v1.json",
+      "sha256": "7191b9f1d36f42523accc33f555c785e83989ddcfb81c8223fe02b669e77cca5"
+    },
+    "phase11_container_certification": {
+      "exists": true,
+      "path": "experiments/runs/phase11_container_build_certification.json",
+      "sha256": "bc035fd9d179c2799e65f1d214dda6458f1cf734016b8326219d2fcf97133695"
+    },
+    "phase11_container_certification_builder": {
+      "exists": true,
+      "path": "scripts/build_phase11_container_certification.py",
+      "sha256": "0d2427617375441bc4bb099e3af97ca48b8668b03cf910806cdd23c712188441"
+    },
+    "phase11_container_certification_report": {
+      "exists": true,
+      "path": "docs/PHASE11_CONTAINER_BUILD_CERTIFICATION.md",
+      "sha256": "933e269bdfe02193bb31f237b59d0a4021833d9571da000ed7e0382926391b81"
+    },
+    "phase11_container_certification_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_container_certification.py",
+      "sha256": "e63ed91412d098f176cee1561242bd1a9ed907fe21de8089d68c858417aab5c0"
+    },
+    "phase11_environment_builder": {
+      "exists": true,
+      "path": "scripts/build_phase11_environment_snapshot.py",
+      "sha256": "def16073955292ba6f18df4bf6467dbfa5f918e6b1767030e7d9f77383d02fc3"
+    },
+    "phase11_environment_snapshot_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_environment_snapshot_v1.json",
+      "sha256": "99abe9900bdb43c868e64dcfb52b2624fcfa998aafa6ff2a237494839f89a2c8"
+    },
+    "phase11_environment_snapshot_report": {
+      "exists": true,
+      "path": "docs/PHASE11_ENVIRONMENT_SNAPSHOT.md",
+      "sha256": "3ee34c479cb4d1cb00c414c064479a32a1f08479a0ba370b048de056dc2c5eaa"
+    },
+    "phase11_environment_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_environment_snapshot.py",
+      "sha256": "2ba70e6e21e89d4f7ad49e929f152ea36feba8bf060a1af10b732dc154fc3ac8"
+    },
+    "phase11_final_report": {
+      "exists": true,
+      "path": "docs/PHASE11_FINAL_TECHNICAL_REPORT.md",
+      "sha256": "1331b059f233d0e07f8caed0fe54b7af21472954ed5e978be28ae845b477fc2e"
+    },
+    "phase11_final_report_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_final_technical_report_v1.json",
+      "sha256": "128ef080d8975d9a98a116049e5161e74cb532c93b926621aa37cef985de1e52"
+    },
+    "phase11_holdout_authorization_artifact_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_holdout_authorization_artifact.py",
+      "sha256": "053f13fb629e7e060f725d6741b4d3aab90e21cfcfd5d4e7b1f5b96129f1484a"
+    },
+    "phase11_holdout_gate_builder": {
+      "exists": true,
+      "path": "scripts/build_phase11_holdout_unlock_gate.py",
+      "sha256": "cd271ec448e6c25cb111fead8cb2952650e5e3437bcf173991019141d0a8ffdf"
+    },
+    "phase11_holdout_gate_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_holdout_unlock_gate_v1.json",
+      "sha256": "32ad21cc6d208bc6261e8d5365af95cab12ea2976766c338b1a596fc8219ff1c"
+    },
+    "phase11_holdout_gate_report": {
+      "exists": true,
+      "path": "docs/PHASE11_HOLDOUT_UNLOCK_GATE.md",
+      "sha256": "4c4cb8c382b1f4d453b69654e278af742d86ed454a76210bcd96ae7a51478e04"
+    },
+    "phase11_holdout_gate_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_holdout_unlock_gate.py",
+      "sha256": "75925889b5fc168b5d493e1e441bbb65dd03d6caafb0320e8081ea9f7ce1c3bc"
+    },
+    "phase11_package_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_reproducibility_package_v1.json",
+      "sha256": "bdc03396b7f690ae709846f5748a2b79668c4474ebc1977abdde14d5a6a10729"
+    },
+    "phase11_package_report": {
+      "exists": true,
+      "path": "docs/PHASE11_REPRODUCIBILITY_PACKAGE.md",
+      "sha256": "bf114dcc52c593956a99e7e7b56930b671198c321b5e7d65e404ee11f2e4a261"
+    },
+    "phase11_python_lock": {
+      "exists": true,
+      "path": "requirements-phase11-lock.txt",
+      "sha256": "d79599381828cecdd09b625136943d112089d1bda3a5fc81f529873713f81f9f"
+    },
+    "phase11_reproducibility_container": {
+      "exists": true,
+      "path": "containers/phase11-reproducibility/Dockerfile",
+      "sha256": "c382d8082235c4a6a4c0e81a352b999fe2ad3725d8b122f620b251599df3cab9"
+    },
+    "phase11_reproducibility_container_readme": {
+      "exists": true,
+      "path": "containers/phase11-reproducibility/README.md",
+      "sha256": "5e72bea0ff9cceb28e609cd43ab692546f1aeb0648c8b5e038f9f327082cbed0"
+    },
+    "phase11_reproduction_manifest_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_reproduction_manifest.py",
+      "sha256": "16b830e4bee54d2c330cbfdadda5cd66b8434d090ea058b7faf9912008744b5d"
+    },
+    "phase11_reproduction_runner": {
+      "exists": true,
+      "path": "scripts/reproduce_phase11_outputs.py",
+      "sha256": "ac822dca5a220c2db7ad5cf69c19a9fb33d4a2cbe0291e72869ac6c5ba506dde"
+    },
+    "phase11_target_handoff_builder": {
+      "exists": true,
+      "path": "scripts/build_phase11_target_machine_handoff.py",
+      "sha256": "724b6ec059c414c71d7f40d43ce9606c2df3a75863112f9eeaa422301e020808"
+    },
+    "phase11_target_handoff_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_target_machine_handoff_v1.json",
+      "sha256": "0e18c3e4a83cc0643b5227ceb3311b38f0b7fe624b8be5009ea611a4a8b67c50"
+    },
+    "phase11_target_handoff_report": {
+      "exists": true,
+      "path": "docs/PHASE11_TARGET_MACHINE_HANDOFF.md",
+      "sha256": "2021f1a8c46c69a0484e36e0afa5f5a169ffcff9591ca39738bf303ad216e97d"
+    },
+    "phase11_target_handoff_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_target_machine_handoff.py",
+      "sha256": "87f36847f2e29d29f29e189accb5bfd3b04f338370d377387966105ca7e28589"
+    },
+    "phase11_target_machine_certification_artifact_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_target_machine_certification_artifact.py",
+      "sha256": "df0cf11ea422d963e1b6b7a8248f6ed2f00eff8b387b946915dbc0c5eeb27b3b"
+    },
+    "phase4_reproduction_report": {
+      "exists": true,
+      "path": "docs/PHASE4_REPRODUCTION_REPORT.md",
+      "sha256": "0378cd95a3c5fe66f2571e276d1dcf61e23e70d94f09885a797abebc4fdff8ae"
+    },
+    "phase8_nonholdout_freeze": {
+      "exists": true,
+      "path": "experiments/configs/phase8_nonholdout_freeze_v1.json",
+      "sha256": "74e2d7a4a4e0cb76b9aea869a134435134d647040e5a10fc8d2e3de49de2d26c"
+    },
+    "phase8_nonholdout_report": {
+      "exists": true,
+      "path": "docs/PHASE8_NONHOLDOUT_REPORT.md",
+      "sha256": "107080dff07ac2d289a769278c5ef1b4d54d21838991dd5d247cd07310a3a9d7"
+    },
+    "phase9_nonholdout_freeze": {
+      "exists": true,
+      "path": "experiments/configs/phase9_nonholdout_freeze_v1.json",
+      "sha256": "c97514bc120a19297214303a0980b63ce14ae50449dda569ef6a44f3d3df5f09"
+    },
+    "phase9_nonholdout_freeze_report": {
+      "exists": true,
+      "path": "docs/PHASE9_NONHOLDOUT_FREEZE.md",
+      "sha256": "5c8fe54e8f8a8361c56d85902c0e6bee03b313207e80d5e99fad9dd9f45a98b9"
+    },
+    "project_spec_fallback": {
+      "exists": true,
+      "path": "PROJECT_SPEC_CARS.md",
+      "sha256": "ccc5e4bc70dd4a2a2cb4af3740884e97333fe2ab68426c598696e4253341e8b3"
+    },
+    "project_spec_provenance_validator": {
+      "exists": true,
+      "path": "scripts/validate_project_spec_provenance.py",
+      "sha256": "6c86f3a63e8fd5c79d9791ff9fc60e04820f11e1fe7075e58ca0542dbeb97d6f"
+    },
+    "python_project": {
+      "exists": true,
+      "path": "pyproject.toml",
+      "sha256": "1262514a661f33d5cf9565696b11df24eacf539902013650015ae5144dcf1bca"
+    },
+    "readme": {
+      "exists": true,
+      "path": "README.md",
+      "sha256": "9286faa094e2c1ecef564bad3739d349d7632848fa201ba9de71aab7227ce533"
+    },
+    "reference_pdf_main_revised_local": {
+      "exists": true,
+      "path": "paper/sbc_cars_report/main_revised.pdf",
+      "sha256": "48e290cee59811ddb9c684abc673641d6b643c58042479c708745731a492fb13"
+    },
+    "reference_pdf_tema11_local": {
+      "exists": true,
+      "path": "paper/source/Tema11-1---87f1b3c3-7173-4d5b-9bf2-8fdfe3ec5a74.pdf",
+      "sha256": "84e4e67296e5a852d1e5f582e122a9c8e547c670b76fddcdcf2de579f1d5f729"
+    },
+    "report_requirements": {
+      "exists": true,
+      "path": "requirements-report.txt",
+      "sha256": "be962eeeecd348b8916cfba280d12d5aea2fe8fd2b01df6f4a2aa8af748d6c46"
+    }
+  },
+  "claim_scope": "closeout audit and residual-work ledger only; no final-holdout execution or performance claim",
+  "completion_claim": {
+    "overall_goal_complete": false,
+    "reason": "This artifact validates the current closeout audit. It does not prove the full project goal complete because final-holdout execution, external target-machine rerun certification, and exact requested reference PDF filename provenance remain unresolved."
+  },
+  "date": "2026-06-30",
+  "evidence_label": "validated_compatibility",
+  "final_holdout_policy": {
+    "execution_allowed": false,
+    "locked": true,
+    "performance_inspection_allowed": false,
+    "status": "locked_unexecuted_uninspected",
+    "unlock_allowed_by_this_audit": false
+  },
+  "objective_requirement_audit": [
+    {
+      "evidence": [
+        "docs/PHASE11_REPRODUCIBILITY_PACKAGE.md",
+        "experiments/protocols/phase11_reproducibility_package_v1.json",
+        "reproducibility_package_ready_holdout_locked"
+      ],
+      "remaining_gap": "none for the package artifact; broader Phase 11 environment items are audited separately",
+      "requirement_id": "phase11_reproducibility_package",
+      "status": "verified"
+    },
+    {
+      "evidence": [
+        "docs/PHASE11_FINAL_TECHNICAL_REPORT.md",
+        "experiments/protocols/phase11_final_technical_report_v1.json",
+        "final_reviewed_holdout_locked"
+      ],
+      "remaining_gap": "none for the reviewed final-report artifact; final-holdout execution remains separately locked",
+      "requirement_id": "phase11_final_technical_report",
+      "status": "verified"
+    },
+    {
+      "evidence": [
+        "docs/PHASE11_ENVIRONMENT_SNAPSHOT.md",
+        "experiments/protocols/phase11_environment_snapshot_v1.json",
+        "docs/PHASE11_CONTAINER_BUILD_CERTIFICATION.md",
+        "experiments/runs/phase11_container_build_certification.json",
+        "requirements-phase11-lock.txt",
+        "containers/phase11-reproducibility/Dockerfile",
+        "docs/PHASE11_TARGET_MACHINE_HANDOFF.md",
+        "experiments/protocols/phase11_target_machine_handoff_v1.json",
+        "containers/glpk-4.55/Dockerfile",
+        "Cargo.lock",
+        "pyproject.toml",
+        "83 locked Python package lines",
+        "phase11_container_build_certified_holdout_locked",
+        "phase11_target_machine_handoff_ready_holdout_locked"
+      ],
+      "remaining_gap": "current-host environment snapshot, CPU fingerprint, Python lock snapshot, and Phase 11 container build/run certification plus target-machine handoff are validated; external target-machine rerun certification and final-holdout unlock remain future-gated",
+      "requirement_id": "phase11_environment_and_versions",
+      "status": "verified_residual"
+    },
+    {
+      "evidence": [
+        "scripts/reproduce_phase11_outputs.py",
+        "scripts/validate_phase11_reproduction_manifest.py",
+        "scripts/build_phase11_reproducibility_package.py",
+        "scripts/build_phase11_final_report.py",
+        "scripts/build_phase11_holdout_unlock_gate.py",
+        "scripts/build_phase11_target_machine_handoff.py",
+        "scripts/build_phase11_closeout_audit.py"
+      ],
+      "remaining_gap": "none for declared Phase 11 Markdown table regeneration; no Phase 11 figure artifacts are declared in the current report package",
+      "requirement_id": "phase11_regenerate_tables_and_figures",
+      "status": "verified"
+    },
+    {
+      "evidence": [
+        "README.md",
+        "Phase 11 Closeout Quickstart"
+      ],
+      "remaining_gap": "none for closeout quickstart; full final-holdout reproduction remains locked",
+      "requirement_id": "phase11_readme_quickstart",
+      "status": "verified"
+    },
+    {
+      "evidence": [
+        "docs/PHASE11_FINAL_TECHNICAL_REPORT.md",
+        "experiments/protocols/phase11_final_technical_report_v1.json",
+        "8 RQ answers"
+      ],
+      "remaining_gap": "none for the explicit RQ0-RQ7 answer map; final-holdout results remain locked and unreported",
+      "requirement_id": "phase11_rq0_rq7_reporting",
+      "status": "verified"
+    },
+    {
+      "evidence": [
+        "PROJECT_SPEC_CARS.md",
+        "ESPECIFICACAO_PROJETO_CARS.md",
+        "paper/source/Tema11-1---87f1b3c3-7173-4d5b-9bf2-8fdfe3ec5a74.pdf",
+        "paper/sbc_cars_report/main_revised.pdf",
+        "paper/extracted/paper.txt",
+        "SD-13",
+        "project_local_canonical_copy_used",
+        "exact_filename_missing_local_substitute_present",
+        "exact_filename_missing_local_substitute_present"
+      ],
+      "remaining_gap": "project-local spec and local PDF/text evidence are present and used, but the exact named task fallback spec `ESPECIFICACAO_PROJETO_CARS.md` and exact requested PDF filenames `Tema11-3.pdf` and `main_revised-1.pdf` remain absent; local substitutes are not byte-identical proof for SD-13 provenance",
+      "requirement_id": "source_provenance_inputs",
+      "status": "verified_residual"
+    },
+    {
+      "evidence": [
+        "experiments/configs/phase8_instance_split_manifest_v1.json",
+        "experiments/configs/phase9_nonholdout_freeze_v1.json",
+        "experiments/protocols/phase11_final_technical_report_v1.json",
+        "experiments/protocols/phase11_holdout_unlock_gate_v1.json",
+        "docs/PHASE11_HOLDOUT_UNLOCK_GATE.md",
+        "phase11_holdout_locked_no_unlock_authorization"
+      ],
+      "remaining_gap": "requires explicit authorization before any final-holdout execution",
+      "requirement_id": "final_holdout_lock",
+      "status": "verified_locked"
+    },
+    {
+      "evidence": [
+        "docs/PHASE10_EXACT_ANCHORS.md",
+        "experiments/runs/phase10_exact_anchor_summary.json",
+        "0 capped rows"
+      ],
+      "remaining_gap": "none; no capped or missing Phase 10 tiny/small exact-anchor rows remain",
+      "requirement_id": "phase10_capped_exact_rows",
+      "status": "verified"
+    }
+  ],
+  "objective_status_counts": {
+    "verified": 6,
+    "verified_locked": 1,
+    "verified_residual": 2
+  },
+  "outputs_after_execution": {
+    "protocol": "experiments/protocols/phase11_closeout_audit_v1.json",
+    "report": "docs/PHASE11_CLOSEOUT_AUDIT.md"
+  },
+  "phase": 11,
+  "phase10_exact_anchor_ledger": {
+    "error_rows": 0,
+    "error_type_counts": {},
+    "missing_rows": 0,
+    "ok_rows": 134,
+    "raw_rows": 134,
+    "status": "tiny_and_small_exact_anchors_complete"
+  },
+  "phase11_artifacts": {
+    "container_certification_status": "phase11_container_build_certified_holdout_locked",
+    "container_certification_tag": "graphopt-phase11-repro:phase11-20260630",
+    "environment_lock_package_count": 83,
+    "environment_non_portable_lock_entry_count": 1,
+    "environment_status": "phase11_environment_snapshot_validated_holdout_locked",
+    "final_report_rq_answer_count": 8,
+    "final_report_section_count": 11,
+    "final_report_status": "final_reviewed_holdout_locked",
+    "holdout_gate_status": "phase11_holdout_locked_no_unlock_authorization",
+    "package_claim_count": 6,
+    "package_status": "reproducibility_package_ready_holdout_locked",
+    "reproduction_runner": "scripts/reproduce_phase11_outputs.py",
+    "target_handoff_status": "phase11_target_machine_handoff_ready_holdout_locked"
+  },
+  "phase11_closeout_sha256_without_self": "32377e05263600929ef2324f4f7e405c3768ade4dea22e69024d2e5979d5aef9",
+  "phase11_closeout_status": "phase11_closeout_validated_holdout_locked",
+  "protocol_label": "phase11_closeout_audit_v1",
+  "purpose": "Record a current-state closeout audit over the validated CaRS reproduction, non-holdout benchmark, generated-variation, reproducibility-package, and final-report evidence while keeping remaining objective gaps explicit.",
+  "recommended_commands": [
+    "python scripts/build_phase11_container_certification.py --generated-on 2026-06-30 --tag graphopt-phase11-repro:phase11-20260630",
+    "python scripts/build_phase11_holdout_unlock_gate.py --generated-on 2026-06-30",
+    "python scripts/build_phase11_target_machine_handoff.py --generated-on 2026-06-30",
+    "python scripts/reproduce_phase11_outputs.py --generated-on 2026-06-30",
+    "python scripts/validate_phase11_reproduction_manifest.py --json",
+    "python scripts/build_phase11_closeout_audit.py --generated-on 2026-06-30",
+    "python scripts/validate_phase11_environment_snapshot.py --json",
+    "python scripts/validate_phase11_container_certification.py --json",
+    "python scripts/validate_phase11_holdout_unlock_gate.py --json",
+    "python scripts/validate_phase11_target_machine_handoff.py --json",
+    "python scripts/validate_phase11_closeout_audit.py --json",
+    "python scripts/validate_phase11_final_report.py --json",
+    "python scripts/validate_phase11_reproducibility_package.py --json",
+    "python scripts/validate_reproducibility_hygiene.py --include-csv --json"
+  ],
+  "report": "docs/PHASE11_CLOSEOUT_AUDIT.md",
+  "report_sha256": "06ef92c839db83c5bf54a7bed6741b5bec3bd984660f78884aea089a5f3d3597",
+  "required_phases": [
+    {
+      "minimum_evidence": [
+        "Phase 4/8/9/10 gates validate",
+        "Phase 11 reproducibility package validates",
+        "Phase 11 final technical report validates",
+        "Phase 11 environment snapshot validates",
+        "Phase 11 container build certification validates",
+        "Phase 11 holdout unlock gate validates as locked and unauthorized",
+        "Phase 11 target-machine handoff validates",
+        "Phase 11 reproduction manifest validates after runner execution",
+        "holdout lock and anti-claims are preserved",
+        "residual Phase 11 objective gaps are explicitly recorded"
+      ],
+      "name": "closeout_audit_validation",
+      "required": true
+    }
+  ],
+  "residual_work": [
+    "No Phase 10 tiny/small exact-anchor capped-row revisit remains; the current ledger is complete.",
+    "Before any future final-holdout run: provide an explicit authorization artifact and rebuild the holdout unlock gate.",
+    "Before replacing the current non-unlocking gate: validate the authorization artifact with `python scripts/validate_phase11_holdout_authorization_artifact.py --json`.",
+    "Before claiming external target-machine certification: validate the certificate artifact with `python scripts/validate_phase11_target_machine_certification_artifact.py --json`.",
+    "Before claiming exact reference-PDF provenance: provide files named `Tema11-3.pdf` and `main_revised-1.pdf`, or document and validate byte-equivalence to the local substitutes under SD-13.",
+    "Before any future final-holdout run: replace this non-unlocking gate with an approved unlock gate after code/config/metric/seed/split freeze."
+  ],
+  "schema_version": "phase11_closeout_audit_v1",
+  "source_availability_audit": {
+    "extracted_paper_text": {
+      "blocks_full_goal_completion": false,
+      "exists": true,
+      "note": "extracted paper text used for model-audit and table-extraction evidence",
+      "provenance_risk": false,
+      "requested_path": "paper/extracted/paper.txt",
+      "sha256": "05bb1c74384d4b13ff0466cb5aa3ab4cf7247716326eaef45011ed65a66d6b40",
+      "status": "present_used",
+      "used_for_current_audit": true
+    },
+    "fallback_project_spec": {
+      "blocks_full_goal_completion": false,
+      "exists": true,
+      "note": "project-local fallback specification used by audits and reports",
+      "provenance_residuals": [
+        "exact preferred path missing: docs/PROJECT_SPEC_CARS.md",
+        "exact named task fallback missing: ESPECIFICACAO_PROJETO_CARS.md",
+        "project-local spec copy used: PROJECT_SPEC_CARS.md"
+      ],
+      "provenance_risk": false,
+      "requested_path": "PROJECT_SPEC_CARS.md",
+      "sha256": "ccc5e4bc70dd4a2a2cb4af3740884e97333fe2ab68426c598696e4253341e8b3",
+      "source_mode": "project_local_canonical_copy_used",
+      "status": "present_used",
+      "used_for_current_audit": true
+    },
+    "named_task_fallback_project_spec": {
+      "blocks_full_goal_completion": false,
+      "exists": false,
+      "note": "exact named task fallback is absent; project-local spec copy remains present and used",
+      "project_local_exists": true,
+      "project_local_path": "PROJECT_SPEC_CARS.md",
+      "provenance_risk": true,
+      "requested_path": "ESPECIFICACAO_PROJETO_CARS.md",
+      "status": "missing_project_local_copy_used",
+      "used_for_current_audit": false
+    },
+    "preferred_project_spec": {
+      "blocks_full_goal_completion": false,
+      "exists": false,
+      "fallback_exists": true,
+      "fallback_path": "PROJECT_SPEC_CARS.md",
+      "named_task_fallback_exists": false,
+      "named_task_fallback_path": "ESPECIFICACAO_PROJETO_CARS.md",
+      "note": "preferred docs path is absent; the project-local spec copy is used while the named task fallback path is also absent",
+      "provenance_risk": false,
+      "requested_path": "docs/PROJECT_SPEC_CARS.md",
+      "status": "missing_allowed_by_fallback",
+      "used_for_current_audit": false
+    },
+    "requested_pdf_main_revised_1": {
+      "blocks_full_goal_completion": true,
+      "exact_name_matches": [],
+      "local_substitute_exists": true,
+      "local_substitute_path": "paper/sbc_cars_report/main_revised.pdf",
+      "local_substitute_sha256": "48e290cee59811ddb9c684abc673641d6b643c58042479c708745731a492fb13",
+      "note": "exact requested filename is absent; local main_revised PDF is documented as a substitute",
+      "provenance_risk": true,
+      "requested_path": "main_revised-1.pdf",
+      "semantic_decision": "SD-13",
+      "status": "exact_filename_missing_local_substitute_present",
+      "used_for_current_audit": true
+    },
+    "requested_pdf_tema11_3": {
+      "blocks_full_goal_completion": true,
+      "exact_name_matches": [],
+      "local_substitute_exists": true,
+      "local_substitute_path": "paper/source/Tema11-1---87f1b3c3-7173-4d5b-9bf2-8fdfe3ec5a74.pdf",
+      "local_substitute_sha256": "84e4e67296e5a852d1e5f582e122a9c8e547c670b76fddcdcf2de579f1d5f729",
+      "note": "exact requested filename is absent; local Tema11 source PDF is documented as a substitute",
+      "provenance_risk": true,
+      "requested_path": "Tema11-3.pdf",
+      "semantic_decision": "SD-13",
+      "status": "exact_filename_missing_local_substitute_present",
+      "used_for_current_audit": true
+    }
+  },
+  "source_gates": {
+    "phase10_exact_anchor_ledger": {
+      "completion_status": "phase10_exact_anchor_ledger_validated",
+      "evidence": "`docs/PHASE10_EXACT_ANCHORS.md` and exact-anchor raw ledger",
+      "gate_status": "tiny_and_small_exact_anchors_complete",
+      "issue_count": 0
+    },
+    "phase10_generated_variations": {
+      "completion_status": "phase10_variation_suite_validated",
+      "evidence": "`docs/PHASE10_GENERATED_VARIATIONS.md` and generated variation manifest",
+      "gate_status": "generated_variation_suites_ready",
+      "issue_count": 0
+    },
+    "phase11_container_build_certification": {
+      "completion_status": "phase11_container_certification_validated",
+      "evidence": "`docs/PHASE11_CONTAINER_BUILD_CERTIFICATION.md` and container certification JSON",
+      "gate_status": "phase11_container_build_certified_holdout_locked",
+      "issue_count": 0
+    },
+    "phase11_environment_snapshot": {
+      "completion_status": "phase11_environment_snapshot_validated",
+      "evidence": "`docs/PHASE11_ENVIRONMENT_SNAPSHOT.md`, `requirements-phase11-lock.txt`, and environment protocol",
+      "gate_status": "phase11_environment_snapshot_validated_holdout_locked",
+      "issue_count": 0
+    },
+    "phase11_final_technical_report": {
+      "completion_status": "phase11_final_technical_report_validated",
+      "evidence": "`docs/PHASE11_FINAL_TECHNICAL_REPORT.md` and final-report protocol",
+      "gate_status": "final_reviewed_holdout_locked",
+      "issue_count": 0
+    },
+    "phase11_holdout_unlock_gate": {
+      "completion_status": "phase11_holdout_unlock_gate_validated",
+      "evidence": "`docs/PHASE11_HOLDOUT_UNLOCK_GATE.md` and holdout unlock gate protocol",
+      "gate_status": "phase11_holdout_locked_no_unlock_authorization",
+      "issue_count": 0
+    },
+    "phase11_reproducibility_package": {
+      "completion_status": "phase11_reproducibility_package_validated",
+      "evidence": "`docs/PHASE11_REPRODUCIBILITY_PACKAGE.md` and Phase 11 package protocol",
+      "gate_status": "reproducibility_package_ready_holdout_locked",
+      "issue_count": 0
+    },
+    "phase11_target_machine_handoff": {
+      "completion_status": "phase11_target_machine_handoff_validated",
+      "evidence": "`docs/PHASE11_TARGET_MACHINE_HANDOFF.md` and target-machine handoff protocol",
+      "gate_status": "phase11_target_machine_handoff_ready_holdout_locked",
+      "issue_count": 0
+    },
+    "phase4_reproduction": {
+      "completion_status": "phase4_reproduction_complete",
+      "evidence": "`docs/PHASE4_REPRODUCTION_REPORT.md` and Phase 4 validation artifacts",
+      "gate_status": "passed",
+      "issue_count": 0
+    },
+    "phase8_nonholdout_freeze": {
+      "completion_status": "phase8_nonholdout_report_and_freeze_validated",
+      "evidence": "`docs/PHASE8_NONHOLDOUT_REPORT.md` and `phase8_nonholdout_freeze_v1.json`",
+      "gate_status": "nonholdout_report_freeze_validated_holdout_locked",
+      "issue_count": 0
+    },
+    "phase9_selected_candidate_freeze": {
+      "completion_status": "phase9_selected_candidate_freeze_validated",
+      "evidence": "`docs/PHASE9_NONHOLDOUT_FREEZE.md` and `phase9_nonholdout_freeze_v1.json`",
+      "gate_status": "selected_nonholdout_candidate_frozen_holdout_locked",
+      "issue_count": 0
+    }
+  },
+  "status": "executed",
+  "validation_track": {
+    "euclidean_status": "historical euclidean excluded/unresolved under SD-12 Path C; synthetic euclidean remains diagnostic variant evidence only",
+    "instance_class": "historical_noneuclidean_plus_synthetic_euclidean_and_generated_variations",
+    "primary_track": "phase11_closeout_audit_from_validated_package_and_final_report"
+  },
+  "work_units_kind": "research_hypothesis_rows"
+}

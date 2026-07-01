@@ -1,0 +1,274 @@
+{
+  "anti_claims": [
+    "This handoff does not certify an external target machine.",
+    "This handoff does not execute or inspect the final holdout.",
+    "This handoff does not authorize final-holdout execution.",
+    "This handoff does not prove the host-specific Python lock installs on every machine.",
+    "This handoff does not verify historical GLPK 4.55 source tarball provenance."
+  ],
+  "artifact_checksums": {
+    "phase11_container_certification": {
+      "exists": true,
+      "path": "experiments/runs/phase11_container_build_certification.json",
+      "sha256": "bc035fd9d179c2799e65f1d214dda6458f1cf734016b8326219d2fcf97133695"
+    },
+    "phase11_container_certification_report": {
+      "exists": true,
+      "path": "docs/PHASE11_CONTAINER_BUILD_CERTIFICATION.md",
+      "sha256": "933e269bdfe02193bb31f237b59d0a4021833d9571da000ed7e0382926391b81"
+    },
+    "phase11_container_dockerfile": {
+      "exists": true,
+      "path": "containers/phase11-reproducibility/Dockerfile",
+      "sha256": "c382d8082235c4a6a4c0e81a352b999fe2ad3725d8b122f620b251599df3cab9"
+    },
+    "phase11_container_readme": {
+      "exists": true,
+      "path": "containers/phase11-reproducibility/README.md",
+      "sha256": "5e72bea0ff9cceb28e609cd43ab692546f1aeb0648c8b5e038f9f327082cbed0"
+    },
+    "phase11_environment_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_environment_snapshot_v1.json",
+      "sha256": "99abe9900bdb43c868e64dcfb52b2624fcfa998aafa6ff2a237494839f89a2c8"
+    },
+    "phase11_environment_report": {
+      "exists": true,
+      "path": "docs/PHASE11_ENVIRONMENT_SNAPSHOT.md",
+      "sha256": "3ee34c479cb4d1cb00c414c064479a32a1f08479a0ba370b048de056dc2c5eaa"
+    },
+    "phase11_final_report": {
+      "exists": true,
+      "path": "docs/PHASE11_FINAL_TECHNICAL_REPORT.md",
+      "sha256": "1331b059f233d0e07f8caed0fe54b7af21472954ed5e978be28ae845b477fc2e"
+    },
+    "phase11_final_report_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_final_technical_report_v1.json",
+      "sha256": "128ef080d8975d9a98a116049e5161e74cb532c93b926621aa37cef985de1e52"
+    },
+    "phase11_holdout_gate_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_holdout_unlock_gate_v1.json",
+      "sha256": "32ad21cc6d208bc6261e8d5365af95cab12ea2976766c338b1a596fc8219ff1c"
+    },
+    "phase11_holdout_gate_report": {
+      "exists": true,
+      "path": "docs/PHASE11_HOLDOUT_UNLOCK_GATE.md",
+      "sha256": "4c4cb8c382b1f4d453b69654e278af742d86ed454a76210bcd96ae7a51478e04"
+    },
+    "phase11_package_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_reproducibility_package_v1.json",
+      "sha256": "bdc03396b7f690ae709846f5748a2b79668c4474ebc1977abdde14d5a6a10729"
+    },
+    "phase11_package_report": {
+      "exists": true,
+      "path": "docs/PHASE11_REPRODUCIBILITY_PACKAGE.md",
+      "sha256": "bf114dcc52c593956a99e7e7b56930b671198c321b5e7d65e404ee11f2e4a261"
+    },
+    "phase11_python_lock": {
+      "exists": true,
+      "path": "requirements-phase11-lock.txt",
+      "sha256": "d79599381828cecdd09b625136943d112089d1bda3a5fc81f529873713f81f9f"
+    },
+    "phase11_reproduction_manifest_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_reproduction_manifest.py",
+      "sha256": "16b830e4bee54d2c330cbfdadda5cd66b8434d090ea058b7faf9912008744b5d"
+    },
+    "phase11_reproduction_runner": {
+      "exists": true,
+      "path": "scripts/reproduce_phase11_outputs.py",
+      "sha256": "ac822dca5a220c2db7ad5cf69c19a9fb33d4a2cbe0291e72869ac6c5ba506dde"
+    },
+    "readme": {
+      "exists": true,
+      "path": "README.md",
+      "sha256": "9286faa094e2c1ecef564bad3739d349d7632848fa201ba9de71aab7227ce533"
+    },
+    "target_handoff_builder": {
+      "exists": true,
+      "path": "scripts/build_phase11_target_machine_handoff.py",
+      "sha256": "724b6ec059c414c71d7f40d43ce9606c2df3a75863112f9eeaa422301e020808"
+    },
+    "target_handoff_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_target_machine_handoff.py",
+      "sha256": "87f36847f2e29d29f29e189accb5bfd3b04f338370d377387966105ca7e28589"
+    },
+    "target_machine_certification_artifact_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_target_machine_certification_artifact.py",
+      "sha256": "df0cf11ea422d963e1b6b7a8248f6ed2f00eff8b387b946915dbc0c5eeb27b3b"
+    }
+  },
+  "claim_scope": "target-machine handoff and current-host evidence only; no external-machine certification claim",
+  "completion_claim": {
+    "overall_goal_complete": false,
+    "reason": "This artifact validates the target-machine handoff only. It does not prove an external target machine has rerun the package, and it does not authorize final-holdout execution."
+  },
+  "current_host_prerequisites": {
+    "phase11_container_build_certification": {
+      "evidence": [
+        "docs/PHASE11_CONTAINER_BUILD_CERTIFICATION.md",
+        "experiments/runs/phase11_container_build_certification.json"
+      ],
+      "issue_count": 0,
+      "passed": true,
+      "status": "phase11_container_build_certified_holdout_locked"
+    },
+    "phase11_environment_snapshot": {
+      "evidence": [
+        "docs/PHASE11_ENVIRONMENT_SNAPSHOT.md",
+        "experiments/protocols/phase11_environment_snapshot_v1.json"
+      ],
+      "issue_count": 0,
+      "passed": true,
+      "status": "phase11_environment_snapshot_validated_holdout_locked"
+    },
+    "phase11_final_technical_report": {
+      "evidence": [
+        "docs/PHASE11_FINAL_TECHNICAL_REPORT.md",
+        "experiments/protocols/phase11_final_technical_report_v1.json"
+      ],
+      "issue_count": 0,
+      "passed": true,
+      "status": "final_reviewed_holdout_locked"
+    },
+    "phase11_holdout_unlock_gate": {
+      "evidence": [
+        "docs/PHASE11_HOLDOUT_UNLOCK_GATE.md",
+        "experiments/protocols/phase11_holdout_unlock_gate_v1.json"
+      ],
+      "issue_count": 0,
+      "passed": true,
+      "status": "phase11_holdout_locked_no_unlock_authorization"
+    },
+    "phase11_reproducibility_package": {
+      "evidence": [
+        "docs/PHASE11_REPRODUCIBILITY_PACKAGE.md",
+        "experiments/protocols/phase11_reproducibility_package_v1.json"
+      ],
+      "issue_count": 0,
+      "passed": true,
+      "status": "reproducibility_package_ready_holdout_locked"
+    }
+  },
+  "current_host_prerequisites_passed": true,
+  "date": "2026-06-30",
+  "evidence_label": "validated_compatibility",
+  "failed_current_host_prerequisites": [],
+  "final_holdout_policy": {
+    "execution_allowed": false,
+    "locked": true,
+    "performance_inspection_allowed": false,
+    "status": "locked_unexecuted_uninspected",
+    "unlock_allowed_by_this_handoff": false
+  },
+  "outputs_after_execution": {
+    "protocol": "experiments/protocols/phase11_target_machine_handoff_v1.json",
+    "report": "docs/PHASE11_TARGET_MACHINE_HANDOFF.md"
+  },
+  "phase": 11,
+  "phase11_target_handoff_sha256_without_self": "418c8f24dc9579541de1bc0be34d59640fe6bafad80994f566278cca415a9c47",
+  "phase11_target_handoff_status": "phase11_target_machine_handoff_ready_holdout_locked",
+  "protocol_label": "phase11_target_machine_handoff_v1",
+  "purpose": "Provide a target-machine reproducibility handoff for Phase 11 non-holdout closeout artifacts while keeping final-holdout execution locked and unauthorized.",
+  "recommended_commands": [
+    "python scripts/build_phase11_target_machine_handoff.py --generated-on 2026-06-30",
+    "python scripts/validate_phase11_target_machine_handoff.py --json",
+    "python scripts/reproduce_phase11_outputs.py --generated-on 2026-06-30",
+    "python scripts/validate_phase11_reproduction_manifest.py --json",
+    "python scripts/validate_reproducibility_hygiene.py --include-csv --json"
+  ],
+  "report_sha256": "2021f1a8c46c69a0484e36e0afa5f5a169ffcff9591ca39738bf303ad216e97d",
+  "reproduction_runner_plan": {
+    "command_count": 18,
+    "labels": [
+      "build_reproducibility_package",
+      "build_final_report",
+      "build_environment_snapshot",
+      "prevalidate_container_certification",
+      "build_holdout_unlock_gate",
+      "build_target_machine_handoff",
+      "build_future_artifact_templates",
+      "validate_holdout_authorization_template_negative_control",
+      "validate_target_machine_certification_template_negative_control",
+      "build_closeout_audit",
+      "validate_reproducibility_package",
+      "validate_final_report",
+      "validate_environment_snapshot",
+      "validate_container_certification",
+      "validate_holdout_unlock_gate",
+      "validate_target_machine_handoff",
+      "validate_closeout_audit",
+      "validate_hygiene"
+    ]
+  },
+  "schema_version": "phase11_target_machine_handoff_v1",
+  "status": "executed",
+  "target_machine_certificate_contract": {
+    "artifact_path": "experiments/runs/phase11_target_machine_certification.json",
+    "consumed_by_this_handoff": false,
+    "minimum_command_count": 15,
+    "non_certifying_handoff_behavior": "This handoff remains a current-host package until a separate target machine writes and validates the certificate artifact.",
+    "placeholder_values_rejected": true,
+    "required_false_fields": [
+      "final_holdout_unlocked"
+    ],
+    "required_fields": [
+      "schema_version",
+      "certificate_id",
+      "certified_by",
+      "certified_on_utc",
+      "target_machine_label",
+      "target_machine_os",
+      "target_machine_cpu",
+      "repository_commit",
+      "phase11_handoff_protocol_path",
+      "phase11_handoff_protocol_sha256",
+      "phase11_reproduction_manifest_path",
+      "phase11_reproduction_manifest_sha256",
+      "all_phase11_commands_reran",
+      "all_phase11_validators_passed",
+      "final_holdout_unlocked",
+      "external_target_machine_certified",
+      "notes"
+    ],
+    "required_true_fields": [
+      "all_phase11_commands_reran",
+      "all_phase11_validators_passed",
+      "external_target_machine_certified"
+    ],
+    "schema_version": "phase11_target_machine_certification_v1",
+    "template_builder": "scripts/build_phase11_future_artifact_templates.py",
+    "template_path": "docs/templates/phase11_target_machine_certification.template.json",
+    "template_validation_expected_status": "not_ready_until_real_external_certificate_replaces_placeholders",
+    "validation_command": "python scripts/validate_phase11_target_machine_certification_artifact.py --artifact experiments/runs/phase11_target_machine_certification.json --json",
+    "validator": "scripts/validate_phase11_target_machine_certification_artifact.py"
+  },
+  "target_machine_commands": [
+    "python scripts/build_phase11_environment_snapshot.py --generated-on 2026-06-30",
+    "python scripts/build_phase11_container_certification.py --generated-on 2026-06-30 --tag graphopt-phase11-repro:phase11-20260630",
+    "python scripts/build_phase11_holdout_unlock_gate.py --generated-on 2026-06-30",
+    "python scripts/build_phase11_target_machine_handoff.py --generated-on 2026-06-30",
+    "python scripts/reproduce_phase11_outputs.py --generated-on 2026-06-30",
+    "python scripts/validate_phase11_reproduction_manifest.py --json",
+    "python scripts/validate_phase11_target_machine_handoff.py --json",
+    "python scripts/validate_phase11_closeout_audit.py --json",
+    "python scripts/validate_reproducibility_hygiene.py --include-csv --json"
+  ],
+  "target_machine_execution": {
+    "external_target_machine_certified": false,
+    "external_target_machine_rerun_performed": false,
+    "reason": "This artifact is a handoff bundle, not evidence that a separate target machine has executed it.",
+    "target_machine_certificate_path": "experiments/runs/phase11_target_machine_certification.json"
+  },
+  "validation_track": {
+    "euclidean_status": "historical euclidean remains SD-12 Path C; synthetic euclidean is variant evidence only",
+    "instance_class": "phase11_non_holdout_closeout_environment_and_command_bundle",
+    "primary_track": "phase11_target_machine_reproducibility_handoff"
+  },
+  "work_units_kind": "research_hypothesis_rows"
+}

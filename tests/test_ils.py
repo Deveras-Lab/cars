@@ -16,16 +16,21 @@ from graph_optimization.ils import (
     ils_acceptance_for_mode,
     ils_neighborhoods_for_profile,
     ils_perturbation_profile_for_mode,
+    ils_randomizes_neighborhood_order_for_profile,
     perturb_solution,
     random_solution,
     run_ils,
 )
 from graph_optimization.local_search import (
+    CARS2018_CAR_BLOCK_ORDER_SWAP,
+    CARS2018_CAR_COUNT_SHIFT,
+    CARS2018_CITY_ORDER_SWAP,
     FIXED_ROUTE_REOPT,
     RELOCATE,
     SEGMENT_REASSIGN,
     SWAP,
     TWO_OPT,
+    TWO_OPT_SEGMENT_REOPT,
     sequential_solution,
 )
 from graph_optimization.parser import read_car_file
@@ -209,6 +214,11 @@ class ILSTests(unittest.TestCase):
         self.assertEqual(validate_solution(instance, result.solution), [])
         self.assertGreater(result.evaluations, 0)
         self.assertIsNotNone(result.cost)
+        self.assertEqual(result.fixed_route_dp_calls, 1)
+        self.assertEqual(result.evaluations, result.fixed_route_dp_objective_evaluations)
+        self.assertGreaterEqual(result.fixed_route_dp_states, 0)
+        self.assertGreaterEqual(result.fixed_route_dp_wall_s, 0.0)
+        self.assertGreaterEqual(result.fixed_route_dp_cpu_s, 0.0)
 
     def test_ils_can_use_greedy_initialization_under_budget(self) -> None:
         instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
@@ -228,6 +238,100 @@ class ILSTests(unittest.TestCase):
         self.assertEqual(validate_solution(instance, result.solution), [])
         self.assertGreater(result.construction_evaluations, 0)
         self.assertLessEqual(result.evaluations, 120)
+        self.assertEqual(
+            result.evaluations,
+            result.complete_evaluations + result.fixed_route_dp_objective_evaluations,
+        )
+        self.assertGreater(result.fixed_route_dp_calls, 0)
+
+    def test_phase7_rvnd_vns_ils_profile_uses_seeded_rvnd_order(self) -> None:
+        neighborhoods = ils_neighborhoods_for_profile("phase7_rvnd_vns_ils_2018")
+
+        self.assertEqual(
+            neighborhoods,
+            (
+                SWAP,
+                RELOCATE,
+                TWO_OPT,
+                SEGMENT_REASSIGN,
+                TWO_OPT_SEGMENT_REOPT,
+                FIXED_ROUTE_REOPT,
+            ),
+        )
+        self.assertTrue(ils_randomizes_neighborhood_order_for_profile("phase7_rvnd_vns_ils_2018"))
+        self.assertFalse(ils_randomizes_neighborhood_order_for_profile("phase6_route_segment_dp"))
+
+    def test_phase7_rvnd_vns_ils_profile_runs_under_budget(self) -> None:
+        instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
+        config = ILSConfig(
+            iterations=5,
+            perturbation_strength=2,
+            local_search_passes=1,
+            neighborhoods=ils_neighborhoods_for_profile("phase7_rvnd_vns_ils_2018"),
+            initialization="greedy",
+            randomize_neighborhood_order=True,
+            perturbation_profile="block_reinsert",
+            max_evaluations=140,
+        )
+
+        result = run_ils(instance, seed=20260627, config=config)
+
+        self.assertEqual(validate_solution(instance, result.solution), [])
+        self.assertLessEqual(result.evaluations, 140)
+        self.assertEqual(
+            result.evaluations,
+            result.complete_evaluations + result.fixed_route_dp_objective_evaluations,
+        )
+        self.assertGreater(result.fixed_route_dp_objective_evaluations, 0)
+
+    def test_phase7_source_mapped_rvnd_vns_ils_profile_matches_2018_neighborhoods(self) -> None:
+        neighborhoods = ils_neighborhoods_for_profile("phase7_rvnd_vns_ils_2018_source_mapped")
+
+        self.assertEqual(
+            neighborhoods,
+            (
+                CARS2018_CITY_ORDER_SWAP,
+                CARS2018_CAR_COUNT_SHIFT,
+                CARS2018_CAR_BLOCK_ORDER_SWAP,
+            ),
+        )
+        self.assertTrue(
+            ils_randomizes_neighborhood_order_for_profile(
+                "phase7_rvnd_vns_ils_2018_source_mapped"
+            )
+        )
+        self.assertEqual(ils_perturbation_profile_for_mode("cars2018_vns"), "cars2018_vns")
+
+    def test_phase7_source_mapped_rvnd_vns_ils_profile_runs_under_budget(self) -> None:
+        instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
+        config = ILSConfig(
+            iterations=5,
+            perturbation_strength=3,
+            local_search_passes=1,
+            neighborhoods=ils_neighborhoods_for_profile("phase7_rvnd_vns_ils_2018_source_mapped"),
+            initialization="random",
+            randomize_neighborhood_order=True,
+            acceptance="non_worsening",
+            perturbation_profile="cars2018_vns",
+            max_evaluations=140,
+        )
+
+        result = run_ils(instance, seed=20260627, config=config)
+
+        self.assertEqual(validate_solution(instance, result.solution), [])
+        self.assertLessEqual(result.evaluations, 140)
+        self.assertEqual(
+            result.evaluations,
+            result.complete_evaluations + result.fixed_route_dp_objective_evaluations,
+        )
+        self.assertEqual(result.fixed_route_dp_objective_evaluations, 0)
+        self.assertTrue(
+            {
+                CARS2018_CITY_ORDER_SWAP,
+                CARS2018_CAR_COUNT_SHIFT,
+                CARS2018_CAR_BLOCK_ORDER_SWAP,
+            }.intersection(dict(result.perturbation_operator_counts))
+        )
 
     def test_ils_route_dp_profile_includes_fixed_route_reoptimization(self) -> None:
         neighborhoods = ils_neighborhoods_for_profile("route_dp")
@@ -261,6 +365,11 @@ class ILSTests(unittest.TestCase):
 
         self.assertEqual(validate_solution(instance, result.solution), [])
         self.assertLessEqual(result.evaluations, 160)
+        self.assertGreater(result.fixed_route_dp_calls, 0)
+        self.assertEqual(
+            result.evaluations,
+            result.complete_evaluations + result.fixed_route_dp_objective_evaluations,
+        )
 
     def test_ils_gvns_route_segment_profile_respects_budget(self) -> None:
         instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
@@ -576,6 +685,33 @@ class ILSTests(unittest.TestCase):
         self.assertGreater(result.evaluations, 0)
         self.assertIsNotNone(result.cost)
         self.assertEqual(trace, ["segment_rebuild+fixed_route_dp"])
+        self.assertEqual(result.fixed_route_dp_calls, 1)
+        self.assertEqual(result.evaluations, result.fixed_route_dp_objective_evaluations)
+        self.assertGreaterEqual(result.fixed_route_dp_states, 0)
+        self.assertGreaterEqual(result.fixed_route_dp_wall_s, 0.0)
+        self.assertGreaterEqual(result.fixed_route_dp_cpu_s, 0.0)
+
+    def test_segment_rebuild_dp_perturbation_respects_wall_time_budget(self) -> None:
+        instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
+        solution = sequential_solution(instance)
+        trace: list[str] = []
+
+        result = ils_module._perturb_solution_result(
+            instance,
+            solution,
+            random.Random(123),
+            strength=1,
+            profile="alns_segment_rebuild_dp",
+            trace=trace,
+            max_evaluations=20,
+            max_wall_time_s=0.0,
+        )
+
+        self.assertEqual(validate_solution(instance, result.solution), [])
+        self.assertTrue(result.budget_exhausted)
+        self.assertEqual(result.evaluations, 0)
+        self.assertEqual(result.fixed_route_dp_calls, 0)
+        self.assertEqual(trace, [])
 
     def test_ils_segment_rebuild_dp_profile_respects_budget_and_records_operator(self) -> None:
         instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
@@ -595,8 +731,31 @@ class ILSTests(unittest.TestCase):
         self.assertEqual(validate_solution(instance, result.solution), [])
         self.assertLessEqual(result.evaluations, 20)
         self.assertGreaterEqual(result.iterations_completed, 1)
+        self.assertGreater(result.fixed_route_dp_calls, 0)
+        self.assertEqual(
+            result.evaluations,
+            result.complete_evaluations + result.fixed_route_dp_objective_evaluations,
+        )
         counts = dict(result.perturbation_operator_counts)
         self.assertGreater(counts.get("segment_rebuild+fixed_route_dp", 0), 0)
+
+    def test_ils_wall_time_budget_is_reported_after_greedy_start(self) -> None:
+        instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
+        result = run_ils(
+            instance,
+            seed=123,
+            config=ILSConfig(
+                iterations=20,
+                initialization="greedy",
+                rcl_size=2,
+                max_wall_time_s=0.0,
+            ),
+        )
+
+        self.assertEqual(validate_solution(instance, result.solution), [])
+        self.assertTrue(result.budget_exhausted)
+        self.assertEqual(result.fixed_route_dp_calls, 1)
+        self.assertEqual(result.evaluations, result.fixed_route_dp_objective_evaluations)
 
     def test_ils_adaptive_alns_profile_records_operator_counts_and_weights(self) -> None:
         instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance

@@ -23,10 +23,12 @@ DEFAULT_VND_NEIGHBORHOODS = (SWAP, TWO_OPT, RELOCATE, FIXED_ROUTE_REOPT)
 DEFAULT_CONSTRUCTION_PROFILE = "edge"
 PICKUP_LOOKAHEAD_CONSTRUCTION_PROFILE = "pickup_lookahead"
 SEGMENT_BOUNDARY_CONSTRUCTION_PROFILE = "segment_boundary"
+CAR_AWARE_CONSTRUCTION_PROFILE = "car_aware"
 CONSTRUCTION_PROFILES = (
     DEFAULT_CONSTRUCTION_PROFILE,
     PICKUP_LOOKAHEAD_CONSTRUCTION_PROFILE,
     SEGMENT_BOUNDARY_CONSTRUCTION_PROFILE,
+    CAR_AWARE_CONSTRUCTION_PROFILE,
 )
 
 
@@ -46,6 +48,12 @@ class VNDResult:
     order_updates: int = 0
     neighborhood_scores: tuple[tuple[str, float], ...] = ()
     budget_exhausted: bool = False
+    complete_evaluations: int = 0
+    fixed_route_dp_calls: int = 0
+    fixed_route_dp_states: int = 0
+    fixed_route_dp_wall_s: float = 0.0
+    fixed_route_dp_cpu_s: float = 0.0
+    fixed_route_dp_objective_evaluations: int = 0
 
 
 @dataclass(frozen=True)
@@ -58,6 +66,7 @@ class GRASPVNDConfig:
     local_search_passes: int = 1
     neighborhoods: tuple[str, ...] = DEFAULT_VND_NEIGHBORHOODS
     max_evaluations: int | None = None
+    max_wall_time_s: float | None = None
     randomize_vnd_order: bool = False
     adaptive_vnd_order: bool = False
     scored_vnd_order: bool = False
@@ -86,6 +95,12 @@ class GRASPVNDResult:
     vnd_order_updates: int = 0
     final_vnd_neighborhoods: tuple[str, ...] = DEFAULT_VND_NEIGHBORHOODS
     final_vnd_scores: tuple[tuple[str, float], ...] = ()
+    complete_evaluations: int = 0
+    fixed_route_dp_calls: int = 0
+    fixed_route_dp_states: int = 0
+    fixed_route_dp_wall_s: float = 0.0
+    fixed_route_dp_cpu_s: float = 0.0
+    fixed_route_dp_objective_evaluations: int = 0
 
 
 def greedy_randomized_solution(
@@ -112,6 +127,7 @@ def _greedy_randomized_fixed_route_result(
     rcl_size: int = 3,
     construction_profile: str = DEFAULT_CONSTRUCTION_PROFILE,
     max_objective_evaluations: int | None = None,
+    max_wall_time_s: float | None = None,
 ):
     """Build a randomized greedy route and return its fixed-route DP result."""
 
@@ -144,6 +160,7 @@ def _greedy_randomized_fixed_route_result(
         instance,
         tuple(tour),
         max_objective_evaluations=max_objective_evaluations,
+        max_wall_time_s=max_wall_time_s,
     )
 
 
@@ -154,6 +171,7 @@ def run_vnd(
     neighborhoods: tuple[str, ...] = DEFAULT_VND_NEIGHBORHOODS,
     local_search_passes: int = 1,
     max_evaluations: int | None = None,
+    max_wall_time_s: float | None = None,
     adaptive_order: bool = False,
     scored_order: bool = False,
     score_decay: float = 0.75,
@@ -163,6 +181,8 @@ def run_vnd(
 
     if max_evaluations is not None and max_evaluations < 1:
         raise ValueError("VND requires at least one objective evaluation")
+    if max_wall_time_s is not None and max_wall_time_s < 0:
+        raise ValueError("VND max_wall_time_s must be non-negative")
     if adaptive_order and scored_order:
         raise ValueError("VND order cannot be both adaptive and scored")
     if scored_order and not 0 <= score_decay <= 1:
@@ -175,6 +195,12 @@ def run_vnd(
     best_cost = solution_cost(instance, best)
     initial_cost = best_cost
     evaluations = 1
+    complete_evaluations = 1
+    fixed_route_dp_calls = 0
+    fixed_route_dp_states = 0
+    fixed_route_dp_wall_s = 0.0
+    fixed_route_dp_cpu_s = 0.0
+    fixed_route_dp_objective_evaluations = 0
     improvements = 0
     restarts = 0
     improving_neighborhoods: list[str] = []
@@ -182,10 +208,16 @@ def run_vnd(
     neighborhood_scores = _score_map(neighborhoods, initial_scores)
     order_updates = 0
     index = 0
-    budget_exhausted = _budget_exhausted(evaluations, max_evaluations)
+    budget_exhausted = _budget_exhausted(evaluations, max_evaluations) or _wall_time_exhausted(
+        started,
+        max_wall_time_s,
+    )
 
     while index < len(neighborhood_order):
         if budget_exhausted:
+            break
+        if _wall_time_exhausted(started, max_wall_time_s):
+            budget_exhausted = True
             break
         neighborhood = neighborhood_order[index]
         remaining = _remaining_budget(evaluations, max_evaluations)
@@ -199,9 +231,16 @@ def run_vnd(
                 neighborhoods=(neighborhood,),
                 passes=local_search_passes,
                 max_evaluations=remaining,
+                max_wall_time_s=_remaining_wall_time(started, max_wall_time_s),
             ),
         )
         evaluations += result.evaluations
+        complete_evaluations += result.complete_evaluations
+        fixed_route_dp_calls += result.fixed_route_dp_calls
+        fixed_route_dp_states += result.fixed_route_dp_states
+        fixed_route_dp_wall_s += result.fixed_route_dp_wall_s
+        fixed_route_dp_cpu_s += result.fixed_route_dp_cpu_s
+        fixed_route_dp_objective_evaluations += result.fixed_route_dp_objective_evaluations
         if result.budget_exhausted:
             budget_exhausted = True
         improvements += result.improvements
@@ -244,6 +283,12 @@ def run_vnd(
             _score_tuple(neighborhood_order, neighborhood_scores) if scored_order else ()
         ),
         budget_exhausted=budget_exhausted,
+        complete_evaluations=complete_evaluations,
+        fixed_route_dp_calls=fixed_route_dp_calls,
+        fixed_route_dp_states=fixed_route_dp_states,
+        fixed_route_dp_wall_s=fixed_route_dp_wall_s,
+        fixed_route_dp_cpu_s=fixed_route_dp_cpu_s,
+        fixed_route_dp_objective_evaluations=fixed_route_dp_objective_evaluations,
     )
 
 
@@ -258,6 +303,8 @@ def run_grasp_vnd(
     config = config or GRASPVNDConfig()
     if config.max_evaluations is not None and config.max_evaluations < 1:
         raise ValueError("GRASP+VND requires at least one objective evaluation")
+    if config.max_wall_time_s is not None and config.max_wall_time_s < 0:
+        raise ValueError("GRASP+VND max_wall_time_s must be non-negative")
     order_modes = (config.randomize_vnd_order, config.adaptive_vnd_order, config.scored_vnd_order)
     if sum(1 for enabled in order_modes if enabled) > 1:
         raise ValueError("GRASP+VND VND order modes are mutually exclusive")
@@ -272,6 +319,12 @@ def run_grasp_vnd(
     evaluations = 0
     construction_evaluations = 0
     local_search_evaluations = 0
+    complete_evaluations = 0
+    fixed_route_dp_calls = 0
+    fixed_route_dp_states = 0
+    fixed_route_dp_wall_s = 0.0
+    fixed_route_dp_cpu_s = 0.0
+    fixed_route_dp_objective_evaluations = 0
     local_improvements = 0
     best_updates = 0
     construction_costs: list[float] = []
@@ -282,7 +335,9 @@ def run_grasp_vnd(
     vnd_scores = _score_tuple(config.neighborhoods, _score_map(config.neighborhoods, ()))
 
     for _iteration in range(config.iterations):
-        if _budget_exhausted(evaluations, config.max_evaluations):
+        if _budget_exhausted(evaluations, config.max_evaluations) or (
+            best_solution is not None and _wall_time_exhausted(started, config.max_wall_time_s)
+        ):
             budget_exhausted = True
             break
         construction = _greedy_randomized_fixed_route_result(
@@ -291,17 +346,27 @@ def run_grasp_vnd(
             rcl_size=config.rcl_size,
             construction_profile=config.construction_profile,
             max_objective_evaluations=_remaining_budget(evaluations, config.max_evaluations),
+            max_wall_time_s=_remaining_wall_time(started, config.max_wall_time_s),
         )
         constructed = construction.solution
         construction_costs.append(construction.cost)
         construction_evaluations += construction.objective_evaluations
         evaluations += construction.objective_evaluations
+        fixed_route_dp_calls += 1
+        fixed_route_dp_states += construction.states
+        fixed_route_dp_wall_s += construction.elapsed_s
+        fixed_route_dp_cpu_s += construction.cpu_s
+        fixed_route_dp_objective_evaluations += construction.objective_evaluations
         if construction.cost < best_cost:
             best_solution = construction.solution
             best_cost = construction.cost
             best_elapsed_s = perf_counter() - started
             best_updates += 1
         if construction.budget_exhausted:
+            budget_exhausted = True
+            iterations_completed += 1
+            break
+        if _wall_time_exhausted(started, config.max_wall_time_s):
             budget_exhausted = True
             iterations_completed += 1
             break
@@ -316,6 +381,7 @@ def run_grasp_vnd(
             neighborhoods=_vnd_neighborhoods(config, rng, adaptive_neighborhoods),
             local_search_passes=config.local_search_passes,
             max_evaluations=remaining,
+            max_wall_time_s=_remaining_wall_time(started, config.max_wall_time_s),
             adaptive_order=config.adaptive_vnd_order,
             scored_order=config.scored_vnd_order,
             score_decay=config.vnd_score_decay,
@@ -330,6 +396,12 @@ def run_grasp_vnd(
             vnd_scores = candidate.neighborhood_scores
         evaluations += candidate.evaluations
         local_search_evaluations += candidate.evaluations
+        complete_evaluations += candidate.complete_evaluations
+        fixed_route_dp_calls += candidate.fixed_route_dp_calls
+        fixed_route_dp_states += candidate.fixed_route_dp_states
+        fixed_route_dp_wall_s += candidate.fixed_route_dp_wall_s
+        fixed_route_dp_cpu_s += candidate.fixed_route_dp_cpu_s
+        fixed_route_dp_objective_evaluations += candidate.fixed_route_dp_objective_evaluations
         if candidate.budget_exhausted:
             budget_exhausted = True
         local_improvements += candidate.improvements
@@ -367,6 +439,12 @@ def run_grasp_vnd(
         vnd_order_updates=vnd_order_updates,
         final_vnd_neighborhoods=adaptive_neighborhoods,
         final_vnd_scores=vnd_scores if config.scored_vnd_order else (),
+        complete_evaluations=complete_evaluations,
+        fixed_route_dp_calls=fixed_route_dp_calls,
+        fixed_route_dp_states=fixed_route_dp_states,
+        fixed_route_dp_wall_s=fixed_route_dp_wall_s,
+        fixed_route_dp_cpu_s=fixed_route_dp_cpu_s,
+        fixed_route_dp_objective_evaluations=fixed_route_dp_objective_evaluations,
     )
 
 
@@ -378,6 +456,16 @@ def _remaining_budget(evaluations: int, max_evaluations: int | None) -> int | No
     if max_evaluations is None:
         return None
     return max(0, max_evaluations - evaluations)
+
+
+def _wall_time_exhausted(started: float, max_wall_time_s: float | None) -> bool:
+    return max_wall_time_s is not None and perf_counter() - started >= max_wall_time_s
+
+
+def _remaining_wall_time(started: float, max_wall_time_s: float | None) -> float | None:
+    if max_wall_time_s is None:
+        return None
+    return max(0.0, max_wall_time_s - (perf_counter() - started))
 
 
 def _candidate_pickup_cars(instance: CarsInstance, city: int) -> tuple[int, ...]:
@@ -409,6 +497,13 @@ def _construction_score(
         return edge_score + _best_pickup_edge_cost(instance, candidate, lookahead_targets)
     if profile == SEGMENT_BOUNDARY_CONSTRUCTION_PROFILE:
         return _best_segment_boundary_transition_cost(
+            instance,
+            current,
+            candidate,
+            lookahead_targets,
+        )
+    if profile == CAR_AWARE_CONSTRUCTION_PROFILE:
+        return _best_car_aware_transition_cost(
             instance,
             current,
             candidate,
@@ -455,6 +550,33 @@ def _best_segment_boundary_transition_cost(
                 for target in targets
             ),
         )
+    return best
+
+
+def _best_car_aware_transition_cost(
+    instance: CarsInstance,
+    current: int,
+    candidate: int,
+    targets: tuple[int, ...],
+) -> float:
+    current_cars = _candidate_pickup_cars(instance, current)
+    candidate_cars = _candidate_pickup_cars(instance, candidate)
+    best = float("inf")
+    for target in targets:
+        target_returnable = instance.can_return(target)
+        for car in current_cars:
+            edge_cost = instance.travel(car, current, candidate)
+            continuation = edge_cost + instance.travel(car, candidate, target)
+            if target_returnable:
+                continuation += instance.return_cost(car, current, target)
+            best = min(best, continuation)
+            if instance.can_return(candidate):
+                returned_at_candidate = edge_cost + instance.return_cost(car, current, candidate)
+                for next_car in candidate_cars:
+                    switched = returned_at_candidate + instance.travel(next_car, candidate, target)
+                    if target_returnable:
+                        switched += instance.return_cost(next_car, candidate, target)
+                    best = min(best, switched)
     return best
 
 

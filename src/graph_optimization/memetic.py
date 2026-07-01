@@ -7,7 +7,19 @@ import random
 from time import perf_counter
 from typing import Callable
 
-from .cars import CarsInstance, Solution, rental_segments, solution_cost, validate_solution
+from .cars import (
+    INTENDED_CORRECTED,
+    PAPER_ODD_RETURNS,
+    CarsInstance,
+    Solution,
+    rental_segments,
+    solution_cost,
+    validate_solution,
+)
+
+MEMETIC_PAPER_FAITHFUL = "memetic_paper_faithful"
+MEMETIC_CORRECTED = "memetic_corrected"
+MEMETIC_PROFILES = frozenset({MEMETIC_PAPER_FAITHFUL, MEMETIC_CORRECTED})
 
 
 @dataclass(frozen=True)
@@ -18,6 +30,16 @@ class MemeticConfig:
     iterations: int = 100
     local_passes: int = 2
     max_evaluations: int | None = None
+    max_wall_time_s: float | None = None
+
+
+@dataclass(frozen=True)
+class MemeticProfile:
+    label: str
+    semantic_profile: str
+    returnable_rule: str
+    default_config: MemeticConfig
+    claim_scope: str
 
 
 @dataclass(frozen=True)
@@ -31,10 +53,35 @@ class MemeticResult:
     budget_exhausted: bool = False
 
 
+def memetic_profile(label: str) -> MemeticProfile:
+    """Return the semantic profile contract for a Phase 5 memetic run."""
+
+    normalized = label.strip().lower()
+    if normalized in {"paper", "paper_faithful", MEMETIC_PAPER_FAITHFUL}:
+        return MemeticProfile(
+            label=MEMETIC_PAPER_FAITHFUL,
+            semantic_profile=PAPER_ODD_RETURNS,
+            returnable_rule="paper_odd",
+            default_config=MemeticConfig(),
+            claim_scope="published_parameter_local_reimplementation_not_authors_code",
+        )
+    if normalized in {"corrected", MEMETIC_CORRECTED}:
+        return MemeticProfile(
+            label=MEMETIC_CORRECTED,
+            semantic_profile=INTENDED_CORRECTED,
+            returnable_rule="all",
+            default_config=MemeticConfig(),
+            claim_scope="corrected_semantics_local_memetic",
+        )
+    raise ValueError(
+        "memetic profile must be one of: "
+        + ", ".join(sorted(MEMETIC_PROFILES))
+    )
+
+
 def run_memetic(instance: CarsInstance, *, seed: int, config: MemeticConfig | None = None) -> MemeticResult:
     config = config or MemeticConfig()
-    if config.max_evaluations is not None and config.max_evaluations < 1:
-        raise ValueError("memetic search requires at least one objective evaluation")
+    _validate_memetic_config(config)
     rng = random.Random(seed)
     started = perf_counter()
     evaluations = 0
@@ -45,6 +92,13 @@ def run_memetic(instance: CarsInstance, *, seed: int, config: MemeticConfig | No
 
     def evaluate(solution: Solution) -> float:
         nonlocal best_cost, best_solution, budget_exhausted, evaluations
+        if (
+            config.max_wall_time_s is not None
+            and best_solution is not None
+            and perf_counter() - started >= config.max_wall_time_s
+        ):
+            budget_exhausted = True
+            raise _EvaluationBudgetExhausted
         if config.max_evaluations is not None and evaluations >= config.max_evaluations:
             budget_exhausted = True
             raise _EvaluationBudgetExhausted
@@ -60,6 +114,7 @@ def run_memetic(instance: CarsInstance, *, seed: int, config: MemeticConfig | No
         for index in range(config.population_size):
             solution = _greedy_solution(instance, rng) if index < config.population_size // 2 else _random_solution(instance, rng)
             population.append(_local_search(instance, solution, config.local_passes, evaluate))
+        population = _deduplicate_solutions(population)
         population.sort(key=evaluate)
 
         elite_size = max(1, int(config.population_size * config.elite_rate))
@@ -74,7 +129,12 @@ def run_memetic(instance: CarsInstance, *, seed: int, config: MemeticConfig | No
                 child = _crossover(instance, parent_a, parent_b, rng)
                 child = _local_search(instance, child, config.local_passes, evaluate)
                 offspring.append(child)
-            population = _binary_tournament_next(population + offspring, config.population_size, rng, evaluate)
+            population = _binary_tournament_next(
+                _deduplicate_solutions(population + offspring),
+                config.population_size,
+                rng,
+                evaluate,
+            )
             population.sort(key=evaluate)
             iterations_completed += 1
     except _EvaluationBudgetExhausted:
@@ -82,8 +142,7 @@ def run_memetic(instance: CarsInstance, *, seed: int, config: MemeticConfig | No
 
     if best_solution is None:
         raise ValueError("memetic search requires enough budget to evaluate at least one solution")
-    if config.max_evaluations is None:
-        best_cost = evaluate(best_solution)
+    best_cost = _audit_result_solution(instance, best_solution, best_cost)
     return MemeticResult(
         best_solution,
         best_cost,
@@ -93,6 +152,38 @@ def run_memetic(instance: CarsInstance, *, seed: int, config: MemeticConfig | No
         iterations_completed,
         budget_exhausted,
     )
+
+
+def _validate_memetic_config(config: MemeticConfig) -> None:
+    if config.population_size < 1:
+        raise ValueError("memetic population_size must be at least 1")
+    if not 0.0 < config.recombination_rate <= 1.0:
+        raise ValueError("memetic recombination_rate must be in the interval (0, 1]")
+    if not 0.0 < config.elite_rate <= 1.0:
+        raise ValueError("memetic elite_rate must be in the interval (0, 1]")
+    if config.iterations < 0:
+        raise ValueError("memetic iterations must be non-negative")
+    if config.local_passes < 0:
+        raise ValueError("memetic local_passes must be non-negative")
+    if config.max_evaluations is not None and config.max_evaluations < 1:
+        raise ValueError("memetic max_evaluations must be at least 1 when set")
+    if config.max_wall_time_s is not None and config.max_wall_time_s < 0:
+        raise ValueError("memetic max_wall_time_s must be non-negative when set")
+
+
+def _audit_result_solution(instance: CarsInstance, solution: Solution, recorded_cost: float) -> float:
+    """Validate and recalculate the final solution outside the search budget."""
+
+    errors = validate_solution(instance, solution)
+    if errors:
+        raise RuntimeError("invalid memetic solution returned: " + "; ".join(errors))
+    recalculated_cost = solution_cost(instance, solution)
+    if recalculated_cost != recorded_cost:
+        raise RuntimeError(
+            "memetic recorded cost differs from independent evaluator: "
+            f"recorded={recorded_cost}, recalculated={recalculated_cost}"
+        )
+    return recalculated_cost
 
 
 def _random_solution(instance: CarsInstance, rng: random.Random) -> Solution:
@@ -250,6 +341,22 @@ def _neighbors(instance: CarsInstance, solution: Solution):
             two_opt = tour[: i + 1] + list(reversed(tour[i + 1 : j + 1])) + tour[j + 1 :]
             yield Solution(tuple(two_opt), tuple(cars))
 
+    yield from _replace_saving_car_neighbors(instance, solution)
+
+
+def _replace_saving_car_neighbors(instance: CarsInstance, solution: Solution):
+    """Yield car-replacement neighbors accepted by local search only when saving cost.
+
+    The paper names this operator `replaceSavingCar`. This implementation keeps
+    the operator semantic explicit: it proposes segment-level and edge-level car
+    replacements that preserve pickup availability; `_local_search` evaluates
+    them with the common objective and accepts only strict improvements.
+    """
+
+    n = instance.n_cities
+    tour = list(solution.tour)
+    cars = list(solution.cars)
+
     for segment in rental_segments(solution):
         start_index = tour.index(segment.pickup_city)
         indices = [(start_index + offset) % n for offset in range(segment.edge_count)]
@@ -397,14 +504,50 @@ def _binary_tournament_next(
     rng: random.Random,
     evaluate: Callable[[Solution], float],
 ) -> list[Solution]:
+    candidates = _deduplicate_solutions(candidates)
     next_population: list[Solution] = []
     best = min(candidates, key=evaluate)
     next_population.append(best)
-    while len(next_population) < population_size:
+    selected_keys = {_solution_key(best)}
+    max_attempts = max(1, population_size * max(1, len(candidates)) * 4)
+    attempts = 0
+    while len(next_population) < population_size and len(selected_keys) < len(candidates):
         a = rng.choice(candidates)
         b = rng.choice(candidates)
-        next_population.append(a if evaluate(a) <= evaluate(b) else b)
+        winner = a if evaluate(a) <= evaluate(b) else b
+        winner_key = _solution_key(winner)
+        if winner_key not in selected_keys:
+            next_population.append(winner)
+            selected_keys.add(winner_key)
+        attempts += 1
+        if attempts >= max_attempts:
+            for candidate in sorted(candidates, key=evaluate):
+                candidate_key = _solution_key(candidate)
+                if candidate_key not in selected_keys:
+                    next_population.append(candidate)
+                    selected_keys.add(candidate_key)
+                if len(next_population) >= population_size:
+                    break
+            break
+    while len(next_population) < population_size:
+        next_population.append(rng.choice(candidates))
     return next_population
+
+
+def _deduplicate_solutions(solutions: list[Solution]) -> list[Solution]:
+    unique: list[Solution] = []
+    seen: set[tuple[tuple[int, ...], tuple[int, ...]]] = set()
+    for solution in solutions:
+        key = _solution_key(solution)
+        if key in seen:
+            continue
+        unique.append(solution)
+        seen.add(key)
+    return unique
+
+
+def _solution_key(solution: Solution) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    return solution.tour, solution.cars
 
 
 class _EvaluationBudgetExhausted(Exception):

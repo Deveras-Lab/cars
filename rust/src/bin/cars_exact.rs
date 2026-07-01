@@ -1,5 +1,5 @@
 use graph_optimization_rs::results::{paper_instance_path, read_paper_rows};
-use graph_optimization_rs::{read_car_file, solve_exact_dp};
+use graph_optimization_rs::{read_car_file_with_returnable_rule, solve_exact_dp};
 
 fn main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().collect();
@@ -7,6 +7,7 @@ fn main() -> Result<(), String> {
     let mut max_states = 2_000_000_usize;
     let mut max_cities = 12_usize;
     let mut class_filter = "noneuclidean".to_string();
+    let mut returnable_rule = "paper_odd".to_string();
     let mut single_path = None;
 
     let mut index = 1;
@@ -24,6 +25,10 @@ fn main() -> Result<(), String> {
                 index += 1;
                 class_filter = args[index].clone();
             }
+            "--returnable-rule" => {
+                index += 1;
+                returnable_rule = args[index].clone();
+            }
             "--instance" => {
                 index += 1;
                 single_path = Some(args[index].clone());
@@ -33,14 +38,15 @@ fn main() -> Result<(), String> {
         index += 1;
     }
 
-    println!("name,class,cities,paper_glpk_min,cost,elapsed_s,states,status");
+    println!("name,class,cities,returnable_rule,paper_glpk_min,cost,elapsed_s,states,status");
     if let Some(path) = single_path {
-        let parsed = read_car_file(&path)?;
+        let parsed = read_car_file_with_returnable_rule(&path, &returnable_rule)?;
         let result = solve_exact_dp(&parsed.instance, max_states)?;
         println!(
-            "{},custom,{},{},{},{:.6},{},ok",
+            "{},custom,{},{},{},{},{:.6},{},ok",
             parsed.instance.name,
             parsed.instance.n_cities,
+            returnable_rule,
             "",
             result.cost,
             result.elapsed_s,
@@ -62,21 +68,22 @@ fn main() -> Result<(), String> {
             continue;
         }
         let path = paper_instance_path(&root, &row.name);
-        let parsed = read_car_file(&path)?;
+        let parsed = read_car_file_with_returnable_rule(&path, &returnable_rule)?;
         match solve_exact_dp(&parsed.instance, max_states) {
             Ok(result) => println!(
-                "{},{},{},{},{},{:.6},{},ok",
+                "{},{},{},{},{},{},{:.6},{},ok",
                 row.name,
                 class_name,
                 row.n_cities,
+                returnable_rule,
                 row.glpk_min,
                 result.cost,
                 result.elapsed_s,
                 result.states
             ),
             Err(error) => println!(
-                "{},{},{},{},,,,{:?}",
-                row.name, class_name, row.n_cities, row.glpk_min, error
+                "{},{},{},{},{},,,,{:?}",
+                row.name, class_name, row.n_cities, returnable_rule, row.glpk_min, error
             ),
         }
     }

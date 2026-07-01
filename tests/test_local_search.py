@@ -9,6 +9,9 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from graph_optimization.cars import CarsInstance, Solution, rental_segments, solution_cost, validate_solution
 from graph_optimization.local_search import (
+    CARS2018_CAR_BLOCK_ORDER_SWAP,
+    CARS2018_CAR_COUNT_SHIFT,
+    CARS2018_CITY_ORDER_SWAP,
     EDGE_REASSIGN,
     FIXED_ROUTE_REOPT,
     LocalSearchConfig,
@@ -128,6 +131,31 @@ class LocalSearchTests(unittest.TestCase):
         self.assertEqual(segment_neighbors, [])
         self.assertTrue(edge_neighbors)
         self.assertTrue(all(candidate.solution.cars[0] == 1 for candidate in edge_neighbors))
+
+    def test_cars2018_city_order_swap_neighbors_use_source_label(self) -> None:
+        solution = Solution(tour=(1, 2, 3, 4), cars=(1, 1, 2, 2))
+
+        neighbors = list(iter_neighbors(self.instance, solution, neighborhoods=(CARS2018_CITY_ORDER_SWAP,)))
+
+        self.assertTrue(neighbors)
+        self.assertEqual({candidate.neighborhood for candidate in neighbors}, {CARS2018_CITY_ORDER_SWAP})
+        self.assertIn((2, 1, 3, 4), {candidate.solution.tour for candidate in neighbors})
+
+    def test_cars2018_car_count_shift_moves_one_edge_between_blocks(self) -> None:
+        solution = Solution(tour=(1, 2, 3, 4), cars=(1, 1, 2, 2))
+
+        neighbors = list(iter_neighbors(self.instance, solution, neighborhoods=(CARS2018_CAR_COUNT_SHIFT,)))
+
+        self.assertEqual({candidate.neighborhood for candidate in neighbors}, {CARS2018_CAR_COUNT_SHIFT})
+        self.assertIn((1, 2, 2, 2), {candidate.solution.cars for candidate in neighbors})
+
+    def test_cars2018_car_block_order_swap_swaps_block_car_ids(self) -> None:
+        solution = Solution(tour=(1, 2, 3, 4), cars=(1, 1, 2, 2))
+
+        neighbors = list(iter_neighbors(self.instance, solution, neighborhoods=(CARS2018_CAR_BLOCK_ORDER_SWAP,)))
+
+        self.assertEqual({candidate.neighborhood for candidate in neighbors}, {CARS2018_CAR_BLOCK_ORDER_SWAP})
+        self.assertIn((2, 2, 1, 1), {candidate.solution.cars for candidate in neighbors})
 
     def test_local_search_repairs_unavailable_pickup_before_search(self) -> None:
         restricted = CarsInstance(

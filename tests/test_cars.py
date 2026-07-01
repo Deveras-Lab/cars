@@ -74,7 +74,7 @@ class CarsVariantTests(unittest.TestCase):
             available_cars_by_city={
                 1: {1},
                 2: {1, 2},
-                3: {1, 2},
+                3: {1},
                 4: {1, 2},
             },
         )
@@ -82,7 +82,13 @@ class CarsVariantTests(unittest.TestCase):
 
         errors = validate_solution(restricted, solution)
 
-        self.assertIn("car 2 is not available at pickup city 1", errors)
+        self.assertIn("car 2 cannot start a single-car cycle", errors[0])
+
+    def test_single_car_cycle_can_be_rooted_at_returnable_city_after_rotation(self) -> None:
+        solution = Solution(tour=(2, 3, 4, 1), cars=(1, 1, 1, 1))
+
+        self.assertEqual(validate_solution(self.instance, solution), [])
+        self.assertEqual(solution_cost(self.instance, solution), 4)
 
     def test_rejects_malformed_availability_map(self) -> None:
         with self.assertRaisesRegex(ValueError, "one entry per 1-based city"):

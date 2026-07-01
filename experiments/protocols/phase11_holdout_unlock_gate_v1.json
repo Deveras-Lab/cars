@@ -1,0 +1,284 @@
+{
+  "anti_claims": [
+    "This gate does not execute the final holdout.",
+    "This gate does not inspect final-holdout performance.",
+    "This gate does not authorize final-holdout execution.",
+    "This gate does not make a final-holdout performance claim.",
+    "This gate does not override the Phase 8 and Phase 9 non-holdout freezes."
+  ],
+  "artifact_checksums": {
+    "holdout_authorization_artifact_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_holdout_authorization_artifact.py",
+      "sha256": "053f13fb629e7e060f725d6741b4d3aab90e21cfcfd5d4e7b1f5b96129f1484a"
+    },
+    "holdout_gate_builder": {
+      "exists": true,
+      "path": "scripts/build_phase11_holdout_unlock_gate.py",
+      "sha256": "cd271ec448e6c25cb111fead8cb2952650e5e3437bcf173991019141d0a8ffdf"
+    },
+    "holdout_gate_validator": {
+      "exists": true,
+      "path": "scripts/validate_phase11_holdout_unlock_gate.py",
+      "sha256": "75925889b5fc168b5d493e1e441bbb65dd03d6caafb0320e8081ea9f7ce1c3bc"
+    },
+    "phase11_container_certification": {
+      "exists": true,
+      "path": "experiments/runs/phase11_container_build_certification.json",
+      "sha256": "bc035fd9d179c2799e65f1d214dda6458f1cf734016b8326219d2fcf97133695"
+    },
+    "phase11_container_certification_report": {
+      "exists": true,
+      "path": "docs/PHASE11_CONTAINER_BUILD_CERTIFICATION.md",
+      "sha256": "933e269bdfe02193bb31f237b59d0a4021833d9571da000ed7e0382926391b81"
+    },
+    "phase11_environment_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_environment_snapshot_v1.json",
+      "sha256": "99abe9900bdb43c868e64dcfb52b2624fcfa998aafa6ff2a237494839f89a2c8"
+    },
+    "phase11_environment_report": {
+      "exists": true,
+      "path": "docs/PHASE11_ENVIRONMENT_SNAPSHOT.md",
+      "sha256": "3ee34c479cb4d1cb00c414c064479a32a1f08479a0ba370b048de056dc2c5eaa"
+    },
+    "phase11_final_report": {
+      "exists": true,
+      "path": "docs/PHASE11_FINAL_TECHNICAL_REPORT.md",
+      "sha256": "1331b059f233d0e07f8caed0fe54b7af21472954ed5e978be28ae845b477fc2e"
+    },
+    "phase11_final_report_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_final_technical_report_v1.json",
+      "sha256": "128ef080d8975d9a98a116049e5161e74cb532c93b926621aa37cef985de1e52"
+    },
+    "phase11_package_protocol": {
+      "exists": true,
+      "path": "experiments/protocols/phase11_reproducibility_package_v1.json",
+      "sha256": "bdc03396b7f690ae709846f5748a2b79668c4474ebc1977abdde14d5a6a10729"
+    },
+    "phase11_package_report": {
+      "exists": true,
+      "path": "docs/PHASE11_REPRODUCIBILITY_PACKAGE.md",
+      "sha256": "bf114dcc52c593956a99e7e7b56930b671198c321b5e7d65e404ee11f2e4a261"
+    },
+    "phase11_reproduction_runner": {
+      "exists": true,
+      "path": "scripts/reproduce_phase11_outputs.py",
+      "sha256": "ac822dca5a220c2db7ad5cf69c19a9fb33d4a2cbe0291e72869ac6c5ba506dde"
+    },
+    "phase8_config_manifest": {
+      "exists": true,
+      "path": "experiments/configs/phase8_config_manifest_v1.json",
+      "sha256": "29f1f401f97be9798aa4e88ed5b7a5dc0e38bb00d1648a916b7ef0c54f213efa"
+    },
+    "phase8_instance_split_manifest": {
+      "exists": true,
+      "path": "experiments/configs/phase8_instance_split_manifest_v1.json",
+      "sha256": "b6d58e771094148284deff8280e9f5e312df54221de81ee1b4254907a72148df"
+    },
+    "phase8_nonholdout_freeze": {
+      "exists": true,
+      "path": "experiments/configs/phase8_nonholdout_freeze_v1.json",
+      "sha256": "74e2d7a4a4e0cb76b9aea869a134435134d647040e5a10fc8d2e3de49de2d26c"
+    },
+    "phase9_nonholdout_freeze": {
+      "exists": true,
+      "path": "experiments/configs/phase9_nonholdout_freeze_v1.json",
+      "sha256": "c97514bc120a19297214303a0980b63ce14ae50449dda569ef6a44f3d3df5f09"
+    },
+    "readme": {
+      "exists": true,
+      "path": "README.md",
+      "sha256": "9286faa094e2c1ecef564bad3739d349d7632848fa201ba9de71aab7227ce533"
+    }
+  },
+  "authorization_prerequisite": {
+    "absence_required_for_non_unlocking_gate": true,
+    "draft_artifact_count": 1,
+    "draft_artifacts_ignored": [
+      {
+        "exists": true,
+        "path": "experiments/configs/phase11_final_holdout_unlock_authorization.DRAFT.json",
+        "reason": "draft filename is not the canonical authorization artifact path",
+        "recognized_by_this_gate": false,
+        "sha256": "295fdd21f13d275d15ec3f43b70f26bcaf8cbe52cf38b97e2d5a5cfacd47fbef",
+        "valid_for_unlock": false
+      }
+    ],
+    "exists": false,
+    "if_present_behavior": "The non-unlocking Phase 11 gate must remain denied; a present authorization artifact requires a separate approved unlock workflow and validator before any holdout execution.",
+    "passed": false,
+    "path": "experiments/configs/phase11_final_holdout_unlock_authorization.json",
+    "reason": "No canonical final-holdout unlock authorization is present for this gate.",
+    "recognized_by_this_gate": false,
+    "required_before_unlock": true,
+    "status": "missing_required_authorization"
+  },
+  "claim_scope": "unlock decision ledger only; no final-holdout execution, inspection, or performance claim",
+  "completion_claim": {
+    "overall_goal_complete": false,
+    "reason": "This artifact validates a non-unlocking holdout gate. It does not prove the full project goal complete because final-holdout execution remains unauthorized."
+  },
+  "date": "2026-06-30",
+  "evidence_label": "validated_compatibility",
+  "failed_technical_prerequisites": [],
+  "final_holdout_policy": {
+    "execution_allowed": false,
+    "locked": true,
+    "performance_inspection_allowed": false,
+    "status": "locked_unexecuted_uninspected",
+    "unlock_allowed_by_this_gate": false,
+    "unlock_authorized": false
+  },
+  "future_authorization_contract": {
+    "artifact_path": "experiments/configs/phase11_final_holdout_unlock_authorization.json",
+    "consumed_by_this_gate": false,
+    "minimum_reviewer_count": 1,
+    "non_unlocking_gate_behavior": "This gate remains locked even if the future artifact path appears; a separate approved unlock workflow must validate the artifact and write a new protocol before final-holdout execution.",
+    "placeholder_values_rejected": true,
+    "required_false_fields": [
+      "changes_allowed_after_authorization"
+    ],
+    "required_fields": [
+      "schema_version",
+      "authorization_id",
+      "authorized_by",
+      "authorized_on_utc",
+      "scope",
+      "purpose",
+      "holdout_manifest_path",
+      "holdout_manifest_sha256",
+      "phase11_gate_protocol_path",
+      "phase11_gate_protocol_sha256",
+      "authorize_final_holdout_execution",
+      "authorize_performance_inspection_after_execution",
+      "code_config_metric_seed_split_freeze_attested",
+      "technical_prerequisites_attested",
+      "non_tuning_acknowledgement",
+      "changes_allowed_after_authorization",
+      "one_time_use"
+    ],
+    "required_scope": "phase11_final_holdout_evaluation_only",
+    "required_true_fields": [
+      "authorize_final_holdout_execution",
+      "authorize_performance_inspection_after_execution",
+      "code_config_metric_seed_split_freeze_attested",
+      "technical_prerequisites_attested",
+      "non_tuning_acknowledgement",
+      "one_time_use"
+    ],
+    "schema_version": "phase11_final_holdout_unlock_authorization_v1",
+    "template_builder": "scripts/build_phase11_future_artifact_templates.py",
+    "template_path": "docs/templates/phase11_final_holdout_unlock_authorization.template.json",
+    "template_validation_expected_status": "not_ready_until_real_authorization_replaces_placeholders",
+    "validation_command": "python scripts/validate_phase11_holdout_authorization_artifact.py --artifact experiments/configs/phase11_final_holdout_unlock_authorization.json --json",
+    "validator": "scripts/validate_phase11_holdout_authorization_artifact.py"
+  },
+  "outputs_after_execution": {
+    "protocol": "experiments/protocols/phase11_holdout_unlock_gate_v1.json",
+    "report": "docs/PHASE11_HOLDOUT_UNLOCK_GATE.md"
+  },
+  "phase": 11,
+  "phase11_holdout_gate_sha256_without_self": "3fccee63313068ab7d326da6bc10b3ace1e0d212edde751c30bb638b24a694ce",
+  "phase11_holdout_gate_status": "phase11_holdout_locked_no_unlock_authorization",
+  "protocol_label": "phase11_holdout_unlock_gate_v1",
+  "purpose": "Record the final-holdout unlock gate state after Phase 11 packaging and environment certification without executing, inspecting, or authorizing the locked final holdout.",
+  "recommended_commands": [
+    "python scripts/build_phase11_holdout_unlock_gate.py --generated-on 2026-06-30",
+    "python scripts/validate_phase11_holdout_unlock_gate.py --json",
+    "python scripts/build_phase11_closeout_audit.py --generated-on 2026-06-30",
+    "python scripts/validate_phase11_closeout_audit.py --json",
+    "python scripts/validate_reproducibility_hygiene.py --include-csv --json"
+  ],
+  "report_sha256": "4c4cb8c382b1f4d453b69654e278af742d86ed454a76210bcd96ae7a51478e04",
+  "schema_version": "phase11_holdout_unlock_gate_v1",
+  "split_lock_summary": {
+    "all_final_holdout_rows_locked": true,
+    "execution_allowed_before_unlock": false,
+    "final_holdout_instance_count": 20,
+    "manifest_locked": true,
+    "passed": true,
+    "path": "experiments/configs/phase8_instance_split_manifest_v1.json",
+    "performance_inspection_allowed_before_unlock": false,
+    "status": "final_holdout_manifest_locked"
+  },
+  "status": "executed",
+  "technical_prerequisites": {
+    "phase11_container_build_certification": {
+      "evidence": [
+        "docs/PHASE11_CONTAINER_BUILD_CERTIFICATION.md",
+        "experiments/runs/phase11_container_build_certification.json"
+      ],
+      "issue_count": 0,
+      "passed": true,
+      "status": "phase11_container_build_certified_holdout_locked"
+    },
+    "phase11_environment_snapshot": {
+      "evidence": [
+        "docs/PHASE11_ENVIRONMENT_SNAPSHOT.md",
+        "experiments/protocols/phase11_environment_snapshot_v1.json"
+      ],
+      "issue_count": 0,
+      "passed": true,
+      "status": "phase11_environment_snapshot_validated_holdout_locked"
+    },
+    "phase11_final_technical_report": {
+      "evidence": [
+        "docs/PHASE11_FINAL_TECHNICAL_REPORT.md",
+        "experiments/protocols/phase11_final_technical_report_v1.json"
+      ],
+      "issue_count": 0,
+      "passed": true,
+      "status": "final_reviewed_holdout_locked"
+    },
+    "phase11_reproducibility_package": {
+      "evidence": [
+        "docs/PHASE11_REPRODUCIBILITY_PACKAGE.md",
+        "experiments/protocols/phase11_reproducibility_package_v1.json"
+      ],
+      "issue_count": 0,
+      "passed": true,
+      "status": "reproducibility_package_ready_holdout_locked"
+    },
+    "phase8_nonholdout_freeze": {
+      "evidence": [
+        "docs/PHASE8_NONHOLDOUT_REPORT.md",
+        "experiments/configs/phase8_nonholdout_freeze_v1.json"
+      ],
+      "issue_count": 0,
+      "passed": true,
+      "status": "nonholdout_report_freeze_validated_holdout_locked"
+    },
+    "phase8_split_lock_manifest": {
+      "evidence": [
+        "experiments/configs/phase8_instance_split_manifest_v1.json",
+        "20 locked holdout instances"
+      ],
+      "issue_count": 0,
+      "passed": true,
+      "status": "final_holdout_manifest_locked"
+    },
+    "phase9_selected_candidate_freeze": {
+      "evidence": [
+        "docs/PHASE9_NONHOLDOUT_FREEZE.md",
+        "experiments/configs/phase9_nonholdout_freeze_v1.json"
+      ],
+      "issue_count": 0,
+      "passed": true,
+      "status": "selected_nonholdout_candidate_frozen_holdout_locked"
+    }
+  },
+  "technical_prerequisites_passed": true,
+  "unlock_decision": {
+    "authorized": false,
+    "decision": "deny_unlock",
+    "reason": "No explicit final-holdout unlock authorization artifact is present. This gate therefore records the holdout as locked even when technical prerequisites validate."
+  },
+  "validation_track": {
+    "euclidean_status": "not applicable; no benchmark instance execution occurs in this gate",
+    "instance_class": "locked_final_holdout_manifest_and_phase11_prerequisites",
+    "primary_track": "phase11_final_holdout_unlock_gate"
+  },
+  "work_units_kind": "research_hypothesis_rows"
+}

@@ -60,7 +60,9 @@ def main() -> int:
                 "segments": result.segments,
                 "start_city": result.start_city,
                 "states": result.states,
+                "objective_evaluations": result.objective_evaluations,
                 "elapsed_s": f"{result.elapsed_s:.6f}",
+                "cpu_s": f"{result.cpu_s:.6f}",
                 "evidence_label": "new_heuristic_result",
                 "status": "ok",
             }

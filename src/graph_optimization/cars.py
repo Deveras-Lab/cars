@@ -7,6 +7,21 @@ from typing import Iterable, Mapping, Sequence
 
 NumberMatrix = Sequence[Sequence[float]]
 
+INTENDED_CORRECTED = "intended_corrected"
+PAPER_LITERAL = "paper_literal"
+PAPER_ODD_RETURNS = "paper_odd_returns"
+PAPER_GAMMA_REVERSED = "paper_gamma_reversed"
+PAPER_SINGLE_CAR_ALLOWED = "paper_single_car_allowed"
+SEMANTIC_PROFILES = frozenset(
+    {
+        INTENDED_CORRECTED,
+        PAPER_LITERAL,
+        PAPER_ODD_RETURNS,
+        PAPER_GAMMA_REVERSED,
+        PAPER_SINGLE_CAR_ALLOWED,
+    }
+)
+
 
 @dataclass(frozen=True)
 class RentalSegment:
@@ -41,12 +56,18 @@ class CarsInstance:
     return_fee: Mapping[int, NumberMatrix] | None = None
     returnable_cities: frozenset[int] | None = None
     available_cars_by_city: Mapping[int, Iterable[int]] | None = None
+    semantic_profile: str = INTENDED_CORRECTED
 
     def __post_init__(self) -> None:
         if self.n_cities < 2:
             raise ValueError("n_cities must be at least 2")
         if self.n_cars < 1:
             raise ValueError("n_cars must be at least 1")
+        if self.semantic_profile not in SEMANTIC_PROFILES:
+            raise ValueError(
+                "semantic_profile must be one of: "
+                + ", ".join(sorted(SEMANTIC_PROFILES))
+            )
 
         if self.returnable_cities is None:
             object.__setattr__(self, "returnable_cities", frozenset(range(1, self.n_cities + 1, 2)))
@@ -203,6 +224,15 @@ def validate_solution(instance: CarsInstance, solution: Solution) -> list[str]:
     if errors:
         return errors
 
+    if solution.cars and all(car == solution.cars[0] for car in solution.cars):
+        car = solution.cars[0]
+        if any(instance.can_return(city) and instance.can_pickup(car, city) for city in solution.tour):
+            return errors
+        errors.append(
+            f"car {car} cannot start a single-car cycle at any returnable city"
+        )
+        return errors
+
     for segment in rental_segments(solution):
         if not instance.can_pickup(segment.car, segment.pickup_city):
             errors.append(
@@ -234,6 +264,33 @@ def solution_cost(instance: CarsInstance, solution: Solution) -> float:
             total += instance.return_cost(segment.car, segment.pickup_city, segment.dropoff_city)
 
     return total
+
+
+def rotate_solution(solution: Solution, start_index: int) -> Solution:
+    """Rotate a cyclic solution representation without changing its edges."""
+
+    if len(solution.tour) != len(solution.cars):
+        raise ValueError("tour and cars must have the same length")
+    if not solution.tour:
+        return solution
+    start_index %= len(solution.tour)
+    return Solution(
+        tour=solution.tour[start_index:] + solution.tour[:start_index],
+        cars=solution.cars[start_index:] + solution.cars[:start_index],
+    )
+
+
+def canonicalize_solution(solution: Solution) -> Solution:
+    """Return the lexicographically smallest cyclic rotation of a solution."""
+
+    if len(solution.tour) != len(solution.cars):
+        raise ValueError("tour and cars must have the same length")
+    if not solution.tour:
+        return solution
+    return min(
+        (rotate_solution(solution, index) for index in range(len(solution.tour))),
+        key=lambda candidate: (candidate.tour, candidate.cars),
+    )
 
 
 def _validate_square_matrix(matrix: NumberMatrix, size: int, label: str) -> None:

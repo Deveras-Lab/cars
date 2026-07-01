@@ -64,6 +64,17 @@ class GRASPVNDTests(unittest.TestCase):
         self.assertLess(pickup_score_2, pickup_score_3)
         self.assertLess(boundary_score_3, boundary_score_2)
 
+    def test_car_aware_construction_accounts_for_return_fee_lifecycle(self) -> None:
+        instance = _car_aware_return_fee_toy_instance()
+
+        boundary_score_2 = _construction_score(instance, 1, 2, (4,), "segment_boundary")
+        boundary_score_3 = _construction_score(instance, 1, 3, (4,), "segment_boundary")
+        car_aware_score_2 = _construction_score(instance, 1, 2, (4,), "car_aware")
+        car_aware_score_3 = _construction_score(instance, 1, 3, (4,), "car_aware")
+
+        self.assertLess(boundary_score_2, boundary_score_3)
+        self.assertLess(car_aware_score_3, car_aware_score_2)
+
     def test_greedy_randomized_solution_is_feasible(self) -> None:
         instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
         solution = greedy_randomized_solution(instance, random.Random(123), rcl_size=2)
@@ -78,6 +89,14 @@ class GRASPVNDTests(unittest.TestCase):
         self.assertEqual(validate_solution(instance, result.solution), [])
         self.assertLessEqual(result.cost, result.initial_cost)
         self.assertGreater(result.evaluations, 0)
+        self.assertEqual(
+            result.evaluations,
+            result.complete_evaluations + result.fixed_route_dp_objective_evaluations,
+        )
+        self.assertGreaterEqual(result.fixed_route_dp_calls, 0)
+        self.assertGreaterEqual(result.fixed_route_dp_states, 0)
+        self.assertGreaterEqual(result.fixed_route_dp_wall_s, 0.0)
+        self.assertGreaterEqual(result.fixed_route_dp_cpu_s, 0.0)
 
     def test_grasp_vnd_is_reproducible_for_fixed_seed(self) -> None:
         instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
@@ -220,6 +239,23 @@ class GRASPVNDTests(unittest.TestCase):
         self.assertEqual(first.evaluations, second.evaluations)
         self.assertEqual(validate_solution(instance, first.solution), [])
 
+    def test_grasp_vnd_car_aware_is_reproducible_for_fixed_seed(self) -> None:
+        instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
+        config = GRASPVNDConfig(
+            iterations=3,
+            rcl_size=2,
+            construction_profile="car_aware",
+            local_search_passes=1,
+        )
+
+        first = run_grasp_vnd(instance, seed=123, config=config)
+        second = run_grasp_vnd(instance, seed=123, config=config)
+
+        self.assertEqual(first.cost, second.cost)
+        self.assertEqual(first.solution, second.solution)
+        self.assertEqual(first.evaluations, second.evaluations)
+        self.assertEqual(validate_solution(instance, first.solution), [])
+
     def test_grasp_vnd_produces_feasible_non_euclidean_solution(self) -> None:
         instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
         result = run_grasp_vnd(
@@ -237,6 +273,15 @@ class GRASPVNDTests(unittest.TestCase):
             result.evaluations,
             result.construction_evaluations + result.local_search_evaluations,
         )
+        self.assertEqual(
+            result.evaluations,
+            result.complete_evaluations + result.fixed_route_dp_objective_evaluations,
+        )
+        self.assertGreaterEqual(result.fixed_route_dp_calls, result.iterations_completed)
+        self.assertGreater(result.fixed_route_dp_objective_evaluations, 0)
+        self.assertGreaterEqual(result.fixed_route_dp_states, 0)
+        self.assertGreaterEqual(result.fixed_route_dp_wall_s, 0.0)
+        self.assertGreaterEqual(result.fixed_route_dp_cpu_s, 0.0)
 
     def test_grasp_vnd_respects_evaluation_budget(self) -> None:
         instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
@@ -249,6 +294,18 @@ class GRASPVNDTests(unittest.TestCase):
         self.assertEqual(validate_solution(instance, result.solution), [])
         self.assertLessEqual(result.evaluations, 50)
         self.assertTrue(result.budget_exhausted)
+
+    def test_grasp_vnd_wall_time_budget_is_reported(self) -> None:
+        instance = read_car_file(ROOT / "data" / "instances" / "noneuclidean" / "Mauritania10n.car").instance
+        result = run_grasp_vnd(
+            instance,
+            seed=123,
+            config=GRASPVNDConfig(iterations=10, rcl_size=2, local_search_passes=1, max_wall_time_s=0.0),
+        )
+
+        self.assertEqual(validate_solution(instance, result.solution), [])
+        self.assertTrue(result.budget_exhausted)
+        self.assertGreater(result.fixed_route_dp_calls, 0)
 
 
 def _availability_toy_instance() -> CarsInstance:
@@ -334,6 +391,38 @@ def _segment_boundary_toy_instance() -> CarsInstance:
         returnable_cities=frozenset({1, 3}),
         available_cars_by_city={
             1: {1, 2},
+            2: {1, 2},
+            3: {1, 2},
+            4: {1, 2},
+        },
+    )
+
+
+def _car_aware_return_fee_toy_instance() -> CarsInstance:
+    car1 = [
+        [0, 1, 2, 50],
+        [1, 0, 100, 1],
+        [2, 100, 0, 50],
+        [50, 1, 50, 0],
+    ]
+    car2 = [
+        [0, 50, 50, 50],
+        [50, 0, 100, 100],
+        [50, 100, 0, 1],
+        [50, 100, 1, 0],
+    ]
+    zero_fee = [[0, 0, 0, 0] for _ in range(4)]
+    car1_fee = [row[:] for row in zero_fee]
+    car1_fee[0][3] = 100
+    return CarsInstance(
+        name="car_aware_return_fee_toy",
+        n_cities=4,
+        n_cars=2,
+        travel_cost={1: car1, 2: car2},
+        return_fee={1: car1_fee, 2: zero_fee},
+        returnable_cities=frozenset({1, 3, 4}),
+        available_cars_by_city={
+            1: {1},
             2: {1, 2},
             3: {1, 2},
             4: {1, 2},

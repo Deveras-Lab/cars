@@ -62,14 +62,30 @@ class HardBudgetSweepScriptTests(unittest.TestCase):
         self.assertTrue(all(row["protocol_label"] == "hard_budget_sweep" for row in raw_rows))
         self.assertTrue(all(row["analysis_scope"] == "hard_budget_sweep" for row in raw_rows))
         self.assertTrue(all(row["evidence_label"] == "diagnostic_evidence" for row in raw_rows))
+        self.assertTrue(all(row["semantic_profile"] == "paper_odd_returns" for row in raw_rows))
+        self.assertTrue(all(row["returnable_rule"] == "paper_odd" for row in raw_rows))
+        self.assertTrue(all(row["exact_semantic_profile"] == "paper_odd_returns" for row in raw_rows))
         self.assertTrue(
             all(int(row["evaluations"]) <= int(row["max_evaluations"]) for row in raw_rows)
         )
+        for row in raw_rows:
+            self.assertEqual(
+                int(row["evaluations"]),
+                int(row["complete_evaluations"])
+                + int(row["fixed_route_dp_objective_evaluations"]),
+            )
+            self.assertGreaterEqual(float(row["fixed_route_dp_wall_s"]), 0.0)
+            self.assertGreaterEqual(float(row["fixed_route_dp_cpu_s"]), 0.0)
         self.assertTrue(all(row["over_budget"] == "False" for row in raw_rows))
         self.assertEqual(len(instance_rows), 4)
+        self.assertTrue(all(row["semantic_profile"] == "paper_odd_returns" for row in instance_rows))
+        self.assertTrue(all(row["returnable_rule"] == "paper_odd" for row in instance_rows))
         self.assertTrue(all(row["rank_by_best_cost"] != "" for row in instance_rows))
         self.assertEqual(len(summary_rows), 4)
+        self.assertTrue(all(row["semantic_profile"] == "paper_odd_returns" for row in summary_rows))
+        self.assertTrue(all(row["returnable_rule"] == "paper_odd" for row in summary_rows))
         self.assertTrue(all(float(row["mean_evaluations"]) > 0 for row in summary_rows))
+        self.assertTrue(all("mean_fixed_route_dp_calls" in row for row in summary_rows))
         self.assertTrue(all(row["over_budget_runs"] == "0" for row in summary_rows))
 
     def test_script_accepts_research_metadata_overrides(self) -> None:
@@ -126,6 +142,71 @@ class HardBudgetSweepScriptTests(unittest.TestCase):
             self.assertTrue(
                 all(row["budget_note"] == "hard_solution_cost_call_equal_budget_replication" for row in rows)
             )
+
+    def test_script_infers_synthetic_euclidean_instances_from_phase5_reference(self) -> None:
+        with TemporaryDirectory() as directory:
+            raw = Path(directory) / "raw.csv"
+            by_instance = Path(directory) / "by_instance.csv"
+            summary = Path(directory) / "summary.csv"
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/run_hard_budget_sweep.py",
+                    "--instance-class",
+                    "synthetic_euclidean",
+                    "--exact-source",
+                    "data/processed/phase5_corrected_reference_optima.csv",
+                    "--semantic-profile",
+                    "intended_corrected",
+                    "--returnable-rule",
+                    "all",
+                    "--exact-semantic-profile",
+                    "intended_corrected",
+                    "--max-cities",
+                    "9",
+                    "--runs",
+                    "1",
+                    "--budget",
+                    "80",
+                    "--grasp-config",
+                    "g1:20:2:1",
+                    "--memetic-config",
+                    "m1:6:20:1",
+                    "--output",
+                    str(raw),
+                    "--instance-output",
+                    str(by_instance),
+                    "--summary-output",
+                    str(summary),
+                ],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertIn("instances: 1", completed.stdout)
+            self.assertIn("wrote 2 rows", completed.stdout)
+            with raw.open(newline="", encoding="utf-8") as handle:
+                raw_rows = list(csv.DictReader(handle))
+            with by_instance.open(newline="", encoding="utf-8") as handle:
+                instance_rows = list(csv.DictReader(handle))
+            with summary.open(newline="", encoding="utf-8") as handle:
+                summary_rows = list(csv.DictReader(handle))
+
+        self.assertEqual({row["name"] for row in raw_rows}, {"Egito9e_synth"})
+        self.assertTrue(all(row["class"] == "synthetic_euclidean" for row in raw_rows))
+        self.assertTrue(
+            all(row["path"] == "data/synthetic/euclidean/Egito9e_synth.car" for row in raw_rows)
+        )
+        self.assertTrue(all(row["semantic_profile"] == "intended_corrected" for row in raw_rows))
+        self.assertTrue(all(row["returnable_rule"] == "all" for row in raw_rows))
+        self.assertTrue(all(row["exact_semantic_profile"] == "intended_corrected" for row in raw_rows))
+        self.assertTrue(all(row["exact_cost"] == "347.0" for row in raw_rows))
+        self.assertTrue(all(row["class"] == "synthetic_euclidean" for row in instance_rows))
+        self.assertTrue(all(row["exact_cost"] == "347.0" for row in instance_rows))
+        self.assertTrue(all(row["semantic_profile"] == "intended_corrected" for row in summary_rows))
+        self.assertTrue(all(row["returnable_rule"] == "all" for row in summary_rows))
 
     def test_script_accepts_randomized_vnd_grasp_config(self) -> None:
         with TemporaryDirectory() as directory:
@@ -314,6 +395,77 @@ class HardBudgetSweepScriptTests(unittest.TestCase):
         self.assertIn("vnd_score_decay=0.5", grasp_summary[0]["parameter_signature"])
         self.assertNotEqual(grasp_rows[0]["final_vnd_scores"], "")
 
+    def test_script_accepts_car_aware_grasp_construction_profile(self) -> None:
+        with TemporaryDirectory() as directory:
+            raw = Path(directory) / "raw.csv"
+            by_instance = Path(directory) / "by_instance.csv"
+            summary = Path(directory) / "summary.csv"
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/run_hard_budget_sweep.py",
+                    "--instances",
+                    "data/instances/noneuclidean/Mauritania10n.car",
+                    "--runs",
+                    "1",
+                    "--budget",
+                    "140",
+                    "--grasp-config",
+                    "g_car:100:2:1:profile=car_aware:scored:0.5",
+                    "--memetic-config",
+                    "m1:6:100:1",
+                    "--output",
+                    str(raw),
+                    "--instance-output",
+                    str(by_instance),
+                    "--summary-output",
+                    str(summary),
+                ],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertIn("wrote 2 rows", completed.stdout)
+            with raw.open(newline="", encoding="utf-8") as handle:
+                raw_rows = list(csv.DictReader(handle))
+            with summary.open(newline="", encoding="utf-8") as handle:
+                summary_rows = list(csv.DictReader(handle))
+
+        grasp_rows = [row for row in raw_rows if row["config_label"] == "g_car"]
+        grasp_summary = [row for row in summary_rows if row["config_label"] == "g_car"]
+        self.assertEqual(len(grasp_rows), 1)
+        self.assertEqual(len(grasp_summary), 1)
+        self.assertEqual(grasp_rows[0]["algorithm"], "grasp_vnd")
+        self.assertIn("construction_profile=car_aware", grasp_rows[0]["parameter_signature"])
+        self.assertIn("scored_vnd_order=True", grasp_rows[0]["parameter_signature"])
+        self.assertIn("vnd_score_decay=0.5", grasp_rows[0]["parameter_signature"])
+        self.assertIn("construction_profile=car_aware", grasp_summary[0]["parameter_signature"])
+        self.assertLessEqual(int(grasp_rows[0]["evaluations"]), 140)
+
+    def test_script_rejects_unknown_grasp_construction_profile(self) -> None:
+        completed = subprocess.run(
+            [
+                sys.executable,
+                "scripts/run_hard_budget_sweep.py",
+                "--instances",
+                "data/instances/noneuclidean/Mauritania10n.car",
+                "--runs",
+                "1",
+                "--budget",
+                "140",
+                "--grasp-config",
+                "g_bad:100:2:1:profile=unknown",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+
+        self.assertNotEqual(completed.returncode, 0)
+        self.assertIn("GRASP construction profile", completed.stderr)
+
     def test_script_accepts_ils_config(self) -> None:
         with TemporaryDirectory() as directory:
             raw = Path(directory) / "raw.csv"
@@ -501,6 +653,56 @@ class HardBudgetSweepScriptTests(unittest.TestCase):
         )
         self.assertGreater(int(ils_rows[0]["construction_evaluations"]), 0)
         self.assertLessEqual(int(ils_rows[0]["evaluations"]), 160)
+
+    def test_script_accepts_phase6_route_segment_dp_ils_profile(self) -> None:
+        with TemporaryDirectory() as directory:
+            raw = Path(directory) / "raw.csv"
+            by_instance = Path(directory) / "by_instance.csv"
+            summary = Path(directory) / "summary.csv"
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/run_hard_budget_sweep.py",
+                    "--instances",
+                    "data/instances/noneuclidean/Mauritania10n.car",
+                    "--runs",
+                    "1",
+                    "--budget",
+                    "180",
+                    "--grasp-config",
+                    "g1:100:2:1",
+                    "--ils-config",
+                    "ils_phase6:100:2:1:greedy:2:phase6_route_segment_dp",
+                    "--memetic-config",
+                    "m1:6:100:1",
+                    "--output",
+                    str(raw),
+                    "--instance-output",
+                    str(by_instance),
+                    "--summary-output",
+                    str(summary),
+                ],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+            self.assertIn("wrote 3 rows", completed.stdout)
+            with raw.open(newline="", encoding="utf-8") as handle:
+                raw_rows = list(csv.DictReader(handle))
+
+        ils_rows = [row for row in raw_rows if row["config_label"] == "ils_phase6"]
+        self.assertEqual(len(ils_rows), 1)
+        self.assertIn("neighborhood_profile=phase6_route_segment_dp", ils_rows[0]["parameter_signature"])
+        self.assertGreater(int(ils_rows[0]["fixed_route_dp_calls"]), 0)
+        self.assertGreater(int(ils_rows[0]["fixed_route_dp_objective_evaluations"]), 0)
+        self.assertEqual(
+            int(ils_rows[0]["evaluations"]),
+            int(ils_rows[0]["complete_evaluations"])
+            + int(ils_rows[0]["fixed_route_dp_objective_evaluations"]),
+        )
+        self.assertLessEqual(int(ils_rows[0]["evaluations"]), 180)
 
     def test_script_accepts_ils_acceptance_mode(self) -> None:
         with TemporaryDirectory() as directory:
@@ -1259,6 +1461,125 @@ class HardBudgetSweepScriptTests(unittest.TestCase):
         self.assertIn("acceptance_threshold_percent=2.5", ils_rows[0]["parameter_signature"])
         self.assertIn("perturbation_profile=block_reinsert", ils_rows[0]["parameter_signature"])
         self.assertLessEqual(int(ils_rows[0]["evaluations"]), 160)
+
+    def test_script_labels_phase7_rvnd_and_alns_lns_methods(self) -> None:
+        with TemporaryDirectory() as directory:
+            raw = Path(directory) / "raw.csv"
+            by_instance = Path(directory) / "by_instance.csv"
+            summary = Path(directory) / "summary.csv"
+            subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/run_hard_budget_sweep.py",
+                    "--instances",
+                    "data/instances/noneuclidean/Mauritania10n.car",
+                    "--runs",
+                    "1",
+                    "--budget",
+                    "180",
+                    "--grasp-config",
+                    "g1:30:2:1",
+                    "--ils-config",
+                    (
+                        "phase7_rvnd_vns_ils_2018:30:2:1:greedy:2:"
+                        "phase7_rvnd_vns_ils_2018:improvement:block_reinsert"
+                    ),
+                    "--ils-config",
+                    (
+                        "phase7_alns_lns_segment_dp:30:2:1:greedy:2:"
+                        "route_dp:threshold:1.5:alns_segment_rebuild_dp"
+                    ),
+                    "--memetic-config",
+                    "m1:6:30:1",
+                    "--output",
+                    str(raw),
+                    "--instance-output",
+                    str(by_instance),
+                    "--summary-output",
+                    str(summary),
+                ],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+            with raw.open(newline="", encoding="utf-8") as handle:
+                raw_rows = list(csv.DictReader(handle))
+            with summary.open(newline="", encoding="utf-8") as handle:
+                summary_rows = list(csv.DictReader(handle))
+
+        by_label = {row["config_label"]: row for row in raw_rows}
+        self.assertEqual(by_label["phase7_rvnd_vns_ils_2018"]["algorithm"], "rvnd_vns_ils")
+        self.assertEqual(
+            by_label["phase7_rvnd_vns_ils_2018"]["local_search_order_policy"],
+            "rvnd_seeded_shuffle",
+        )
+        self.assertIn(
+            "local_search_order_policy=rvnd_seeded_shuffle",
+            by_label["phase7_rvnd_vns_ils_2018"]["parameter_signature"],
+        )
+        self.assertEqual(by_label["phase7_alns_lns_segment_dp"]["algorithm"], "alns_lns")
+        self.assertIn(
+            "perturbation_profile=alns_segment_rebuild_dp",
+            by_label["phase7_alns_lns_segment_dp"]["parameter_signature"],
+        )
+        self.assertEqual(
+            {row["algorithm"] for row in summary_rows},
+            {"grasp_vnd", "rvnd_vns_ils", "alns_lns", "memetic"},
+        )
+        self.assertLessEqual(int(by_label["phase7_rvnd_vns_ils_2018"]["evaluations"]), 180)
+        self.assertLessEqual(int(by_label["phase7_alns_lns_segment_dp"]["evaluations"]), 180)
+
+    def test_script_labels_phase7_source_mapped_rvnd_method(self) -> None:
+        with TemporaryDirectory() as directory:
+            raw = Path(directory) / "raw.csv"
+            by_instance = Path(directory) / "by_instance.csv"
+            summary = Path(directory) / "summary.csv"
+            subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/run_hard_budget_sweep.py",
+                    "--instances",
+                    "data/instances/noneuclidean/Mauritania10n.car",
+                    "--runs",
+                    "1",
+                    "--budget",
+                    "180",
+                    "--ils-config",
+                    (
+                        "phase7_rvnd_vns_ils_2018_source_mapped:30:3:1:"
+                        "random:2:phase7_rvnd_vns_ils_2018_source_mapped:"
+                        "non_worsening:cars2018_vns"
+                    ),
+                    "--output",
+                    str(raw),
+                    "--instance-output",
+                    str(by_instance),
+                    "--summary-output",
+                    str(summary),
+                ],
+                cwd=ROOT,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+            with raw.open(newline="", encoding="utf-8") as handle:
+                raw_rows = list(csv.DictReader(handle))
+
+        by_label = {row["config_label"]: row for row in raw_rows}
+        row = by_label["phase7_rvnd_vns_ils_2018_source_mapped"]
+        self.assertEqual(row["algorithm"], "rvnd_vns_ils")
+        self.assertEqual(row["config_label"], "phase7_rvnd_vns_ils_2018_source_mapped")
+        self.assertEqual(row["local_search_order_policy"], "rvnd_seeded_shuffle")
+        self.assertIn(
+            "neighborhood_profile=phase7_rvnd_vns_ils_2018_source_mapped",
+            row["parameter_signature"],
+        )
+        self.assertIn("perturbation_profile=cars2018_vns", row["parameter_signature"])
+        self.assertEqual(row["fixed_route_dp_objective_evaluations"], "0")
+        self.assertLessEqual(int(row["evaluations"]), 180)
 
 
 if __name__ == "__main__":
