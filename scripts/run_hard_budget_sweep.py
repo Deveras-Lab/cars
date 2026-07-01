@@ -102,6 +102,14 @@ BUDGET_NOTE = "hard_solution_cost_call_budget_sweep"
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument(
+        "--run-offset",
+        type=int,
+        default=0,
+        help="Starting run index. Runs cover [run_offset, run_offset+runs). "
+        "Seeds use the run value, so disjoint offset windows parallelize "
+        "identically to a single sequential run.",
+    )
     parser.add_argument("--budget", action="append", type=int, default=[])
     parser.add_argument("--seed-base", type=int, default=20260612)
     parser.add_argument("--max-cities", type=int, default=14)
@@ -218,7 +226,7 @@ def main() -> int:
                     vnd_score_decay=spec.vnd_score_decay,
                     max_evaluations=budget,
                 )
-                for run in range(args.runs):
+                for run in range(args.run_offset, args.run_offset + args.runs):
                     seed = _seed(args.seed_base, budget_index, instance_index, run)
                     result = run_grasp_vnd(instance, seed=seed, config=algorithm_config)
                     rows.append(
@@ -291,7 +299,7 @@ def main() -> int:
                     ),
                     max_evaluations=budget,
                 )
-                for run in range(args.runs):
+                for run in range(args.run_offset, args.run_offset + args.runs):
                     seed = _seed(args.seed_base, budget_index, instance_index, run)
                     result = run_ils(instance, seed=seed, config=algorithm_config)
                     rows.append(
@@ -360,7 +368,7 @@ def main() -> int:
                     local_passes=spec.local_passes,
                     max_evaluations=budget,
                 )
-                for run in range(args.runs):
+                for run in range(args.run_offset, args.run_offset + args.runs):
                     seed = _seed(args.seed_base, budget_index, instance_index, run)
                     result = run_memetic(instance, seed=seed, config=algorithm_config)
                     rows.append(
