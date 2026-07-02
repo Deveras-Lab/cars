@@ -1667,10 +1667,10 @@ cada orçamento em negrito.}
 \toprule
 \textbf{Configuração} & \textbf{600} & \textbf{1200} & \textbf{2400} \\
 \midrule
-Candidato & \textbf{799,69} & 798,36 & \textbf{795,33} \\
-Controle arrependimento & 801,06 & 800,98 & 796,32 \\
-Controle adaptativo & 834,82 & 804,84 & 796,96 \\
-Controle construtivo & 873,86 & 853,90 & 832,92 \\
+Candidato (ILS-regret) & \textbf{799,69} & 798,36 & \textbf{795,33} \\
+Controle ILS-regret & 801,06 & 800,98 & 796,32 \\
+Controle adaptativo (ALNS) & 834,82 & 804,84 & 796,96 \\
+Controle construtivo (GRASP+VND) & 873,86 & 853,90 & 832,92 \\
 Controle blocos & 809,78 & \textbf{796,42} & 803,16 \\
 Controle GVNS & 826,82 & 811,20 & 815,86 \\
 Controle 2018 & 874,16 & 844,52 & 829,33 \\
@@ -1701,7 +1701,8 @@ alcançaram o melhor resultado em alguma instância desta trilha.
 \begin{table}[htbp]
 \centering
 \caption{Custo médio por instância não Euclidiana no orçamento 2400; melhor de
-cada instância em negrito.}
+cada instância em negrito. Candidato e Arrepend.\ são variantes de busca local
+iterada guiada por arrependimento (ILS); Adapt.\ é o ALNS; Constr.\ é o GRASP+VND.}
 \label{tab:instnoneuc}
 \small
 \begin{tabular}{@{}lrrrr@{}}
@@ -1789,10 +1790,10 @@ melhor de cada orçamento em negrito.}
 \toprule
 \textbf{Configuração} & \textbf{600} & \textbf{1200} & \textbf{2400} \\
 \midrule
-Candidato & \textbf{2636,31} & \textbf{2536,29} & \textbf{2271,16} \\
-Controle arrependimento & 2642,18 & 2549,24 & 2368,37 \\
-Controle adaptativo & 2636,47 & 2631,47 & 2507,77 \\
-Controle construtivo & 2659,52 & 2643,81 & 2593,04 \\
+Candidato (ILS-regret) & \textbf{2636,31} & \textbf{2536,29} & \textbf{2271,16} \\
+Controle ILS-regret & 2642,18 & 2549,24 & 2368,37 \\
+Controle adaptativo (ALNS) & 2636,47 & 2631,47 & 2507,77 \\
+Controle construtivo (GRASP+VND) & 2659,52 & 2643,81 & 2593,04 \\
 Controle blocos & 2672,11 & 2649,32 & 2569,58 \\
 Controle GVNS & 2677,88 & 2680,88 & 2623,81 \\
 Controle 2018 & 2681,57 & 2679,93 & 2638,28 \\
@@ -1822,7 +1823,8 @@ escala sobre a magnitude dos custos.
 \begin{table}[htbp]
 \centering
 \caption{Custo médio por instância Euclidiana sintética no orçamento 2400;
-melhor de cada instância em negrito.}
+melhor de cada instância em negrito. Candidato e Arrepend.\ são variantes ILS de
+arrependimento; Adapt.\ é o ALNS; Constr.\ é o GRASP+VND.}
 \label{tab:insteuc}
 \footnotesize
 \begin{tabular}{@{}lrrrr@{}}
@@ -1899,6 +1901,84 @@ sugerir conclusões opostas conforme a métrica escolhida. A mini-conclusão des
 subseção é que, na trilha Euclidiana, o controle adaptativo é o mais forte por
 instância, enquanto o candidato lidera a média por efeito de uma instância
 específica, o que deve ser reportado de forma conjunta.
+
+\subsection{Frequência de Vitórias por Instância}
+\label{sec:wins}
+Para fechar a leitura conjunta entre média e desempenho por instância, esta
+subseção contabiliza, por classe e no maior orçamento, quantas instâncias cada
+método vence, isto é, em quantas ele obtém o menor custo médio. A
+Tabela~\ref{tab:wins} apresenta essa contagem, com o maior valor de cada classe
+em negrito, considerando todas as configurações competitivas.
+
+\begin{table}[htbp]
+\centering
+\caption{Número de instâncias vencidas por método no orçamento 2400, por classe;
+maior de cada classe em negrito. Empates contam para cada método empatado.}
+\label{tab:wins}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Método} & \textbf{Não Euclidianas (8)} & \textbf{Euclidianas (12)} \\
+\midrule
+Candidato (ILS-regret) & \textbf{3} & 1 \\
+Controle adaptativo (ALNS) & \textbf{3} & \textbf{9} \\
+Controle construtivo (GRASP+VND) & 2 & 2 \\
+Controle ILS-regret & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A leitura da tabela mostra dois regimes distintos, pois na trilha não Euclidiana
+as vitórias se distribuem de forma equilibrada entre o candidato de busca local
+iterada por arrependimento e o controle adaptativo, cada um com três vitórias,
+enquanto na trilha Euclidiana o controle adaptativo domina com folga, vencendo
+nove das doze instâncias. Essa diferença entre trilhas é a evidência mais direta
+de que o método mais forte por instância depende da classe.
+
+O contraste com as tabelas de custo médio é revelador, uma vez que o candidato
+liderou as médias de ambas as trilhas, mas vence poucas instâncias na trilha
+Euclidiana. Essa dissociação confirma, em números de vitórias, a
+caracterização já apresentada, segundo a qual o candidato reduz o risco médio
+sem ser o mais forte por instância, ao passo que o controle adaptativo é o
+caçador de bons resultados individuais, sobretudo em instâncias Euclidianas.
+
+A Figura~\ref{fig:wins} apresenta as mesmas contagens de forma comparativa, com
+as barras separadas por classe para cada método. A visualização torna imediata a
+diferença de perfil entre o candidato e o controle adaptativo ao longo das duas
+trilhas.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=5.0cm, ybar, bar width=9pt,
+  ylabel={instâncias vencidas}, ymin=0,
+  symbolic x coords={Candidato,ALNS,GRASP,Ctrl.\ ILS},
+  xtick=data, x tick label style={font=\scriptsize},
+  legend style={font=\scriptsize, at={(0.5,-0.28)}, anchor=north, legend columns=2},
+  enlarge x limits=0.25, nodes near coords, every node near coord/.append style={font=\tiny},
+]
+\addplot coordinates {(Candidato,3) (ALNS,3) (GRASP,2) (Ctrl.\ ILS,1)};
+\addplot coordinates {(Candidato,1) (ALNS,9) (GRASP,2) (Ctrl.\ ILS,0)};
+\legend{Não Euclidianas, Euclidianas}
+\end{axis}
+\end{tikzpicture}
+\caption{Instâncias vencidas por método e por classe no orçamento 2400.}
+\label{fig:wins}
+\end{figure}
+
+A leitura do gráfico evidencia que a barra Euclidiana do controle adaptativo é
+desproporcionalmente alta em relação a todas as demais, o que traduz
+visualmente a sua dominância por instância nessa trilha. Em contrapartida, as
+barras do candidato são modestas em ambas as classes, o que seria surpreendente
+sem a leitura de custo médio que o acompanha.
+
+Essa aparente contradição entre poucas vitórias e boas médias é, na verdade, o
+ponto central da análise, porque mostra que a métrica escolhida determina o
+vencedor percebido. A mini-conclusão desta subseção é que qualquer recomendação
+prática deve declarar se o critério é o custo médio, mais favorável ao
+candidato, ou a frequência de vitórias por instância, mais favorável ao controle
+adaptativo, especialmente na trilha Euclidiana.
 
 \subsection{Comparação com o Trabalho-Base}
 \label{sec:basecmp}
