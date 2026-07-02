@@ -995,6 +995,78 @@ resolução ótima da atribuição de veículos para a rota resultante. Esse ope
 é também o mais custoso, o que ilustra a tensão, sob orçamento comum, entre a
 qualidade de cada movimento e o número de movimentos possíveis.
 
+Para tornar precisas essas descrições, os Pseudocódigos~\ref{alg:swap}
+a~\ref{alg:twooptdp} formalizam os cinco operadores, evidenciando onde cada um
+altera a rota e onde exige reavaliar a atribuição de carros. A leitura conjunta
+desses pseudocódigos mostra que os operadores diferem sobretudo no escopo da
+alteração e no custo de reavaliação, o que explica por que alguns são baratos e
+frequentes, ao passo que outros são caros e ocasionais.
+
+\begin{algorithm}[htbp]
+\caption{Troca de duas cidades.}
+\label{alg:swap}
+\begin{algorithmic}[1]
+\Require solução corrente
+\For{cada par de posições $(p,q)$ da rota}
+  \State troque as cidades nas posições $p$ e $q$
+  \State reavalie a atribuição de carros afetada e o custo
+  \State aceite a troca se o custo melhorar; caso contrário, desfaça
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{Reinserção de cidade.}
+\label{alg:relocate}
+\begin{algorithmic}[1]
+\Require solução corrente
+\For{cada cidade da rota}
+  \State remova a cidade de sua posição atual
+  \State reinsira-a na melhor posição viável encontrada
+  \State reavalie os segmentos afetados e mantenha a melhoria, se houver
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{Reatribuição de carro em segmento.}
+\label{alg:segreassign}
+\begin{algorithmic}[1]
+\Require solução corrente
+\For{cada segmento de locação}
+  \State substitua o carro do segmento por um carro alternativo
+  \State recalcule o custo de deslocamento e a taxa de devolução do segmento
+  \State mantenha a substituição se reduzir o custo total
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{Inversão de subrota (duas trocas).}
+\label{alg:twoopt}
+\begin{algorithmic}[1]
+\Require solução corrente
+\For{cada par de posições $(i,j)$ com $i<j$}
+  \State inverta o trecho da rota entre $i$ e $j$
+  \State reavalie os carros dos extremos do trecho e o custo
+  \State aceite a inversão se o custo melhorar
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{Inversão de subrota com reotimização exata de carros.}
+\label{alg:twooptdp}
+\begin{algorithmic}[1]
+\Require solução corrente
+\For{cada par de posições $(i,j)$ com $i<j$}
+  \State inverta o trecho da rota entre $i$ e $j$
+  \State resolva por programação dinâmica a atribuição ótima de carros para a rota resultante
+  \State aceite a inversão se o custo total melhorar
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
 Em conjunto, as vizinhanças mostram que a busca local na variante deve tratar
 rota e locação de maneira coordenada, sob pena de leituras de custo
 incorretas. A mini-conclusão é que a reavaliação de carros não é um detalhe
@@ -1349,6 +1421,68 @@ mapeada da fonte de 2018, cujo custo é uma ordem de grandeza maior sob as
 condições locais. Esse resultado é tratado como um diagnóstico negativo, e não
 como uma afirmação sobre a qualidade do método original, porque decorre de um
 mapeamento local que pode não refletir a implementação de referência.
+
+A Figura~\ref{fig:g2} apresenta a frequência de ótimo exato por orçamento,
+restrita às instâncias com âncora exata, e evidencia visualmente o contraste
+discutido acima. Enquanto o candidato não atinge o ótimo em nenhuma execução, os
+controles adaptativo e construtivo o atingem repetidamente, sobretudo nos
+orçamentos maiores, o que confirma que reduzir o custo médio e alcançar o ótimo
+com frequência são objetivos distintos. A mini-conclusão desse gráfico é que a
+frequência de ótimo, tomada isoladamente, favoreceria os controles, ao passo
+que o custo médio favorece o candidato.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=4.8cm,
+  ybar, bar width=7pt,
+  ylabel={execuções com ótimo exato},
+  symbolic x coords={600,1200,2400},
+  xtick=data, ymin=0,
+  legend style={font=\scriptsize, at={(0.5,-0.28)}, anchor=north, legend columns=3},
+  enlarge x limits=0.3,
+]
+\addplot coordinates {(600,0) (1200,0) (2400,0)};
+\addplot coordinates {(600,2) (1200,6) (2400,3)};
+\addplot coordinates {(600,2) (1200,4) (2400,5)};
+\legend{candidato, controle adaptativo, controle construtivo}
+\end{axis}
+\end{tikzpicture}
+\caption{Frequência de ótimo exato por orçamento, nas instâncias ancoradas do
+conjunto reservado.}
+\label{fig:g2}
+\end{figure}
+
+A Figura~\ref{fig:g3} apresenta os deltas pareados médios do candidato contra
+cada controle no maior orçamento, com a convenção de que valores negativos
+indicam custo médio menor do candidato. Todos os deltas são negativos, o que
+mostra que, em média, o candidato é mais barato do que qualquer controle
+individual; entretanto, esse gráfico deve ser lido em conjunto com as vitórias
+pareadas da Tabela~\ref{tab:pairwise}, porque um delta médio negativo pode
+coexistir com derrota na contagem de vitórias por instância, como ocorre contra
+os controles adaptativo e construtivo. A mini-conclusão desse gráfico é que a
+magnitude média da vantagem do candidato não implica, por si só, superioridade
+instância a instância.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=5.2cm,
+  xbar, bar width=7pt,
+  xlabel={delta médio de custo no orçamento 2400 (negativo = candidato melhor)},
+  symbolic y coords={memético,adaptativo,construtivo,viz.\ variável,blocos,arrependimento},
+  ytick=data, xmax=0,
+  nodes near coords, every node near coord/.append style={font=\tiny},
+]
+\addplot coordinates {(-58.72,arrependimento) (-142.62,adaptativo) (-208.17,construtivo) (-182.19,blocos) (-219.81,viz.\ variável) (-419.28,memético)};
+\end{axis}
+\end{tikzpicture}
+\caption{Delta médio de custo do candidato contra cada controle no orçamento
+2400; valores negativos indicam custo médio menor do candidato.}
+\label{fig:g3}
+\end{figure}
 
 Por fim, a integridade dos resultados foi assegurada pela verificação de que o
 conjunto de dezesseis mil e duzentas execuções está completo, sem erros, com o
