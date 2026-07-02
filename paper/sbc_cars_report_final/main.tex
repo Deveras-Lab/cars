@@ -15,28 +15,27 @@
 \usepackage{booktabs}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
 
-\floatname{algorithm}{Pseudoc\'{o}digo}
+\floatname{algorithm}{Pseudocódigo}
 \algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
-\algrenewcommand\algorithmicensure{\textbf{Sa\'{i}da:}}
+\algrenewcommand\algorithmicensure{\textbf{Saída:}}
 \algrenewcommand\algorithmicif{\textbf{se}}
-\algrenewcommand\algorithmicthen{\textbf{ent\~{a}o}}
-\algrenewcommand\algorithmicelse{\textbf{sen\~{a}o}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
 \algrenewcommand\algorithmicfor{\textbf{para}}
 \algrenewcommand\algorithmicwhile{\textbf{enquanto}}
-\algrenewcommand\algorithmicdo{\textbf{fa\c{c}a}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
 \algrenewcommand\algorithmicreturn{\textbf{retorne}}
-\algrenewcommand\algorithmicfunction{\textbf{fun\c{c}\~{a}o}}
+\algrenewcommand\algorithmicfunction{\textbf{função}}
 \algrenewcommand\algorithmicend{\textbf{fim}}
 \newcommand{\Best}{\mathit{melhor}}
 \newcommand{\Cost}{\mathit{custo}}
-\newcommand{\Eval}{\mathit{avaliacoes}}
-\newcommand{\RCL}{\mathit{LRC}}
 
 \sloppy
 
-\title{Benchmark Reprodut\'{i}vel para uma Variante do Problema do Caixeiro
-Alugador: Modelo, Auditoria Sem\^{a}ntica e Metaheur\'{i}sticas}
+\title{Benchmark Reprodutível para uma Variante do Problema do Caixeiro
+Alugador: Modelo, Auditoria Semântica e Metaheurísticas}
 
 \author{Projeto CaRS\inst{1}}
 
@@ -49,532 +48,1124 @@ Alugador: Modelo, Auditoria Sem\^{a}ntica e Metaheur\'{i}sticas}
 \maketitle
 
 \begin{abstract}
-The Car Renter Problem (CaRS) couples a Hamiltonian tour with car
-rental and return decisions, so a single route may induce different
-costs and feasibility depending on how it is segmented into rentals.
-Because the source code, the original GLPK model, and the historical
-Euclidean generator of the SBPO 2025 variant are unavailable, this work
-does not reproduce that environment source-to-source; it semantically
-reconstructs the variant, audits the printed formulation, and evaluates
-metaheuristic families under a common evaluation-call budget. The study
-implements a segment-based evaluator, an exact dynamic program for small
-instances, and a benchmark comparing a locally reproduced memetic
-algorithm, GRASP+VND, ILS, GVNS/RVND, and an ILS-regret family, under a
-train/validation/holdout protocol whose final holdout was executed
-exactly once under human authorization. The frozen ILS-regret candidate
-ranked first by mean run cost at all three budgets on the locked
-holdout, yet it was not a uniform stochastic dominator, since ALNS and
-GRASP reached exact optima on anchored instances and won paired
-comparisons at the largest budget. The contribution is an auditable CaRS
-benchmark with explicit semantics, partial reproducibility evidence, and
-an honest comparative analysis; the central limitation is that the
-historical Euclidean track remains non-reproduced and synthetic
-Euclidean results must not be read as validation of the historical
-generator.
+The Car Renter Problem (CaRS) couples a Hamiltonian tour with car rental
+and return decisions, so a single route may induce different costs and
+feasibility depending on how it is segmented into rentals. Because the
+source code, the original solver model, and the historical Euclidean
+generator of the SBPO 2025 variant are unavailable, this work does not
+reproduce that environment source-to-source; it semantically reconstructs
+the variant, audits the printed formulation, and evaluates metaheuristic
+families under a common evaluation-call budget. The study implements a
+segment-based evaluator, an exact dynamic program for small instances, and
+a benchmark comparing a locally reproduced memetic algorithm, a proposed
+GRASP with variable neighborhood descent, iterated local search, and a
+regret-guided variant, under a train, validation, and holdout protocol
+whose final holdout was executed exactly once under human authorization.
+The frozen regret-guided candidate ranked first by mean run cost at all
+three budgets on the locked holdout, yet it was not a uniform stochastic
+dominator, since adaptive and construction-based controls reached exact
+optima on anchored instances and won paired comparisons at the largest
+budget. The contribution is an auditable CaRS benchmark with explicit
+semantics, partial reproducibility evidence, and an honest comparative
+analysis; the central limitation is that the historical Euclidean track
+remains non-reproduced and synthetic Euclidean results must not be read as
+validation of the historical generator.
 \end{abstract}
 
 \begin{resumo}
-O Problema do Caixeiro Alugador (CaRS) estende o Problema do Caixeiro
-Viajante ao acoplar a rota Hamiltoniana \`{a}s decis\~{o}es de aluguel e
-devolu\c{c}\~{a}o de carros, de modo que rota e segmenta\c{c}\~{a}o de
-loca\c{c}\~{a}o formam decis\~{o}es conjuntas. Este trabalho \'{e}
-inspirado por Lima et al. no SBPO 2025, contudo n\~{a}o utiliza o
-ambiente original, porque o c\'{o}digo, o modelo GLPK e o gerador
-Euclidiano hist\'{o}rico n\~{a}o est\~{a}o dispon\'{i}veis; portanto, ele
-distingue rigorosamente reprodu\c{c}\~{a}o hist\'{o}rica, reconstru\c{c}\~{a}o
-sem\^{a}ntica local e benchmark novo. A metodologia combina auditoria do
-modelo impresso, um avaliador baseado em segmentos, programa\c{c}\~{a}o
-din\^{a}mica exata para inst\^{a}ncias pequenas, um solver GLPK como
-refer\^{e}ncia hist\'{o}rica limitada, e metaheur\'{i}sticas comparadas
-sob or\c{c}amento comum de chamadas ao avaliador. O trabalho conclui que
-a efic\'{a}cia relativa dos m\'{e}todos depende de sem\^{a}ntica,
-inst\^{a}ncia e or\c{c}amento; embora o candidato ILS-regret congelado
-tenha vencido por custo m\'{e}dio no holdout final, ele n\~{a}o \'{e}
-dominador estoc\'{a}stico uniforme, e a trilha Euclidiana hist\'{o}rica
-permanece n\~{a}o reproduzida.
+O Problema do Caixeiro Alugador estende o Problema do Caixeiro Viajante ao
+acoplar a rota Hamiltoniana às decisões de aluguel e devolução de carros,
+de modo que a rota e a segmentação de locação formam decisões conjuntas.
+Este trabalho é inspirado por Lima e colaboradores no SBPO de 2025, contudo
+não utiliza o ambiente original, porque o código, o modelo do solver e o
+gerador Euclidiano histórico não estão disponíveis; portanto, ele distingue
+com rigor a reprodução histórica, a reconstrução semântica local e o
+benchmark novo. A metodologia combina auditoria do modelo impresso, um
+avaliador baseado em segmentos, programação dinâmica exata para instâncias
+pequenas, um solver de programação inteira como referência histórica
+limitada, e metaheurísticas comparadas sob orçamento comum de chamadas à
+função de avaliação. O trabalho conclui que a eficácia relativa dos métodos
+depende da semântica, da instância e do orçamento; embora o candidato
+guiado por arrependimento tenha vencido por custo médio no holdout final,
+ele não é dominador estocástico uniforme, e a trilha Euclidiana histórica
+permanece não reproduzida.
 \end{resumo}
 
 % =====================================================================
-\section{Introdu\c{c}\~{a}o}
+\section{Introdução}
 \label{sec:intro}
 
-O Problema do Caixeiro Viajante (PCV) constitui a base hist\'{o}rica e
-computacional sobre a qual o Problema do Caixeiro Alugador (CaRS) se
-estrutura, porque ambos exigem um ciclo Hamiltoniano sobre um grafo
-completo, mas o CaRS acrescenta decis\~{o}es de aloca\c{c}\~{a}o de
-recursos m\'{o}veis que ampliam a complexidade pr\'{a}tica do
-roteamento~\cite{gutin2002tsp}. Enquanto o PCV resolve apenas a ordem de
-visita, o CaRS introduz carros com custos dependentes do ve\'{i}culo e
-devolu\c{c}\~{o}es condicionadas, de modo que uma mesma rota pode
-apresentar custos distintos conforme a maneira como \'{e} particionada em
-segmentos de loca\c{c}\~{a}o~\cite{goldbarg2012cars}.
+O Problema do Caixeiro Viajante constitui a base histórica e computacional
+sobre a qual o Problema do Caixeiro Alugador se estrutura, porque ambos
+exigem um ciclo Hamiltoniano sobre um grafo completo, mas o segundo
+acrescenta decisões de alocação de recursos móveis que ampliam a
+complexidade prática do roteamento~\cite{gutin2002tsp}. Enquanto o problema
+clássico resolve apenas a ordem de visita, a variante alugadora introduz
+carros com custos dependentes do veículo e devoluções condicionadas, de
+modo que uma mesma rota pode apresentar custos distintos conforme a maneira
+como é particionada em segmentos de locação~\cite{goldbarg2012cars}.
 
-A variante estudada, inspirada no trabalho de Lima et al. no SBPO
-2025~\cite{lima2025cars}, remove a exig\^{e}ncia de uma cidade-base
-fixa, permite reutilizar o mesmo tipo de carro em mais de um segmento e
-restringe a devolu\c{c}\~{a}o a cidades autorizadas, o que faz da
-solu\c{c}\~{a}o uma composi\c{c}\~{a}o entre rota e segmentos de
-loca\c{c}\~{a}o e n\~{a}o apenas uma permuta\c{c}\~{a}o de cidades.
-Essas caracter\'{i}sticas, embora operacionalmente relevantes, tornam a
-formula\c{c}\~{a}o sens\'{i}vel a detalhes de modelagem, porque a
-segmenta\c{c}\~{a}o determina tanto a viabilidade quanto o custo de
-devolu\c{c}\~{a}o.
+A variante estudada, inspirada no trabalho de Lima e colaboradores no SBPO
+de 2025~\cite{lima2025cars}, remove a exigência de uma cidade-base fixa,
+permite reutilizar o mesmo tipo de carro em mais de um segmento e restringe
+a devolução a cidades autorizadas, o que faz da solução uma composição
+entre rota e segmentos de locação e não apenas uma permutação de cidades.
+Essas características, embora operacionalmente relevantes, tornam a
+formulação sensível a detalhes de modelagem, porque a segmentação determina
+tanto a viabilidade quanto o custo de devolução.
 
-A lacuna central \'{e} que o artigo-base apresenta uma formula\c{c}\~{a}o
-inteira e um algoritmo mem\'{e}tico, mas a reprodu\c{c}\~{a}o direta \'{e}
-limitada pela aus\^{e}ncia do c\'{o}digo, do modelo GLPK original, do
-gerador Euclidiano hist\'{o}rico e dos detalhes completos de
-pr\'{e}-processamento. Diante dessa limita\c{c}\~{a}o, a resposta
-cientificamente adequada n\~{a}o \'{e} declarar uma reprodu\c{c}\~{a}o
-fonte-a-fonte, e sim construir uma plataforma audit\'{a}vel que separe
-perfis sem\^{a}nticos, valide inst\^{a}ncias pequenas por m\'{e}todos
-exatos e compare fam\'{i}lias heur\'{i}sticas sob um protocolo comum.
+A lacuna central é que o artigo-base apresenta uma formulação inteira e um
+algoritmo memético, mas a reprodução direta é limitada pela ausência do
+código, do modelo original, do gerador Euclidiano histórico e dos detalhes
+completos de pré-processamento. Diante dessa limitação, a resposta
+cientificamente adequada não é declarar uma reprodução fonte-a-fonte, e sim
+construir uma plataforma auditável que separe perfis semânticos, valide
+instâncias pequenas por métodos exatos e compare famílias heurísticas sob um
+protocolo comum.
 
-Este relat\'{o}rio, portanto, defende que a contribui\c{c}\~{a}o
-principal do trabalho \'{e} dupla: formalizar e auditar a variante e, ao
-mesmo tempo, avaliar metaheur\'{i}sticas sob evid\^{e}ncia rastre\'{a}vel.
-As se\c{c}\~{o}es seguintes desenvolvem essa tese, come\c{c}ando pelos
-objetivos e pela metodologia.
+Este relatório, portanto, defende que a contribuição principal do trabalho é
+dupla, pois ele formaliza e audita a variante e, ao mesmo tempo, avalia
+metaheurísticas sob evidência rastreável. As subseções seguintes
+desenvolvem essa tese, começando pelos objetivos, pela metodologia, pela
+organização do texto e pelas contribuições.
 
 \subsection{Objetivos da Pesquisa}
-O objetivo geral \'{e} formalizar, auditar e avaliar uma variante do CaRS
-inspirada no trabalho-base, de modo que a pesquisa n\~{a}o busque apenas
-bons resultados num\'{e}ricos, mas torne expl\'{i}cito o que est\'{a}
-sendo resolvido. Os objetivos de modelagem incluem separar os perfis
-\texttt{paper\_literal}, reparos diagn\'{o}sticos e
-\texttt{intended\_corrected}, definir uma fun\c{c}\~{a}o de avalia\c{c}\~{a}o
-baseada em segmentos e validar microinst\^{a}ncias, porque ambiguidades
-de formula\c{c}\~{a}o podem alterar a viabilidade e o custo das
-solu\c{c}\~{o}es. Os objetivos computacionais incluem implementar
-avaliador, programa\c{c}\~{a}o din\^{a}mica exata, solver GLPK local
-quando aplic\'{a}vel, mem\'{e}tico, GRASP+VND, ILS e variantes, de forma
-que fam\'{i}lias distintas possam ser comparadas sob a mesma base de
-custo. Esses objetivos se traduzem nas perguntas de pesquisa que cobrem
-reconstru\c{c}\~{a}o sem\^{a}ntica, desempenho relativo dos m\'{e}todos e
-sensibilidade a inst\^{a}ncias e varia\c{c}\~{o}es.
+O objetivo geral desta pesquisa é formalizar, auditar e avaliar uma variante
+do Problema do Caixeiro Alugador inspirada no trabalho-base, de modo que o
+esforço não se reduza a obter bons resultados numéricos, mas torne explícito
+o que efetivamente está sendo resolvido. Essa distinção importa porque, em
+problemas de roteamento enriquecido, a mesma descrição verbal pode admitir
+formulações matematicamente diferentes, e essas diferenças alteram tanto a
+viabilidade quanto o custo das soluções encontradas.
+
+O primeiro grupo de objetivos é de natureza semântica e busca separar de
+forma inequívoca o modelo literal do artigo, os reparos diagnósticos que
+isolam cada suspeita de defeito e a semântica corrigida adotada como
+referência do projeto. Esse grupo inclui a definição de uma função de
+avaliação baseada em segmentos de locação e a validação de microinstâncias,
+porque somente exemplos mínimos e controlados permitem demonstrar que uma
+ambiguidade de formulação produz consequências mensuráveis.
+
+O segundo grupo de objetivos é de natureza computacional e busca implementar,
+sob uma mesma base de custo, o avaliador corrigido, um oráculo exato por
+programação dinâmica, um solver de programação inteira aplicável a instâncias
+pequenas, além do memético, do método construtivo com busca por vizinhança
+variável e das variantes de busca local iterada. Esse grupo permite que
+famílias algorítmicas distintas sejam comparadas de maneira justa, uma vez
+que todas passam a ser medidas pelo mesmo esforço de avaliação.
+
+O terceiro grupo de objetivos é de natureza metodológica e experimental, pois
+almeja um protocolo de comparação bloqueado antes da avaliação final, com
+partições de treino, validação e um conjunto reservado de teste. Esse arranjo
+é necessário porque a seleção repetida de configurações contra o mesmo
+conjunto de validação tende a introduzir viés otimista, e a existência de um
+conjunto reservado protege a leitura final contra esse efeito.
+
+Em síntese, os objetivos convergem para três perguntas de pesquisa que
+orientam o restante do relatório: em que medida a variante pode ser
+reconstruída e validada semanticamente sem o ambiente original; qual o
+desempenho relativo das famílias metaheurísticas sob orçamento comum; e
+quão sensível esse desempenho é às características das instâncias e às
+variações do problema. As respostas a essas perguntas, portanto, estruturam
+tanto a metodologia quanto a discussão dos resultados.
 
 \subsection{Metodologia da Pesquisa}
-A metodologia caracteriza-se como um estudo computacional
-reprodut\'{i}vel em otimiza\c{c}\~{a}o combinat\'{o}ria, que combina
-revis\~{a}o de literatura, auditoria de modelo, implementa\c{c}\~{a}o,
-valida\c{c}\~{a}o exata e experimentos controlados. A etapa documental
-usa refer\^{e}ncias bibliogr\'{a}ficas, o texto extra\'{i}do do
-artigo-base e relat\'{o}rios locais, sempre separando evid\^{e}ncia de
-literatura de evid\^{e}ncia experimental local. A etapa computacional
-apresenta parser, avaliador, programa\c{c}\~{a}o din\^{a}mica, GLPK
-local, scripts de benchmark, configura\c{c}\~{o}es congeladas e sementes
-pareadas, privilegiando a rastreabilidade sobre a conveni\^{e}ncia, de
-modo que cada resultado possa ser ligado a uma inst\^{a}ncia,
-configura\c{c}\~{a}o, semente, CSV e script.
+A metodologia caracteriza-se como um estudo computacional reprodutível em
+otimização combinatória, uma vez que combina revisão de literatura,
+auditoria de modelo, implementação de software, validação exata e
+experimentação controlada. Essa combinação é deliberada, porque a
+contribuição pretendida não é apenas algorítmica, e sim a construção de uma
+plataforma em que cada afirmação possa ser rastreada até uma evidência
+concreta.
 
-\subsection{Organiza\c{c}\~{a}o do Trabalho}
-A organiza\c{c}\~{a}o do artigo acompanha a progress\~{a}o l\'{o}gica da
-pesquisa. As se\c{c}\~{o}es iniciais estabelecem o vocabul\'{a}rio do
-problema e o estado da arte; as se\c{c}\~{o}es t\'{e}cnicas definem o
-objeto experimental por meio da modelagem, da base de dados, da
-fun\c{c}\~{a}o de avalia\c{c}\~{a}o e dos m\'{e}todos avaliados; e as
-se\c{c}\~{o}es finais apresentam experimentos, discuss\~{o}es e
-consideracoes finais como consequ\^{e}ncia do protocolo, sem extrapolar
-al\'{e}m da evid\^{e}ncia dispon\'{i}vel.
+A primeira etapa é documental e trata a literatura e o artigo-base como
+fontes a serem interpretadas com cautela, separando o que é afirmação de
+literatura do que é evidência experimental local. Essa separação é essencial,
+pois referências metodológicas adjacentes explicam mecanismos gerais de
+busca, mas não comprovam desempenho na variante específica estudada, e a
+confusão entre esses planos produziria conclusões indevidas.
 
-\subsection{Contribui\c{c}\~{o}es da Pesquisa}
-As contribui\c{c}\~{o}es s\~{a}o apresentadas como afirma\c{c}\~{o}es
-verific\'{a}veis, cada uma ligada a um artefato local, e n\~{a}o como
-promessas. No plano sem\^{a}ntico, o trabalho contribui com a auditoria
-do modelo impresso, a separa\c{c}\~{a}o de perfis e a formula\c{c}\~{a}o
-corrigida, sintetizadas na Tabela~\ref{tab:audit}. No plano
-algor\'{i}tmico e experimental, contribui com um avaliador comum, um
-or\'{a}culo exato, um mem\'{e}tico reproduzido localmente, propostas
-GRASP+VND e ILS, um benchmark com holdout e an\'{a}lises pareadas,
-sintetizados no desenho experimental da Tabela~\ref{tab:design}. A
-principal contribui\c{c}\~{a}o n\~{a}o \'{e} apenas indicar um vencedor,
-mas mostrar sob quais condi\c{c}\~{o}es cada afirma\c{c}\~{a}o \'{e}
-v\'{a}lida, o que prepara a discuss\~{a}o de amea\c{c}as \`{a} validade.
+A segunda etapa é de modelagem e auditoria, na qual o modelo impresso é
+transcrito, os seus defeitos são isolados por microinstâncias e a semântica
+corrigida é fixada como referência do projeto. Essa etapa alimenta
+diretamente a terceira, de implementação, que materializa o leitor de
+instâncias, o avaliador corrigido, o oráculo exato e as metaheurísticas, de
+modo que os objetos definidos na teoria passem a existir como código
+verificável.
+
+A quarta etapa é experimental e submete as configurações a um protocolo com
+orçamento comum de chamadas à função de avaliação, sementes pareadas entre
+configurações e partições de dados fixadas antes da avaliação final. O uso do
+orçamento comum é uma escolha argumentada, porque comparar iterações internas
+heterogêneas favoreceria algoritmos cujas iterações são mais baratas, ao
+passo que contar chamadas ao avaliador coloca todas as famílias na mesma
+unidade de esforço.
+
+A quinta etapa é de análise e comunicação, na qual os resultados brutos são
+transformados em tabelas, gráficos e relatórios, sempre preservando a ligação
+com a instância, a configuração, a semente e o artefato de origem. A
+Figura~\ref{fig:pipeline} sintetiza esse fluxo, evidenciando que o encadeamento
+entre dados, avaliador, métodos exatos, metaheurísticas e análise constitui
+uma contribuição metodológica, e não apenas um suporte de código.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=6mm and 9mm,
+  box/.style={draw, rounded corners, align=center, font=\scriptsize,
+    minimum height=8mm, text width=20mm},
+  >={Stealth[]}]
+\node[box] (lit) {Literatura e\\auditoria};
+\node[box, right=of lit] (impl) {Implementação\\(avaliador, DP)};
+\node[box, right=of impl] (exp) {Experimentos\\(orçamento comum)};
+\node[box, right=of exp] (hold) {Holdout\\reservado};
+\node[box, right=of hold] (rep) {Relatório e\\tabelas};
+\draw[->] (lit) -- (impl);
+\draw[->] (impl) -- (exp);
+\draw[->] (exp) -- (hold);
+\draw[->] (hold) -- (rep);
+\end{tikzpicture}
+\caption{Diagrama do pipeline metodológico e de reprodutibilidade adotado
+pelo projeto, do levantamento à comunicação dos resultados.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Organização do Trabalho}
+A organização do artigo acompanha a progressão lógica da pesquisa, de modo que
+as seções iniciais estabelecem o vocabulário do problema e o estado da arte,
+as seções técnicas definem o objeto experimental por meio da modelagem, da
+base de dados, da função de avaliação e dos métodos, e as seções finais
+apresentam os experimentos, as discussões e as considerações como
+consequência direta do protocolo.
+
+Essa estrutura foi escolhida porque a compreensão dos resultados depende de o
+leitor entender antes a semântica de segmentos e de devolução, sem a qual a
+função de custo dos algoritmos pareceria artificial; assim, cada seção
+prepara a seguinte, e as limitações são apresentadas junto com as
+contribuições para evitar leituras exageradas da evidência disponível.
+
+\subsection{Contribuições da Pesquisa}
+As contribuições são apresentadas como afirmações verificáveis, cada uma
+ligada a um artefato local, e não como promessas, pois a própria disciplina
+de rastreabilidade é parte do que o trabalho propõe. No plano semântico, o
+trabalho contribui com a auditoria do modelo impresso, com a separação
+explícita de perfis e com a formulação corrigida, cujos elementos centrais
+aparecem na Tabela~\ref{tab:audit}.
+
+No plano algorítmico e experimental, o trabalho contribui com um avaliador
+comum, um oráculo exato, um memético reproduzido localmente, uma proposta
+construtiva com busca por vizinhança variável, uma família de busca local
+iterada e um protocolo de benchmark com conjunto reservado, cujos parâmetros
+aparecem no desenho experimental da Tabela~\ref{tab:design}. A principal
+contribuição, contudo, não é apontar um vencedor absoluto, mas mostrar sob
+quais condições cada afirmação é válida, o que prepara a discussão de ameaças
+à validade.
+
+De forma resumida, as contribuições verificáveis do trabalho são as
+seguintes:
+\begin{itemize}
+  \item auditoria formal do modelo impresso, com três defeitos bloqueadores
+  demonstrados por microinstâncias;
+  \item separação de perfis semânticos entre o modelo literal, os reparos
+  diagnósticos e a semântica corrigida;
+  \item avaliador baseado em segmentos e oráculo exato para instâncias
+  pequenas, usados como referência de correção;
+  \item benchmark comparativo de famílias metaheurísticas sob orçamento
+  comum, com protocolo bloqueado e conjunto reservado;
+  \item execução única e autorizada do conjunto reservado, com análise honesta
+  de dominância parcial e ameaças à validade.
+\end{itemize}
 
 % =====================================================================
 \section{O Problema do Caixeiro Alugador}
 \label{sec:problema}
 
-Esta se\c{c}\~{a}o apresenta o CaRS como uma fam\'{i}lia de problemas de
-roteamento enriquecido que nasce da combina\c{c}\~{a}o entre uma rota do
-PCV e decis\~{o}es de aluguel de recursos m\'{o}veis. Historicamente, o
-problema evolui do PCV~\cite{gutin2002tsp} para o CaRS/TCRP
-inicial~\cite{goldbarg2012cars}, passa por algoritmos mem\'{e}ticos e
-formula\c{c}\~{o}es inteiras~\cite{goldbarg2018ip}, recebe abordagens
-ILS~\cite{dias2021ilsCars} e corre\c{c}\~{o}es de
-formula\c{c}\~{a}o~\cite{rios2021corrected,lacroix2021efficient}, e
-chega \`{a}s variantes recentes, entre elas a variante SBPO
-2025~\cite{lima2025cars}. Essa trajet\'{o}ria revela uma tens\~{a}o
-recorrente entre formula\c{c}\~{a}o, sem\^{a}ntica de inst\^{a}ncia e
-desempenho heur\'{i}stico, o que justifica a auditoria sem\^{a}ntica
-adotada neste trabalho.
+Esta seção apresenta o Problema do Caixeiro Alugador como uma família de
+problemas de roteamento enriquecido que nasce da combinação entre uma rota do
+Problema do Caixeiro Viajante e decisões de aluguel de recursos móveis, de
+maneira que o objeto de estudo não é apenas uma ordem de visita, mas também
+uma atribuição de veículos a trechos da rota.
 
-\subsection{Descri\c{c}\~{a}o do Problema}
-Na variante estudada, uma solu\c{c}\~{a}o \'{e} um ciclo Hamiltoniano
-sobre o conjunto de cidades no qual cada aresta \'{e} percorrida por um
-tipo de carro; execu\c{c}\~{o}es consecutivas do mesmo tipo formam um
-segmento maximal de loca\c{c}\~{a}o, e a troca de carro em uma cidade
-implica devolver o carro anterior e alugar o seguinte. O custo total
-combina o custo de deslocamento dependente do ve\'{i}culo com as taxas
-de devolu\c{c}\~{a}o entre a cidade de retirada e a cidade de
-entrega de cada segmento, de forma que a mesma sequ\^{e}ncia de cidades
-pode ter custos diferentes conforme a atribui\c{c}\~{a}o de carros.
+Historicamente, o problema evolui do Problema do Caixeiro
+Viajante~\cite{gutin2002tsp} para as formulações iniciais da variante
+alugadora~\cite{goldbarg2012cars}, passa por algoritmos meméticos e por
+modelos de programação inteira~\cite{goldbarg2018ip}, recebe abordagens de
+busca local iterada~\cite{dias2021ilsCars} e correções de
+formulação~\cite{rios2021corrected,lacroix2021efficient}, e chega às variantes
+recentes, entre as quais a variante do SBPO de 2025~\cite{lima2025cars}.
 
-\subsection{Varia\c{c}\~{o}es do Problema CaRS}
-A literatura documenta variantes que alteram a estrutura de custos, a
-disponibilidade de ve\'{i}culos e as restri\c{c}\~{o}es de
-devolu\c{c}\~{a}o. A variante SBPO 2025 combina tr\^{e}s escolhas
-espec\'{i}ficas: aus\^{e}ncia de cidade-base fixa, reutiliza\c{c}\~{a}o
-de tipos de carro e devolu\c{c}\~{a}o restrita a cidades de \'{i}ndice
-\'{i}mpar. O reposit\'{o}rio local ainda formaliza varia\c{c}\~{o}es
-adicionais --- conjuntos de devolu\c{c}\~{a}o alternativos,
-disponibilidade de retirada por cidade, custos de deslocamento
-assim\'{e}tricos e custos de devolu\c{c}\~{a}o dependentes de topologia
---- tratadas como evid\^{e}ncia de variante local, e n\~{a}o como
-reprodu\c{c}\~{a}o do artigo-base.
+Essa trajetória revela uma tensão recorrente entre a formulação matemática, a
+semântica das instâncias e o desempenho heurístico, porque cada avanço
+algorítmico depende de uma definição precisa do custo, e cada imprecisão de
+modelagem pode invalidar comparações; portanto, a auditoria semântica adotada
+neste trabalho é uma resposta direta a essa tensão histórica.
+
+\subsection{Descrição do Problema}
+Na variante estudada, uma solução é um ciclo Hamiltoniano sobre o conjunto de
+cidades, no qual cada aresta é percorrida por um tipo de carro, e execuções
+consecutivas do mesmo tipo formam um segmento maximal de locação. Essa
+definição é o ponto de partida de toda a modelagem, pois é ela que transforma
+uma simples permutação de cidades em uma composição de rota e locações.
+
+Quando ocorre uma troca de carro em uma cidade, o veículo anterior é devolvido
+e o seguinte é alugado, o que introduz um custo de devolução associado ao par
+formado pela cidade de retirada e pela cidade de entrega do segmento. Esse
+mecanismo é o que diferencia a variante do problema clássico, porque o custo
+deixa de depender apenas das arestas percorridas e passa a depender também de
+onde cada locação começa e termina.
+
+Além do custo de deslocamento dependente do veículo, a variante impõe que a
+devolução só pode ocorrer em cidades autorizadas, de modo que nem toda
+segmentação de uma rota viável é, ela própria, viável. Consequentemente, duas
+soluções com a mesma sequência de cidades podem diferir tanto no custo quanto
+na viabilidade, dependendo exclusivamente de como os carros são atribuídos às
+arestas.
+
+Essa dependência conjunta entre rota e locação tem uma implicação prática
+importante para os algoritmos, porque qualquer movimento que altere a ordem
+das cidades pode modificar os limites dos segmentos e, assim, exigir uma
+reavaliação da atribuição de carros. Por esse motivo, a descrição do problema
+já antecipa a necessidade de uma função de avaliação cuidadosa e de
+vizinhanças que respeitem a estrutura de segmentos.
+
+\subsection{Variações do Problema CaRS}
+A literatura e o próprio repositório documentam diversas variações que alteram
+a estrutura de custos, a disponibilidade de veículos e as restrições de
+devolução, e essa diversidade é relevante porque cada variação muda o espaço
+de soluções viáveis. A Figura~\ref{fig:cars} ilustra a estrutura básica de uma
+solução, com o ciclo, os segmentos por carro e os pontos de devolução
+autorizados.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>={Stealth[]}, font=\scriptsize, node distance=14mm]
+\node[circle,draw] (a) {1};
+\node[circle,draw,right=of a] (b) {2};
+\node[circle,draw,below=of b] (c) {3};
+\node[circle,draw,left=of c] (d) {4};
+\draw[->,thick] (a) -- node[above]{carro A} (b);
+\draw[->,thick,dashed] (b) -- node[right]{carro B} (c);
+\draw[->,thick] (c) -- node[below]{carro A} (d);
+\draw[->,thick,dashed] (d) -- node[left]{carro B} (a);
+\node[align=left, right=28mm of b, text width=42mm]
+  {Devolução autorizada nas cidades ímpares $\{1,3\}$. O mesmo tipo pode
+   reaparecer em segmentos distintos.};
+\end{tikzpicture}
+\caption{Diagrama de uma solução da variante: ciclo Hamiltoniano, segmentos
+consecutivos por carro e cidades autorizadas para devolução.}
+\label{fig:cars}
+\end{figure}
+
+A variante do SBPO de 2025 combina três escolhas específicas que a distinguem
+das anteriores, a saber, a ausência de uma cidade-base fixa, a possibilidade
+de reutilizar o mesmo tipo de carro em mais de um segmento e a devolução
+restrita a cidades de índice ímpar. Essas três escolhas, tomadas em conjunto,
+tornam a formulação particularmente sensível, porque a reutilização de tipos e
+a restrição de devolução interagem com a definição de segmento.
+
+O repositório local ainda formaliza variações adicionais, entre as quais
+conjuntos de devolução alternativos, disponibilidade de retirada por cidade,
+custos de deslocamento assimétricos e custos de devolução dependentes da
+topologia da rota. Essas variações são tratadas explicitamente como
+evidência de variante local, e não como reprodução do artigo-base, porque
+alteram a função objetivo e, portanto, não poderiam ser comparadas
+diretamente com os valores publicados.
+
+A distinção entre variações é importante para a interpretação dos resultados,
+uma vez que uma melhora observada sob uma variação de objetivo não constitui
+melhora sobre o problema original. Assim, o trabalho mantém uma fronteira
+nítida entre o que é reconstrução da variante publicada e o que é exploração
+de variantes originais, de modo que nenhuma conclusão atravesse indevidamente
+essa fronteira.
 
 \subsection{Estado da Arte do Problema CaRS}
-O estado da arte concentra contribui\c{c}\~{o}es em tr\^{e}s eixos:
-formula\c{c}\~{o}es inteiras e suas corre\c{c}\~{o}es, metaheur\'{i}sticas
-populacionais e de trajet\'{o}ria, e a constru\c{c}\~{a}o de bancos de
-inst\^{a}ncias. Trabalhos de formula\c{c}\~{a}o
-corrigida~\cite{rios2021corrected,goldbarg2018ip} indicam que modelos
-impressos de CaRS s\~{a}o suscet\'{i}veis a defeitos de pareamento e de
-dom\'{i}nio, ao passo que abordagens ILS e mem\'{e}ticas mostram que a
-qualidade heur\'{i}stica depende fortemente da vizinhan\c{c}a e do
-crit\'{e}rio de aceita\c{c}\~{a}o~\cite{dias2021ilsCars,ong2010memetic}.
-Refer\^{e}ncias metodol\'{o}gicas adjacentes de GRASP, ILS e
-VNS~\cite{feo1995grasp,lourenco2010ils,hansen2001vns,blum2003metaheuristics}
-explicam mecanismos, mas n\~{a}o comprovam desempenho no benchmark CaRS
-local, distin\c{c}\~{a}o que este trabalho preserva.
+O estado da arte concentra contribuições em três eixos complementares, quais
+sejam, as formulações inteiras e suas correções, as metaheurísticas
+populacionais e de trajetória, e a construção de bancos de instâncias. Essa
+organização ajuda a situar o presente trabalho, porque ele dialoga
+simultaneamente com os três eixos.
 
-\subsection{Modelagem Matem\'{a}tica e Auditoria do Trabalho-Base}
-\label{sec:audit}
-A modelagem exige separar tr\^{e}s objetos que n\~{a}o devem ser
-confundidos: o modelo impresso (\texttt{paper\_literal}), os reparos
-diagn\'{o}sticos e a sem\^{a}ntica corrigida (\texttt{intended\_corrected}).
-A auditoria registrada em \texttt{docs/MODEL\_AUDIT.md} identifica
-tr\^{e}s defeitos bloqueadores no modelo impresso, resumidos na
-Tabela~\ref{tab:audit}, cada um confirmado por uma microinst\^{a}ncia
-automatizada em \texttt{tests/test\_model\_audit.py}.
+No eixo das formulações, trabalhos de modelagem corrigida indicam que modelos
+impressos da variante alugadora são suscetíveis a defeitos de pareamento e de
+domínio~\cite{rios2021corrected,goldbarg2018ip}, o que reforça a necessidade
+de auditar cuidadosamente qualquer formulação antes de tratá-la como
+referência. Esse ponto é diretamente pertinente, uma vez que a auditoria
+conduzida aqui identifica exatamente esse tipo de defeito no modelo do
+artigo-base.
+
+No eixo das metaheurísticas, abordagens de busca local iterada e algoritmos
+meméticos mostram que a qualidade das soluções depende fortemente da escolha
+das vizinhanças e do critério de
+aceitação~\cite{dias2021ilsCars,ong2010memetic}. Essa constatação motiva a
+avaliação sistemática de perfis de vizinhança e de critérios de aceitação
+conduzida na seção de métodos, em vez da adoção de uma única configuração
+arbitrária.
+
+No eixo metodológico, referências clássicas de construção gulosa-randomizada,
+de busca local iterada e de vizinhança
+variável~\cite{feo1995grasp,lourenco2010ils,hansen2001vns,blum2003metaheuristics}
+fornecem os mecanismos gerais reutilizados neste trabalho. Todavia, essas
+referências explicam o funcionamento dos métodos e não comprovam desempenho no
+benchmark específico, distinção que o relatório preserva de forma consistente.
+
+Em conjunto, o estado da arte justifica a postura do trabalho, porque mostra
+que a variante alugadora exige tanto rigor de formulação quanto avaliação
+empírica cuidadosa. A mini-conclusão desta subseção é que a contribuição do
+projeto se posiciona na interseção dos três eixos, ao unir auditoria
+semântica, comparação heurística e infraestrutura de benchmark.
+
+\subsection{Modelagem Matemática do Problema}
+\label{sec:modelo}
+A modelagem exige, antes de qualquer equação, separar três objetos que não
+devem ser confundidos, quais sejam, o modelo impresso do artigo-base, os
+reparos diagnósticos que isolam suspeitas individuais e a semântica corrigida
+adotada como referência. Essa separação é indispensável, porque a concordância
+de um resultado com um valor publicado é evidência apenas para o objeto que a
+produziu, e não para os demais.
+
+O modelo impresso considera um grafo completo com conjunto de cidades $V$ e
+conjunto de tipos de carro $C$, no qual $d_{ij}^{c}$ denota o custo de
+deslocamento do carro $c$ na aresta $(i,j)$ e $\gamma_{ij}^{c}$ denota a taxa
+de devolução associada a um segmento do carro $c$. As variáveis de decisão
+binárias são $f_{ij}^{c}$, que indica se o carro $c$ percorre a aresta
+$(i,j)$; $a_{i}^{c}$, que indica se o carro $c$ é alugado na cidade $i$;
+$e_{i}^{c}$, que indica se o carro $c$ é devolvido na cidade $i$; e
+$w_{ij}^{c}$, que indica o pareamento entre início e fim de um segmento do
+carro $c$. A função objetivo e as restrições do modelo impresso podem ser
+escritas como segue.
+
+\begin{align}
+\min\ & \sum_{c \in C} \sum_{i,j \in V} d_{ij}^{c}\, f_{ij}^{c}
+      + \sum_{c \in C} \sum_{i,j \in V} \gamma_{ij}^{c}\, w_{ij}^{c} \label{eq:obj}\\
+\text{s.a.}\ & \sum_{c \in C} \sum_{j \in V} f_{ij}^{c} = 1, \quad \forall i \in V \label{eq:out}\\
+& \sum_{c \in C} \sum_{i \in V} f_{ij}^{c} = 1, \quad \forall j \in V \label{eq:in}\\
+& a_{i}^{c} = \Big(\textstyle\sum_{j} f_{ij}^{c}\Big)\Big(\textstyle\sum_{x \neq c}\sum_{h} f_{hi}^{x}\Big),
+   \ \forall c, i \label{eq:a}\\
+& e_{i}^{c} = \Big(\textstyle\sum_{j} f_{ji}^{c}\Big)\Big(\textstyle\sum_{x \neq c}\sum_{h} f_{ih}^{x}\Big),
+   \ \forall c, i \label{eq:e}\\
+& w_{ij}^{c} = a_{j}^{c}\, e_{i}^{c}, \quad \forall c, i, j \label{eq:w}\\
+& \sum_{c \in C} \sum_{i \in V} a_{i}^{c} \ge 1 \label{eq:atleast}\\
+& u_i - u_j + 1 \le (n-1)\Big(1 - \textstyle\sum_{c} f_{ij}^{c}\Big),
+   \ i,j = 2,\dots,n \label{eq:mtz}
+\end{align}
+
+A equação~\eqref{eq:obj} é a função objetivo e minimiza a soma do custo de
+deslocamento dependente do veículo com o custo total de devolução dos
+segmentos. As equações~\eqref{eq:out} e~\eqref{eq:in} são restrições de grau e
+garantem que cada cidade tenha exatamente uma aresta de saída e uma de
+entrada, o que assegura a estrutura de ciclo Hamiltoniano. As
+equações~\eqref{eq:a} e~\eqref{eq:e} definem, respectivamente, o início e o
+fim de um segmento de carro por meio de produtos que detectam a troca de
+veículo em uma cidade. A equação~\eqref{eq:w} pareia início e fim de segmento
+para computar a taxa de devolução, ao passo que a
+restrição~\eqref{eq:atleast} exige ao menos um aluguel e a
+restrição~\eqref{eq:mtz} elimina subrotas na tradição das restrições de
+sequência de Miller, Tucker e Zemlin.
+
+A auditoria conduzida sobre esse modelo, resumida na Tabela~\ref{tab:audit},
+identifica três defeitos bloqueadores que decorrem justamente das
+equações~\eqref{eq:a} a~\eqref{eq:atleast}. O primeiro defeito é o pareamento
+cartesiano, porque a equação~\eqref{eq:w} associa todo início a todo fim do
+mesmo tipo de carro, o que só é correto quando cada tipo aparece em um único
+segmento; com reutilização, o modelo cobra o produto cartesiano dos retornos.
+
+O segundo defeito é a ausência da restrição de devolução em cidades
+autorizadas, pois o texto exige devolução apenas em cidades de índice ímpar,
+mas as equações impressas não impõem $e_{i}^{c}=0$ para cidades proibidas nem
+restrição equivalente sobre os extremos de segmento. O terceiro defeito é a
+exclusão do ciclo com um único carro, uma vez que, nesse caso, não há troca de
+veículo, todos os $a_{i}^{c}$ e $e_{i}^{c}$ são nulos, e a
+restrição~\eqref{eq:atleast} elimina uma solução válida, a despeito de o
+Problema do Caixeiro Viajante ser exatamente o caso de um único carro.
 
 \begin{table}[htbp]
 \centering
-\caption{Tabela A4 --- Auditoria do modelo impresso do trabalho-base.}
+\caption{Auditoria do modelo impresso do trabalho-base.}
 \label{tab:audit}
 \small
-\begin{tabular}{@{}p{1.2cm}p{5.0cm}p{5.6cm}@{}}
+\begin{tabular}{@{}p{1.0cm}p{4.9cm}p{5.8cm}@{}}
 \toprule
-\textbf{Defeito} & \textbf{Descri\c{c}\~{a}o} & \textbf{Consequ\^{e}ncia e evid\^{e}ncia} \\
+\textbf{Defeito} & \textbf{Descrição} & \textbf{Consequência e evidência} \\
 \midrule
-C1 & $w_{ij}^c = a_j^c e_i^c$ pareia todo in\'{i}cio com todo fim do carro
-$c$, v\'{a}lido s\'{o} se cada tipo aparece em um \'{u}nico segmento. &
-Com reuso, cobra o produto cartesiano de retornos. Micro-rota $(1,2,3,4)$
-com carros $(1,2,1,2)$: retorno corrigido $30$ vs.\ literal $330$. \\
-C2 & O texto restringe devolu\c{c}\~{a}o a cidades autorizadas, mas o
-modelo impresso n\~{a}o imp\~{o}e $e_i^c=0$ em cidades proibidas. &
-\texttt{paper\_literal} e \texttt{intended\_corrected} t\^{e}m conjuntos
-vi\'{a}veis distintos; \texttt{paper\_odd\_returns} isola a omiss\~{a}o. \\
-C3 & Em ciclo com um \'{u}nico carro, todos os $a_i^c,e_i^c$ s\~{a}o
-zero, e $\sum a_i^c \ge 1$ exclui a solu\c{c}\~{a}o. & Exclui classe
-v\'{a}lida (o PCV \'{e} o caso de um carro); \texttt{paper\_single\_car\_allowed}
-isola o reparo. \\
+Primeiro (pareamento) & A relação da equação~\eqref{eq:w} pareia todo
+início com todo fim do mesmo carro. & Com reutilização, cobra o produto
+cartesiano dos retornos. Em uma micro-rota de quatro cidades com dois
+carros alternados, o retorno correto vale trinta, mas o modelo literal
+computa trezentos e trinta. \\
+Segundo (devolução) & O texto restringe a devolução a cidades autorizadas,
+mas as equações não impõem tal restrição. & O modelo literal e a semântica
+corrigida passam a ter conjuntos viáveis distintos, o que é isolado pelo
+reparo de devolução em índices ímpares. \\
+Terceiro (carro único) & Em um ciclo com um único carro, a
+restrição~\eqref{eq:atleast} exclui a solução. & Elimina uma classe válida,
+já que o problema clássico é o caso de um único carro; o reparo de carro
+único isola o efeito. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-A Tabela~\ref{tab:audit} descreve os defeitos, e a leitura das
-microinst\^{a}ncias mostra que eles n\~{a}o s\~{a}o meras
-imprecis\~{o}es de nota\c{c}\~{a}o, pois alteram custo e viabilidade.
-Al\'{e}m desses defeitos, persistem quest\~{o}es formais menores, como a
-ambiguidade de orienta\c{c}\~{a}o da taxa $\gamma_{ij}^c$, a
-inconsist\^{e}ncia de dom\'{i}nio na equa\c{c}\~{a}o de custo e a mistura
-de vari\'{a}veis $u_i$ e $v_i$ nas restri\c{c}\~{o}es de
-subrota. A mini-conclus\~{a}o obrigat\'{o}ria \'{e} que o artigo final
-n\~{a}o trata o modelo impresso, a sem\^{a}ntica corrigida e os perfis
-diagn\'{o}sticos como objetos equivalentes, e que a concord\^{a}ncia com
-um valor publicado \'{e} evid\^{e}ncia apenas para o perfil que a
-produziu.
+A mini-conclusão desta subseção é que o artigo final não trata o modelo
+impresso, a semântica corrigida e os reparos diagnósticos como objetos
+equivalentes, pois eles diferem em conjunto viável e em custo. Persistem ainda
+questões formais menores, entre as quais a ambiguidade de orientação da taxa
+de devolução, a inconsistência de domínio na equação de custo e a mistura de
+variáveis de sequência, todas registradas como itens de auditoria que reforçam
+a necessidade de uma referência corrigida.
 
-\subsection{Representa\c{c}\~{a}o de Solu\c{c}\~{o}es}
-A solu\c{c}\~{a}o can\^{o}nica \'{e} uma permuta\c{c}\~{a}o c\'{i}clica de
-cidades com identificadores baseados em $1$, acompanhada de um
-identificador de carro por aresta; para a aresta $k$, o carro
-$\texttt{cars}[k]$ percorre de $\texttt{tour}[k]$ a
-$\texttt{tour}[(k+1)\bmod n]$. Segmentos de loca\c{c}\~{a}o s\~{a}o
-execu\c{c}\~{o}es c\'{i}clicas maximais de igual identificador de carro,
-o que impede que algoritmos definam sua pr\'{o}pria sem\^{a}ntica de
-custo.
+\subsection{Representação de Soluções}
+A solução canônica adotada no projeto é uma permutação cíclica de cidades
+acompanhada de uma atribuição de um tipo de carro a cada aresta, de modo que a
+representação capture simultaneamente a rota e a locação. Essa escolha é
+deliberada, porque manter as duas dimensões em uma única estrutura evita que
+diferentes algoritmos inventem suas próprias convenções de custo.
 
-\subsection{Solu\c{c}\~{o}es atrav\'{e}s do solver GLPK}
-Modelos GLPK locais (\texttt{models/glpk/paper\_literal.mod} e
-\texttt{models/glpk/corrected\_position\_segment.mod}) servem como
-refer\^{e}ncia hist\'{o}rica limitada. Como o modelo GLPK original
-n\~{a}o est\'{a} dispon\'{i}vel, valores publicados com \emph{gap}
-positivo s\~{a}o tratados como incumbentes hist\'{o}ricos, e n\~{a}o como
-\'{o}timos certificados, a menos que haja status \texttt{OPTIMAL} ou
-prova exata independente.
+A partir dessa representação, os segmentos de locação são definidos como
+execuções cíclicas maximais de um mesmo tipo de carro, e a fronteira entre dois
+segmentos corresponde exatamente a uma troca de veículo. Essa definição é
+central, uma vez que é ela que conecta a representação à função de avaliação e,
+por consequência, ao custo de devolução.
+
+Como qualquer movimento sobre a rota pode deslocar as fronteiras de segmento, a
+representação impõe naturalmente que a atribuição de carros seja reavaliada
+após alterações estruturais. Portanto, a representação de soluções não é um
+detalhe de implementação, mas uma decisão de modelagem que orienta o desenho
+das vizinhanças e da reotimização.
+
+\subsection{Soluções através do solver GLPK}
+O projeto mantém modelos locais de programação linear inteira, escritos para um
+solver de código aberto, que funcionam como referência histórica limitada e não
+como reprodução do ambiente original. Essa decisão é importante do ponto de
+vista didático, porque permite distinguir o que é uma referência de correção do
+que seria uma reprodução plena, a qual não é possível na ausência do modelo
+original.
+
+O primeiro modelo local corresponde ao perfil literal do artigo e serve para
+observar, de forma controlada, as consequências dos defeitos identificados na
+auditoria. Esse uso é diagnóstico por natureza, pois o objetivo não é obter bons
+valores, e sim evidenciar como o pareamento cartesiano e a ausência da restrição
+de devolução alteram o comportamento do modelo.
+
+O segundo modelo local corresponde a uma formulação corrigida, baseada em
+posições e segmentos, que incorpora a restrição de devolução e trata
+adequadamente a reutilização de tipos de carro. Esse modelo é útil como
+referência de correção para instâncias pequenas, embora não substitua o oráculo
+exato por programação dinâmica utilizado como verificação independente.
+
+Um ponto essencial de honestidade metodológica é que valores publicados com
+folga de otimalidade positiva são tratados como incumbentes históricos, e não
+como ótimos certificados, a menos que exista um status de otimalidade do solver
+ou uma prova exata independente. Essa postura evita que a comparação com a
+literatura seja contaminada por suposições indevidas de otimalidade.
+
+Em síntese, o solver desempenha um papel de apoio e de referência, e não de
+árbitro final, porque a ausência do ambiente original impede que ele seja usado
+como prova de reprodução. Consequentemente, as conclusões experimentais do
+trabalho apoiam-se principalmente no avaliador corrigido, no oráculo exato e no
+protocolo de benchmark, com o solver servindo como uma camada adicional de
+verificação.
 
 % =====================================================================
 \section{Base de Dados}
 \label{sec:dados}
-O banco de inst\^{a}ncias local cont\'{e}m $80$ inst\^{a}ncias
-organizadas em duas trilhas e tr\^{e}s parti\c{c}\~{o}es, conforme a
-Tabela~\ref{tab:instancias}. A separa\c{c}\~{a}o por trilha impede que
-evid\^{e}ncia sint\'{e}tica seja apresentada como reprodu\c{c}\~{a}o
-hist\'{o}rica.
+A base de dados é um componente central do trabalho, porque a qualidade e a
+rastreabilidade das instâncias determinam a validade das comparações; por esse
+motivo, esta seção descreve em detalhe a origem das instâncias, o formato dos
+arquivos, o processo de adaptação ao problema e ao benchmark, e as sementes
+utilizadas nas adaptações determinísticas.
+
+O banco local reúne oitenta instâncias organizadas em duas trilhas, a saber, a
+trilha histórica não Euclidiana e a trilha Euclidiana sintética, cada uma com
+papel distinto na argumentação. A separação por trilha não é meramente
+organizacional, uma vez que ela impede que evidência sintética seja
+apresentada como reprodução histórica, distinção que é uma das salvaguardas
+metodológicas do projeto.
+
+As instâncias são particionadas em três conjuntos, com trinta e três
+instâncias de treino, vinte e sete de validação e vinte reservadas para o
+teste final, e vinte e seis delas possuem âncoras exatas obtidas por métodos
+independentes. Essa partição é fixada antes da avaliação final, porque a
+seleção repetida de configurações contra o conjunto de validação introduziria
+viés otimista se o conjunto reservado não estivesse protegido.
+
+Os arquivos de instância seguem um formato semelhante ao de bibliotecas
+clássicas de roteamento, com um cabeçalho que declara a dimensão, o número de
+carros, o tipo e o formato de pesos das arestas, seguido de seções de
+coordenadas e de matrizes de custo por carro. A leitura desse formato é o
+primeiro passo da adaptação, e é nela que ocorrem as normalizações necessárias
+para acoplar as instâncias à semântica da variante.
+
+A Tabela~\ref{tab:instancias} resume o banco por trilha, incluindo a faixa de
+tamanhos, a presença de âncoras exatas e o papel de cada trilha. A leitura
+dessa tabela evidencia que a trilha sintética cobre uma faixa de tamanhos
+muito mais ampla, o que é relevante para a análise de escalabilidade dos
+métodos.
 
 \begin{table}[htbp]
 \centering
-\caption{Tabela A6 --- Banco de inst\^{a}ncias (manifesto de split).}
+\caption{Banco de instâncias por trilha e partição.}
 \label{tab:instancias}
 \small
-\begin{tabular}{@{}lrrrl@{}}
+\begin{tabular}{@{}lrrl@{}}
 \toprule
-\textbf{Trilha} & \textbf{Total} & \textbf{Cidades} & \textbf{\^{A}ncoras exatas} & \textbf{Papel} \\
+\textbf{Trilha} & \textbf{Total} & \textbf{Cidades} & \textbf{Papel} \\
 \midrule
-Hist\'{o}rica n\~{a}o Euclidiana & 30 & 10--17 & sim (subconjunto) & refer\^{e}ncia hist\'{o}rica compat\'{i}vel \\
-Sint\'{e}tica Euclidiana (variante) & 50 & 9--300 & sim (subconjunto) & evid\^{e}ncia de variante local \\
+Histórica não Euclidiana & 30 & 10--17 & referência histórica compatível \\
+Euclidiana sintética (variante) & 50 & 9--300 & evidência de variante local \\
 \midrule
-\multicolumn{5}{@{}l}{Parti\c{c}\~{o}es: treino $33$, valida\c{c}\~{a}o $27$, holdout final travado $20$; \^{a}ncoras exatas: $26$.} \\
+\multicolumn{4}{@{}l}{Partições: treino 33, validação 27, teste reservado 20; âncoras exatas: 26.} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-A trilha Euclidiana \emph{hist\'{o}rica} do artigo-base permanece
-n\~{a}o reproduzida, porque os multiplicadores de custo por aresta do
-gerador original n\~{a}o s\~{a}o recuper\'{a}veis a partir dos arquivos
-dispon\'{i}veis; essa decis\~{a}o est\'{a} registrada como SD-12
-(caminho C). Consequentemente, as inst\^{a}ncias Euclidianas sint\'{e}ticas
-constituem uma variante \texttt{FULL\_MATRIX} controlada e n\~{a}o
-comprovam o comportamento hist\'{o}rico do artigo-base.
+\subsection{Instâncias Não-Euclidianas}
+As instâncias históricas não Euclidianas são recuperadas de uma cópia
+preservada do banco original e trazem matrizes de custo explícitas por carro,
+o que as torna diretamente utilizáveis pela semântica corrigida. Essa
+disponibilidade de matrizes completas é justamente o que permite tratá-las como
+referência histórica compatível, ao contrário da trilha Euclidiana.
 
-% =====================================================================
-\section{Formula\c{c}\~{a}o Matem\'{a}tica}
-\label{sec:formulacao}
-A fun\c{c}\~{a}o de avalia\c{c}\~{a}o corrigida percorre o ciclo,
-identifica segmentos maximais por carro e soma o custo de deslocamento
-por aresta com o custo de devolu\c{c}\~{a}o de cada segmento, rejeitando
-solu\c{c}\~{o}es que devolvam em cidades n\~{a}o autorizadas sob o perfil
-corrigido. O Pseudoc\'{o}digo~\ref{alg:eval} formaliza essa avalia\c{c}\~{a}o.
+A adaptação dessas instâncias envolve duas normalizações principais, a saber, a
+conversão de identificadores de cidade e a materialização do conjunto de
+cidades autorizadas para devolução. Os identificadores do arquivo começam em
+zero, ao passo que a representação interna começa em um, e a regra de devolução
+adotada define como autorizadas as cidades de índice ímpar após a conversão,
+em conformidade com a convenção do artigo-base.
+
+O Pseudocódigo~\ref{alg:parse} descreve o processo de leitura e normalização,
+que transforma um arquivo bruto em uma instância pronta para avaliação. A sua
+leitura mostra que a adaptação é determinística e não introduz aleatoriedade,
+o que é desejável, porque as instâncias históricas devem permanecer estáveis
+entre execuções.
 
 \begin{algorithm}[htbp]
-\caption{P1 --- Fun\c{c}\~{a}o de avalia\c{c}\~{a}o (perfil corrigido).}
+\caption{Leitura e normalização de instância histórica.}
+\label{alg:parse}
+\begin{algorithmic}[1]
+\Require arquivo de instância no formato de biblioteca de roteamento
+\Ensure instância normalizada, pronta para a semântica corrigida
+\State leia o cabeçalho: dimensão, número de carros, tipo e formato de pesos
+\State leia coordenadas, se presentes, e as matrizes de custo por carro
+\State converta identificadores de cidade de base zero para base um
+\State defina como devolvíveis as cidades de índice ímpar
+\State valide que cada matriz é quadrada e coerente com a dimensão
+\State \Return instância normalizada
+\end{algorithmic}
+\end{algorithm}
+
+A validação de coerência é um passo deliberado, pois garante que cada matriz de
+custo seja quadrada e compatível com a dimensão declarada, evitando que erros
+silenciosos de formato contaminem os experimentos. Essa verificação é barata e,
+ainda assim, protege a integridade de toda a cadeia de análise.
+
+Em síntese, as instâncias não Euclidianas fornecem a base mais sólida para
+comparação com a literatura, porque possuem matrizes explícitas e admitem
+âncoras exatas em tamanhos pequenos. A mini-conclusão é que esta trilha
+sustenta as afirmações de reprodução compatível, ao passo que a trilha
+seguinte deve ser lida com maior cautela.
+
+\subsection{Instâncias Euclidianas}
+As instâncias Euclidianas históricas do artigo-base não são reproduzíveis a
+partir dos arquivos disponíveis, porque a regra de geração original sorteia,
+para cada carro e cada aresta, um multiplicador aleatório independente sobre a
+distância Euclidiana, e os arquivos preservam apenas resumos por cidade. Como
+os sorteios por aresta se perdem, os ótimos publicados nessa trilha tornam-se
+inalcançáveis por qualquer reconstrução determinística, decisão registrada no
+projeto como o caminho de resolução da questão Euclidiana.
+
+Diante dessa impossibilidade, o projeto constrói uma realização sintética,
+claramente rotulada, que segue a regra autêntica de geração, mas assume
+explicitamente a parte que sempre foi aleatória. Essa distinção é essencial,
+uma vez que a realização sintética não pretende recuperar as instâncias dos
+autores, e sim oferecer uma variante controlada e coerente com a regra
+documentada.
+
+Na realização sintética, as coordenadas históricas são reutilizadas para
+computar a distância Euclidiana de cada aresta, e o custo de deslocamento de
+cada carro é obtido multiplicando essa distância por um fator aleatório em um
+intervalo documentado, seguido de arredondamento. As taxas de devolução, por
+sua vez, constituem uma escolha explícita do projeto, sorteadas em um intervalo
+inteiro compatível com a magnitude histórica, o que é assumido de forma
+transparente por não constar da fonte disponível.
+
+O Pseudocódigo~\ref{alg:synth} descreve a geração sintética, cuja propriedade
+mais importante é o determinismo, garantido por uma semente mestre fixa
+combinada a um fluxo por instância derivado do nome. Graças a esse arranjo, a
+variante inteira pode ser regenerada byte a byte, o que preserva a
+reprodutibilidade mesmo tratando-se de dados aleatórios.
+
+\begin{algorithm}[htbp]
+\caption{Geração da variante Euclidiana sintética.}
+\label{alg:synth}
+\begin{algorithmic}[1]
+\Require coordenadas históricas, semente mestre, intervalos de multiplicador e de devolução
+\Ensure instância sintética explícita, em formato de matriz completa
+\State derive um gerador determinístico a partir da semente mestre e do nome da instância
+\For{cada par de cidades $(i,j)$}
+  \State calcule a distância Euclidiana $w_{ij}$ das coordenadas
+  \For{cada carro $c$}
+    \State sorteie um multiplicador no intervalo documentado
+    \State defina o custo de deslocamento como o arredondamento do produto
+    \State sorteie a taxa de devolução no intervalo inteiro documentado
+  \EndFor
+\EndFor
+\State \Return instância sintética em formato de matriz completa
+\end{algorithmic}
+\end{algorithm}
+
+A escolha de emitir a instância sintética em formato de matriz completa é
+prática, pois permite que o mesmo leitor das instâncias históricas a processe
+sem tratamento especial, o que reduz a superfície de erro. Essa uniformidade de
+formato também facilita a auditoria, porque as duas trilhas passam a ser lidas
+pelo mesmo caminho de código.
+
+A mini-conclusão desta subseção é que a trilha Euclidiana sintética é
+evidência de variante local, e não reprodução histórica, e que qualquer
+afirmação de melhora sobre resultados Euclidianos do artigo-base seria
+indevida. Essa ressalva é preservada de forma consistente ao longo de todo o
+relatório, sobretudo na apresentação dos resultados.
+
+% =====================================================================
+\section{Formulação Matemática}
+\label{sec:formulacao}
+A formulação da função de avaliação é o elo entre a modelagem e os algoritmos,
+porque é ela que atribui um custo a cada solução candidata e que decide sobre a
+sua viabilidade. Diferentemente do modelo de programação inteira, cujo papel é
+descritivo e de referência, a função de avaliação é um objeto operacional,
+executado milhares de vezes durante a busca.
+
+A avaliação percorre o ciclo, acumula o custo de deslocamento de cada aresta de
+acordo com o carro atribuído e, em seguida, identifica os segmentos maximais de
+locação para somar o custo de devolução de cada um. Essa ordem de operações é
+importante, uma vez que o custo de devolução depende dos extremos de segmento,
+os quais só ficam definidos após a identificação completa das fronteiras.
+
+Antes de somar a taxa de devolução de um segmento, a avaliação verifica se a
+cidade de devolução é autorizada, e rejeita a solução caso não seja, o que
+implementa diretamente a restrição de devolução ausente no modelo impresso.
+Essa verificação é o ponto em que a semântica corrigida se distingue do perfil
+literal, porque é ela que separa os conjuntos viáveis dos dois objetos.
+
+O Pseudocódigo~\ref{alg:eval} formaliza esse processo e evidencia por que
+movimentos de rota exigem reavaliação, pois qualquer alteração na ordem das
+cidades pode deslocar as fronteiras de segmento e, com isso, mudar tanto o
+custo de devolução quanto a viabilidade. Essa observação motiva o uso de uma
+reotimização exata de carros para rota fixa como componente das
+metaheurísticas.
+
+\begin{algorithm}[htbp]
+\caption{Função de avaliação sob a semântica corrigida.}
 \label{alg:eval}
 \begin{algorithmic}[1]
-\Require inst\^{a}ncia $I$, solu\c{c}\~{a}o $(\texttt{tour},\texttt{cars})$
-\Ensure custo total ou infactibilidade
+\Require instância, solução com rota e atribuição de carros
+\Ensure custo total ou indicação de infactibilidade
 \State $\Cost \gets 0$
-\For{cada aresta $k$ do ciclo}
-  \State $\Cost \gets \Cost + d^{\,\texttt{cars}[k]}_{\texttt{tour}[k],\texttt{tour}[k+1]}$
+\For{cada aresta do ciclo}
+  \State $\Cost \gets \Cost + $ custo de deslocamento da aresta com o carro atribuído
 \EndFor
-\State identifique segmentos maximais de carro id\^{e}ntico
-\For{cada segmento $s$ com carro $c$, retirada $p_s$, devolu\c{c}\~{a}o $q_s$}
-  \If{$q_s$ n\~{a}o \'{e} cidade autoriz\'{a}vel}
-    \State \Return infact\'{i}vel
+\State identifique os segmentos maximais de carro idêntico
+\For{cada segmento com cidade de retirada e cidade de devolução}
+  \If{a cidade de devolução não é autorizada}
+    \State \Return infactível
   \EndIf
-  \State $\Cost \gets \Cost + \gamma^{c}_{p_s,q_s}$
+  \State $\Cost \gets \Cost + $ taxa de devolução do segmento
 \EndFor
 \State \Return $\Cost$
 \end{algorithmic}
 \end{algorithm}
 
-O pseudoc\'{o}digo evidencia que movimentos de rota alteram os limites de
-segmento, o que exige reavaliar carros e devolu\c{c}\~{o}es; essa
-observa\c{c}\~{a}o motiva a reotimiza\c{c}\~{a}o exata de carros para rota
-fixa usada como vizinhan\c{c}a e como or\'{a}culo parcial.
+A leitura do pseudocódigo mostra que a avaliação é linear no número de arestas
+e de segmentos, o que a torna eficiente o bastante para ser usada como unidade
+de esforço no protocolo experimental. Essa eficiência é desejável, porque a
+contagem de chamadas ao avaliador é justamente a métrica de orçamento adotada
+para comparar as famílias de forma equilibrada.
+
+Um segundo aspecto relevante do pseudocódigo é o tratamento explícito da
+infactibilidade, pois a rejeição imediata de devoluções não autorizadas evita
+que soluções inválidas sejam pontuadas como se fossem viáveis. Esse tratamento
+é o que garante que os algoritmos otimizem sobre o conjunto correto, e não
+sobre uma versão relaxada do problema.
+
+Um terceiro aspecto é que a avaliação separa claramente o custo de
+deslocamento do custo de devolução, o que facilita tanto a depuração quanto a
+análise, porque permite atribuir variações de custo a componentes específicos.
+Essa separação também dialoga com a modelagem, uma vez que reflete a estrutura
+da função objetivo do modelo de programação inteira.
+
+A conclusão desta seção é que a função de avaliação materializa a semântica
+corrigida de forma operacional e eficiente, servindo simultaneamente como
+árbitro de viabilidade, como medida de custo e como unidade de esforço
+computacional. Por essa razão, ela é o componente sobre o qual repousam tanto
+o oráculo exato quanto as metaheurísticas descritas na sequência.
 
 % =====================================================================
-\section{M\'{e}todos Avaliados}
+\section{Métodos Avaliados}
 \label{sec:metodos}
-Esta se\c{c}\~{a}o descreve as vizinhan\c{c}as de busca local e as
-tr\^{e}s fam\'{i}lias metaheur\'{i}sticas avaliadas, cujo papel no estudo
-\'{e} resumido na Tabela~\ref{tab:algos}.
+Esta seção descreve as vizinhanças de busca local e as três famílias
+metaheurísticas avaliadas, cujo papel no estudo é resumido na
+Tabela~\ref{tab:algos}. A apresentação segue uma ordem crescente de
+complexidade, começando pelos movimentos elementares e avançando até os
+métodos de trajetória mais elaborados.
+
+As vizinhanças são o vocabulário comum a todos os métodos, uma vez que tanto o
+memético quanto os métodos de trajetória as utilizam para intensificar a
+busca. Por esse motivo, compreendê-las é pré-requisito para interpretar as
+diferenças entre as famílias, que muitas vezes residem menos nas vizinhanças e
+mais na maneira como elas são coordenadas.
+
+Uma característica que perpassa todas as famílias é a necessidade de reavaliar
+a atribuição de carros após movimentos de rota, porque, como discutido, tais
+movimentos deslocam as fronteiras de segmento. Assim, muitas vizinhanças são
+acompanhadas de uma reotimização de carros, o que aproxima os métodos de uma
+matheurística leve, pois fixam a rota e resolvem exatamente uma parte
+estrutural do problema.
+
+Outra característica comum é a comparação sob orçamento comum de chamadas ao
+avaliador, que uniformiza o esforço entre as famílias e evita favorecer
+métodos com iterações internas mais baratas. Essa escolha, discutida em
+detalhe na seção experimental, tem consequências diretas sobre o desenho das
+vizinhanças, porque penaliza operadores que gastam muitas avaliações por
+movimento.
+
+Uma quarta característica é a distinção de papéis entre os métodos, pois o
+memético funciona como comparador de reprodução do trabalho-base, enquanto o
+método construtivo e as buscas locais iteradas são propostas ou adaptações
+avaliadas. Essa distinção evita que o desempenho do memético seja interpretado
+como reprodução fiel, quando ele é, na verdade, uma reconstrução local.
+
+Por fim, a seção enfatiza que nenhuma família é declarada vencedora de forma
+absoluta, e que a leitura correta depende de múltiplas métricas, entre as
+quais o custo médio, a frequência de ótimo e as vitórias por instância. Essa
+postura prepara o leitor para a discussão dos resultados, na qual essas
+métricas apontam leituras complementares.
 
 \begin{table}[htbp]
 \centering
-\caption{Tabela A7 --- Algoritmos avaliados e seus pap\'{e}is.}
+\caption{Algoritmos avaliados e seus papéis no estudo.}
 \label{tab:algos}
 \small
 \begin{tabular}{@{}lll@{}}
 \toprule
-\textbf{Algoritmo} & \textbf{Fam\'{i}lia} & \textbf{Papel no estudo} \\
+\textbf{Algoritmo} & \textbf{Família} & \textbf{Papel} \\
 \midrule
-Mem\'{e}tico & Populacional & comparador de reprodu\c{c}\~{a}o local do trabalho-base \\
-GRASP+VND & Construtiva + trajet\'{o}ria & proposta/adapta\c{c}\~{a}o avaliada \\
-ILS (blocos) & Trajet\'{o}ria & controle de fase \\
-ILS-regret & Trajet\'{o}ria & candidato selecionado (Fase 9) \\
-GVNS/RVND & Trajet\'{o}ria & controle de fase \\
-RVND-VNS-ILS 2018 & Trajet\'{o}ria & controle de origem/diagn\'{o}stico \\
+Memético & Populacional & comparador de reprodução do trabalho-base \\
+Construtivo com vizinhança variável & Construtivo & proposta avaliada \\
+Busca local iterada por blocos & Trajetória & controle \\
+Busca local iterada guiada por arrependimento & Trajetória & candidato selecionado \\
+Vizinhança variável generalizada & Trajetória & controle \\
+Busca local iterada mapeada da fonte de 2018 & Trajetória & controle diagnóstico \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Vizinhan\c{c}as de Busca Local}
-As vizinhan\c{c}as implementadas incluem \texttt{swap} (troca de duas
-cidades), \texttt{relocate} (reinser\c{c}\~{a}o de cidade), troca de
-segmento (reatribui\c{c}\~{a}o de carro em um segmento), \texttt{2-opt}
-(invers\~{a}o de subrota) e \texttt{2-opt+DP}, que combina a invers\~{a}o
-com reotimiza\c{c}\~{a}o exata de carros. Como movimentos de rota alteram
-os limites de segmento, a maioria exige reavaliar a atribui\c{c}\~{a}o de
-carros para evitar leituras de custo incorretas, o que aproxima os
-m\'{e}todos de uma matheur\'{i}stica leve quando a rota \'{e} fixada e a
-parte estrutural \'{e} resolvida exatamente.
+\subsection{Vizinhanças de Busca Local}
+As vizinhanças implementadas formam um conjunto de movimentos que exploram
+tanto a dimensão da rota quanto a dimensão da locação, e a sua diversidade é
+importante, porque cada movimento captura um tipo diferente de melhoria. A
+troca de duas cidades altera a ordem de visita sem mudar o conjunto de
+cidades, o que é útil para correções locais de rota.
 
-\subsection{Algoritmo Mem\'{e}tico}
-O mem\'{e}tico \'{e} uma tentativa de reprodu\c{c}\~{a}o do algoritmo do
-trabalho-base~\cite{lima2025cars,ong2010memetic}, e n\~{a}o uma
-implementa\c{c}\~{a}o original dos autores, pois o c\'{o}digo original
-n\~{a}o est\'{a} dispon\'{i}vel. Ele combina gera\c{c}\~{a}o de
-popula\c{c}\~{a}o inicial, sele\c{c}\~{a}o, cruzamento, muta\c{c}\~{a}o,
-busca local incorporada e substitui\c{c}\~{a}o com elitismo; as
-adapta\c{c}\~{o}es locais em rela\c{c}\~{a}o ao texto impresso
---- sobretudo o tratamento de reuso de carros e de ciclos de um \'{u}nico
-carro --- decorrem diretamente dos defeitos C1 e C3 auditados na
-Se\c{c}\~{a}o~\ref{sec:audit}.
+A reinserção de uma cidade em outra posição, por sua vez, permite reorganizar a
+rota de forma mais flexível do que a simples troca, uma vez que move um
+elemento para um contexto potencialmente distante. Esse movimento é
+particularmente relevante quando a posição de uma cidade determina a fronteira
+de um segmento, pois pode alterar significativamente o custo de devolução.
 
-\subsection{GRASP + VND Proposto}
-A proposta GRASP+VND~\cite{feo1995grasp,hansen2001vns} constr\'{o}i
-solu\c{c}\~{o}es por uma heur\'{i}stica gulosa-randomizada com lista
-restrita de candidatos e refina por \emph{Variable Neighborhood Descent},
-incorporando a reotimiza\c{c}\~{a}o de carros para rota fixa como uma das
-vizinhan\c{c}as. As variantes consideradas alteram o perfil de
-constru\c{c}\~{a}o e a ordem das vizinhan\c{c}as, o que permite avaliar o
-efeito da diversifica\c{c}\~{a}o por constru\c{c}\~{a}o.
+A reatribuição de carro em um segmento atua diretamente sobre a dimensão da
+locação, mudando qual veículo percorre determinado trecho e, portanto, os
+custos de deslocamento e de devolução associados. Esse movimento evidencia que
+a otimização da variante não se reduz à rota, uma vez que uma mesma rota admite
+múltiplas atribuições de carro com custos distintos.
 
-\subsection{ILS Proposto e ILS-regret}
-O ILS~\cite{lourenco2010ils} parte de uma solu\c{c}\~{a}o inicial gulosa,
-aplica busca local, perturba, reotimiza e aceita conforme um
-crit\'{e}rio configur\'{a}vel; o candidato selecionado combina
-perturba\c{c}\~{a}o por blocos de rota guiada por \emph{regret} de ALNS
-com aceita\c{c}\~{a}o n\~{a}o-piorante, conforme os
-Pseudoc\'{o}digos~\ref{alg:ils} e~\ref{alg:regret}. A distin\c{c}\~{a}o
-central \'{e} que o mem\'{e}tico funciona como comparador de
-reprodu\c{c}\~{a}o, enquanto GRASP e ILS s\~{a}o propostas avaliadas sob
-o protocolo comum.
+A inversão de subrota, conhecida como movimento de duas trocas, remove um
+cruzamento clássico da rota e é um dos operadores mais tradicionais em
+problemas de roteamento~\cite{croes1958method}. Na variante alugadora, porém,
+ela precisa ser combinada com reavaliação de carros, porque a inversão altera a
+orientação de um trecho e, com isso, pode deslocar as fronteiras de segmento.
+
+A variante da inversão de subrota acoplada à reotimização exata de carros é o
+operador mais poderoso do conjunto, pois combina a melhoria de rota com a
+resolução ótima da atribuição de veículos para a rota resultante. Esse operador
+é também o mais custoso, o que ilustra a tensão, sob orçamento comum, entre a
+qualidade de cada movimento e o número de movimentos possíveis.
+
+Em conjunto, as vizinhanças mostram que a busca local na variante deve tratar
+rota e locação de maneira coordenada, sob pena de leituras de custo
+incorretas. A mini-conclusão é que a reavaliação de carros não é um detalhe
+acessório, e sim um requisito de correção que molda o desenho de todos os
+operadores.
+
+\subsection{Algoritmo Memético}
+O algoritmo memético é apresentado como uma tentativa de reprodução do método
+do trabalho-base~\cite{lima2025cars,ong2010memetic}, e não como uma
+implementação original dos autores, pois o código original não está
+disponível. Essa distinção é reiterada porque a correta interpretação dos
+resultados depende de o leitor entender que o memético é um comparador de
+reconstrução, sujeito a diferenças de implementação.
+
+A motivação para incluir o memético é dupla, uma vez que ele permite situar as
+propostas do trabalho em relação a um método populacional de referência e, ao
+mesmo tempo, exercitar a semântica corrigida sob um paradigma distinto do de
+trajetória. Sem esse comparador, a avaliação careceria de um ponto de
+ancoragem com a literatura do problema.
+
+A geração da população inicial produz um conjunto diversificado de soluções
+viáveis, o que é importante para que a recombinação disponha de material
+genético variado. A diversidade inicial reduz o risco de convergência
+prematura, um problema recorrente em métodos populacionais, e dialoga com a
+observação da literatura de que a qualidade da população inicial condiciona o
+desempenho subsequente.
+
+O operador de seleção escolhe soluções para recombinação com viés para as de
+melhor custo, ao passo que o operador de cruzamento combina trechos de rota de
+soluções parentais para gerar descendentes. Esses operadores precisam
+preservar a viabilidade, o que, na variante, envolve cuidado com a segmentação
+e com a restrição de devolução, sob pena de gerar descendentes inválidos.
+
+O operador de mutação introduz perturbações controladas que ajudam a escapar de
+ótimos locais, e a busca local incorporada refina cada descendente,
+caracterizando o comportamento memético de hibridizar evolução com busca
+local. A substituição com elitismo, por fim, preserva as melhores soluções
+entre gerações, o que estabiliza o progresso da população ao longo do tempo.
+
+Um aspecto essencial de honestidade é que as adaptações locais do memético em
+relação ao texto impresso decorrem diretamente dos defeitos auditados, pois o
+tratamento da reutilização de carros responde ao defeito de pareamento e o
+tratamento do ciclo de carro único responde ao defeito de exclusão. Essas
+adaptações são documentadas como diferenças de reprodução, e não como
+melhorias sobre o método original, cuja formulação exata permanece
+desconhecida na parte afetada pelos defeitos.
+
+A mini-conclusão desta subseção é que o memético cumpre seu papel de
+comparador, desde que interpretado com as ressalvas de reprodução. Assim, seu
+desempenho nos experimentos deve ser lido como o de uma reconstrução razoável,
+e não como a última palavra sobre o método do artigo-base.
+
+\subsection{Método Construtivo com Vizinhança Variável}
+O método construtivo com busca por vizinhança variável combina uma construção
+gulosa-randomizada com um refinamento por descida em vizinhanças
+variáveis~\cite{feo1995grasp,hansen2001vns}. A sua motivação é diversificar a
+busca pela construção, gerando pontos de partida distintos a cada iteração, o
+que complementa a diversificação por perturbação característica dos métodos de
+trajetória.
+
+A construção gulosa-randomizada seleciona elementos a partir de uma lista
+restrita de candidatos, equilibrando qualidade e aleatoriedade, de modo que
+soluções iniciais sejam boas sem serem idênticas entre execuções. Esse
+equilíbrio é o mecanismo que confere ao método sua capacidade de exploração,
+pois a aleatoriedade controlada evita a repetição de um único ponto de
+partida.
+
+A lista restrita de candidatos é o parâmetro que regula esse equilíbrio, uma
+vez que uma lista pequena aproxima a construção de uma heurística gulosa pura,
+enquanto uma lista grande aumenta a diversidade ao custo de qualidade inicial.
+A escolha do tamanho da lista, portanto, é uma decisão de projeto com impacto
+direto sobre o comportamento do método.
+
+Após a construção, o método aplica a reotimização de carros para rota fixa e a
+descida por vizinhanças variáveis, alternando operadores quando a busca
+estagna. Essa alternância é o cerne da vizinhança variável, porque permite que
+o método escape de ótimos locais específicos de um operador ao mudar a
+estrutura de vizinhança explorada.
+
+A reotimização de carros para rota fixa merece destaque neste método, porque
+resolve de forma exata a atribuição de veículos assim que a rota é fixada, o
+que confere ao procedimento um caráter de matheurística leve. Esse componente
+é particularmente valioso na variante alugadora, uma vez que separa a decisão
+combinatória da rota da decisão, resolvível de modo exato, sobre qual carro
+percorre cada trecho, elevando a qualidade das soluções intermediárias.
+
+As variantes consideradas alteram o perfil de construção e a ordem das
+vizinhanças, o que permite avaliar empiricamente o efeito da diversificação por
+construção sobre a qualidade final. A mini-conclusão é que o método construtivo
+oferece um contraponto útil aos métodos de trajetória, ao enfatizar a
+diversidade de pontos de partida em vez da perturbação de uma única solução.
+
+\subsection{Buscas Locais Iteradas e a Variante por Arrependimento}
+As buscas locais iteradas partem de uma solução inicial, aplicam busca local,
+perturbam a solução, reotimizam e aceitam ou rejeitam a nova solução segundo um
+critério configurável~\cite{lourenco2010ils}. A sua motivação é explorar o
+espaço por meio de perturbações que preservam parte da estrutura da solução
+corrente, o que tende a ser mais eficiente do que reinícios completos.
+
+A geração da solução inicial gulosa fornece um ponto de partida de boa
+qualidade, e a busca local inicial o refina antes do ciclo de perturbações, de
+modo que a trajetória comece já em uma região promissora. Essa preparação é
+importante, porque a eficiência das perturbações subsequentes depende da
+qualidade da solução sobre a qual elas atuam.
+
+A perturbação da solução remove e reinsere elementos para escapar de ótimos
+locais, e a reotimização de carros após a perturbação restaura a coerência da
+atribuição de veículos para a rota resultante. Essa combinação é decisiva, uma
+vez que uma perturbação sem reotimização produziria leituras de custo
+enganosas e reduziria a eficácia do método.
+
+O critério de aceitação decide quando uma solução perturbada substitui a
+corrente, e a escolha entre um critério estrito e um critério não-piorante tem
+efeito direto sobre o equilíbrio entre intensificação e diversificação. Um
+critério não-piorante, em particular, permite aceitar soluções de custo igual,
+o que ajuda a atravessar regiões planas do espaço de busca.
+
+Os perfis de vizinhança determinam quais operadores são usados e em que ordem,
+e a sua variação permite estudar como diferentes combinações afetam o
+desempenho. Essa parametrização é o que dá origem à família de variantes de
+busca local iterada avaliada no trabalho, entre as quais se encontra o
+candidato selecionado.
+
+O candidato selecionado combina uma perturbação por blocos de rota guiada por
+arrependimento com um critério de aceitação não-piorante, conforme os
+Pseudocódigos~\ref{alg:ils} e~\ref{alg:regret}. A ideia de arrependimento, tal
+como em esquemas de busca em grandes vizinhanças, prioriza a reinserção dos
+elementos cuja postergação seria mais custosa, o que tende a reconstruir
+soluções de melhor qualidade.
 
 \begin{algorithm}[htbp]
-\caption{P15 --- Iterated Local Search (esqueleto).}
+\caption{Esqueleto da busca local iterada.}
 \label{alg:ils}
 \begin{algorithmic}[1]
-\Require inst\^{a}ncia $I$, or\c{c}amento de avalia\c{c}\~{o}es $B$
-\State $s \gets \text{constru\c{c}\~{a}o gulosa}(I)$; $s \gets \text{buscaLocal}(s)$
-\State $\Best \gets s$
-\While{avalia\c{c}\~{o}es $< B$}
-  \State $s' \gets \text{perturba}(s)$
-  \State $s' \gets \text{reotimizaCarros}(s')$; $s' \gets \text{buscaLocal}(s')$
-  \If{aceita$(s',s)$} $s \gets s'$ \EndIf
-  \If{$\Cost(s') < \Cost(\Best)$} $\Best \gets s'$ \EndIf
+\Require instância, orçamento de avaliações
+\State construa uma solução inicial gulosa e aplique busca local
+\State registre a melhor solução conhecida
+\While{o orçamento não se esgotou}
+  \State perturbe a solução corrente
+  \State reotimize os carros e aplique busca local
+  \If{o critério de aceitação aprova a nova solução}
+    \State atualize a solução corrente
+  \EndIf
+  \State atualize a melhor solução, se for o caso
 \EndWhile
-\State \Return $\Best$
+\State \Return a melhor solução conhecida
 \end{algorithmic}
 \end{algorithm}
 
 \begin{algorithm}[htbp]
-\caption{P17 --- Perturba\c{c}\~{a}o por regret (ALNS de blocos de rota).}
+\caption{Perturbação por arrependimento em blocos de rota.}
 \label{alg:regret}
 \begin{algorithmic}[1]
-\Require solu\c{c}\~{a}o $s$, for\c{c}a de perturba\c{c}\~{a}o $\rho$
-\State remova $\rho$ blocos/cidades de $s$ segundo pontua\c{c}\~{a}o adaptativa
-\State para cada cidade removida, estime o \emph{regret} de reinser\c{c}\~{a}o
-\State reinsira priorizando maior \emph{regret}, resolvendo carros por DP local
-\State \Return solu\c{c}\~{a}o reconstru\'{i}da
+\Require solução corrente, força de perturbação
+\State remova um número de blocos ou cidades segundo uma pontuação adaptativa
+\State para cada elemento removido, estime o arrependimento de reinserção
+\State reinsira priorizando o maior arrependimento, resolvendo carros por programação dinâmica local
+\State \Return a solução reconstruída
 \end{algorithmic}
 \end{algorithm}
+
+As variantes consideradas nesta família alteram a força de perturbação, o
+critério de aceitação e o perfil de vizinhança, o que permite isolar o efeito
+de cada componente. A mini-conclusão é que a busca local iterada oferece um
+arcabouço flexível, no qual pequenas mudanças de componente produzem
+comportamentos distintos, o que justifica a seleção cuidadosa conduzida no
+protocolo experimental.
 
 % =====================================================================
 \section{Experimentos Computacionais}
 \label{sec:experimentos}
+Esta seção apresenta o desenho do benchmark, os resultados do conjunto
+reservado e a discussão das evidências, sempre preservando a ligação entre
+cada número e o artefato que o originou. A organização segue a lógica do
+protocolo, de modo que o desenho antecede os resultados, e os resultados
+antecedem a interpretação.
 
 \subsection{Design de Benchmark}
 O desenho experimental, resumido na Tabela~\ref{tab:design}, compara as
-configura\c{c}\~{o}es sob or\c{c}amento comum de chamadas ao avaliador,
-crit\'{e}rio que evita favorecer algoritmos com itera\c{c}\~{o}es
-internas mais baratas ou mais caras. As fases 8 e 9 usam somente
-treino e valida\c{c}\~{a}o; o holdout final permaneceu travado at\'{e}
-uma autoriza\c{c}\~{a}o humana expl\'{i}cita.
+configurações sob orçamento comum de chamadas à função de avaliação, critério
+que evita favorecer algoritmos com iterações internas mais baratas ou mais
+caras. Essa escolha é central, porque coloca famílias muito diferentes na
+mesma unidade de esforço e torna a comparação defensável.
+
+O protocolo utiliza três orçamentos crescentes, trinta execuções por célula e
+sementes pareadas entre configurações, de modo que cada configuração enfrente
+exatamente as mesmas condições aleatórias em cada instância. O pareamento de
+sementes é importante, uma vez que reduz a variância das comparações e permite
+testes de sinais sobre diferenças por instância.
+
+As fases de ajuste e de seleção utilizam apenas os conjuntos de treino e
+validação, e o conjunto reservado permanece bloqueado até uma autorização
+explícita, o que protege a leitura final contra o viés de seleção. Essa
+disciplina é uma das principais salvaguardas metodológicas do trabalho, pois
+separa a etapa de escolha da etapa de avaliação final.
+
+A métrica primária é o custo médio de execução, e as métricas secundárias
+incluem a frequência de ótimo exato nas instâncias ancoradas e as vitórias
+pareadas por instância. A adoção de uma métrica primária declarada é uma
+decisão consciente, porque diferentes métricas podem coroar diferentes
+configurações, e a escolha precisa ser justificada e mantida.
+
+Na trilha de validação, observou-se uma inversão de liderança entre trilhas,
+pois o controle guiado por arrependimento liderou por folga média ao ótimo na
+trilha não Euclidiana, enquanto o controle adaptativo liderou na trilha
+Euclidiana sintética. Essa inversão já antecipava a ausência de um dominador
+único, tema retomado na discussão dos resultados do conjunto reservado.
 
 \begin{table}[htbp]
 \centering
-\caption{Tabela A10 --- Design experimental.}
+\caption{Design experimental.}
 \label{tab:design}
 \small
 \begin{tabular}{@{}ll@{}}
 \toprule
 \textbf{Elemento} & \textbf{Valor} \\
 \midrule
-Or\c{c}amentos (chamadas ao avaliador) & $600,\ 1200,\ 2400$ \\
-Execu\c{c}\~{o}es por c\'{e}lula & $30$ (sementes pareadas) \\
-Semente base & $20260627$ \\
-Perfil sem\^{a}ntico & \texttt{intended\_corrected} \\
-Unidade de trabalho & \texttt{solution\_cost\_calls} \\
-M\'{e}trica prim\'{a}ria & custo m\'{e}dio de execu\c{c}\~{a}o \\
-M\'{e}tricas secund\'{a}rias & \emph{match} exato, vit\'{o}rias pareadas, teste de sinais \\
-Holdout final & $20$ inst\^{a}ncias, executado uma \'{u}nica vez \\
+Orçamentos (chamadas ao avaliador) & 600, 1200, 2400 \\
+Execuções por célula & 30 (sementes pareadas) \\
+Semente base & 20260627 \\
+Perfil semântico & corrigido \\
+Unidade de trabalho & chamadas à função de avaliação \\
+Métrica primária & custo médio de execução \\
+Métricas secundárias & ótimo exato, vitórias pareadas, teste de sinais \\
+Conjunto reservado & 20 instâncias, executado uma única vez \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Na trilha n\~{a}o Euclidiana de valida\c{c}\~{a}o, o l\'{i}der por
-\emph{gap} m\'{e}dio ao exato no maior or\c{c}amento foi
-\texttt{phase8\_ils\_regret\_control} ($0{,}548\%$), enquanto na trilha
-Euclidiana sint\'{e}tica o l\'{i}der foi \texttt{phase8\_alns\_lns\_segment\_dp}
-($2{,}324\%$); essa invers\~{a}o de lideran\c{c}a entre trilhas j\'{a}
-antecipava a aus\^{e}ncia de um dominador \'{u}nico.
-
-\subsection{Resultados do Holdout Final}
+\subsection{Resultados}
 \label{sec:holdout}
-O holdout final foi executado uma \'{u}nica vez em 2026-07-01 sob
-autoriza\c{c}\~{a}o humana, sobre $20$ inst\^{a}ncias travadas,
-produzindo $16{.}200$ execu\c{c}\~{o}es sem erros; a fidelidade da
-execu\c{c}\~{a}o paralela foi verificada contra os n\'{u}meros
-congelados de valida\c{c}\~{a}o antes do disparo (reprodu\c{c}\~{a}o
-seed-a-seed). A Tabela~\ref{tab:holdout} apresenta o custo m\'{e}dio por
-or\c{c}amento e a Tabela~\ref{tab:pairwise} as compara\c{c}\~{o}es
-pareadas no maior or\c{c}amento; a Figura~\ref{fig:g1} ilustra o custo
-m\'{e}dio das quatro melhores configura\c{c}\~{o}es.
+O conjunto reservado foi executado uma única vez, sob autorização humana, sobre
+as vinte instâncias travadas, produzindo dezesseis mil e duzentas execuções
+sem erros. Antes do disparo, a fidelidade da execução paralela foi verificada
+contra os números congelados de validação, de modo que a divisão do trabalho
+em janelas reproduziu, semente a semente, o resultado de uma execução
+sequencial.
+
+Essa verificação prévia é metodologicamente relevante, uma vez que a execução
+do conjunto reservado é única e irreversível, e um erro silencioso de
+paralelização invalidaria a comparação. Ao exigir a reprodução exata dos
+números de validação antes do disparo, o protocolo garantiu que a aceleração
+por paralelismo não alterasse nenhum resultado.
+
+A Tabela~\ref{tab:holdout} apresenta o custo médio por orçamento, e a sua
+leitura mostra que o candidato guiado por arrependimento ficou em primeiro
+lugar nos três orçamentos. Essa posição confirma, fora da amostra de seleção, a
+escolha realizada na fase de validação, o que fortalece a credibilidade do
+candidato pela métrica primária declarada.
 
 \begin{table}[htbp]
 \centering
-\caption{Tabela A11 --- Custo m\'{e}dio no holdout (menor \'{e} melhor).}
+\caption{Custo médio no conjunto reservado (menor é melhor).}
 \label{tab:holdout}
 \small
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-\textbf{Configura\c{c}\~{a}o} & \textbf{600} & \textbf{1200} & \textbf{2400} \\
+\textbf{Configuração} & \textbf{600} & \textbf{1200} & \textbf{2400} \\
 \midrule
-\textbf{ils\_regret\_i60\_nonworsening (candidato)} & \textbf{1901,66} & \textbf{1841,12} & \textbf{1680,83} \\
-ils\_regret\_control & 1905,73 & 1849,94 & 1739,55 \\
-alns\_lns\_segment\_dp & 1915,81 & 1900,82 & 1823,45 \\
-ils\_block\_control & 1927,18 & 1908,16 & 1863,01 \\
-grasp\_vnd\_control & 1945,25 & 1927,85 & 1888,99 \\
-gvns\_rvnd\_hybrid\_control & 1937,46 & 1933,01 & 1900,63 \\
-rvnd\_vns\_ils\_2018 & 1958,61 & 1945,77 & 1914,70 \\
-memetic\_corrected\_default & 2182,75 & 2135,07 & 2100,11 \\
-rvnd\_vns\_ils\_2018\_source\_mapped & 7307,41 & 7277,57 & 7232,27 \\
+\textbf{Candidato por arrependimento} & \textbf{1901,66} & \textbf{1841,12} & \textbf{1680,83} \\
+Controle por arrependimento & 1905,73 & 1849,94 & 1739,55 \\
+Controle adaptativo com prog.\ dinâmica & 1915,81 & 1900,82 & 1823,45 \\
+Controle por blocos & 1927,18 & 1908,16 & 1863,01 \\
+Controle construtivo com vizinhança variável & 1945,25 & 1927,85 & 1888,99 \\
+Controle de vizinhança variável generalizada & 1937,46 & 1933,01 & 1900,63 \\
+Controle de busca iterada de 2018 & 1958,61 & 1945,77 & 1914,70 \\
+Memético corrigido padrão & 2182,75 & 2135,07 & 2100,11 \\
+Busca iterada de 2018 mapeada da fonte & 7307,41 & 7277,57 & 7232,27 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
-\centering
-\caption{Tabela A13 --- Candidato vs.\ controles, pareado por
-inst\^{a}ncia, or\c{c}amento $2400$ (delta negativo = candidato mais barato).}
-\label{tab:pairwise}
-\small
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-\textbf{Controle} & \textbf{V/D/E} & \textbf{Delta m\'{e}dio} & \textbf{$p$ (sinais)} \\
-\midrule
-ils\_regret\_control & 13/2/5 & $-58{,}72$ & $0{,}0074$ \\
-alns\_lns\_segment\_dp & 6/13/1 & $-142{,}62$ & $0{,}167$ \\
-grasp\_vnd\_control & 8/12/0 & $-208{,}17$ & $0{,}503$ \\
-ils\_block\_control & 14/2/4 & $-182{,}19$ & $0{,}0042$ \\
-gvns\_rvnd\_hybrid\_control & 15/4/1 & $-219{,}81$ & $0{,}019$ \\
-memetic\_corrected\_default & 17/3/0 & $-419{,}28$ & $0{,}0026$ \\
-\bottomrule
-\end{tabular}
-\end{table}
+A vantagem do candidato, contudo, deve ser lida em conjunto com as métricas
+secundárias, porque a liderança por custo médio não implica dominância em todos
+os aspectos. A Figura~\ref{fig:g1} ilustra o custo médio das quatro melhores
+configurações e mostra que a diferença entre o candidato e o segundo colocado
+se amplia no maior orçamento, ainda que permaneça modesta nos orçamentos
+menores.
 
 \begin{figure}[htbp]
 \centering
@@ -582,10 +1173,10 @@ memetic\_corrected\_default & 17/3/0 & $-419{,}28$ & $0{,}0026$ \\
 \begin{axis}[
   width=0.9\textwidth, height=5.2cm,
   ybar, bar width=6pt,
-  ylabel={custo m\'{e}dio},
+  ylabel={custo médio},
   symbolic x coords={600,1200,2400},
   xtick=data,
-  legend style={font=\scriptsize, at={(0.5,-0.25)}, anchor=north, legend columns=2},
+  legend style={font=\scriptsize, at={(0.5,-0.28)}, anchor=north, legend columns=2},
   ymin=1600,
   enlarge x limits=0.3,
 ]
@@ -593,56 +1184,154 @@ memetic\_corrected\_default & 17/3/0 & $-419{,}28$ & $0{,}0026$ \\
 \addplot coordinates {(600,1905.73) (1200,1849.94) (2400,1739.55)};
 \addplot coordinates {(600,1915.81) (1200,1900.82) (2400,1823.45)};
 \addplot coordinates {(600,1927.18) (1200,1908.16) (2400,1863.01)};
-\legend{candidato, ils\_regret\_ctrl, alns\_lns, ils\_block}
+\legend{candidato, controle arrependimento, controle adaptativo, controle blocos}
 \end{axis}
 \end{tikzpicture}
-\caption{G1 --- Custo m\'{e}dio por or\c{c}amento no holdout (quatro
-melhores). Fonte: \texttt{phase11\_final\_holdout\_runs.csv}.}
+\caption{Custo médio por orçamento no conjunto reservado, para as quatro
+melhores configurações.}
 \label{fig:g1}
 \end{figure}
 
-\subsection{Discuss\~{o}es}
-A leitura conjunta das Tabelas~\ref{tab:holdout} e~\ref{tab:pairwise}
-mostra que o candidato \texttt{ils\_regret\_i60\_nonworsening} ficou em
-primeiro por custo m\'{e}dio nos tr\^{e}s or\c{c}amentos e superou o seu
-pr\'{o}prio controle de fam\'{i}lia com testes de sinais significativos;
-contudo, ele n\~{a}o \'{e} dominador estoc\'{a}stico uniforme, porque no
-maior or\c{c}amento os controles ALNS e GRASP venceram a
-compara\c{c}\~{a}o pareada instancia a inst\^{a}ncia (6/13 e 8/12) com
-$p$ n\~{a}o significativo, e atingiram \'{o}timos exatos nas
-inst\^{a}ncias ancoradas onde o candidato n\~{a}o os atingiu ($0$ contra
-$3$ e $5$ \emph{matches}). A interpreta\c{c}\~{a}o honesta \'{e} que o
-candidato atua como redutor de risco m\'{e}dio, evitando os piores casos,
-enquanto ALNS e GRASP alcan\c{c}am o \'{o}timo com mais frequ\^{e}ncia,
-de modo que custo m\'{e}dio, vit\'{o}rias por inst\^{a}ncia e
-frequ\^{e}ncia de \'{o}timo apontam leituras diferentes e complementares.
+A Tabela~\ref{tab:pairwise} apresenta as comparações pareadas no maior
+orçamento, e a sua leitura revela um quadro mais matizado do que a
+Tabela~\ref{tab:holdout}. Contra o seu próprio controle de família, o candidato
+vence com folga e com teste de sinais significativo, o que confirma que a
+melhoria de fase é real fora da amostra de seleção.
+
+\begin{table}[htbp]
+\centering
+\caption{Candidato contra controles, pareado por instância, orçamento
+2400 (delta negativo indica candidato mais barato).}
+\label{tab:pairwise}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Controle} & \textbf{Vit./Der./Emp.} & \textbf{Delta médio} & \textbf{$p$ (sinais)} \\
+\midrule
+Controle por arrependimento & 13/2/5 & $-58{,}72$ & $0{,}0074$ \\
+Controle adaptativo com prog.\ dinâmica & 6/13/1 & $-142{,}62$ & $0{,}167$ \\
+Controle construtivo com vizinhança variável & 8/12/0 & $-208{,}17$ & $0{,}503$ \\
+Controle por blocos & 14/2/4 & $-182{,}19$ & $0{,}0042$ \\
+Controle de vizinhança variável generalizada & 15/4/1 & $-219{,}81$ & $0{,}019$ \\
+Memético corrigido padrão & 17/3/0 & $-419{,}28$ & $0{,}0026$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Contra os controles adaptativo e construtivo, todavia, o quadro se inverte no
+maior orçamento, pois esses controles vencem a comparação pareada instância a
+instância, ainda que o candidato apresente custo médio menor. Essa inversão é
+explicada pelo comportamento de risco, uma vez que o candidato reduz os piores
+casos, enquanto os controles alcançam soluções de melhor qualidade com mais
+frequência em instâncias específicas.
+
+A frequência de ótimo exato reforça essa leitura, porque, nas instâncias
+ancoradas, os controles adaptativo e construtivo atingem o ótimo em várias
+execuções, ao passo que o candidato não o atinge no mesmo conjunto. Esse
+contraste é a evidência mais direta de que o candidato é um redutor de risco
+médio, e não um caçador de ótimos.
+
+Do ponto de vista da significância estatística, os testes de sinais contra os
+controles adaptativo e construtivo não são significativos no maior orçamento,
+o que impede afirmar superioridade pareada nesses casos. Portanto, a
+interpretação honesta reconhece a vitória por média e, simultaneamente, a
+ausência de dominância pareada, sem forçar uma conclusão única.
+
+Um aspecto adicional dos resultados é o desempenho muito inferior da variante
+mapeada da fonte de 2018, cujo custo é uma ordem de grandeza maior sob as
+condições locais. Esse resultado é tratado como um diagnóstico negativo, e não
+como uma afirmação sobre a qualidade do método original, porque decorre de um
+mapeamento local que pode não refletir a implementação de referência.
+
+Por fim, a integridade dos resultados foi assegurada pela verificação de que o
+conjunto de dezesseis mil e duzentas execuções está completo, sem erros, com o
+número correto de execuções por instância e com sementes pareadas coerentes.
+Essa verificação encerra a apresentação dos resultados e prepara a discussão,
+que interpreta o conjunto de evidências de forma integrada.
+
+\subsection{Discussões}
+A leitura conjunta das tabelas mostra que o candidato guiado por arrependimento
+ficou em primeiro lugar por custo médio nos três orçamentos e superou o seu
+próprio controle de família com testes de sinais significativos, o que
+constitui uma evidência sólida de melhoria fora da amostra de seleção. Essa
+constatação valida a escolha realizada na fase de seleção pela métrica primária
+declarada.
+
+Ao mesmo tempo, a discussão precisa reconhecer que o candidato não é dominador
+estocástico uniforme, uma vez que, no maior orçamento, os controles adaptativo
+e construtivo venceram a comparação pareada instância a instância com testes
+não significativos, e atingiram ótimos exatos onde o candidato não os atingiu.
+Essa combinação de sinais impede qualquer alegação de superioridade absoluta.
+
+A interpretação mais adequada é que o candidato atua como redutor de risco
+médio, porque evita os piores casos e produz custos médios menores, enquanto os
+controles adaptativo e construtivo alcançam soluções ótimas com mais
+frequência em instâncias específicas. Assim, custo médio, vitórias por
+instância e frequência de ótimo apontam leituras diferentes e complementares,
+e não uma hierarquia única.
+
+Essa pluralidade de leituras é, ela própria, uma contribuição do trabalho,
+pois demonstra empiricamente que a eficácia relativa dos métodos depende da
+semântica, da instância e do orçamento. A mini-conclusão da discussão é que
+recomendações práticas devem especificar o critério de decisão, uma vez que a
+escolha entre reduzir o risco médio e maximizar a frequência de ótimo é uma
+decisão do usuário, e não uma propriedade intrínseca de um único método.
 
 % =====================================================================
-\section{Considera\c{c}\~{o}es Finais}
+\section{Considerações Finais}
 \label{sec:conclusao}
-Este trabalho formalizou e auditou uma variante do CaRS inspirada no
-SBPO 2025, construiu um avaliador corrigido e um or\'{a}culo exato,
-e comparou fam\'{i}lias metaheur\'{i}sticas sob or\c{c}amento comum, com
-um holdout final executado uma \'{u}nica vez. O resultado principal
-\'{e} que a efic\'{a}cia relativa dos m\'{e}todos depende de
-sem\^{a}ntica, inst\^{a}ncia e or\c{c}amento, e que o candidato
-selecionado vence por custo m\'{e}dio sem ser dominador uniforme. As
-amea\c{c}as \`{a} validade s\~{a}o expl\'{i}citas: as \^{a}ncoras exatas
-cobrem apenas $3$ das $20$ inst\^{a}ncias do holdout; a trilha
-Euclidiana hist\'{o}rica permanece n\~{a}o reproduzida; inst\^{a}ncias
-Euclidianas sint\'{e}ticas s\~{a}o evid\^{e}ncia de variante, n\~{a}o
-reprodu\c{c}\~{a}o; e o mem\'{e}tico local n\~{a}o \'{e} equivalente ao
-c\'{o}digo original dos autores. Este relat\'{o}rio n\~{a}o afirma a
-conclus\~{a}o total do objetivo do projeto, cuja auditoria de
-completude permanece condicionada a itens de proveni\^{e}ncia
-documentados separadamente.
+Este trabalho formalizou e auditou uma variante do Problema do Caixeiro
+Alugador inspirada no trabalho do SBPO de 2025, construiu um avaliador
+corrigido e um oráculo exato, e comparou famílias metaheurísticas sob orçamento
+comum, com um conjunto reservado executado uma única vez. O percurso, do
+levantamento à execução final, foi conduzido de modo que cada afirmação
+pudesse ser rastreada até uma instância, uma configuração, uma semente e um
+artefato de origem.
+
+O principal resultado é que a eficácia relativa dos métodos depende da
+semântica, da instância e do orçamento, e que o candidato selecionado vence por
+custo médio sem ser dominador uniforme. Essa conclusão é mais informativa do
+que a simples indicação de um vencedor, porque delimita as condições sob as
+quais cada afirmação é válida e evita generalizações indevidas.
+
+As ameaças à validade são explícitas e integram a contribuição, uma vez que a
+honestidade sobre limitações é parte do rigor metodológico proposto. As
+âncoras exatas cobrem apenas três das vinte instâncias do conjunto reservado, o
+que restringe a leitura de folga ao ótimo a um subconjunto pequeno e recomenda
+o uso de comparações pareadas e perfis de desempenho para afirmações mais
+amplas.
+
+Ademais, a trilha Euclidiana histórica permanece não reproduzida, e as
+instâncias Euclidianas sintéticas constituem evidência de variante, e não
+reprodução, de modo que nenhuma melhora local sobre elas pode ser lida como
+melhora sobre o artigo-base. De igual maneira, o memético local não é
+equivalente ao código original dos autores, e valores publicados com folga
+positiva não são tratados como ótimos certificados.
+
+Este relatório não afirma a conclusão total do objetivo do projeto, cuja
+auditoria de completude permanece condicionada a itens de proveniência
+documentados separadamente. Essa ressalva final é coerente com a postura geral
+do trabalho, porque preserva a distinção entre o que foi efetivamente validado
+e o que ainda depende de evidências externas.
 
 \subsection{Trabalhos Futuros}
-Como trabalhos futuros, destacam-se a amplia\c{c}\~{a}o do conjunto de
-\^{a}ncoras exatas para robustecer a leitura de \emph{gap}, a
-investiga\c{c}\~{a}o das classes de inst\^{a}ncia em que ALNS e GRASP
-superam o candidato no confronto pareado, e a eventual reabertura da
-trilha Euclidiana hist\'{o}rica caso o gerador original seja obtido.
+Os trabalhos futuros decorrem diretamente das limitações reconhecidas, uma vez
+que cada limitação sugere um caminho de investigação. A ampliação do conjunto
+de âncoras exatas, por exemplo, robusteceria a leitura de folga ao ótimo, ao
+passo que a caracterização das classes de instância em que os controles
+superam o candidato aprofundaria a compreensão do comportamento de risco.
+
+De forma resumida, os principais trabalhos futuros são os seguintes:
+\begin{itemize}
+  \item ampliar as âncoras exatas para tornar a leitura de folga ao ótimo mais
+  representativa;
+  \item investigar em quais classes de instância os controles adaptativo e
+  construtivo superam o candidato no confronto pareado;
+  \item reabrir a trilha Euclidiana histórica caso o gerador original seja
+  obtido, permitindo comparação direta;
+  \item consolidar as variações originais do problema em um protocolo comum,
+  ampliando o alcance do benchmark.
+\end{itemize}
 
 \bibliographystyle{sbc}
 \bibliography{references}

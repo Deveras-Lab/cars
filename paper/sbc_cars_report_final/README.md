@@ -24,10 +24,22 @@ latexmk -pdf main.tex        # gera main.pdf (11 páginas)
 - Benchmark não-holdout: `docs/PHASE8_NONHOLDOUT_REPORT.md`, `docs/PHASE9_NONHOLDOUT_FREEZE.md`
 
 ## Cobertura vs. especificação (honesto)
-Esta versão cobre a **estrutura completa** (título, abstract, resumo, seções 4–10)
-e o **núcleo científico em profundidade** (auditoria C1/C2/C3, metodologia,
-métodos com pseudocódigos P1/P15/P17, resultados do holdout com tabelas A4/A6/A7/A10/A11/A13
-e gráfico G1). Ainda **condensada** em relação à espec monográfica: nem toda
-subseção tem 4 parágrafos; faltam tabelas A1–A3/A5/A8–A9/A12, figuras F1–F6,
-gráficos G2–G4 e pseudocódigos P2–P14/P16/P18. Expandir para a profundidade
-integral da espec é o trabalho remanescente — sem fabricar dados.
+Versão expandida (24 páginas). Cobre a estrutura completa e cumpre as contagens
+de parágrafo por seção solicitadas: introdução e subseções (objetivos,
+metodologia com diagrama de pipeline, organização, contribuições em tópicos);
+seção do problema com descrição, variações (com diagrama), estado da arte,
+modelagem em formato de programação linear (variáveis, objetivo e cada
+restrição descrita), representação e solver; base de dados com subseções por
+tipo de instância e pseudocódigos de adaptação com semente; formulação com
+pseudocódigo explicado; métodos com vizinhanças, memético, construtivo e buscas
+iteradas (com pseudocódigos); experimentos com design, resultados do conjunto
+reservado (tabelas + gráfico) e discussão; considerações finais e trabalhos
+futuros em tópicos.
+
+Regras de redação aplicadas: terceira pessoa; sem nomes com underscore na prosa
+(nomes de configuração/arquivo convertidos para escrita acadêmica humana);
+subscritos matemáticos ($u_i$) mantidos como notação, não como identificadores.
+
+Ainda pendente (expansão futura, sem fabricar dados): figuras adicionais F5/F6,
+gráficos G2–G4 por classe/frequência de ótimo, e pseudocódigos das vizinhanças
+individuais e do memético detalhado.
