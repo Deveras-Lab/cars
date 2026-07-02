@@ -1649,6 +1649,257 @@ número correto de execuções por instância e com sementes pareadas coerentes.
 Essa verificação encerra a apresentação dos resultados e prepara a discussão,
 que interpreta o conjunto de evidências de forma integrada.
 
+\subsection{Resultados nas Instâncias Não Euclidianas}
+\label{sec:resnoneuc}
+Os resultados agregados por classe permitem separar o comportamento dos métodos
+nas oito instâncias não Euclidianas do conjunto reservado, cujas matrizes
+explícitas as tornam a trilha de comparação mais sólida. A
+Tabela~\ref{tab:aggnoneuc} apresenta o custo médio de cada configuração por
+orçamento, com o melhor valor de cada orçamento em negrito.
+
+\begin{table}[htbp]
+\centering
+\caption{Custo médio por configuração nas instâncias não Euclidianas; melhor de
+cada orçamento em negrito.}
+\label{tab:aggnoneuc}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Configuração} & \textbf{600} & \textbf{1200} & \textbf{2400} \\
+\midrule
+Candidato & \textbf{799,69} & 798,36 & \textbf{795,33} \\
+Controle arrependimento & 801,06 & 800,98 & 796,32 \\
+Controle adaptativo & 834,82 & 804,84 & 796,96 \\
+Controle construtivo & 873,86 & 853,90 & 832,92 \\
+Controle blocos & 809,78 & \textbf{796,42} & 803,16 \\
+Controle GVNS & 826,82 & 811,20 & 815,86 \\
+Controle 2018 & 874,16 & 844,52 & 829,33 \\
+Memético & 847,77 & 832,32 & 822,50 \\
+Controle 2018 mapeado & 1632,94 & 1597,20 & 1619,04 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A leitura da tabela mostra que o candidato lidera o custo médio nos orçamentos
+600 e 2400, ao passo que o controle por blocos lidera no orçamento intermediário
+por uma margem estreita. Esse resultado indica que, na trilha não Euclidiana, os
+métodos de trajetória mais fortes ficam muito próximos entre si, uma vez que a
+diferença entre os três melhores é de poucas unidades de custo.
+
+Também é notável a distância dos métodos mais fracos, pois o controle
+construtivo e o controle de 2018 ficam consistentemente acima, e o controle de
+2018 mapeado da fonte permanece uma ordem de grandeza pior, confirmando o seu
+papel apenas diagnóstico. Essa separação sugere que, embora vários métodos
+sejam competitivos, a família de busca local iterada por arrependimento e por
+blocos domina o topo do ranking médio nesta trilha.
+
+A Tabela~\ref{tab:instnoneuc} detalha, por instância e no maior orçamento, o
+custo médio das quatro configurações mais competitivas, com o melhor valor de
+cada instância em negrito. As quatro colunas incluem todos os métodos que
+alcançaram o melhor resultado em alguma instância desta trilha.
+
+\begin{table}[htbp]
+\centering
+\caption{Custo médio por instância não Euclidiana no orçamento 2400; melhor de
+cada instância em negrito.}
+\label{tab:instnoneuc}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Instância} & \textbf{Candidato} & \textbf{Arrepend.} & \textbf{Adapt.} & \textbf{Constr.} \\
+\midrule
+Bolivia10n & 699,6 & 699,6 & \textbf{695,2} & 708,3 \\
+Etiopia10n & 708,4 & 714,4 & 704,5 & \textbf{651,6} \\
+Mali11n & 786,7 & 791,9 & 784,7 & \textbf{772,7} \\
+Mexico14n & \textbf{961,7} & 962,5 & 972,7 & 1008,8 \\
+Congo15n & 902,4 & 900,3 & \textbf{889,1} & 954,3 \\
+Argentina16n & \textbf{862,7} & 862,9 & 866,2 & 889,1 \\
+BrasilRN16n & \textbf{194,3} & 195,4 & \textbf{194,3} & 209,4 \\
+Canada17n & 1246,8 & \textbf{1243,5} & 1269,0 & 1469,3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A leitura por instância revela que nenhuma configuração domina a trilha, pois o
+melhor resultado alterna entre o candidato, o controle adaptativo, o controle
+construtivo e o controle por arrependimento conforme a instância. O candidato
+vence isoladamente em três instâncias e empata em uma, o que, por si só, não
+explicaria a sua liderança no custo médio.
+
+A explicação para essa aparente tensão está na consistência do candidato, uma
+vez que, mesmo quando não vence, ele permanece próximo do melhor, ao passo que
+os concorrentes ocasionalmente produzem resultados muito ruins, como o controle
+construtivo em Canada17n. Esse padrão é a evidência mais clara de que o
+candidato atua como redutor de risco, porque a sua vantagem média decorre de
+evitar os piores casos, e não de vencer a maioria das instâncias.
+
+A Figura~\ref{fig:aggnoneuc} sintetiza o custo médio por configuração no maior
+orçamento, excluído o controle diagnóstico mapeado para preservar a escala. A
+proximidade das barras dos métodos de topo confirma visualmente o equilíbrio já
+observado na tabela agregada.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=4.8cm, ybar, bar width=10pt,
+  ylabel={custo médio (2400)},
+  symbolic x coords={Cand,Arrep,Adapt,Blocos,Mem,2018,GVNS,Constr},
+  xtick=data, x tick label style={font=\scriptsize}, ymin=760,
+  nodes near coords, every node near coord/.append style={font=\tiny,rotate=90,anchor=west},
+]
+\addplot coordinates {(Cand,795.33) (Arrep,796.32) (Adapt,796.96) (Blocos,803.16) (Mem,822.50) (2018,829.33) (GVNS,815.86) (Constr,832.92)};
+\end{axis}
+\end{tikzpicture}
+\caption{Custo médio por configuração no orçamento 2400, instâncias não
+Euclidianas (controle diagnóstico mapeado omitido).}
+\label{fig:aggnoneuc}
+\end{figure}
+
+A leitura do gráfico mostra que os quatro métodos de topo formam um grupo
+apertado, separado por menos de dez unidades de custo, ao passo que o memético e
+os controles de 2018 formam um segundo grupo visivelmente acima. Essa
+estratificação em dois grupos é informativa, porque indica que a escolha entre
+os métodos de topo terá pouco efeito prático no custo médio desta trilha.
+
+Por outro lado, o gráfico não captura a dispersão por instância, e é por isso
+que ele deve ser lido junto com a tabela por instância, na qual a alternância de
+vencedores fica evidente. A mini-conclusão desta subseção é que a trilha não
+Euclidiana favorece marginalmente o candidato no agregado, mas sem dominância
+por instância, o que reforça a leitura de robustez em vez de superioridade
+uniforme.
+
+\subsection{Resultados nas Instâncias Euclidianas}
+\label{sec:reseuc}
+A trilha Euclidiana sintética reúne doze instâncias, com uma faixa de tamanhos
+muito mais ampla, o que a torna adequada para observar o comportamento dos
+métodos em escala crescente. Reforça-se que esta trilha é evidência de variante
+local, e não reprodução histórica, de modo que os resultados não devem ser lidos
+como desempenho sobre as instâncias Euclidianas originais do artigo-base. A
+Tabela~\ref{tab:aggeuc} apresenta o custo médio por configuração e orçamento,
+com o melhor de cada orçamento em negrito.
+
+\begin{table}[htbp]
+\centering
+\caption{Custo médio por configuração nas instâncias Euclidianas sintéticas;
+melhor de cada orçamento em negrito.}
+\label{tab:aggeuc}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Configuração} & \textbf{600} & \textbf{1200} & \textbf{2400} \\
+\midrule
+Candidato & \textbf{2636,31} & \textbf{2536,29} & \textbf{2271,16} \\
+Controle arrependimento & 2642,18 & 2549,24 & 2368,37 \\
+Controle adaptativo & 2636,47 & 2631,47 & 2507,77 \\
+Controle construtivo & 2659,52 & 2643,81 & 2593,04 \\
+Controle blocos & 2672,11 & 2649,32 & 2569,58 \\
+Controle GVNS & 2677,88 & 2680,88 & 2623,81 \\
+Controle 2018 & 2681,57 & 2679,93 & 2638,28 \\
+Memético & 3072,73 & 3003,57 & 2951,85 \\
+Controle 2018 mapeado & 11090,38 & 11064,49 & 10974,42 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A leitura da tabela agregada mostra que o candidato lidera o custo médio nos
+três orçamentos desta trilha, com margem crescente conforme o orçamento aumenta.
+À primeira vista, esse resultado sugeriria uma dominância do candidato na trilha
+Euclidiana, o que, no entanto, contrasta fortemente com a análise por instância
+apresentada a seguir.
+
+Essa aparente contradição é um alerta metodológico importante, porque um custo
+médio agregado pode ser dominado por poucas instâncias de alta magnitude. Como
+se verá, a liderança agregada do candidato nesta trilha decorre sobretudo de uma
+única instância, o que impede tratar a média da classe como prova de
+superioridade por instância.
+
+A Tabela~\ref{tab:insteuc} detalha o custo médio por instância no maior
+orçamento, com o melhor valor de cada instância em negrito, para as quatro
+configurações mais competitivas. A ordenação por tamanho evidencia o efeito da
+escala sobre a magnitude dos custos.
+
+\begin{table}[htbp]
+\centering
+\caption{Custo médio por instância Euclidiana sintética no orçamento 2400;
+melhor de cada instância em negrito.}
+\label{tab:insteuc}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Instância} & \textbf{Candidato} & \textbf{Arrepend.} & \textbf{Adapt.} & \textbf{Constr.} \\
+\midrule
+Egito9e & 383,2 & 387,2 & \textbf{352,1} & 357,5 \\
+Ira13e & 413,6 & 418,6 & \textbf{387,8} & 392,1 \\
+Mongolia13e & 421,3 & 425,1 & \textbf{377,5} & 383,9 \\
+India16e & 593,0 & 605,9 & \textbf{553,0} & 571,9 \\
+Russia17e & 584,2 & 598,9 & \textbf{564,2} & 591,9 \\
+BrasilAM26e & 594,3 & 622,7 & \textbf{500,4} & 589,0 \\
+BrasilRS32e & 703,2 & 710,3 & \textbf{529,9} & 642,0 \\
+rat99eB & 2796,5 & 2796,5 & \textbf{2746,9} & 2786,1 \\
+Betim100e & 1894,8 & 1894,8 & \textbf{1644,2} & 1881,0 \\
+rd100eB & \textbf{13418,1} & 14508,7 & 16979,3 & 17478,8 \\
+Cuiaba200e & 2728,5 & 2728,5 & 2731,0 & \textbf{2723,9} \\
+PortoVelho200e & 2723,3 & 2723,3 & 2727,0 & \textbf{2718,3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A leitura por instância inverte a impressão da tabela agregada, pois o controle
+adaptativo vence a maioria das instâncias Euclidianas, ao passo que o candidato
+vence isoladamente apenas em uma. Essa constatação é decisiva, porque demonstra
+que a liderança do candidato no custo médio da trilha não corresponde a uma
+vitória por instância.
+
+A instância que explica a inversão é rd100eB, na qual o candidato obtém um custo
+muito menor do que os controles, evitando um resultado que, nesses concorrentes,
+é várias vezes maior. Como essa instância possui custos de magnitude elevada,
+ela domina a média da classe e desloca o agregado a favor do candidato, ainda
+que este seja superado na maioria das demais instâncias.
+
+Esse fenômeno reforça, mais uma vez, a caracterização do candidato como redutor
+de risco, uma vez que a sua vantagem agregada nesta trilha vem de evitar um caso
+catastrófico, e não de vencer sistematicamente. A leitura correta, portanto,
+exige combinar a média da classe com a contagem por instância, sob pena de
+atribuir ao candidato uma dominância Euclidiana que os dados por instância não
+sustentam.
+
+A Figura~\ref{fig:aggeuc} apresenta o custo médio por configuração no maior
+orçamento, omitido o controle diagnóstico mapeado para preservar a escala.
+Ressalte-se que essas médias carregam o efeito da instância de alta magnitude
+discutido acima.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=4.8cm, ybar, bar width=10pt,
+  ylabel={custo médio (2400)},
+  symbolic x coords={Cand,Arrep,Adapt,Blocos,Constr,GVNS,2018,Mem},
+  xtick=data, x tick label style={font=\scriptsize}, ymin=2200,
+  nodes near coords, every node near coord/.append style={font=\tiny,rotate=90,anchor=west},
+]
+\addplot coordinates {(Cand,2271.16) (Arrep,2368.37) (Adapt,2507.77) (Blocos,2569.58) (Constr,2593.04) (GVNS,2623.81) (2018,2638.28) (Mem,2951.85)};
+\end{axis}
+\end{tikzpicture}
+\caption{Custo médio por configuração no orçamento 2400, instâncias Euclidianas
+sintéticas (controle diagnóstico mapeado omitido).}
+\label{fig:aggeuc}
+\end{figure}
+
+A leitura do gráfico mostra uma ordenação aparentemente clara, com o candidato à
+frente e o memético ao final, mas essa clareza é enganosa se dissociada da
+análise por instância. Precisamente por isso, o gráfico deve ser interpretado
+como uma síntese sensível a magnitudes, e não como um ranking robusto de
+qualidade por instância.
+
+A comparação entre esta figura e a tabela por instância é, ela própria, uma
+lição metodológica do trabalho, porque ilustra como uma mesma evidência pode
+sugerir conclusões opostas conforme a métrica escolhida. A mini-conclusão desta
+subseção é que, na trilha Euclidiana, o controle adaptativo é o mais forte por
+instância, enquanto o candidato lidera a média por efeito de uma instância
+específica, o que deve ser reportado de forma conjunta.
+
 \subsection{Comparação com o Trabalho-Base}
 \label{sec:basecmp}
 Além do benchmark interno entre métodos, é necessário confrontar a
