@@ -1,0 +1,650 @@
+\pdfoutput=1
+\documentclass[12pt]{article}
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage{array}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+
+\floatname{algorithm}{Pseudoc\'{o}digo}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Sa\'{i}da:}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{ent\~{a}o}}
+\algrenewcommand\algorithmicelse{\textbf{sen\~{a}o}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicwhile{\textbf{enquanto}}
+\algrenewcommand\algorithmicdo{\textbf{fa\c{c}a}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+\algrenewcommand\algorithmicfunction{\textbf{fun\c{c}\~{a}o}}
+\algrenewcommand\algorithmicend{\textbf{fim}}
+\newcommand{\Best}{\mathit{melhor}}
+\newcommand{\Cost}{\mathit{custo}}
+\newcommand{\Eval}{\mathit{avaliacoes}}
+\newcommand{\RCL}{\mathit{LRC}}
+
+\sloppy
+
+\title{Benchmark Reprodut\'{i}vel para uma Variante do Problema do Caixeiro
+Alugador: Modelo, Auditoria Sem\^{a}ntica e Metaheur\'{i}sticas}
+
+\author{Projeto CaRS\inst{1}}
+
+\address{Deveras Lab --- Universidade Federal Fluminense\\
+  \email{carlos\_veras@id.uff.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The Car Renter Problem (CaRS) couples a Hamiltonian tour with car
+rental and return decisions, so a single route may induce different
+costs and feasibility depending on how it is segmented into rentals.
+Because the source code, the original GLPK model, and the historical
+Euclidean generator of the SBPO 2025 variant are unavailable, this work
+does not reproduce that environment source-to-source; it semantically
+reconstructs the variant, audits the printed formulation, and evaluates
+metaheuristic families under a common evaluation-call budget. The study
+implements a segment-based evaluator, an exact dynamic program for small
+instances, and a benchmark comparing a locally reproduced memetic
+algorithm, GRASP+VND, ILS, GVNS/RVND, and an ILS-regret family, under a
+train/validation/holdout protocol whose final holdout was executed
+exactly once under human authorization. The frozen ILS-regret candidate
+ranked first by mean run cost at all three budgets on the locked
+holdout, yet it was not a uniform stochastic dominator, since ALNS and
+GRASP reached exact optima on anchored instances and won paired
+comparisons at the largest budget. The contribution is an auditable CaRS
+benchmark with explicit semantics, partial reproducibility evidence, and
+an honest comparative analysis; the central limitation is that the
+historical Euclidean track remains non-reproduced and synthetic
+Euclidean results must not be read as validation of the historical
+generator.
+\end{abstract}
+
+\begin{resumo}
+O Problema do Caixeiro Alugador (CaRS) estende o Problema do Caixeiro
+Viajante ao acoplar a rota Hamiltoniana \`{a}s decis\~{o}es de aluguel e
+devolu\c{c}\~{a}o de carros, de modo que rota e segmenta\c{c}\~{a}o de
+loca\c{c}\~{a}o formam decis\~{o}es conjuntas. Este trabalho \'{e}
+inspirado por Lima et al. no SBPO 2025, contudo n\~{a}o utiliza o
+ambiente original, porque o c\'{o}digo, o modelo GLPK e o gerador
+Euclidiano hist\'{o}rico n\~{a}o est\~{a}o dispon\'{i}veis; portanto, ele
+distingue rigorosamente reprodu\c{c}\~{a}o hist\'{o}rica, reconstru\c{c}\~{a}o
+sem\^{a}ntica local e benchmark novo. A metodologia combina auditoria do
+modelo impresso, um avaliador baseado em segmentos, programa\c{c}\~{a}o
+din\^{a}mica exata para inst\^{a}ncias pequenas, um solver GLPK como
+refer\^{e}ncia hist\'{o}rica limitada, e metaheur\'{i}sticas comparadas
+sob or\c{c}amento comum de chamadas ao avaliador. O trabalho conclui que
+a efic\'{a}cia relativa dos m\'{e}todos depende de sem\^{a}ntica,
+inst\^{a}ncia e or\c{c}amento; embora o candidato ILS-regret congelado
+tenha vencido por custo m\'{e}dio no holdout final, ele n\~{a}o \'{e}
+dominador estoc\'{a}stico uniforme, e a trilha Euclidiana hist\'{o}rica
+permanece n\~{a}o reproduzida.
+\end{resumo}
+
+% =====================================================================
+\section{Introdu\c{c}\~{a}o}
+\label{sec:intro}
+
+O Problema do Caixeiro Viajante (PCV) constitui a base hist\'{o}rica e
+computacional sobre a qual o Problema do Caixeiro Alugador (CaRS) se
+estrutura, porque ambos exigem um ciclo Hamiltoniano sobre um grafo
+completo, mas o CaRS acrescenta decis\~{o}es de aloca\c{c}\~{a}o de
+recursos m\'{o}veis que ampliam a complexidade pr\'{a}tica do
+roteamento~\cite{gutin2002tsp}. Enquanto o PCV resolve apenas a ordem de
+visita, o CaRS introduz carros com custos dependentes do ve\'{i}culo e
+devolu\c{c}\~{o}es condicionadas, de modo que uma mesma rota pode
+apresentar custos distintos conforme a maneira como \'{e} particionada em
+segmentos de loca\c{c}\~{a}o~\cite{goldbarg2012cars}.
+
+A variante estudada, inspirada no trabalho de Lima et al. no SBPO
+2025~\cite{lima2025cars}, remove a exig\^{e}ncia de uma cidade-base
+fixa, permite reutilizar o mesmo tipo de carro em mais de um segmento e
+restringe a devolu\c{c}\~{a}o a cidades autorizadas, o que faz da
+solu\c{c}\~{a}o uma composi\c{c}\~{a}o entre rota e segmentos de
+loca\c{c}\~{a}o e n\~{a}o apenas uma permuta\c{c}\~{a}o de cidades.
+Essas caracter\'{i}sticas, embora operacionalmente relevantes, tornam a
+formula\c{c}\~{a}o sens\'{i}vel a detalhes de modelagem, porque a
+segmenta\c{c}\~{a}o determina tanto a viabilidade quanto o custo de
+devolu\c{c}\~{a}o.
+
+A lacuna central \'{e} que o artigo-base apresenta uma formula\c{c}\~{a}o
+inteira e um algoritmo mem\'{e}tico, mas a reprodu\c{c}\~{a}o direta \'{e}
+limitada pela aus\^{e}ncia do c\'{o}digo, do modelo GLPK original, do
+gerador Euclidiano hist\'{o}rico e dos detalhes completos de
+pr\'{e}-processamento. Diante dessa limita\c{c}\~{a}o, a resposta
+cientificamente adequada n\~{a}o \'{e} declarar uma reprodu\c{c}\~{a}o
+fonte-a-fonte, e sim construir uma plataforma audit\'{a}vel que separe
+perfis sem\^{a}nticos, valide inst\^{a}ncias pequenas por m\'{e}todos
+exatos e compare fam\'{i}lias heur\'{i}sticas sob um protocolo comum.
+
+Este relat\'{o}rio, portanto, defende que a contribui\c{c}\~{a}o
+principal do trabalho \'{e} dupla: formalizar e auditar a variante e, ao
+mesmo tempo, avaliar metaheur\'{i}sticas sob evid\^{e}ncia rastre\'{a}vel.
+As se\c{c}\~{o}es seguintes desenvolvem essa tese, come\c{c}ando pelos
+objetivos e pela metodologia.
+
+\subsection{Objetivos da Pesquisa}
+O objetivo geral \'{e} formalizar, auditar e avaliar uma variante do CaRS
+inspirada no trabalho-base, de modo que a pesquisa n\~{a}o busque apenas
+bons resultados num\'{e}ricos, mas torne expl\'{i}cito o que est\'{a}
+sendo resolvido. Os objetivos de modelagem incluem separar os perfis
+\texttt{paper\_literal}, reparos diagn\'{o}sticos e
+\texttt{intended\_corrected}, definir uma fun\c{c}\~{a}o de avalia\c{c}\~{a}o
+baseada em segmentos e validar microinst\^{a}ncias, porque ambiguidades
+de formula\c{c}\~{a}o podem alterar a viabilidade e o custo das
+solu\c{c}\~{o}es. Os objetivos computacionais incluem implementar
+avaliador, programa\c{c}\~{a}o din\^{a}mica exata, solver GLPK local
+quando aplic\'{a}vel, mem\'{e}tico, GRASP+VND, ILS e variantes, de forma
+que fam\'{i}lias distintas possam ser comparadas sob a mesma base de
+custo. Esses objetivos se traduzem nas perguntas de pesquisa que cobrem
+reconstru\c{c}\~{a}o sem\^{a}ntica, desempenho relativo dos m\'{e}todos e
+sensibilidade a inst\^{a}ncias e varia\c{c}\~{o}es.
+
+\subsection{Metodologia da Pesquisa}
+A metodologia caracteriza-se como um estudo computacional
+reprodut\'{i}vel em otimiza\c{c}\~{a}o combinat\'{o}ria, que combina
+revis\~{a}o de literatura, auditoria de modelo, implementa\c{c}\~{a}o,
+valida\c{c}\~{a}o exata e experimentos controlados. A etapa documental
+usa refer\^{e}ncias bibliogr\'{a}ficas, o texto extra\'{i}do do
+artigo-base e relat\'{o}rios locais, sempre separando evid\^{e}ncia de
+literatura de evid\^{e}ncia experimental local. A etapa computacional
+apresenta parser, avaliador, programa\c{c}\~{a}o din\^{a}mica, GLPK
+local, scripts de benchmark, configura\c{c}\~{o}es congeladas e sementes
+pareadas, privilegiando a rastreabilidade sobre a conveni\^{e}ncia, de
+modo que cada resultado possa ser ligado a uma inst\^{a}ncia,
+configura\c{c}\~{a}o, semente, CSV e script.
+
+\subsection{Organiza\c{c}\~{a}o do Trabalho}
+A organiza\c{c}\~{a}o do artigo acompanha a progress\~{a}o l\'{o}gica da
+pesquisa. As se\c{c}\~{o}es iniciais estabelecem o vocabul\'{a}rio do
+problema e o estado da arte; as se\c{c}\~{o}es t\'{e}cnicas definem o
+objeto experimental por meio da modelagem, da base de dados, da
+fun\c{c}\~{a}o de avalia\c{c}\~{a}o e dos m\'{e}todos avaliados; e as
+se\c{c}\~{o}es finais apresentam experimentos, discuss\~{o}es e
+consideracoes finais como consequ\^{e}ncia do protocolo, sem extrapolar
+al\'{e}m da evid\^{e}ncia dispon\'{i}vel.
+
+\subsection{Contribui\c{c}\~{o}es da Pesquisa}
+As contribui\c{c}\~{o}es s\~{a}o apresentadas como afirma\c{c}\~{o}es
+verific\'{a}veis, cada uma ligada a um artefato local, e n\~{a}o como
+promessas. No plano sem\^{a}ntico, o trabalho contribui com a auditoria
+do modelo impresso, a separa\c{c}\~{a}o de perfis e a formula\c{c}\~{a}o
+corrigida, sintetizadas na Tabela~\ref{tab:audit}. No plano
+algor\'{i}tmico e experimental, contribui com um avaliador comum, um
+or\'{a}culo exato, um mem\'{e}tico reproduzido localmente, propostas
+GRASP+VND e ILS, um benchmark com holdout e an\'{a}lises pareadas,
+sintetizados no desenho experimental da Tabela~\ref{tab:design}. A
+principal contribui\c{c}\~{a}o n\~{a}o \'{e} apenas indicar um vencedor,
+mas mostrar sob quais condi\c{c}\~{o}es cada afirma\c{c}\~{a}o \'{e}
+v\'{a}lida, o que prepara a discuss\~{a}o de amea\c{c}as \`{a} validade.
+
+% =====================================================================
+\section{O Problema do Caixeiro Alugador}
+\label{sec:problema}
+
+Esta se\c{c}\~{a}o apresenta o CaRS como uma fam\'{i}lia de problemas de
+roteamento enriquecido que nasce da combina\c{c}\~{a}o entre uma rota do
+PCV e decis\~{o}es de aluguel de recursos m\'{o}veis. Historicamente, o
+problema evolui do PCV~\cite{gutin2002tsp} para o CaRS/TCRP
+inicial~\cite{goldbarg2012cars}, passa por algoritmos mem\'{e}ticos e
+formula\c{c}\~{o}es inteiras~\cite{goldbarg2018ip}, recebe abordagens
+ILS~\cite{dias2021ilsCars} e corre\c{c}\~{o}es de
+formula\c{c}\~{a}o~\cite{rios2021corrected,lacroix2021efficient}, e
+chega \`{a}s variantes recentes, entre elas a variante SBPO
+2025~\cite{lima2025cars}. Essa trajet\'{o}ria revela uma tens\~{a}o
+recorrente entre formula\c{c}\~{a}o, sem\^{a}ntica de inst\^{a}ncia e
+desempenho heur\'{i}stico, o que justifica a auditoria sem\^{a}ntica
+adotada neste trabalho.
+
+\subsection{Descri\c{c}\~{a}o do Problema}
+Na variante estudada, uma solu\c{c}\~{a}o \'{e} um ciclo Hamiltoniano
+sobre o conjunto de cidades no qual cada aresta \'{e} percorrida por um
+tipo de carro; execu\c{c}\~{o}es consecutivas do mesmo tipo formam um
+segmento maximal de loca\c{c}\~{a}o, e a troca de carro em uma cidade
+implica devolver o carro anterior e alugar o seguinte. O custo total
+combina o custo de deslocamento dependente do ve\'{i}culo com as taxas
+de devolu\c{c}\~{a}o entre a cidade de retirada e a cidade de
+entrega de cada segmento, de forma que a mesma sequ\^{e}ncia de cidades
+pode ter custos diferentes conforme a atribui\c{c}\~{a}o de carros.
+
+\subsection{Varia\c{c}\~{o}es do Problema CaRS}
+A literatura documenta variantes que alteram a estrutura de custos, a
+disponibilidade de ve\'{i}culos e as restri\c{c}\~{o}es de
+devolu\c{c}\~{a}o. A variante SBPO 2025 combina tr\^{e}s escolhas
+espec\'{i}ficas: aus\^{e}ncia de cidade-base fixa, reutiliza\c{c}\~{a}o
+de tipos de carro e devolu\c{c}\~{a}o restrita a cidades de \'{i}ndice
+\'{i}mpar. O reposit\'{o}rio local ainda formaliza varia\c{c}\~{o}es
+adicionais --- conjuntos de devolu\c{c}\~{a}o alternativos,
+disponibilidade de retirada por cidade, custos de deslocamento
+assim\'{e}tricos e custos de devolu\c{c}\~{a}o dependentes de topologia
+--- tratadas como evid\^{e}ncia de variante local, e n\~{a}o como
+reprodu\c{c}\~{a}o do artigo-base.
+
+\subsection{Estado da Arte do Problema CaRS}
+O estado da arte concentra contribui\c{c}\~{o}es em tr\^{e}s eixos:
+formula\c{c}\~{o}es inteiras e suas corre\c{c}\~{o}es, metaheur\'{i}sticas
+populacionais e de trajet\'{o}ria, e a constru\c{c}\~{a}o de bancos de
+inst\^{a}ncias. Trabalhos de formula\c{c}\~{a}o
+corrigida~\cite{rios2021corrected,goldbarg2018ip} indicam que modelos
+impressos de CaRS s\~{a}o suscet\'{i}veis a defeitos de pareamento e de
+dom\'{i}nio, ao passo que abordagens ILS e mem\'{e}ticas mostram que a
+qualidade heur\'{i}stica depende fortemente da vizinhan\c{c}a e do
+crit\'{e}rio de aceita\c{c}\~{a}o~\cite{dias2021ilsCars,ong2010memetic}.
+Refer\^{e}ncias metodol\'{o}gicas adjacentes de GRASP, ILS e
+VNS~\cite{feo1995grasp,lourenco2010ils,hansen2001vns,blum2003metaheuristics}
+explicam mecanismos, mas n\~{a}o comprovam desempenho no benchmark CaRS
+local, distin\c{c}\~{a}o que este trabalho preserva.
+
+\subsection{Modelagem Matem\'{a}tica e Auditoria do Trabalho-Base}
+\label{sec:audit}
+A modelagem exige separar tr\^{e}s objetos que n\~{a}o devem ser
+confundidos: o modelo impresso (\texttt{paper\_literal}), os reparos
+diagn\'{o}sticos e a sem\^{a}ntica corrigida (\texttt{intended\_corrected}).
+A auditoria registrada em \texttt{docs/MODEL\_AUDIT.md} identifica
+tr\^{e}s defeitos bloqueadores no modelo impresso, resumidos na
+Tabela~\ref{tab:audit}, cada um confirmado por uma microinst\^{a}ncia
+automatizada em \texttt{tests/test\_model\_audit.py}.
+
+\begin{table}[htbp]
+\centering
+\caption{Tabela A4 --- Auditoria do modelo impresso do trabalho-base.}
+\label{tab:audit}
+\small
+\begin{tabular}{@{}p{1.2cm}p{5.0cm}p{5.6cm}@{}}
+\toprule
+\textbf{Defeito} & \textbf{Descri\c{c}\~{a}o} & \textbf{Consequ\^{e}ncia e evid\^{e}ncia} \\
+\midrule
+C1 & $w_{ij}^c = a_j^c e_i^c$ pareia todo in\'{i}cio com todo fim do carro
+$c$, v\'{a}lido s\'{o} se cada tipo aparece em um \'{u}nico segmento. &
+Com reuso, cobra o produto cartesiano de retornos. Micro-rota $(1,2,3,4)$
+com carros $(1,2,1,2)$: retorno corrigido $30$ vs.\ literal $330$. \\
+C2 & O texto restringe devolu\c{c}\~{a}o a cidades autorizadas, mas o
+modelo impresso n\~{a}o imp\~{o}e $e_i^c=0$ em cidades proibidas. &
+\texttt{paper\_literal} e \texttt{intended\_corrected} t\^{e}m conjuntos
+vi\'{a}veis distintos; \texttt{paper\_odd\_returns} isola a omiss\~{a}o. \\
+C3 & Em ciclo com um \'{u}nico carro, todos os $a_i^c,e_i^c$ s\~{a}o
+zero, e $\sum a_i^c \ge 1$ exclui a solu\c{c}\~{a}o. & Exclui classe
+v\'{a}lida (o PCV \'{e} o caso de um carro); \texttt{paper\_single\_car\_allowed}
+isola o reparo. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A Tabela~\ref{tab:audit} descreve os defeitos, e a leitura das
+microinst\^{a}ncias mostra que eles n\~{a}o s\~{a}o meras
+imprecis\~{o}es de nota\c{c}\~{a}o, pois alteram custo e viabilidade.
+Al\'{e}m desses defeitos, persistem quest\~{o}es formais menores, como a
+ambiguidade de orienta\c{c}\~{a}o da taxa $\gamma_{ij}^c$, a
+inconsist\^{e}ncia de dom\'{i}nio na equa\c{c}\~{a}o de custo e a mistura
+de vari\'{a}veis $u_i$ e $v_i$ nas restri\c{c}\~{o}es de
+subrota. A mini-conclus\~{a}o obrigat\'{o}ria \'{e} que o artigo final
+n\~{a}o trata o modelo impresso, a sem\^{a}ntica corrigida e os perfis
+diagn\'{o}sticos como objetos equivalentes, e que a concord\^{a}ncia com
+um valor publicado \'{e} evid\^{e}ncia apenas para o perfil que a
+produziu.
+
+\subsection{Representa\c{c}\~{a}o de Solu\c{c}\~{o}es}
+A solu\c{c}\~{a}o can\^{o}nica \'{e} uma permuta\c{c}\~{a}o c\'{i}clica de
+cidades com identificadores baseados em $1$, acompanhada de um
+identificador de carro por aresta; para a aresta $k$, o carro
+$\texttt{cars}[k]$ percorre de $\texttt{tour}[k]$ a
+$\texttt{tour}[(k+1)\bmod n]$. Segmentos de loca\c{c}\~{a}o s\~{a}o
+execu\c{c}\~{o}es c\'{i}clicas maximais de igual identificador de carro,
+o que impede que algoritmos definam sua pr\'{o}pria sem\^{a}ntica de
+custo.
+
+\subsection{Solu\c{c}\~{o}es atrav\'{e}s do solver GLPK}
+Modelos GLPK locais (\texttt{models/glpk/paper\_literal.mod} e
+\texttt{models/glpk/corrected\_position\_segment.mod}) servem como
+refer\^{e}ncia hist\'{o}rica limitada. Como o modelo GLPK original
+n\~{a}o est\'{a} dispon\'{i}vel, valores publicados com \emph{gap}
+positivo s\~{a}o tratados como incumbentes hist\'{o}ricos, e n\~{a}o como
+\'{o}timos certificados, a menos que haja status \texttt{OPTIMAL} ou
+prova exata independente.
+
+% =====================================================================
+\section{Base de Dados}
+\label{sec:dados}
+O banco de inst\^{a}ncias local cont\'{e}m $80$ inst\^{a}ncias
+organizadas em duas trilhas e tr\^{e}s parti\c{c}\~{o}es, conforme a
+Tabela~\ref{tab:instancias}. A separa\c{c}\~{a}o por trilha impede que
+evid\^{e}ncia sint\'{e}tica seja apresentada como reprodu\c{c}\~{a}o
+hist\'{o}rica.
+
+\begin{table}[htbp]
+\centering
+\caption{Tabela A6 --- Banco de inst\^{a}ncias (manifesto de split).}
+\label{tab:instancias}
+\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+\textbf{Trilha} & \textbf{Total} & \textbf{Cidades} & \textbf{\^{A}ncoras exatas} & \textbf{Papel} \\
+\midrule
+Hist\'{o}rica n\~{a}o Euclidiana & 30 & 10--17 & sim (subconjunto) & refer\^{e}ncia hist\'{o}rica compat\'{i}vel \\
+Sint\'{e}tica Euclidiana (variante) & 50 & 9--300 & sim (subconjunto) & evid\^{e}ncia de variante local \\
+\midrule
+\multicolumn{5}{@{}l}{Parti\c{c}\~{o}es: treino $33$, valida\c{c}\~{a}o $27$, holdout final travado $20$; \^{a}ncoras exatas: $26$.} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A trilha Euclidiana \emph{hist\'{o}rica} do artigo-base permanece
+n\~{a}o reproduzida, porque os multiplicadores de custo por aresta do
+gerador original n\~{a}o s\~{a}o recuper\'{a}veis a partir dos arquivos
+dispon\'{i}veis; essa decis\~{a}o est\'{a} registrada como SD-12
+(caminho C). Consequentemente, as inst\^{a}ncias Euclidianas sint\'{e}ticas
+constituem uma variante \texttt{FULL\_MATRIX} controlada e n\~{a}o
+comprovam o comportamento hist\'{o}rico do artigo-base.
+
+% =====================================================================
+\section{Formula\c{c}\~{a}o Matem\'{a}tica}
+\label{sec:formulacao}
+A fun\c{c}\~{a}o de avalia\c{c}\~{a}o corrigida percorre o ciclo,
+identifica segmentos maximais por carro e soma o custo de deslocamento
+por aresta com o custo de devolu\c{c}\~{a}o de cada segmento, rejeitando
+solu\c{c}\~{o}es que devolvam em cidades n\~{a}o autorizadas sob o perfil
+corrigido. O Pseudoc\'{o}digo~\ref{alg:eval} formaliza essa avalia\c{c}\~{a}o.
+
+\begin{algorithm}[htbp]
+\caption{P1 --- Fun\c{c}\~{a}o de avalia\c{c}\~{a}o (perfil corrigido).}
+\label{alg:eval}
+\begin{algorithmic}[1]
+\Require inst\^{a}ncia $I$, solu\c{c}\~{a}o $(\texttt{tour},\texttt{cars})$
+\Ensure custo total ou infactibilidade
+\State $\Cost \gets 0$
+\For{cada aresta $k$ do ciclo}
+  \State $\Cost \gets \Cost + d^{\,\texttt{cars}[k]}_{\texttt{tour}[k],\texttt{tour}[k+1]}$
+\EndFor
+\State identifique segmentos maximais de carro id\^{e}ntico
+\For{cada segmento $s$ com carro $c$, retirada $p_s$, devolu\c{c}\~{a}o $q_s$}
+  \If{$q_s$ n\~{a}o \'{e} cidade autoriz\'{a}vel}
+    \State \Return infact\'{i}vel
+  \EndIf
+  \State $\Cost \gets \Cost + \gamma^{c}_{p_s,q_s}$
+\EndFor
+\State \Return $\Cost$
+\end{algorithmic}
+\end{algorithm}
+
+O pseudoc\'{o}digo evidencia que movimentos de rota alteram os limites de
+segmento, o que exige reavaliar carros e devolu\c{c}\~{o}es; essa
+observa\c{c}\~{a}o motiva a reotimiza\c{c}\~{a}o exata de carros para rota
+fixa usada como vizinhan\c{c}a e como or\'{a}culo parcial.
+
+% =====================================================================
+\section{M\'{e}todos Avaliados}
+\label{sec:metodos}
+Esta se\c{c}\~{a}o descreve as vizinhan\c{c}as de busca local e as
+tr\^{e}s fam\'{i}lias metaheur\'{i}sticas avaliadas, cujo papel no estudo
+\'{e} resumido na Tabela~\ref{tab:algos}.
+
+\begin{table}[htbp]
+\centering
+\caption{Tabela A7 --- Algoritmos avaliados e seus pap\'{e}is.}
+\label{tab:algos}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Algoritmo} & \textbf{Fam\'{i}lia} & \textbf{Papel no estudo} \\
+\midrule
+Mem\'{e}tico & Populacional & comparador de reprodu\c{c}\~{a}o local do trabalho-base \\
+GRASP+VND & Construtiva + trajet\'{o}ria & proposta/adapta\c{c}\~{a}o avaliada \\
+ILS (blocos) & Trajet\'{o}ria & controle de fase \\
+ILS-regret & Trajet\'{o}ria & candidato selecionado (Fase 9) \\
+GVNS/RVND & Trajet\'{o}ria & controle de fase \\
+RVND-VNS-ILS 2018 & Trajet\'{o}ria & controle de origem/diagn\'{o}stico \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Vizinhan\c{c}as de Busca Local}
+As vizinhan\c{c}as implementadas incluem \texttt{swap} (troca de duas
+cidades), \texttt{relocate} (reinser\c{c}\~{a}o de cidade), troca de
+segmento (reatribui\c{c}\~{a}o de carro em um segmento), \texttt{2-opt}
+(invers\~{a}o de subrota) e \texttt{2-opt+DP}, que combina a invers\~{a}o
+com reotimiza\c{c}\~{a}o exata de carros. Como movimentos de rota alteram
+os limites de segmento, a maioria exige reavaliar a atribui\c{c}\~{a}o de
+carros para evitar leituras de custo incorretas, o que aproxima os
+m\'{e}todos de uma matheur\'{i}stica leve quando a rota \'{e} fixada e a
+parte estrutural \'{e} resolvida exatamente.
+
+\subsection{Algoritmo Mem\'{e}tico}
+O mem\'{e}tico \'{e} uma tentativa de reprodu\c{c}\~{a}o do algoritmo do
+trabalho-base~\cite{lima2025cars,ong2010memetic}, e n\~{a}o uma
+implementa\c{c}\~{a}o original dos autores, pois o c\'{o}digo original
+n\~{a}o est\'{a} dispon\'{i}vel. Ele combina gera\c{c}\~{a}o de
+popula\c{c}\~{a}o inicial, sele\c{c}\~{a}o, cruzamento, muta\c{c}\~{a}o,
+busca local incorporada e substitui\c{c}\~{a}o com elitismo; as
+adapta\c{c}\~{o}es locais em rela\c{c}\~{a}o ao texto impresso
+--- sobretudo o tratamento de reuso de carros e de ciclos de um \'{u}nico
+carro --- decorrem diretamente dos defeitos C1 e C3 auditados na
+Se\c{c}\~{a}o~\ref{sec:audit}.
+
+\subsection{GRASP + VND Proposto}
+A proposta GRASP+VND~\cite{feo1995grasp,hansen2001vns} constr\'{o}i
+solu\c{c}\~{o}es por uma heur\'{i}stica gulosa-randomizada com lista
+restrita de candidatos e refina por \emph{Variable Neighborhood Descent},
+incorporando a reotimiza\c{c}\~{a}o de carros para rota fixa como uma das
+vizinhan\c{c}as. As variantes consideradas alteram o perfil de
+constru\c{c}\~{a}o e a ordem das vizinhan\c{c}as, o que permite avaliar o
+efeito da diversifica\c{c}\~{a}o por constru\c{c}\~{a}o.
+
+\subsection{ILS Proposto e ILS-regret}
+O ILS~\cite{lourenco2010ils} parte de uma solu\c{c}\~{a}o inicial gulosa,
+aplica busca local, perturba, reotimiza e aceita conforme um
+crit\'{e}rio configur\'{a}vel; o candidato selecionado combina
+perturba\c{c}\~{a}o por blocos de rota guiada por \emph{regret} de ALNS
+com aceita\c{c}\~{a}o n\~{a}o-piorante, conforme os
+Pseudoc\'{o}digos~\ref{alg:ils} e~\ref{alg:regret}. A distin\c{c}\~{a}o
+central \'{e} que o mem\'{e}tico funciona como comparador de
+reprodu\c{c}\~{a}o, enquanto GRASP e ILS s\~{a}o propostas avaliadas sob
+o protocolo comum.
+
+\begin{algorithm}[htbp]
+\caption{P15 --- Iterated Local Search (esqueleto).}
+\label{alg:ils}
+\begin{algorithmic}[1]
+\Require inst\^{a}ncia $I$, or\c{c}amento de avalia\c{c}\~{o}es $B$
+\State $s \gets \text{constru\c{c}\~{a}o gulosa}(I)$; $s \gets \text{buscaLocal}(s)$
+\State $\Best \gets s$
+\While{avalia\c{c}\~{o}es $< B$}
+  \State $s' \gets \text{perturba}(s)$
+  \State $s' \gets \text{reotimizaCarros}(s')$; $s' \gets \text{buscaLocal}(s')$
+  \If{aceita$(s',s)$} $s \gets s'$ \EndIf
+  \If{$\Cost(s') < \Cost(\Best)$} $\Best \gets s'$ \EndIf
+\EndWhile
+\State \Return $\Best$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{P17 --- Perturba\c{c}\~{a}o por regret (ALNS de blocos de rota).}
+\label{alg:regret}
+\begin{algorithmic}[1]
+\Require solu\c{c}\~{a}o $s$, for\c{c}a de perturba\c{c}\~{a}o $\rho$
+\State remova $\rho$ blocos/cidades de $s$ segundo pontua\c{c}\~{a}o adaptativa
+\State para cada cidade removida, estime o \emph{regret} de reinser\c{c}\~{a}o
+\State reinsira priorizando maior \emph{regret}, resolvendo carros por DP local
+\State \Return solu\c{c}\~{a}o reconstru\'{i}da
+\end{algorithmic}
+\end{algorithm}
+
+% =====================================================================
+\section{Experimentos Computacionais}
+\label{sec:experimentos}
+
+\subsection{Design de Benchmark}
+O desenho experimental, resumido na Tabela~\ref{tab:design}, compara as
+configura\c{c}\~{o}es sob or\c{c}amento comum de chamadas ao avaliador,
+crit\'{e}rio que evita favorecer algoritmos com itera\c{c}\~{o}es
+internas mais baratas ou mais caras. As fases 8 e 9 usam somente
+treino e valida\c{c}\~{a}o; o holdout final permaneceu travado at\'{e}
+uma autoriza\c{c}\~{a}o humana expl\'{i}cita.
+
+\begin{table}[htbp]
+\centering
+\caption{Tabela A10 --- Design experimental.}
+\label{tab:design}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Elemento} & \textbf{Valor} \\
+\midrule
+Or\c{c}amentos (chamadas ao avaliador) & $600,\ 1200,\ 2400$ \\
+Execu\c{c}\~{o}es por c\'{e}lula & $30$ (sementes pareadas) \\
+Semente base & $20260627$ \\
+Perfil sem\^{a}ntico & \texttt{intended\_corrected} \\
+Unidade de trabalho & \texttt{solution\_cost\_calls} \\
+M\'{e}trica prim\'{a}ria & custo m\'{e}dio de execu\c{c}\~{a}o \\
+M\'{e}tricas secund\'{a}rias & \emph{match} exato, vit\'{o}rias pareadas, teste de sinais \\
+Holdout final & $20$ inst\^{a}ncias, executado uma \'{u}nica vez \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na trilha n\~{a}o Euclidiana de valida\c{c}\~{a}o, o l\'{i}der por
+\emph{gap} m\'{e}dio ao exato no maior or\c{c}amento foi
+\texttt{phase8\_ils\_regret\_control} ($0{,}548\%$), enquanto na trilha
+Euclidiana sint\'{e}tica o l\'{i}der foi \texttt{phase8\_alns\_lns\_segment\_dp}
+($2{,}324\%$); essa invers\~{a}o de lideran\c{c}a entre trilhas j\'{a}
+antecipava a aus\^{e}ncia de um dominador \'{u}nico.
+
+\subsection{Resultados do Holdout Final}
+\label{sec:holdout}
+O holdout final foi executado uma \'{u}nica vez em 2026-07-01 sob
+autoriza\c{c}\~{a}o humana, sobre $20$ inst\^{a}ncias travadas,
+produzindo $16{.}200$ execu\c{c}\~{o}es sem erros; a fidelidade da
+execu\c{c}\~{a}o paralela foi verificada contra os n\'{u}meros
+congelados de valida\c{c}\~{a}o antes do disparo (reprodu\c{c}\~{a}o
+seed-a-seed). A Tabela~\ref{tab:holdout} apresenta o custo m\'{e}dio por
+or\c{c}amento e a Tabela~\ref{tab:pairwise} as compara\c{c}\~{o}es
+pareadas no maior or\c{c}amento; a Figura~\ref{fig:g1} ilustra o custo
+m\'{e}dio das quatro melhores configura\c{c}\~{o}es.
+
+\begin{table}[htbp]
+\centering
+\caption{Tabela A11 --- Custo m\'{e}dio no holdout (menor \'{e} melhor).}
+\label{tab:holdout}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Configura\c{c}\~{a}o} & \textbf{600} & \textbf{1200} & \textbf{2400} \\
+\midrule
+\textbf{ils\_regret\_i60\_nonworsening (candidato)} & \textbf{1901,66} & \textbf{1841,12} & \textbf{1680,83} \\
+ils\_regret\_control & 1905,73 & 1849,94 & 1739,55 \\
+alns\_lns\_segment\_dp & 1915,81 & 1900,82 & 1823,45 \\
+ils\_block\_control & 1927,18 & 1908,16 & 1863,01 \\
+grasp\_vnd\_control & 1945,25 & 1927,85 & 1888,99 \\
+gvns\_rvnd\_hybrid\_control & 1937,46 & 1933,01 & 1900,63 \\
+rvnd\_vns\_ils\_2018 & 1958,61 & 1945,77 & 1914,70 \\
+memetic\_corrected\_default & 2182,75 & 2135,07 & 2100,11 \\
+rvnd\_vns\_ils\_2018\_source\_mapped & 7307,41 & 7277,57 & 7232,27 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Tabela A13 --- Candidato vs.\ controles, pareado por
+inst\^{a}ncia, or\c{c}amento $2400$ (delta negativo = candidato mais barato).}
+\label{tab:pairwise}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Controle} & \textbf{V/D/E} & \textbf{Delta m\'{e}dio} & \textbf{$p$ (sinais)} \\
+\midrule
+ils\_regret\_control & 13/2/5 & $-58{,}72$ & $0{,}0074$ \\
+alns\_lns\_segment\_dp & 6/13/1 & $-142{,}62$ & $0{,}167$ \\
+grasp\_vnd\_control & 8/12/0 & $-208{,}17$ & $0{,}503$ \\
+ils\_block\_control & 14/2/4 & $-182{,}19$ & $0{,}0042$ \\
+gvns\_rvnd\_hybrid\_control & 15/4/1 & $-219{,}81$ & $0{,}019$ \\
+memetic\_corrected\_default & 17/3/0 & $-419{,}28$ & $0{,}0026$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.2cm,
+  ybar, bar width=6pt,
+  ylabel={custo m\'{e}dio},
+  symbolic x coords={600,1200,2400},
+  xtick=data,
+  legend style={font=\scriptsize, at={(0.5,-0.25)}, anchor=north, legend columns=2},
+  ymin=1600,
+  enlarge x limits=0.3,
+]
+\addplot coordinates {(600,1901.66) (1200,1841.12) (2400,1680.83)};
+\addplot coordinates {(600,1905.73) (1200,1849.94) (2400,1739.55)};
+\addplot coordinates {(600,1915.81) (1200,1900.82) (2400,1823.45)};
+\addplot coordinates {(600,1927.18) (1200,1908.16) (2400,1863.01)};
+\legend{candidato, ils\_regret\_ctrl, alns\_lns, ils\_block}
+\end{axis}
+\end{tikzpicture}
+\caption{G1 --- Custo m\'{e}dio por or\c{c}amento no holdout (quatro
+melhores). Fonte: \texttt{phase11\_final\_holdout\_runs.csv}.}
+\label{fig:g1}
+\end{figure}
+
+\subsection{Discuss\~{o}es}
+A leitura conjunta das Tabelas~\ref{tab:holdout} e~\ref{tab:pairwise}
+mostra que o candidato \texttt{ils\_regret\_i60\_nonworsening} ficou em
+primeiro por custo m\'{e}dio nos tr\^{e}s or\c{c}amentos e superou o seu
+pr\'{o}prio controle de fam\'{i}lia com testes de sinais significativos;
+contudo, ele n\~{a}o \'{e} dominador estoc\'{a}stico uniforme, porque no
+maior or\c{c}amento os controles ALNS e GRASP venceram a
+compara\c{c}\~{a}o pareada instancia a inst\^{a}ncia (6/13 e 8/12) com
+$p$ n\~{a}o significativo, e atingiram \'{o}timos exatos nas
+inst\^{a}ncias ancoradas onde o candidato n\~{a}o os atingiu ($0$ contra
+$3$ e $5$ \emph{matches}). A interpreta\c{c}\~{a}o honesta \'{e} que o
+candidato atua como redutor de risco m\'{e}dio, evitando os piores casos,
+enquanto ALNS e GRASP alcan\c{c}am o \'{o}timo com mais frequ\^{e}ncia,
+de modo que custo m\'{e}dio, vit\'{o}rias por inst\^{a}ncia e
+frequ\^{e}ncia de \'{o}timo apontam leituras diferentes e complementares.
+
+% =====================================================================
+\section{Considera\c{c}\~{o}es Finais}
+\label{sec:conclusao}
+Este trabalho formalizou e auditou uma variante do CaRS inspirada no
+SBPO 2025, construiu um avaliador corrigido e um or\'{a}culo exato,
+e comparou fam\'{i}lias metaheur\'{i}sticas sob or\c{c}amento comum, com
+um holdout final executado uma \'{u}nica vez. O resultado principal
+\'{e} que a efic\'{a}cia relativa dos m\'{e}todos depende de
+sem\^{a}ntica, inst\^{a}ncia e or\c{c}amento, e que o candidato
+selecionado vence por custo m\'{e}dio sem ser dominador uniforme. As
+amea\c{c}as \`{a} validade s\~{a}o expl\'{i}citas: as \^{a}ncoras exatas
+cobrem apenas $3$ das $20$ inst\^{a}ncias do holdout; a trilha
+Euclidiana hist\'{o}rica permanece n\~{a}o reproduzida; inst\^{a}ncias
+Euclidianas sint\'{e}ticas s\~{a}o evid\^{e}ncia de variante, n\~{a}o
+reprodu\c{c}\~{a}o; e o mem\'{e}tico local n\~{a}o \'{e} equivalente ao
+c\'{o}digo original dos autores. Este relat\'{o}rio n\~{a}o afirma a
+conclus\~{a}o total do objetivo do projeto, cuja auditoria de
+completude permanece condicionada a itens de proveni\^{e}ncia
+documentados separadamente.
+
+\subsection{Trabalhos Futuros}
+Como trabalhos futuros, destacam-se a amplia\c{c}\~{a}o do conjunto de
+\^{a}ncoras exatas para robustecer a leitura de \emph{gap}, a
+investiga\c{c}\~{a}o das classes de inst\^{a}ncia em que ALNS e GRASP
+superam o candidato no confronto pareado, e a eventual reabertura da
+trilha Euclidiana hist\'{o}rica caso o gerador original seja obtido.
+
+\bibliographystyle{sbc}
+\bibliography{references}
+
+\end{document}
