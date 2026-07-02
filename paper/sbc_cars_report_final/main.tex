@@ -230,6 +230,20 @@ pelo projeto, do levantamento à comunicação dos resultados.}
 \label{fig:pipeline}
 \end{figure}
 
+A leitura do diagrama mostra que as etapas não são independentes, mas formam uma
+cadeia na qual a saída de cada etapa é a entrada verificável da seguinte, de
+modo que a auditoria alimenta a implementação, que alimenta os experimentos, e
+assim por diante. Essa dependência encadeada é o que confere rastreabilidade ao
+trabalho, porque qualquer número do relatório pode ser percorrido de volta,
+etapa a etapa, até a instância e o artefato que o originaram.
+
+Um ponto que o diagrama deliberadamente destaca é a posição do conjunto
+reservado, situado após os experimentos e antes do relatório, o que reflete a
+decisão de bloqueá-lo até a avaliação final. Essa disposição não é meramente
+estética, uma vez que representa uma salvaguarda metodológica contra o viés de
+seleção, ao impedir que o conjunto reservado influencie as escolhas feitas nas
+etapas anteriores.
+
 \subsection{Organização do Trabalho}
 A organização do artigo acompanha a progressão lógica da pesquisa, de modo que
 as seções iniciais estabelecem o vocabulário do problema e o estado da arte,
@@ -398,6 +412,22 @@ autorizados.
 consecutivos por carro e cidades autorizadas para devolução.}
 \label{fig:cars}
 \end{figure}
+
+A leitura do diagrama evidencia que uma solução não se resume à ordem das
+cidades, pois os rótulos de carro sobre as arestas mostram que a mesma rota
+pode ser particionada em segmentos de locação distintos, cada qual com custo e
+viabilidade próprios. Essa sobreposição entre rota e locação é a razão pela
+qual o problema é mais rico do que o roteamento clássico, uma vez que o
+tomador de decisão escolhe simultaneamente por onde passar e como alugar.
+
+Além disso, o diagrama torna concreta a restrição de devolução, ao marcar como
+autorizadas apenas as cidades de índice ímpar, o que significa que nem toda
+troca de carro é permitida em qualquer ponto do ciclo. Essa restrição, aliada à
+possibilidade de o mesmo tipo de carro reaparecer em segmentos separados,
+antecipa visualmente as dificuldades de modelagem que a
+Seção~\ref{sec:modelo} discutirá em detalhe, e prepara o leitor para entender
+por que a função de custo precisa raciocinar sobre segmentos, e não apenas
+sobre arestas.
 
 A variante do SBPO de 2025 combina três escolhas específicas que a distinguem
 das anteriores, a saber, a ausência de uma cidade-base fixa, a possibilidade
@@ -967,40 +997,16 @@ Busca local iterada mapeada da fonte de 2018 & Trajetória & controle diagnósti
 \subsection{Vizinhanças de Busca Local}
 As vizinhanças implementadas formam um conjunto de movimentos que exploram
 tanto a dimensão da rota quanto a dimensão da locação, e a sua diversidade é
-importante, porque cada movimento captura um tipo diferente de melhoria. A
-troca de duas cidades altera a ordem de visita sem mudar o conjunto de
-cidades, o que é útil para correções locais de rota.
+importante, porque cada movimento captura um tipo diferente de melhoria. Nas
+subseções a seguir, cada operador é primeiro descrito em palavras, em seguida
+formalizado por um pseudocódigo e, por fim, discutido quanto ao seu custo, ao
+seu efeito sobre os segmentos e ao seu papel dentro das metaheurísticas.
 
-A reinserção de uma cidade em outra posição, por sua vez, permite reorganizar a
-rota de forma mais flexível do que a simples troca, uma vez que move um
-elemento para um contexto potencialmente distante. Esse movimento é
-particularmente relevante quando a posição de uma cidade determina a fronteira
-de um segmento, pois pode alterar significativamente o custo de devolução.
-
-A reatribuição de carro em um segmento atua diretamente sobre a dimensão da
-locação, mudando qual veículo percorre determinado trecho e, portanto, os
-custos de deslocamento e de devolução associados. Esse movimento evidencia que
-a otimização da variante não se reduz à rota, uma vez que uma mesma rota admite
-múltiplas atribuições de carro com custos distintos.
-
-A inversão de subrota, conhecida como movimento de duas trocas, remove um
-cruzamento clássico da rota e é um dos operadores mais tradicionais em
-problemas de roteamento~\cite{croes1958method}. Na variante alugadora, porém,
-ela precisa ser combinada com reavaliação de carros, porque a inversão altera a
-orientação de um trecho e, com isso, pode deslocar as fronteiras de segmento.
-
-A variante da inversão de subrota acoplada à reotimização exata de carros é o
-operador mais poderoso do conjunto, pois combina a melhoria de rota com a
-resolução ótima da atribuição de veículos para a rota resultante. Esse operador
-é também o mais custoso, o que ilustra a tensão, sob orçamento comum, entre a
-qualidade de cada movimento e o número de movimentos possíveis.
-
-Para tornar precisas essas descrições, os Pseudocódigos~\ref{alg:swap}
-a~\ref{alg:twooptdp} formalizam os cinco operadores, evidenciando onde cada um
-altera a rota e onde exige reavaliar a atribuição de carros. A leitura conjunta
-desses pseudocódigos mostra que os operadores diferem sobretudo no escopo da
-alteração e no custo de reavaliação, o que explica por que alguns são baratos e
-frequentes, ao passo que outros são caros e ocasionais.
+O primeiro operador é a troca de duas cidades, que permuta as posições de dois
+elementos da rota sem alterar o conjunto de cidades visitadas, sendo útil para
+correções locais na ordem de visita. O Pseudocódigo~\ref{alg:swap} descreve a
+sua varredura, na qual cada par de posições é testado e a troca é mantida
+apenas quando reduz o custo.
 
 \begin{algorithm}[htbp]
 \caption{Troca de duas cidades.}
@@ -1015,6 +1021,25 @@ frequentes, ao passo que outros são caros e ocasionais.
 \end{algorithmic}
 \end{algorithm}
 
+Em termos de custo, a troca de duas cidades é um dos operadores mais baratos,
+uma vez que examina um número de pares quadrático no tamanho da rota e cada
+avaliação incremental é localizada; por isso, ela costuma ser aplicada com
+frequência dentro das buscas locais. Essa economia, contudo, vem acompanhada de
+alcance limitado, pois a permutação de apenas duas posições raramente reorganiza
+a rota o suficiente para escapar de ótimos locais mais profundos.
+
+Do ponto de vista dos segmentos, mesmo uma troca aparentemente simples pode
+mover uma cidade que era fronteira de segmento, o que altera o ponto de
+devolução e, consequentemente, a viabilidade da solução. Por essa razão, o
+operador precisa reavaliar os carros afetados, e o seu papel nas
+metaheurísticas é o de refinamento fino, complementar a movimentos de maior
+alcance.
+
+O segundo operador é a reinserção de cidade, que remove um elemento de sua
+posição e o realoca em outra, oferecendo maior flexibilidade do que a simples
+troca. O Pseudocódigo~\ref{alg:relocate} descreve a busca pela melhor posição
+viável de reinserção para cada cidade.
+
 \begin{algorithm}[htbp]
 \caption{Reinserção de cidade.}
 \label{alg:relocate}
@@ -1027,6 +1052,24 @@ frequentes, ao passo que outros são caros e ocasionais.
 \EndFor
 \end{algorithmic}
 \end{algorithm}
+
+A reinserção é particularmente relevante quando a posição de uma cidade
+determina a fronteira de um segmento, pois deslocá-la pode alterar
+significativamente o custo de devolução e, em alguns casos, converter uma
+solução inviável em viável. Esse potencial de reorganização a torna mais
+poderosa do que a troca, ainda que ao custo de avaliar múltiplas posições de
+reinserção por cidade.
+
+O seu papel nas metaheurísticas é o de reorganização de médio alcance, pois ela
+consegue mover um elemento para um contexto distante sem a inversão completa de
+um trecho. Assim, a reinserção frequentemente encontra melhorias que a troca não
+alcança, o que a torna um complemento natural aos demais operadores dentro de
+uma descida por vizinhanças variáveis.
+
+O terceiro operador é a reatribuição de carro em um segmento, que atua
+diretamente sobre a dimensão da locação ao substituir o veículo de um trecho
+por outro. O Pseudocódigo~\ref{alg:segreassign} descreve a varredura dos
+segmentos com a respectiva troca de carro.
 
 \begin{algorithm}[htbp]
 \caption{Reatribuição de carro em segmento.}
@@ -1041,6 +1084,24 @@ frequentes, ao passo que outros são caros e ocasionais.
 \end{algorithmic}
 \end{algorithm}
 
+Este operador evidencia que a otimização da variante não se reduz à rota, uma
+vez que uma mesma sequência de cidades admite múltiplas atribuições de carro com
+custos distintos. Ao contrário dos operadores anteriores, ele não altera a
+ordem de visita, mas apenas a locação, o que o torna ortogonal aos movimentos de
+rota e, portanto, um complemento valioso.
+
+O seu custo é moderado, pois depende do número de segmentos e de carros
+disponíveis, e o seu papel nas metaheurísticas é o de ajuste da dimensão de
+locação após mudanças de rota. Essa ortogonalidade é justamente o que motiva a
+reotimização exata de carros, discutida adiante, que generaliza a reatribuição
+individual para uma solução ótima da locação sobre uma rota fixa.
+
+O quarto operador é a inversão de subrota, conhecida como movimento de duas
+trocas, que remove um cruzamento clássico da rota e é um dos operadores mais
+tradicionais em problemas de roteamento~\cite{croes1958method}. O
+Pseudocódigo~\ref{alg:twoopt} descreve a inversão de cada trecho e a
+reavaliação dos carros nos extremos.
+
 \begin{algorithm}[htbp]
 \caption{Inversão de subrota (duas trocas).}
 \label{alg:twoopt}
@@ -1053,6 +1114,25 @@ frequentes, ao passo que outros são caros e ocasionais.
 \EndFor
 \end{algorithmic}
 \end{algorithm}
+
+Na variante alugadora, a inversão de subrota exige cuidado adicional, porque
+altera a orientação de um trecho inteiro e, com isso, pode deslocar as
+fronteiras de vários segmentos ao mesmo tempo. Diferentemente do que ocorre no
+problema clássico, uma inversão que reduziria o custo de deslocamento pode
+aumentar o custo de devolução ou violar a restrição de devolução, o que torna a
+reavaliação de carros indispensável.
+
+O seu papel nas metaheurísticas é o de reorganização de longo alcance, pois a
+inversão de um trecho pode reestruturar substancialmente a rota. Esse alcance,
+todavia, convive com um custo de avaliação maior do que o da troca, o que, sob
+orçamento comum de chamadas ao avaliador, limita a frequência com que o
+operador pode ser aplicado.
+
+O quinto operador é a inversão de subrota acoplada à reotimização exata de
+carros, que combina a melhoria de rota com a resolução ótima da atribuição de
+veículos para a rota resultante. O Pseudocódigo~\ref{alg:twooptdp} descreve
+essa combinação, na qual a programação dinâmica resolve exatamente a locação
+após cada inversão.
 
 \begin{algorithm}[htbp]
 \caption{Inversão de subrota com reotimização exata de carros.}
@@ -1067,11 +1147,24 @@ frequentes, ao passo que outros são caros e ocasionais.
 \end{algorithmic}
 \end{algorithm}
 
+Este é o operador mais poderoso do conjunto, porque, ao resolver a locação de
+forma exata, ele elimina o risco de julgar uma inversão pela atribuição de
+carros herdada, que poderia ser subótima. Em consequência, ele aproxima a busca
+local de uma matheurística leve, na qual a parte combinatória da rota é
+explorada heuristicamente e a parte estrutural da locação é resolvida com
+exatidão.
+
+O seu custo é o mais alto do conjunto, uma vez que cada inversão dispara uma
+resolução por programação dinâmica, e essa despesa precisa ser justificada pela
+qualidade adicional das soluções obtidas. Por esse motivo, o seu papel nas
+metaheurísticas é o de intensificação seletiva, tipicamente reservada a
+momentos em que o ganho de qualidade compensa o consumo de orçamento.
+
 Em conjunto, as vizinhanças mostram que a busca local na variante deve tratar
 rota e locação de maneira coordenada, sob pena de leituras de custo
 incorretas. A mini-conclusão é que a reavaliação de carros não é um detalhe
 acessório, e sim um requisito de correção que molda o desenho de todos os
-operadores.
+operadores, do mais barato ao mais custoso.
 
 \subsection{Algoritmo Memético}
 O algoritmo memético é apresentado como uma tentativa de reprodução do método
@@ -1190,12 +1283,12 @@ desempenho. Essa parametrização é o que dá origem à família de variantes d
 busca local iterada avaliada no trabalho, entre as quais se encontra o
 candidato selecionado.
 
-O candidato selecionado combina uma perturbação por blocos de rota guiada por
-arrependimento com um critério de aceitação não-piorante, conforme os
-Pseudocódigos~\ref{alg:ils} e~\ref{alg:regret}. A ideia de arrependimento, tal
-como em esquemas de busca em grandes vizinhanças, prioriza a reinserção dos
-elementos cuja postergação seria mais custosa, o que tende a reconstruir
-soluções de melhor qualidade.
+O esqueleto geral da busca local iterada é apresentado no
+Pseudocódigo~\ref{alg:ils}, que organiza a trajetória em torno de um ciclo de
+perturbação, reotimização, busca local e decisão de aceitação, repetido até o
+esgotamento do orçamento de avaliações. Essa estrutura é comum a toda a
+família, e as variantes específicas resultam de escolhas distintas para a
+perturbação e para o critério de aceitação.
 
 \begin{algorithm}[htbp]
 \caption{Esqueleto da busca local iterada.}
@@ -1216,6 +1309,27 @@ soluções de melhor qualidade.
 \end{algorithmic}
 \end{algorithm}
 
+A leitura do pseudocódigo evidencia que a eficácia do método depende de a
+perturbação ser forte o bastante para escapar de ótimos locais, mas não tão
+destrutiva a ponto de descartar a estrutura útil da solução corrente. Esse
+equilíbrio é o cerne da busca local iterada, porque uma perturbação bem
+calibrada permite que a busca local subsequente reconstrua a solução em uma
+região promissora, em vez de recomeçar de um ponto arbitrário.
+
+Um segundo ponto que o pseudocódigo torna explícito é a separação entre a
+solução corrente, que guia a trajetória, e a melhor solução conhecida, que é
+preservada independentemente das aceitações. Essa separação é importante,
+porque permite adotar critérios de aceitação mais tolerantes sem risco de
+perder a melhor solução já encontrada, o que conecta o esqueleto diretamente à
+escolha do critério discutida anteriormente.
+
+A etapa de perturbação do candidato selecionado é detalhada no
+Pseudocódigo~\ref{alg:regret}, que especializa a perturbação genérica por meio
+de uma remoção guiada por pontuação adaptativa e de uma reinserção orientada
+pelo arrependimento. A noção de arrependimento, tomada de esquemas de busca em
+grandes vizinhanças, corresponde à diferença de custo entre a melhor e a
+segunda melhor reinserção de um elemento.
+
 \begin{algorithm}[htbp]
 \caption{Perturbação por arrependimento em blocos de rota.}
 \label{alg:regret}
@@ -1227,6 +1341,20 @@ soluções de melhor qualidade.
 \State \Return a solução reconstruída
 \end{algorithmic}
 \end{algorithm}
+
+A intuição por trás da priorização por arrependimento é que os elementos cuja
+postergação seria mais custosa devem ser reinseridos primeiro, porque adiá-los
+tenderia a forçá-los para posições ruins mais tarde. Essa heurística de
+reconstrução costuma produzir soluções de melhor qualidade do que uma
+reinserção em ordem arbitrária, o que a torna atraente como mecanismo de
+perturbação informada.
+
+Um aspecto decisivo do pseudocódigo é que a reinserção resolve a atribuição de
+carros por programação dinâmica local, o que garante que cada reconstrução seja
+avaliada sob a locação ótima para a rota resultante. Esse detalhe é o que
+diferencia a perturbação por arrependimento de uma simples remoção e
+reinserção, e é também a razão de o operador ser mais custoso, o que reforça a
+importância de calibrar a força de perturbação sob orçamento comum.
 
 As variantes consideradas nesta família alteram a força de perturbação, o
 critério de aceitação e o perfil de vizinhança, o que permite isolar o efeito
@@ -1371,6 +1499,20 @@ melhores configurações.}
 \label{fig:g1}
 \end{figure}
 
+A leitura do gráfico mostra que a distância entre o candidato e o segundo
+colocado é pequena no orçamento inicial e se amplia à medida que o orçamento
+cresce, o que sugere que o candidato converte melhor o esforço adicional em
+redução de custo. Esse comportamento é coerente com a natureza da busca local
+iterada, na qual mais avaliações permitem explorar mais perturbações
+informadas antes de esgotar o orçamento.
+
+Convém, no entanto, ressalvar que o gráfico exibe apenas o custo médio, e que
+uma média menor não descreve a dispersão entre instâncias nem a frequência com
+que cada configuração atinge boas soluções. Por essa razão, a interpretação do
+custo médio deve ser complementada pelas comparações pareadas e pela
+frequência de ótimo, discutidas na sequência, sob pena de se atribuir ao
+candidato uma superioridade que a média, isoladamente, não sustenta.
+
 A Tabela~\ref{tab:pairwise} apresenta as comparações pareadas no maior
 orçamento, e a sua leitura revela um quadro mais matizado do que a
 Tabela~\ref{tab:holdout}. Contra o seu próprio controle de família, o candidato
@@ -1454,6 +1596,21 @@ conjunto reservado.}
 \label{fig:g2}
 \end{figure}
 
+A leitura atenta do gráfico revela que a frequência de ótimo dos controles não
+cresce de forma monótona com o orçamento, pois o controle adaptativo atinge o
+seu pico no orçamento intermediário e recua no maior, enquanto o controle
+construtivo cresce de forma mais regular. Esse padrão sugere que orçamentos
+maiores nem sempre se traduzem em mais ótimos exatos, o que reforça a
+necessidade de analisar cada orçamento separadamente, em vez de supor um ganho
+uniforme com o esforço.
+
+Mais importante, a ausência total de ótimos exatos do candidato, contrastada
+com a presença recorrente de ótimos nos controles, indica que o candidato
+tende a estacionar em soluções muito boas, porém raramente ótimas. Essa
+observação é a contraparte natural do seu bom desempenho em custo médio, uma
+vez que uma política que evita os piores casos pode, ao mesmo tempo, deixar de
+alcançar os melhores casos com a mesma frequência que métodos mais agressivos.
+
 A Figura~\ref{fig:g3} apresenta os deltas pareados médios do candidato contra
 cada controle no maior orçamento, com a convenção de que valores negativos
 indicam custo médio menor do candidato. Todos os deltas são negativos, o que
@@ -1483,6 +1640,22 @@ instância a instância.
 2400; valores negativos indicam custo médio menor do candidato.}
 \label{fig:g3}
 \end{figure}
+
+A leitura do gráfico mostra que a magnitude do delta médio cresce à medida que
+o controle comparado é mais fraco, alcançando o maior valor contra o memético e
+o menor contra o controle de arrependimento, o que é coerente com a
+proximidade de família entre o candidato e este último. Essa ordenação por
+magnitude é informativa, porque situa o candidato como uma melhoria incremental
+sobre a sua própria família e como uma melhoria mais expressiva sobre métodos
+estruturalmente distintos.
+
+Entretanto, a ordenação por magnitude de delta não coincide com a ordenação por
+significância estatística nem por vitórias pareadas, pois os maiores deltas em
+valor absoluto ocorrem justamente contra controles que, em outras métricas,
+disputam de igual para igual no maior orçamento. Essa dissociação entre
+magnitude média e robustez pareada é precisamente o alerta metodológico que o
+gráfico deve transmitir, evitando que a barra mais longa seja lida como prova de
+dominância.
 
 Por fim, a integridade dos resultados foi assegurada pela verificação de que o
 conjunto de dezesseis mil e duzentas execuções está completo, sem erros, com o
