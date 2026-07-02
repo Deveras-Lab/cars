@@ -7,3 +7,24 @@ dist/
 build/
 *.egg-info/
 target/
+
+# LaTeX build artifacts (keep the final .pdf, .tex, .bib, .sty, .bst)
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.vrb
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.dvi
+*.synctex.gz
+
+# Scratch and large binaries
+*.zip
+*.png
+*.log.txt
+/experiments/runs/_*.csv

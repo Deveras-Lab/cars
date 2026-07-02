@@ -1,6 +1,0 @@
-analysis_scope,scenario,scenario_source,instances,restricted_city_count_mean,available_pair_count_mean,mean_exact_cost,mean_delta_vs_all_available_exact,max_delta_vs_all_available_exact,mean_gap_vs_all_available_percent,total_states,mean_time_s,work_units_kind,evidence_label,status
-city_car_availability_smoke,all,named,3,0.0,22.0,640.6666666666666,0.0,0.0,0.0,641566,0.8096806666666667,dp_states,new_variant_exact_result,ok
-city_car_availability_smoke,city_1_primary_only,named,3,1.0,21.0,647.3333333333334,6.666666666666667,20.0,0.9935419771485345,579745,0.7250193333333333,dp_states,new_variant_exact_result,ok
-city_car_availability_smoke,even_primary_only,/home/deveras/Master/GraphOptimization/experiments/protocols/city_car_availability_dynamic_v1.json,3,5.333333333333333,16.666666666666668,640.6666666666666,0.0,0.0,0.0,641566,0.8416836666666666,dp_states,new_variant_exact_result,ok
-city_car_availability_smoke,last_city_primary_only,/home/deveras/Master/GraphOptimization/experiments/protocols/city_car_availability_dynamic_v1.json,3,1.0,21.0,640.6666666666666,0.0,0.0,0.0,619768,0.8038596666666666,dp_states,new_variant_exact_result,ok
-city_car_availability_smoke,paper_odd_primary_only,named,3,5.666666666666667,16.333333333333332,1758.3333333333333,1117.6666666666667,1486.0,173.08010680279006,109812,0.15594533333333332,dp_states,new_variant_exact_result,ok

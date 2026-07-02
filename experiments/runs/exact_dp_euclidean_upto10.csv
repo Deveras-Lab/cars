@@ -1,4 +1,0 @@
-name,class,cities,paper_glpk_min,cost,elapsed_s,states,status
-Mauritania10e,euclidean,10,622.0,567.0,0.17452856899762992,60695,ok
-Bolivia10e,euclidean,10,739.0,641.0,0.2890212470010738,88306,ok
-Etiopia10e,euclidean,10,631.0,582.0,0.43859262500336627,117451,ok

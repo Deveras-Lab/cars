@@ -1,7 +1,0 @@
-name,class,path,runs,iterations,rcl_size,best,mean,stdev,median,frequency,mean_time_s,best_time_to_best_s,mean_evaluations,exact_cost,gap_to_exact_percent,paper_memetic_min,gap_to_paper_memetic_percent,evidence_label
-Mauritania10n,noneuclidean,data/instances/noneuclidean/Mauritania10n.car,3,10,3,612.0,612.0,0.0,612.0,3,0.08054866666666667,0.005049,5320.333333333333,612.0,0.000000,612.0,0.000000,new_heuristic_result
-Colombia11n,noneuclidean,data/instances/noneuclidean/Colombia11n.car,3,10,3,639.0,640.0,1.0,640.0,1,0.11389433333333333,0.036107,6094.666666666667,639.0,0.000000,639.0,0.000000,new_heuristic_result
-Angola12n,noneuclidean,data/instances/noneuclidean/Angola12n.car,3,10,3,671.0,671.0,0.0,671.0,3,0.21724566666666667,0.11503,7740.666666666667,671.0,0.000000,671.0,0.000000,new_heuristic_result
-Peru13n,noneuclidean,data/instances/noneuclidean/Peru13n.car,3,10,3,707.0,707.0,0.0,707.0,3,0.289362,0.035959,11744.666666666666,707.0,0.000000,707.0,0.000000,new_heuristic_result
-Libia14n,noneuclidean,data/instances/noneuclidean/Libia14n.car,3,10,3,744.0,745.0,1.0,745.0,1,0.397186,0.021195,14073.333333333334,744.0,0.000000,744.0,0.000000,new_heuristic_result
-BrasilRJ14n,noneuclidean,data/instances/noneuclidean/BrasilRJ14n.car,3,10,3,167.0,167.33333333333334,0.5773502691896257,167.0,2,0.358672,0.105369,12387.666666666666,167.0,0.000000,167.0,0.000000,new_heuristic_result

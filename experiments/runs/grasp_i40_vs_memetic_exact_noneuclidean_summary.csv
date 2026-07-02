@@ -1,5 +1,0 @@
-method,instances,run_budget,exact_match_instances,mean_gap_to_exact_percent,median_gap_to_exact_percent,worst_gap_to_exact_percent,mean_best_cost,mean_time_s,time_kind,evidence_label,analysis_scope,budget_note
-grasp_vnd_i40,17,10,17,0.0,0.0,0.0,772.5294117647059,0.9748532588235295,mean_run_time_s,new_heuristic_result,paired_baseline_comparison,not_equal_budget_python_vs_rust_vs_grasp
-python_memetic_p50_i10_r30,17,30,15,0.049945620637055106,0.0,0.7368421052631579,773.0,8.716777943709424,total_instance_time_s,baseline_reference,paired_baseline_comparison,not_equal_budget_python_vs_rust_vs_grasp
-rust_memetic_p50_i10_r30,17,30,15,0.15845889788119588,0.0,2.5686448184233837,774.2941176470588,0.3258250588235294,total_instance_time_s,baseline_reference,paired_baseline_comparison,not_equal_budget_python_vs_rust_vs_grasp
-paper_memetic_min,17,,17,0.0,0.0,0.0,772.5294117647059,,not_available,baseline_reference,paired_baseline_comparison,not_equal_budget_python_vs_rust_vs_grasp
