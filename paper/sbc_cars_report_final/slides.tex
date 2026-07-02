@@ -1,0 +1,431 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+\setbeamerfont{footnote}{size=\tiny}
+
+\title[Benchmark Reprodutível para o CaRS]{Benchmark Reprodutível para uma Variante do Problema do Caixeiro Alugador: Modelo, Auditoria Semântica e Metaheurísticas}
+\author[C. E. V. Gomes]{Carlos Eduardo Veras Gomes}
+\institute[UFF]{Universidade Federal Fluminense (UFF)}
+\date{}
+
+\AtBeginSection[]{
+  \begin{frame}{Sumário}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Sumário}
+  \tableofcontents
+\end{frame}
+
+% ===================================================================
+\section{Introdução}
+
+\begin{frame}{Do Caixeiro Viajante ao Caixeiro Alugador}
+  \begin{itemize}
+    \item O Problema do Caixeiro Viajante (PCV) exige um ciclo Hamiltoniano de custo mínimo.
+    \item O Problema do Caixeiro Alugador (CaRS) acrescenta \textbf{decisões de aluguel e devolução de carros}.
+    \item Cada aresta é percorrida por um tipo de carro; execuções consecutivas do mesmo tipo formam um \textbf{segmento de locação}.
+    \item Consequência: a mesma rota pode ter \textbf{custos e viabilidade diferentes} conforme a segmentação.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{A variante do SBPO de 2025}
+  \begin{itemize}
+    \item Inspirada em Lima e colaboradores (SBPO 2025).
+    \item Três escolhas que a distinguem:
+      \begin{itemize}
+        \item sem cidade-base fixa;
+        \item reutilização do mesmo tipo de carro em vários segmentos;
+        \item devolução restrita a cidades autorizadas (índice ímpar).
+      \end{itemize}
+    \item A solução passa a ser uma \textbf{composição de rota e segmentos de locação}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{A lacuna e a resposta do trabalho}
+  \begin{block}{Lacuna}
+    Código, modelo do solver e gerador Euclidiano histórico originais \textbf{não estão disponíveis}.
+  \end{block}
+  \begin{block}{Resposta cientificamente adequada}
+    Não declarar reprodução fonte-a-fonte, e sim construir uma \textbf{plataforma auditável}: separar perfis semânticos, validar instâncias pequenas com métodos exatos e comparar heurísticas sob protocolo comum.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Objetivos da pesquisa}
+  \begin{itemize}
+    \item \textbf{Semânticos:} separar modelo literal, reparos diagnósticos e semântica corrigida; definir a função de avaliação; validar microinstâncias.
+    \item \textbf{Computacionais:} avaliador comum, oráculo exato, solver local, memético, GRASP+VND, ILS e variantes.
+    \item \textbf{Metodológicos:} protocolo bloqueado com treino, validação e conjunto reservado.
+  \end{itemize}
+  \begin{alertblock}{Perguntas de pesquisa}
+    Reconstrução semântica sem o ambiente original? Desempenho relativo sob orçamento comum? Sensibilidade a instâncias e variações?
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Metodologia: pipeline reprodutível}
+  \begin{center}
+  Literatura e auditoria $\rightarrow$ Implementação (avaliador, DP) $\rightarrow$ Experimentos (orçamento comum) $\rightarrow$ \textbf{Holdout reservado} $\rightarrow$ Relatório
+  \end{center}
+  \begin{itemize}
+    \item Cada etapa alimenta a seguinte de forma verificável (rastreabilidade).
+    \item Comparação sob \textbf{orçamento comum de chamadas ao avaliador}, não por iterações internas.
+    \item O conjunto reservado fica bloqueado até a avaliação final (anti-viés de seleção).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contribuições}
+  \begin{itemize}
+    \item Auditoria formal do modelo impresso (três defeitos por microinstâncias).
+    \item Separação de perfis semânticos (literal, diagnósticos, corrigido).
+    \item Avaliador por segmentos e oráculo exato para instâncias pequenas.
+    \item Benchmark de metaheurísticas sob protocolo bloqueado com conjunto reservado.
+    \item Execução \textbf{única e autorizada} do conjunto reservado, com análise honesta de dominância parcial.
+  \end{itemize}
+\end{frame}
+
+% ===================================================================
+\section{O Problema e sua Modelagem}
+
+\begin{frame}{Descrição do problema}
+  \begin{itemize}
+    \item Solução: ciclo Hamiltoniano + atribuição de um carro por aresta.
+    \item Troca de carro $\Rightarrow$ devolução do anterior e aluguel do seguinte, com \textbf{taxa de devolução}.
+    \item Devolução só em cidades autorizadas $\Rightarrow$ nem toda segmentação é viável.
+    \item Rota e locação são \textbf{decisões acopladas}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Variações e estado da arte}
+  \begin{columns}
+  \begin{column}{0.5\textwidth}
+  \textbf{Variações}
+  \begin{itemize}
+    \item conjuntos de devolução alternativos;
+    \item disponibilidade por cidade;
+    \item custos assimétricos;
+    \item devolução dependente de topologia.
+  \end{itemize}
+  \end{column}
+  \begin{column}{0.5\textwidth}
+  \textbf{Estado da arte (eixos)}
+  \begin{itemize}
+    \item formulações inteiras e correções;
+    \item metaheurísticas populacionais e de trajetória;
+    \item mecanismos metodológicos de busca.
+  \end{itemize}
+  \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \footnotesize Referências adjacentes explicam mecanismos, mas não provam desempenho no benchmark local.
+\end{frame}
+
+\begin{frame}{Modelagem matemática (modelo impresso)}
+  \small
+  Variáveis binárias: $f_{ij}^{c}$ (arco), $a_i^c$ (aluguel), $e_i^c$ (devolução), $w_{ij}^c$ (pareamento).
+  \begin{align*}
+  \min\ & \sum_{c}\sum_{i,j} d_{ij}^{c} f_{ij}^{c} + \sum_{c}\sum_{i,j} \gamma_{ij}^{c} w_{ij}^{c} \\
+  & \text{grau de entrada/saída} = 1;\quad w_{ij}^c = a_j^c e_i^c;\quad \textstyle\sum a_i^c \ge 1;\quad \text{MTZ}
+  \end{align*}
+  \footnotesize A função objetivo soma deslocamento (por veículo) e devolução (por segmento).
+\end{frame}
+
+\begin{frame}{Auditoria: três defeitos bloqueadores}
+  \small
+  \begin{itemize}
+    \item \textbf{C1 -- pareamento cartesiano:} $w_{ij}^c=a_j^c e_i^c$ só vale com um segmento por carro; com reutilização, cobra o produto cartesiano. \\ \footnotesize Micro-rota $(1,2,3,4)$ com carros $(1,2,1,2)$: retorno correto $30$ \emph{vs} literal $330$.
+    \item \textbf{C2 -- devolução:} o texto restringe devolução a cidades ímpares, mas as equações não impõem a restrição.
+    \item \textbf{C3 -- carro único:} $\sum a_i^c \ge 1$ exclui o ciclo com um único carro (o próprio PCV).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Perfis semânticos e representação}
+  \begin{itemize}
+    \item \textbf{Literal:} modelo impresso (diagnóstico).
+    \item \textbf{Reparos diagnósticos:} isolam C1, C2, C3 individualmente.
+    \item \textbf{Corrigido:} semântica por segmentos adotada como referência.
+    \item Representação: permutação cíclica + um carro por aresta; segmentos são execuções maximais de carro idêntico.
+  \end{itemize}
+  \begin{block}{Regra de honestidade}
+    Concordância com valor publicado é evidência apenas para o perfil que a produziu.
+  \end{block}
+\end{frame}
+
+% ===================================================================
+\section{Base de Dados}
+
+\begin{frame}{Base de dados}
+  \centering
+  \small
+  \begin{tabular}{@{}lrrl@{}}
+  \toprule
+  \textbf{Trilha} & \textbf{Total} & \textbf{Cidades} & \textbf{Papel} \\
+  \midrule
+  Histórica não Euclidiana & 30 & 10--17 & referência compatível \\
+  Euclidiana sintética & 50 & 9--300 & variante local \\
+  \bottomrule
+  \end{tabular}
+  \begin{itemize}
+    \item Partições: treino 33, validação 27, \textbf{reservado 20}; 26 âncoras exatas.
+    \item Não Euclidianas: matrizes explícitas $\Rightarrow$ comparação sólida.
+    \item Euclidianas históricas \textbf{não reproduzíveis} (sorteios por aresta perdidos).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Instâncias Euclidianas: por que sintéticas?}
+  \begin{itemize}
+    \item Regra autêntica: custo de cada carro $=$ arredondamento de $U[1{,}1;2{,}0]\times$ distância.
+    \item Os $n^2$ sorteios por carro se perderam nos arquivos históricos.
+    \item Solução: realização \textbf{sintética determinística} (semente mestre) que segue a regra, mas assume a parte aleatória.
+  \end{itemize}
+  \begin{alertblock}{Ressalva permanente}
+    Resultados Euclidianos sintéticos \textbf{não} são reprodução histórica do artigo-base.
+  \end{alertblock}
+\end{frame}
+
+% ===================================================================
+\section{Métodos Avaliados}
+
+\begin{frame}{Função de avaliação (por segmentos)}
+  \begin{enumerate}
+    \item Soma o custo de deslocamento de cada aresta (com o carro atribuído).
+    \item Identifica os segmentos maximais de carro idêntico.
+    \item Para cada segmento, se a devolução não é autorizada $\Rightarrow$ \textbf{infactível}; senão soma a taxa.
+  \end{enumerate}
+  \footnotesize Movimentos de rota deslocam fronteiras de segmento $\Rightarrow$ exigem reavaliar carros.
+\end{frame}
+
+\begin{frame}{Vizinhanças de busca local}
+  \begin{itemize}
+    \item \textbf{Troca} de duas cidades (barata, alcance curto).
+    \item \textbf{Reinserção} de cidade (médio alcance).
+    \item \textbf{Reatribuição de carro} em segmento (dimensão de locação).
+    \item \textbf{Inversão de subrota} (2-opt, longo alcance).
+    \item \textbf{2-opt + DP:} inversão com reotimização exata de carros (matheurística leve).
+  \end{itemize}
+  \footnotesize Todas exigem reavaliação de carros para evitar leituras de custo incorretas.
+\end{frame}
+
+\begin{frame}{Famílias metaheurísticas}
+  \begin{itemize}
+    \item \textbf{Memético} -- comparador de reprodução do trabalho-base (não é o código original).
+    \item \textbf{GRASP+VND} -- construção gulosa-randomizada + descida por vizinhança variável.
+    \item \textbf{ILS} -- busca local iterada; perturba, reotimiza, aceita.
+    \item \textbf{Candidato: ILS-regret} -- perturbação por arrependimento em blocos + aceitação não-piorante.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Comparação conceitual}
+  \begin{itemize}
+    \item GRASP diversifica pela \textbf{construção}.
+    \item ILS diversifica pela \textbf{perturbação}.
+    \item Memético diversifica pela \textbf{população/recombinação}.
+  \end{itemize}
+  \begin{block}{Papéis no estudo}
+    Memético é comparador; GRASP e ILS são propostas/adaptações avaliadas; o candidato é uma variante de ILS.
+  \end{block}
+\end{frame}
+
+% ===================================================================
+\section{Experimentos e Resultados}
+
+\begin{frame}{Design de benchmark}
+  \begin{itemize}
+    \item Orçamentos: 600, 1200, 2400 chamadas ao avaliador.
+    \item 30 execuções por célula, sementes pareadas, semente base 20260627.
+    \item Perfil corrigido; métrica primária: \textbf{custo médio}.
+    \item Secundárias: ótimo exato, vitórias pareadas, teste de sinais.
+    \item Conjunto reservado: 20 instâncias, executado \textbf{uma única vez}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Integridade da execução do holdout}
+  \begin{itemize}
+    \item 16.200 execuções, \textbf{0 erros}, sementes pareadas coerentes.
+    \item Execução paralela verificada contra os números congelados de validação:
+      \begin{itemize}
+        \item reprodução \textbf{243/243} (invocação única);
+        \item reprodução \textbf{2187/2187} (via paralela por janelas de run).
+      \end{itemize}
+    \item Execução única, sob autorização humana, sem ajuste pós-holdout.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Resultado geral: custo médio no holdout}
+  \centering \small
+  \begin{tabular}{@{}lrrr@{}}
+  \toprule
+  \textbf{Configuração} & \textbf{600} & \textbf{1200} & \textbf{2400} \\
+  \midrule
+  \textbf{Candidato (ILS-regret)} & \textbf{1901,66} & \textbf{1841,12} & \textbf{1680,83} \\
+  Ctrl. ILS-regret & 1905,73 & 1849,94 & 1739,55 \\
+  Ctrl. adaptativo (ALNS) & 1915,81 & 1900,82 & 1823,45 \\
+  Ctrl. construtivo (GRASP+VND) & 1945,25 & 1927,85 & 1888,99 \\
+  \bottomrule
+  \end{tabular}
+  \vspace{4pt}
+  \footnotesize O candidato lidera o custo médio nos três orçamentos.
+\end{frame}
+
+\begin{frame}{Mas não é dominador uniforme}
+  \centering \small
+  \begin{tabular}{@{}lrrr@{}}
+  \toprule
+  \textbf{Candidato vs (2400)} & \textbf{V/D/E} & \textbf{Delta médio} & \textbf{$p$ (sinais)} \\
+  \midrule
+  Ctrl. ILS-regret & 13/2/5 & $-58{,}72$ & $0{,}0074$ \\
+  Ctrl. adaptativo (ALNS) & 6/13/1 & $-142{,}62$ & $0{,}167$ \\
+  Ctrl. construtivo (GRASP+VND) & 8/12/0 & $-208{,}17$ & $0{,}503$ \\
+  \bottomrule
+  \end{tabular}
+  \vspace{4pt}
+  \begin{itemize}
+    \footnotesize
+    \item Vence o próprio controle com significância; contra ALNS e GRASP \textbf{perde} o pareado em 2400 ($p$ não significativo).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Frequência de ótimo exato (instâncias ancoradas)}
+  \begin{itemize}
+    \item Candidato: \textbf{0} execuções com ótimo exato nos três orçamentos.
+    \item Controle adaptativo (ALNS): 2 / 6 / 3.
+    \item Controle construtivo (GRASP+VND): 2 / 4 / 5.
+  \end{itemize}
+  \begin{block}{Leitura}
+    Reduzir custo médio e atingir o ótimo com frequência são \textbf{objetivos distintos}.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Resultados nas instâncias não Euclidianas}
+  \centering \small
+  \begin{tabular}{@{}lrrr@{}}
+  \toprule
+  \textbf{Configuração} & \textbf{600} & \textbf{1200} & \textbf{2400} \\
+  \midrule
+  Candidato (ILS-regret) & \textbf{799,69} & 798,36 & \textbf{795,33} \\
+  Ctrl. ILS-regret & 801,06 & 800,98 & 796,32 \\
+  Ctrl. adaptativo (ALNS) & 834,82 & 804,84 & 796,96 \\
+  Ctrl. ILS blocos & 809,78 & \textbf{796,42} & 803,16 \\
+  \bottomrule
+  \end{tabular}
+  \vspace{3pt}
+  \footnotesize Topo apertado (poucas unidades); candidato lidera 600 e 2400.
+\end{frame}
+
+\begin{frame}{Resultados nas instâncias Euclidianas: cuidado com a média}
+  \centering \small
+  \begin{tabular}{@{}lrrr@{}}
+  \toprule
+  \textbf{Configuração} & \textbf{600} & \textbf{1200} & \textbf{2400} \\
+  \midrule
+  Candidato (ILS-regret) & \textbf{2636,31} & \textbf{2536,29} & \textbf{2271,16} \\
+  Ctrl. adaptativo (ALNS) & 2636,47 & 2631,47 & 2507,77 \\
+  \bottomrule
+  \end{tabular}
+  \vspace{4pt}
+  \begin{alertblock}{Alerta metodológico}
+    O candidato lidera a \textbf{média}, mas o ALNS vence \textbf{9 de 12} instâncias. A média é dominada por uma instância de alta magnitude (rd100e), onde o candidato evita um caso catastrófico.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Frequência de vitórias por instância (2400)}
+  \centering \small
+  \begin{tabular}{@{}lrr@{}}
+  \toprule
+  \textbf{Método} & \textbf{Não Euc. (8)} & \textbf{Euc. (12)} \\
+  \midrule
+  Candidato (ILS-regret) & \textbf{3} & 1 \\
+  Ctrl. adaptativo (ALNS) & \textbf{3} & \textbf{9} \\
+  Ctrl. construtivo (GRASP+VND) & 2 & 2 \\
+  Ctrl. ILS-regret & 1 & 0 \\
+  \bottomrule
+  \end{tabular}
+  \vspace{4pt}
+  \footnotesize O candidato vence poucas instâncias; o ALNS é o caçador de bons resultados individuais.
+\end{frame}
+
+\begin{frame}{Comparação com o trabalho-base (não Euclidianas)}
+  \centering \small
+  \begin{tabular}{@{}lrrrr@{}}
+  \toprule
+  \textbf{Instância} & \textbf{Verdadeiro} & \textbf{SBPO 2025} & \textbf{Corrigido} & \textbf{Devol. ímpar} \\
+  \midrule
+  Mauritania10n & 571 & 612 & \textbf{571} & 612 \\
+  Colombia11n & 639 & 639 & 639 & 639 \\
+  Angola12n & 656 & 671 & \textbf{656} & 671 \\
+  Peru13n & 693 & 707 & \textbf{693} & 707 \\
+  \bottomrule
+  \end{tabular}
+  \vspace{4pt}
+  \begin{itemize}
+    \footnotesize
+    \item O oráculo de devolução ímpar \textbf{reproduz exatamente} os valores publicados.
+    \item O oráculo corrigido atinge os ótimos verdadeiros; a diferença mede o \textbf{custo da restrição} (semânticas distintas), \textbf{não} superação do artigo.
+  \end{itemize}
+\end{frame}
+
+% ===================================================================
+\section{Discussão e Conclusões}
+
+\begin{frame}{Discussão: redutor de risco vs caçador de ótimo}
+  \begin{itemize}
+    \item Candidato (ILS-regret): melhor \textbf{custo médio}, evita os piores casos.
+    \item ALNS: vence mais instâncias e atinge o ótimo com mais frequência.
+    \item Custo médio, vitórias por instância e frequência de ótimo apontam \textbf{leituras complementares}.
+  \end{itemize}
+  \begin{block}{Recomendação}
+    Toda recomendação prática deve declarar o \textbf{critério de decisão} adotado.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Ameaças à validade}
+  \begin{itemize}
+    \item Âncoras exatas em apenas 3 das 20 instâncias reservadas.
+    \item Trilha Euclidiana histórica \textbf{não reproduzida}; sintéticas são variante.
+    \item Memético local \textbf{não} equivalente ao código original.
+    \item Valores publicados com folga positiva \textbf{não} são ótimos certificados.
+    \item Sem teste de Wilcoxon (sem SciPy); usa teste de sinais pareado.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Considerações finais}
+  \begin{itemize}
+    \item A eficácia relativa depende de \textbf{semântica, instância e orçamento}.
+    \item O candidato vence por custo médio, \textbf{sem} dominância uniforme.
+    \item A auditoria semântica tem consequência prática mensurável (custo da restrição).
+    \item O relatório \textbf{não} afirma conclusão total do objetivo (provença de fontes pendente).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Trabalhos futuros}
+  \begin{itemize}
+    \item Ampliar as âncoras exatas para robustecer a leitura de folga.
+    \item Caracterizar as classes de instância em que o ALNS supera o candidato.
+    \item Reabrir a trilha Euclidiana histórica se o gerador original for obtido.
+    \item Consolidar as variações originais do problema em protocolo comum.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\Large Obrigado.}\\[6pt]
+  Carlos Eduardo Veras Gomes\\
+  Universidade Federal Fluminense (UFF)
+  \vfill
+\end{frame}
+
+\end{document}
