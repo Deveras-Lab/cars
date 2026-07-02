@@ -319,9 +319,11 @@ colaboradores mostra que a busca local iterada é particularmente adequada à
 variante, porque permite perturbar uma solução preservando parte de sua
 estrutura de locação~\cite{dias2021ilsCars}. Esse resultado dialoga com a
 tradição metodológica mais ampla das metaheurísticas, na qual a construção
-gulosa-randomizada, a busca local iterada e a busca por vizinhança variável
-oferecem esquemas gerais de exploração e
-intensificação~\cite{feo1995grasp,lourenco2010ils,hansen2001vns,blum2003metaheuristics}.
+gulosa-randomizada~\cite{feo1995grasp}, a busca local
+iterada~\cite{lourenco2010ils} e a busca por vizinhança
+variável~\cite{hansen2001vns} oferecem esquemas gerais de exploração e
+intensificação, unificados na visão panorâmica do
+campo~\cite{blum2003metaheuristics}.
 
 Paralelamente ao avanço algorítmico, surge um esforço de correção das
 formulações, pois trabalhos como o de Rios e colaboradores e o de Lacroix e
@@ -422,32 +424,53 @@ essa fronteira.
 \subsection{Estado da Arte do Problema CaRS}
 O estado da arte concentra contribuições em três eixos complementares, quais
 sejam, as formulações inteiras e suas correções, as metaheurísticas
-populacionais e de trajetória, e a construção de bancos de instâncias. Essa
+populacionais e de trajetória, e os mecanismos metodológicos de busca. Essa
 organização ajuda a situar o presente trabalho, porque ele dialoga
-simultaneamente com os três eixos.
+simultaneamente com os três eixos, e a apresentação a seguir descreve, para
+cada eixo, o que a literatura aporta e por que esse aporte é pertinente aqui.
 
-No eixo das formulações, trabalhos de modelagem corrigida indicam que modelos
-impressos da variante alugadora são suscetíveis a defeitos de pareamento e de
-domínio~\cite{rios2021corrected,goldbarg2018ip}, o que reforça a necessidade
-de auditar cuidadosamente qualquer formulação antes de tratá-la como
-referência. Esse ponto é diretamente pertinente, uma vez que a auditoria
-conduzida aqui identifica exatamente esse tipo de defeito no modelo do
-artigo-base.
+No eixo das formulações, o trabalho de Goldbarg e colaboradores sobre modelos
+inteiros mostra que a representação exata das trocas de veículo é
+delicada, pois exige variáveis que detectem início e fim de cada
+locação~\cite{goldbarg2018ip}. Essa delicadeza é justamente o que abre espaço
+para defeitos, e o trabalho de Rios e colaboradores evidencia que
+formulações da variante podem exigir correções para representar fielmente o
+problema pretendido~\cite{rios2021corrected}. Ambos os aportes são
+diretamente pertinentes, uma vez que a auditoria conduzida aqui identifica o
+mesmo tipo de defeito no modelo do artigo-base, o que reforça a necessidade de
+tratar qualquer formulação como objeto a ser verificado, e não como referência
+inquestionável.
 
-No eixo das metaheurísticas, abordagens de busca local iterada e algoritmos
-meméticos mostram que a qualidade das soluções depende fortemente da escolha
-das vizinhanças e do critério de
-aceitação~\cite{dias2021ilsCars,ong2010memetic}. Essa constatação motiva a
-avaliação sistemática de perfis de vizinhança e de critérios de aceitação
-conduzida na seção de métodos, em vez da adoção de uma única configuração
-arbitrária.
+No eixo das metaheurísticas, o algoritmo memético sistematizado por Ong e
+colaboradores contribui com a ideia de hibridizar evolução populacional e
+busca local, o que é vantajoso quando as instâncias crescem além do alcance
+dos métodos exatos~\cite{ong2010memetic}. De forma complementar, o trabalho de
+Dias e colaboradores demonstra que a busca local iterada se ajusta bem à
+variante alugadora, pois perturba a solução preservando parte de sua estrutura
+de locação e, com isso, evidencia que a qualidade final depende fortemente da
+escolha das vizinhanças e do critério de
+aceitação~\cite{dias2021ilsCars}. Essa constatação motiva, na seção de
+métodos, a avaliação sistemática de perfis de vizinhança e de critérios de
+aceitação, em vez da adoção de uma única configuração arbitrária.
 
-No eixo metodológico, referências clássicas de construção gulosa-randomizada,
-de busca local iterada e de vizinhança
-variável~\cite{feo1995grasp,lourenco2010ils,hansen2001vns,blum2003metaheuristics}
-fornecem os mecanismos gerais reutilizados neste trabalho. Todavia, essas
-referências explicam o funcionamento dos métodos e não comprovam desempenho no
-benchmark específico, distinção que o relatório preserva de forma consistente.
+No eixo metodológico, cada esquema geral de busca contribui com um mecanismo
+distinto que este trabalho reutiliza. A construção gulosa-randomizada, tal como
+formalizada por Feo e Resende, aporta a diversificação por pontos de partida
+variados, o que evita a repetição de uma única solução
+inicial~\cite{feo1995grasp}. A busca local iterada, sistematizada por
+Lourenço e colaboradores, aporta a diversificação por perturbação de uma
+solução corrente, preservando parte de sua estrutura entre
+iterações~\cite{lourenco2010ils}.
+
+Ainda no eixo metodológico, a busca por vizinhança variável, proposta por
+Hansen e Mladenović, aporta a troca sistemática de estrutura de vizinhança
+como forma de escapar de ótimos locais específicos de um único
+operador~\cite{hansen2001vns}, ao passo que a visão panorâmica de Blum e Roli
+oferece o arcabouço conceitual que unifica esses mecanismos sob a distinção
+entre intensificação e diversificação~\cite{blum2003metaheuristics}. Convém
+sublinhar, contudo, que essas referências explicam o funcionamento dos
+métodos, mas não comprovam desempenho no benchmark específico estudado,
+distinção que o relatório preserva de forma consistente.
 
 Em conjunto, o estado da arte justifica a postura do trabalho, porque mostra
 que a variante alugadora exige tanto rigor de formulação quanto avaliação
