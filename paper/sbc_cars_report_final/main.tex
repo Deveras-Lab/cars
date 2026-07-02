@@ -1649,6 +1649,104 @@ número correto de execuções por instância e com sementes pareadas coerentes.
 Essa verificação encerra a apresentação dos resultados e prepara a discussão,
 que interpreta o conjunto de evidências de forma integrada.
 
+\subsection{Comparação com o Trabalho-Base}
+\label{sec:basecmp}
+Além do benchmark interno entre métodos, é necessário confrontar a
+reconstrução local com os valores publicados no trabalho-base, o que só é
+possível na trilha não Euclidiana, onde as matrizes explícitas tornam a
+comparação compatível. Essa comparação usa o oráculo exato por programação
+dinâmica sobre o subconjunto de instâncias pequenas o bastante para resolução
+exata, e não deve ser confundida com o benchmark heurístico do conjunto
+reservado, uma vez que seu objetivo é validar a reconstrução, e não classificar
+algoritmos.
+
+A Tabela~\ref{tab:basecmp} apresenta, para quatro instâncias não Euclidianas
+com ótimo verdadeiro conhecido na literatura, o valor publicado no SBPO de
+2025, o ótimo obtido pelo oráculo corrigido e o valor obtido pelo oráculo sob a
+restrição de devolução em cidades ímpares. Os valores foram tomados diretamente
+da validação exata do projeto, de modo que cada célula corresponde a um custo
+resolvido de forma exata ou a um valor publicado transcrito.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparação com o trabalho-base nas instâncias não Euclidianas com
+ótimo verdadeiro conhecido; todos os custos do oráculo são exatos.}
+\label{tab:basecmp}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Instância} & \textbf{Ótimo verdadeiro} & \textbf{SBPO 2025} & \textbf{Oráculo corrigido} & \textbf{Oráculo devolução ímpar} \\
+\midrule
+Mauritania10n & 571 & 612 & 571 & 612 \\
+Colombia11n & 639 & 639 & 639 & 639 \\
+Angola12n & 656 & 671 & 656 & 671 \\
+Peru13n & 693 & 707 & 693 & 707 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A primeira leitura decisiva da tabela é que o oráculo sob devolução em cidades
+ímpares reproduz exatamente o valor publicado no SBPO de 2025 nas quatro
+instâncias, o que constitui evidência forte de que a reconstrução semântica
+captura corretamente a variante impressa, incluindo a restrição de devolução.
+Essa correspondência não é uma coincidência numérica, porque decorre de o
+oráculo aplicar precisamente a mesma restrição que o texto do artigo-base
+descreve, e é por isso que ela serve de âncora de validação para todo o
+restante do estudo.
+
+A segunda leitura decisiva é que o oráculo corrigido atinge os ótimos
+verdadeiros da literatura, também nas quatro instâncias, e que a diferença
+entre o valor publicado e o ótimo verdadeiro quantifica o custo da restrição de
+devolução. Convém enfatizar que essa diferença não significa que o presente
+trabalho tenha encontrado soluções melhores para o mesmo problema, pois o valor
+corrigido pertence à semântica de devolução irrestrita, ao passo que o valor
+publicado pertence à semântica de devolução restrita; são conjuntos viáveis
+distintos, e a comparação mede a severidade da restrição, e não uma superação
+algorítmica.
+
+A Figura~\ref{fig:basecmp} contrasta visualmente, por instância, o valor
+publicado no SBPO de 2025 e o ótimo verdadeiro alcançado pelo oráculo
+corrigido, tornando evidente onde a restrição de devolução eleva o custo. A
+altura das barras corresponde aos custos exatos da Tabela~\ref{tab:basecmp}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.85\textwidth, height=5.0cm,
+  ybar, bar width=8pt,
+  ylabel={custo},
+  symbolic x coords={Mauritania10n,Colombia11n,Angola12n,Peru13n},
+  xtick=data, x tick label style={rotate=20,anchor=east,font=\scriptsize},
+  legend style={font=\scriptsize, at={(0.5,-0.42)}, anchor=north, legend columns=2},
+  ymin=540, enlarge x limits=0.2,
+]
+\addplot coordinates {(Mauritania10n,612) (Colombia11n,639) (Angola12n,671) (Peru13n,707)};
+\addplot coordinates {(Mauritania10n,571) (Colombia11n,639) (Angola12n,656) (Peru13n,693)};
+\legend{SBPO 2025 (devolução ímpar), Oráculo corrigido (devolução irrestrita)}
+\end{axis}
+\end{tikzpicture}
+\caption{Valor publicado no SBPO de 2025 contra o ótimo corrigido, por
+instância não Euclidiana com ótimo verdadeiro conhecido.}
+\label{fig:basecmp}
+\end{figure}
+
+A leitura do gráfico mostra que as duas barras coincidem em Colombia11n, na
+qual a restrição de devolução não altera o ótimo, e divergem nas demais
+instâncias, com destaque para Mauritania10n, onde a restrição impõe o maior
+acréscimo relativo de custo. Esse padrão indica que o impacto da restrição de
+devolução depende da instância, uma vez que ela só encarece a solução quando o
+ótimo irrestrito exigiria devolver em uma cidade proibida.
+
+Do ponto de vista da contribuição, o gráfico reforça que a auditoria semântica
+tem consequência prática mensurável, porque a diferença entre as barras é
+exatamente o preço da restrição que o modelo impresso descreve no texto, mas
+não formaliza em suas equações. A mini-conclusão desta subseção é dupla: a
+reconstrução reproduz fielmente os números publicados sob a semântica do
+artigo-base e, ao mesmo tempo, revela, por meio do oráculo corrigido, quanto a
+restrição de devolução afasta o incumbente publicado do ótimo irrestrito, sem
+que isso configure qualquer alegação de superação do trabalho-base.
+
 \subsection{Discussões}
 A leitura conjunta das tabelas mostra que o candidato guiado por arrependimento
 ficou em primeiro lugar por custo médio nos três orçamentos e superou o seu
