@@ -284,21 +284,62 @@ Esta seção apresenta o Problema do Caixeiro Alugador como uma família de
 problemas de roteamento enriquecido que nasce da combinação entre uma rota do
 Problema do Caixeiro Viajante e decisões de aluguel de recursos móveis, de
 maneira que o objeto de estudo não é apenas uma ordem de visita, mas também
-uma atribuição de veículos a trechos da rota.
+uma atribuição de veículos a trechos da rota. Para situar essa família, a
+seção percorre, em ordem cronológica e didática, os trabalhos que moldaram o
+problema, explicando o que cada um acrescentou e por que essa herança conduz à
+necessidade de uma auditoria semântica.
 
-Historicamente, o problema evolui do Problema do Caixeiro
-Viajante~\cite{gutin2002tsp} para as formulações iniciais da variante
-alugadora~\cite{goldbarg2012cars}, passa por algoritmos meméticos e por
-modelos de programação inteira~\cite{goldbarg2018ip}, recebe abordagens de
-busca local iterada~\cite{dias2021ilsCars} e correções de
-formulação~\cite{rios2021corrected,lacroix2021efficient}, e chega às variantes
-recentes, entre as quais a variante do SBPO de 2025~\cite{lima2025cars}.
+O ponto de partida é o Problema do Caixeiro Viajante, cuja teoria consolidada
+por Gutin e Punnen fornece o vocabulário de ciclos Hamiltonianos, de matrizes
+de custo e de complexidade que a variante alugadora reaproveita
+integralmente~\cite{gutin2002tsp}. Desse tronco clássico o presente trabalho
+herda também os operadores de busca local mais tradicionais, a exemplo da
+inversão de subrota introduzida por Croes, que permanece um bloco de
+construção essencial mesmo em variantes muito mais ricas~\cite{croes1958method}.
 
-Essa trajetória revela uma tensão recorrente entre a formulação matemática, a
-semântica das instâncias e o desempenho heurístico, porque cada avanço
-algorítmico depende de uma definição precisa do custo, e cada imprecisão de
-modelagem pode invalidar comparações; portanto, a auditoria semântica adotada
-neste trabalho é uma resposta direta a essa tensão histórica.
+A transição do problema clássico para a variante alugadora ocorre quando
+Goldbarg e colaboradores propõem o Problema do Caixeiro Alugador, cuja
+contribuição decisiva é acoplar a escolha da rota à decisão de alugar e
+devolver veículos, de modo que o custo passa a depender de onde cada locação
+começa e termina~\cite{goldbarg2012cars}. Essa proposta é a origem da tensão
+central do problema, uma vez que introduz a segmentação de locação como uma
+segunda dimensão de decisão sobreposta à rota.
+
+Sobre essa base, a literatura desenvolve dois caminhos complementares. De um
+lado, formulações de programação inteira buscam descrever o problema de forma
+exata e linearizável, como no trabalho de Goldbarg e colaboradores sobre
+modelos inteiros, que evidencia a dificuldade de representar corretamente as
+trocas de veículo~\cite{goldbarg2018ip}. De outro, métodos populacionais
+inspirados na tradição memética, sistematizada por Ong e colaboradores,
+combinam evolução com busca local para tratar instâncias maiores, nas quais os
+modelos exatos deixam de ser viáveis~\cite{ong2010memetic}.
+
+O caminho heurístico avança com métodos de trajetória, e o trabalho de Dias e
+colaboradores mostra que a busca local iterada é particularmente adequada à
+variante, porque permite perturbar uma solução preservando parte de sua
+estrutura de locação~\cite{dias2021ilsCars}. Esse resultado dialoga com a
+tradição metodológica mais ampla das metaheurísticas, na qual a construção
+gulosa-randomizada, a busca local iterada e a busca por vizinhança variável
+oferecem esquemas gerais de exploração e
+intensificação~\cite{feo1995grasp,lourenco2010ils,hansen2001vns,blum2003metaheuristics}.
+
+Paralelamente ao avanço algorítmico, surge um esforço de correção das
+formulações, pois trabalhos como o de Rios e colaboradores e o de Lacroix e
+colaboradores apontam que modelos impressos da variante podem conter defeitos
+de pareamento e de eficiência que comprometem a fidelidade ao problema
+pretendido~\cite{rios2021corrected,lacroix2021efficient}. Esse esforço é
+diretamente pertinente a este trabalho, uma vez que a auditoria aqui conduzida
+identifica exatamente esse tipo de defeito na variante mais recente.
+
+É nesse contexto que se insere a variante do SBPO de 2025, proposta por Lima e
+colaboradores, que combina ausência de cidade-base fixa, reutilização de tipos
+de carro e devolução restrita a cidades autorizadas~\cite{lima2025cars}. A
+leitura conjunta dessa trajetória revela uma tensão recorrente entre a
+formulação matemática, a semântica das instâncias e o desempenho heurístico,
+porque cada avanço depende de uma definição precisa do custo, e cada
+imprecisão de modelagem pode invalidar comparações; portanto, a auditoria
+semântica adotada neste trabalho é uma resposta direta a essa herança
+histórica.
 
 \subsection{Descrição do Problema}
 Na variante estudada, uma solução é um ciclo Hamiltoniano sobre o conjunto de
