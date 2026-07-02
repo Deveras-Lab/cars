@@ -37,9 +37,9 @@
 \title{Benchmark Reprodutível para uma Variante do Problema do Caixeiro
 Alugador: Modelo, Auditoria Semântica e Metaheurísticas}
 
-\author{Projeto CaRS\inst{1}}
+\author{Carlos Eduardo Veras Gomes\inst{1}}
 
-\address{Deveras Lab --- Universidade Federal Fluminense\\
+\address{Universidade Federal Fluminense (UFF)\\
   \email{carlos\_veras@id.uff.br}
 }
 
@@ -49,46 +49,32 @@ Alugador: Modelo, Auditoria Semântica e Metaheurísticas}
 
 \begin{abstract}
 The Car Renter Problem (CaRS) couples a Hamiltonian tour with car rental
-and return decisions, so a single route may induce different costs and
-feasibility depending on how it is segmented into rentals. Because the
-source code, the original solver model, and the historical Euclidean
-generator of the SBPO 2025 variant are unavailable, this work does not
-reproduce that environment source-to-source; it semantically reconstructs
-the variant, audits the printed formulation, and evaluates metaheuristic
-families under a common evaluation-call budget. The study implements a
-segment-based evaluator, an exact dynamic program for small instances, and
-a benchmark comparing a locally reproduced memetic algorithm, a proposed
-GRASP with variable neighborhood descent, iterated local search, and a
-regret-guided variant, under a train, validation, and holdout protocol
-whose final holdout was executed exactly once under human authorization.
-The frozen regret-guided candidate ranked first by mean run cost at all
-three budgets on the locked holdout, yet it was not a uniform stochastic
-dominator, since adaptive and construction-based controls reached exact
-optima on anchored instances and won paired comparisons at the largest
-budget. The contribution is an auditable CaRS benchmark with explicit
-semantics, partial reproducibility evidence, and an honest comparative
-analysis; the central limitation is that the historical Euclidean track
-remains non-reproduced and synthetic Euclidean results must not be read as
-validation of the historical generator.
+and return decisions, so a route's cost and feasibility depend on how it is
+segmented into rentals. As the source code, solver model, and historical
+Euclidean generator of the SBPO 2025 variant are unavailable, this work does
+not reproduce that environment source-to-source; instead, it semantically
+reconstructs the variant, audits the printed formulation, and compares
+metaheuristic families under a common evaluation-call budget with a
+train, validation, and locked-holdout protocol. On the holdout, executed
+once, the frozen regret-guided candidate ranked first by mean run cost at
+all budgets, but it was not a uniform dominator, since adaptive and
+construction-based controls reached exact optima and won paired comparisons
+at the largest budget. The central limitation is that the historical
+Euclidean track remains non-reproduced.
 \end{abstract}
 
 \begin{resumo}
 O Problema do Caixeiro Alugador estende o Problema do Caixeiro Viajante ao
-acoplar a rota Hamiltoniana às decisões de aluguel e devolução de carros,
-de modo que a rota e a segmentação de locação formam decisões conjuntas.
-Este trabalho é inspirado por Lima e colaboradores no SBPO de 2025, contudo
-não utiliza o ambiente original, porque o código, o modelo do solver e o
-gerador Euclidiano histórico não estão disponíveis; portanto, ele distingue
-com rigor a reprodução histórica, a reconstrução semântica local e o
-benchmark novo. A metodologia combina auditoria do modelo impresso, um
-avaliador baseado em segmentos, programação dinâmica exata para instâncias
-pequenas, um solver de programação inteira como referência histórica
-limitada, e metaheurísticas comparadas sob orçamento comum de chamadas à
-função de avaliação. O trabalho conclui que a eficácia relativa dos métodos
-depende da semântica, da instância e do orçamento; embora o candidato
-guiado por arrependimento tenha vencido por custo médio no holdout final,
-ele não é dominador estocástico uniforme, e a trilha Euclidiana histórica
-permanece não reproduzida.
+acoplar a rota Hamiltoniana às decisões de aluguel e devolução de carros.
+Inspirado por Lima e colaboradores no SBPO de 2025, este trabalho não utiliza
+o ambiente original, indisponível, e por isso distingue a reprodução
+histórica da reconstrução semântica local; ele audita o modelo impresso e
+compara metaheurísticas sob orçamento comum de chamadas à função de
+avaliação, com protocolo de treino, validação e holdout. Conclui-se que a
+eficácia relativa depende da semântica, da instância e do orçamento, pois,
+embora o candidato guiado por arrependimento tenha vencido por custo médio no
+holdout, ele não é dominador estocástico uniforme, e a trilha Euclidiana
+histórica permanece não reproduzida.
 \end{resumo}
 
 % =====================================================================
