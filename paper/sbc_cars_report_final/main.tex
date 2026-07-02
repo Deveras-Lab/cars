@@ -495,36 +495,79 @@ binárias são $f_{ij}^{c}$, que indica se o carro $c$ percorre a aresta
 $(i,j)$; $a_{i}^{c}$, que indica se o carro $c$ é alugado na cidade $i$;
 $e_{i}^{c}$, que indica se o carro $c$ é devolvido na cidade $i$; e
 $w_{ij}^{c}$, que indica o pareamento entre início e fim de um segmento do
-carro $c$. A função objetivo e as restrições do modelo impresso podem ser
-escritas como segue.
+carro $c$. A partir dessas variáveis, o modelo impresso pode ser apresentado por partes,
+começando pela função objetivo e avançando pelas restrições, de modo que cada
+equação seja discutida no ponto em que é introduzida.
 
-\begin{align}
-\min\ & \sum_{c \in C} \sum_{i,j \in V} d_{ij}^{c}\, f_{ij}^{c}
-      + \sum_{c \in C} \sum_{i,j \in V} \gamma_{ij}^{c}\, w_{ij}^{c} \label{eq:obj}\\
-\text{s.a.}\ & \sum_{c \in C} \sum_{j \in V} f_{ij}^{c} = 1, \quad \forall i \in V \label{eq:out}\\
-& \sum_{c \in C} \sum_{i \in V} f_{ij}^{c} = 1, \quad \forall j \in V \label{eq:in}\\
-& a_{i}^{c} = \Big(\textstyle\sum_{j} f_{ij}^{c}\Big)\Big(\textstyle\sum_{x \neq c}\sum_{h} f_{hi}^{x}\Big),
-   \ \forall c, i \label{eq:a}\\
-& e_{i}^{c} = \Big(\textstyle\sum_{j} f_{ji}^{c}\Big)\Big(\textstyle\sum_{x \neq c}\sum_{h} f_{ih}^{x}\Big),
-   \ \forall c, i \label{eq:e}\\
-& w_{ij}^{c} = a_{j}^{c}\, e_{i}^{c}, \quad \forall c, i, j \label{eq:w}\\
-& \sum_{c \in C} \sum_{i \in V} a_{i}^{c} \ge 1 \label{eq:atleast}\\
-& u_i - u_j + 1 \le (n-1)\Big(1 - \textstyle\sum_{c} f_{ij}^{c}\Big),
-   \ i,j = 2,\dots,n \label{eq:mtz}
-\end{align}
+O objetivo do modelo, expresso na Equação~\eqref{eq:obj}, é minimizar
+simultaneamente o custo de deslocamento dependente do veículo e o custo total
+de devolução dos segmentos, o que reflete a natureza acoplada do problema, no
+qual rota e locação contribuem conjuntamente para o custo.
 
-A equação~\eqref{eq:obj} é a função objetivo e minimiza a soma do custo de
-deslocamento dependente do veículo com o custo total de devolução dos
-segmentos. As equações~\eqref{eq:out} e~\eqref{eq:in} são restrições de grau e
-garantem que cada cidade tenha exatamente uma aresta de saída e uma de
-entrada, o que assegura a estrutura de ciclo Hamiltoniano. As
-equações~\eqref{eq:a} e~\eqref{eq:e} definem, respectivamente, o início e o
-fim de um segmento de carro por meio de produtos que detectam a troca de
-veículo em uma cidade. A equação~\eqref{eq:w} pareia início e fim de segmento
-para computar a taxa de devolução, ao passo que a
-restrição~\eqref{eq:atleast} exige ao menos um aluguel e a
-restrição~\eqref{eq:mtz} elimina subrotas na tradição das restrições de
-sequência de Miller, Tucker e Zemlin.
+\begin{equation}
+\min \sum_{c \in C} \sum_{i,j \in V} d_{ij}^{c}\, f_{ij}^{c}
+   + \sum_{c \in C} \sum_{i,j \in V} \gamma_{ij}^{c}\, w_{ij}^{c}
+\label{eq:obj}
+\end{equation}
+
+A estrutura de ciclo Hamiltoniano é garantida por restrições de grau, uma vez
+que a Equação~\eqref{eq:out} assegura exatamente uma aresta de saída por
+cidade e a Equação~\eqref{eq:in} assegura exatamente uma aresta de entrada, de
+maneira que cada cidade seja visitada uma única vez.
+
+\begin{equation}
+\sum_{c \in C} \sum_{j \in V} f_{ij}^{c} = 1, \quad \forall i \in V
+\label{eq:out}
+\end{equation}
+\begin{equation}
+\sum_{c \in C} \sum_{i \in V} f_{ij}^{c} = 1, \quad \forall j \in V
+\label{eq:in}
+\end{equation}
+
+O início e o fim de cada segmento de locação são detectados por variáveis
+auxiliares, e a Equação~\eqref{eq:a} marca o aluguel do carro $c$ na cidade $i$
+quando esse carro parte de $i$ e outro carro chega a $i$, ao passo que a
+Equação~\eqref{eq:e} marca a devolução de forma simétrica.
+
+\begin{equation}
+a_{i}^{c} = \Big(\textstyle\sum_{j} f_{ij}^{c}\Big)\Big(\textstyle\sum_{x \neq c}\sum_{h} f_{hi}^{x}\Big),
+\quad \forall c, i
+\label{eq:a}
+\end{equation}
+\begin{equation}
+e_{i}^{c} = \Big(\textstyle\sum_{j} f_{ji}^{c}\Big)\Big(\textstyle\sum_{x \neq c}\sum_{h} f_{ih}^{x}\Big),
+\quad \forall c, i
+\label{eq:e}
+\end{equation}
+
+A partir desses marcadores, a Equação~\eqref{eq:w} pareia o início e o fim de
+um segmento do mesmo carro para computar a taxa de devolução correspondente; é
+precisamente esse pareamento que a auditoria examinará de forma crítica, porque
+ele pressupõe, de maneira implícita, um único segmento por tipo de carro.
+
+\begin{equation}
+w_{ij}^{c} = a_{j}^{c}\, e_{i}^{c}, \quad \forall c, i, j
+\label{eq:w}
+\end{equation}
+
+Duas restrições finais completam o modelo impresso, e a
+Equação~\eqref{eq:atleast} exige que ao menos um aluguel ocorra em qualquer
+solução, condição que se revelará problemática para o ciclo de um único carro.
+
+\begin{equation}
+\sum_{c \in C} \sum_{i \in V} a_{i}^{c} \ge 1
+\label{eq:atleast}
+\end{equation}
+
+Por fim, a Equação~\eqref{eq:mtz} elimina subrotas na tradição das restrições
+de sequência de Miller, Tucker e Zemlin, impedindo que a solução se decomponha
+em ciclos desconexos.
+
+\begin{equation}
+u_i - u_j + 1 \le (n-1)\Big(1 - \textstyle\sum_{c} f_{ij}^{c}\Big),
+\quad i,j = 2,\dots,n
+\label{eq:mtz}
+\end{equation}
 
 A auditoria conduzida sobre esse modelo, resumida na Tabela~\ref{tab:audit},
 identifica três defeitos bloqueadores que decorrem justamente das
